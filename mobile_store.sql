@@ -790,7 +790,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `full_name`, `email`, `password`, `phone_number`, `address`, `is_admin`, `created_at`) VALUES
-(2, 'Admin', 'admin@gmail.com', '$2y$10$f8gH9a1Lj8.f3uP31oTF3OvC4nZ/Bi.zUPOpR6BJNC.yK8tjHVqcy', '9876543210', 'Ahmedabad, Gujarat, India', 1, '2025-09-21 07:20:25'),
+(2, 'Admin', 'admin@gmail.com', '$2y$10$f8gH9a1Lj8.f3uP31oTF3OvC4nZ/Bi.zUPOpR6BJNC.yK8tjHVqcy', '9876543211', 'Ahmedabad, Gujarat, India', 1, '2025-09-21 07:20:25'),
 (3, 'Yash Gajjar', 'yash@gmail.com', '$2y$10$50o43XFtBXkUFO7bdA7ES.86c/o1.UkOrRMlpeDYLE1.tb1Ua6QfW', '9876543210', 'Royal Tower, Indira Gandhi Marg, Jamnagar - 361005', 0, '2025-10-03 05:25:39');
 
 -- --------------------------------------------------------
@@ -926,14 +926,16 @@ ALTER TABLE `reviews`
 --
 ALTER TABLE `users`
   ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `email` (`email`);
+  ADD UNIQUE KEY `email` (`email`),
+  ADD UNIQUE KEY `phone_number` (`phone_number`);
 
 --
 -- Indexes for table `user_tokens`
 --
 ALTER TABLE `user_tokens`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `user_id` (`user_id`);
+  ADD KEY `user_id` (`user_id`),
+  ADD KEY `selector` (`selector`);
 
 --
 -- Indexes for table `wishlist`
@@ -1103,7 +1105,8 @@ ALTER TABLE `user_tokens`
 -- Constraints for table `wishlist`
 --
 ALTER TABLE `wishlist`
-  ADD CONSTRAINT `wishlist_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+  ADD CONSTRAINT `wishlist_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `wishlist_ibfk_2` FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`) ON DELETE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

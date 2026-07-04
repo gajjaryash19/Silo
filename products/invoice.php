@@ -4,6 +4,15 @@ require_once '../includes/header.php';
 require_once '../includes/navbar.php';
 require_once '../includes/config.php';
 
+// Check if user is logged in
+if (!isset($_SESSION['user_id'])) {
+    header("Location: ../user/login.php?error=loginrequired");
+    exit();
+}
+
+$user_id = $_SESSION['user_id'];
+$is_admin = $_SESSION['is_admin'] ?? false;
+
 // Check for a valid order_id in the URL
 if (!isset($_GET['order_id']) || empty($_GET['order_id'])) {
     echo "<h1>Error: No Order ID was provided.</h1>";
@@ -29,6 +38,13 @@ $order = $order_result->fetch_assoc();
 // If no order is found, display an error
 if (!$order) {
     echo "<h1>Error: Order with ID #" . htmlspecialchars($order_id) . " was not found.</h1>";
+    require_once '../includes/footer.php';
+    exit();
+}
+
+// Ownership check
+if ($order['user_id'] != $user_id && !$is_admin) {
+    echo "<h1>Error: You do not have permission to view this invoice.</h1>";
     require_once '../includes/footer.php';
     exit();
 }

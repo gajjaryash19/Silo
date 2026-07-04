@@ -99,7 +99,7 @@ if (isset($_SESSION['user_id'])) {
                 </li>
 
                 <li class="sidebar-nav-item" style="margin-top: auto;">
-                    <a href="../includes/auth.php?action=logout" class="sidebar-nav-link">
+                    <a href="../includes/auth.php?action=logout&csrf_token=<?php echo get_csrf_token(); ?>" class="sidebar-nav-link">
                         <span class="material-symbols-rounded">logout</span>
                         <span>Logout</span>
                     </a>

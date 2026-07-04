@@ -14,6 +14,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit();
 }
 
+// Validate CSRF
+verify_csrf_request();
+
 $user_id = $_SESSION['user_id'];
 $conn->begin_transaction();
 
@@ -27,22 +30,55 @@ try {
             throw new Exception('Invalid product details provided.');
         }
 
+        // Limit check on add path (max quantity allowed per item in cart is 5)
+        if ($quantity > 5) {
+            throw new Exception('You cannot add more than 5 of this item to your cart.');
+        }
+
+        // Get variant stock
+        $stock_stmt = $conn->prepare("SELECT stock_quantity FROM product_variants WHERE variant_id = ?");
+        $stock_stmt->bind_param("i", $variant_id);
+        $stock_stmt->execute();
+        $stock_res = $stock_stmt->get_result()->fetch_assoc();
+        $stock_stmt->close();
+        if (!$stock_res) {
+            throw new Exception('Product variant not found.');
+        }
+        $available_stock = $stock_res['stock_quantity'];
+
         // Check if item already exists to update quantity instead of inserting new row
         $check_stmt = $conn->prepare("SELECT cart_item_id, quantity FROM cart WHERE user_id = ? AND variant_id = ?");
         $check_stmt->bind_param("ii", $user_id, $variant_id);
         $check_stmt->execute();
         $result = $check_stmt->get_result();
 
+        $existing_qty = 0;
+        $cart_item_id = null;
         if ($result->num_rows > 0) {
             $cart_item = $result->fetch_assoc();
-            $new_quantity = $cart_item['quantity'] + $quantity;
+            $existing_qty = $cart_item['quantity'];
+            $cart_item_id = $cart_item['cart_item_id'];
+        }
+        $check_stmt->close();
+
+        $new_quantity = $existing_qty + $quantity;
+        if ($new_quantity > 5) {
+            throw new Exception('You cannot have more than 5 of this item in your cart.');
+        }
+        if ($new_quantity > $available_stock) {
+            throw new Exception('Cannot add item. Only ' . $available_stock . ' units left in stock.');
+        }
+
+        if ($cart_item_id) {
             $update_stmt = $conn->prepare("UPDATE cart SET quantity = ? WHERE cart_item_id = ?");
-            $update_stmt->bind_param("ii", $new_quantity, $cart_item['cart_item_id']);
+            $update_stmt->bind_param("ii", $new_quantity, $cart_item_id);
             $update_stmt->execute();
+            $update_stmt->close();
         } else {
             $insert_stmt = $conn->prepare("INSERT INTO cart (user_id, variant_id, quantity) VALUES (?, ?, ?)");
             $insert_stmt->bind_param("iii", $user_id, $variant_id, $quantity);
             $insert_stmt->execute();
+            $insert_stmt->close();
         }
 
         // Get total cart count for header badge
@@ -50,6 +86,7 @@ try {
         $total_items_stmt->bind_param("i", $user_id);
         $total_items_stmt->execute();
         $total_items = $total_items_stmt->get_result()->fetch_assoc()['total'];
+        $total_items_stmt->close();
 
         echo json_encode(['status' => 'success', 'message' => 'Item added to cart!', 'cart_count' => $total_items ?? 0]);
 
@@ -61,14 +98,34 @@ try {
         if ($action == 'update') {
             $quantity = (int)$_POST['quantity'];
             if ($quantity > 0 && $quantity <= 5) {
+                // Get variant stock
+                $stock_stmt = $conn->prepare("
+                    SELECT pv.stock_quantity 
+                    FROM cart c 
+                    JOIN product_variants pv ON c.variant_id = pv.variant_id 
+                    WHERE c.cart_item_id = ? AND c.user_id = ?
+                ");
+                $stock_stmt->bind_param("ii", $cart_item_id, $user_id);
+                $stock_stmt->execute();
+                $stock_res = $stock_stmt->get_result()->fetch_assoc();
+                $stock_stmt->close();
+
+                if ($stock_res && $quantity > $stock_res['stock_quantity']) {
+                    throw new Exception('Only ' . $stock_res['stock_quantity'] . ' units left in stock.');
+                }
+
                 $stmt = $conn->prepare("UPDATE cart SET quantity = ? WHERE cart_item_id = ? AND user_id = ?");
                 $stmt->bind_param("iii", $quantity, $cart_item_id, $user_id);
                 $stmt->execute();
+                $stmt->close();
+            } else {
+                throw new Exception('Invalid quantity requested.');
             }
         } elseif ($action == 'remove') {
             $stmt = $conn->prepare("DELETE FROM cart WHERE cart_item_id = ? AND user_id = ?");
             $stmt->bind_param("ii", $cart_item_id, $user_id);
             $stmt->execute();
+            $stmt->close();
         }
 
         // Recalculate totals and cart count for AJAX update
@@ -76,6 +133,7 @@ try {
         $total_stmt->bind_param("i", $user_id);
         $total_stmt->execute();
         $result = $total_stmt->get_result()->fetch_assoc();
+        $total_stmt->close();
 
         echo json_encode([
             'status' => 'success',
@@ -88,8 +146,17 @@ try {
 
     $conn->commit();
 } catch (Exception $e) {
-    $conn->rollback();
-    echo json_encode(['status' => 'error', 'message' => 'An error occurred: ' . $e->getMessage()]);
+    if ($conn->inTransaction()) {
+        $conn->rollback();
+    }
+    // Filter DB errors to avoid leaking table structures
+    $msg = 'An error occurred while processing your request.';
+    if ($e instanceof mysqli_sql_exception || strpos($e->getMessage(), 'SQL') !== false) {
+        $msg = 'A database error occurred.';
+    } else {
+        $msg = $e->getMessage();
+    }
+    echo json_encode(['status' => 'error', 'message' => $msg]);
 }
 
 $conn->close();

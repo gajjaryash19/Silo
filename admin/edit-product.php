@@ -1,31 +1,38 @@
 <?php
 session_start();
 require_once '../includes/config.php';
-require_once '../includes/header.php';
 
-// Security Check
+// Security Check - before header.php is loaded (to avoid rendering parts of the page)
 if (!isset($_SESSION['user_id']) || !$_SESSION['is_admin']) {
     header("Location: ../user/login.php?error=unauthorized");
     exit();
 }
 
+require_once '../includes/header.php';
+
 $message = '';
 $message_type = '';
 
 // --- Handle Product Update (POST Request) ---
-// --- Handle Product Update (POST Request) ---
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['edit_product'])) {
-    $product_id = $_POST['product_id'];
-    $product_name = $_POST['product_name'];
-
-    $conn->begin_transaction();
     try {
+        // Validate CSRF
+        verify_csrf_request();
+
+        $product_id = $_POST['product_id'];
+        $product_name = trim($_POST['product_name']);
+
+        $conn->begin_transaction();
+
         // --- 1. Get Brand Name for Folder Path ---
         $brand_id = $_POST['brand_id'];
         $brand_stmt = $conn->prepare("SELECT brand_name FROM brands WHERE brand_id = ?");
         $brand_stmt->bind_param("i", $brand_id);
         $brand_stmt->execute();
         $brand_name_result = $brand_stmt->get_result()->fetch_assoc();
+        if (!$brand_name_result) {
+            throw new Exception("Invalid brand selected.");
+        }
         $brand_folder_name = $brand_name_result['brand_name'];
         $brand_stmt->close();
 
@@ -45,12 +52,25 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['edit_product'])) {
             $update_variant_stmt->close();
         }
 
-        // 4. Handle image deletions
+        // 4. Handle image deletions (with physical file removal)
         if (!empty($_POST['delete_images'])) {
             $images_to_delete = $_POST['delete_images'];
             $placeholders = implode(',', array_fill(0, count($images_to_delete), '?'));
+            
+            // Query paths to physically delete files from the server
+            $path_stmt = $conn->prepare("SELECT image_url FROM product_color_images WHERE image_id IN ($placeholders)");
+            $path_stmt->bind_param(str_repeat('i', count($images_to_delete)), ...$images_to_delete);
+            $path_stmt->execute();
+            $path_res = $path_stmt->get_result();
+            while ($row = $path_res->fetch_assoc()) {
+                $file_path = "../assets/images/products/" . $row['image_url'];
+                if (file_exists($file_path)) {
+                    unlink($file_path);
+                }
+            }
+            $path_stmt->close();
+
             $delete_stmt = $conn->prepare("DELETE FROM product_color_images WHERE image_id IN ($placeholders)");
-            // Note: You may also want to physically delete the file from the server here
             $delete_stmt->bind_param(str_repeat('i', count($images_to_delete)), ...$images_to_delete);
             $delete_stmt->execute();
             $delete_stmt->close();
@@ -61,13 +81,36 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['edit_product'])) {
             // Use brand name for the folder
             $upload_dir = "../assets/images/products/" . $brand_folder_name . "/";
             if (!is_dir($upload_dir)) {
-                mkdir($upload_dir, 0777, true);
+                if (!mkdir($upload_dir, 0755, true)) {
+                    throw new Exception("Failed to create upload directory.");
+                }
             }
 
             foreach ($_FILES['new_images']['name'] as $color => $images) {
                 foreach ($images as $i => $name) {
                     if ($_FILES['new_images']['error'][$color][$i] === UPLOAD_ERR_OK) {
                         $tmp_name = $_FILES['new_images']['tmp_name'][$color][$i];
+
+                        // Validate file size (5MB limit)
+                        if ($_FILES['new_images']['size'][$color][$i] > 5 * 1024 * 1024) {
+                            throw new Exception("File size exceeds 5MB limit.");
+                        }
+
+                        // Validate extension whitelist
+                        $allowed_extensions = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+                        $file_extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+                        if (!in_array($file_extension, $allowed_extensions)) {
+                            throw new Exception("Only JPG, JPEG, PNG, WEBP, and GIF images are allowed.");
+                        }
+
+                        // Validate MIME type
+                        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+                        $mime_type = finfo_file($finfo, $tmp_name);
+                        finfo_close($finfo);
+                        $allowed_mimes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+                        if (!in_array($mime_type, $allowed_mimes)) {
+                            throw new Exception("Invalid image file type.");
+                        }
 
                         $safe_filename = preg_replace("/[^a-zA-Z0-9.\-_()]/", "", basename($name));
 
@@ -103,7 +146,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['edit_product'])) {
         $message = "Product updated successfully!";
         $message_type = 'success';
     } catch (Exception $e) {
-        $conn->rollback();
+        if ($conn->inTransaction()) {
+            $conn->rollback();
+        }
         $message = "An error occurred: " . $e->getMessage();
         $message_type = 'error';
     }
@@ -170,15 +215,16 @@ $categories_result = $conn->query("SELECT * FROM categories ORDER BY category_na
                 </div>
 
                 <!-- Display Messages -->
-                <?php if ($message): ?>
-                <div class="alert alert-<?php echo $message_type; ?>" style="max-width: 1100px;">
-                    <?php echo $message; ?>
+                <?php if (isset($message)): ?>
+                <div class="alert alert-<?php echo htmlspecialchars($message_type); ?>" style="max-width: 1100px;">
+                    <?php echo htmlspecialchars($message); ?>
                 </div>
                 <?php endif; ?>
 
                 <!-- Edit Product Form -->
                 <form action="edit-product.php?id=<?php echo $product_id; ?>" method="POST"
                     enctype="multipart/form-data" class="auth-form" style="margin: 0;">
+                    <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
                     <input type="hidden" name="edit_product" value="1">
                     <input type="hidden" name="product_id" value="<?php echo $product['product_id']; ?>">
 
@@ -223,7 +269,8 @@ $categories_result = $conn->query("SELECT * FROM categories ORDER BY category_na
                                         <select name="brand_id" required>
                                             <?php mysqli_data_seek($brands_result, 0);
                                             while ($brand = $brands_result->fetch_assoc()) {
-                                                echo "<option value='{$brand['brand_id']}'" . ($brand['brand_id'] == $product['brand_id'] ? ' selected' : '') . ">{$brand['brand_name']}</option>";
+                                                $selected = ($brand['brand_id'] == $product['brand_id'] ? ' selected' : '');
+                                                echo "<option value='" . htmlspecialchars($brand['brand_id']) . "'$selected>" . htmlspecialchars($brand['brand_name']) . "</option>";
                                             } ?>
                                         </select>
                                     </div>
@@ -239,7 +286,8 @@ $categories_result = $conn->query("SELECT * FROM categories ORDER BY category_na
                                         <select name="category_id" required>
                                             <?php mysqli_data_seek($categories_result, 0);
                                             while ($category = $categories_result->fetch_assoc()) {
-                                                echo "<option value='{$category['category_id']}'" . ($category['category_id'] == $product['category_id'] ? ' selected' : '') . ">{$category['category_name']}</option>";
+                                                $selected = ($category['category_id'] == $product['category_id'] ? ' selected' : '');
+                                                echo "<option value='" . htmlspecialchars($category['category_id']) . "'$selected>" . htmlspecialchars($category['category_name']) . "</option>";
                                             } ?>
                                         </select>
                                     </div>

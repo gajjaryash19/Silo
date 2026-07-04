@@ -14,6 +14,9 @@ try {
         throw new Exception('You must be logged in to manage your wishlist.', 401);
     }
 
+    // Validate CSRF
+    verify_csrf_request();
+
     if (!isset($_POST['product_id']) || !is_numeric($_POST['product_id'])) {
         throw new Exception('Invalid product specified.', 400);
     }

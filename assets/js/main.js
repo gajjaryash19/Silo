@@ -101,6 +101,7 @@ async function toggleWishlistItem(productId, button) {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
+        'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
       },
       body: `product_id=${productId}`
     });

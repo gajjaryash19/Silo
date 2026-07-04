@@ -86,7 +86,7 @@ $stmt_wishlist->close();
 
                     <!-- Logout -->
                     <li class="sidebar-nav-item">
-                        <a href="../includes/auth.php?action=logout" class="sidebar-nav-link">
+                        <a href="../includes/auth.php?action=logout&csrf_token=<?php echo get_csrf_token(); ?>" class="sidebar-nav-link">
                             <span class="material-symbols-rounded">logout</span>
                             <span>Logout</span>
                         </a>
@@ -108,6 +108,7 @@ $stmt_wishlist->close();
             </div>
 
             <form action="../handlers/profile_update.php" method="POST" class="auth-form" style="margin: 0;">
+                <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
 
                 <div class="form-group">
                     <label for="full_name" class="form-label">Full Name</label>

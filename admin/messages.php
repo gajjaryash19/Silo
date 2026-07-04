@@ -14,7 +14,6 @@ $messages_stmt = $conn->prepare("SELECT name, email, subject, message, submitted
 $messages_stmt->execute();
 $messages_result = $messages_stmt->get_result();
 ?>
-`
 
 <body class="admin-page">
     <main class="main-content" style="margin-left: 50px; margin-top: 50px;">

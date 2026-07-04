@@ -67,7 +67,7 @@
                     </a>
                 <?php endif; ?>
                 <?php if (isset($_SESSION['user_id'])): ?>
-                    <a href="<?php echo $base_path; ?>includes/auth.php?action=logout" class="mobile-nav-icon" title="Logout">
+                    <a href="<?php echo $base_path; ?>includes/auth.php?action=logout&csrf_token=<?php echo get_csrf_token(); ?>" class="mobile-nav-icon" title="Logout">
                         <span class="material-symbols-rounded">logout</span>
                         <span>Logout</span>
                     </a>

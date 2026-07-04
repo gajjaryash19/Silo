@@ -262,6 +262,7 @@ $reviews = $reviews_stmt->get_result();
 
                     <!-- Review form -->
                     <form action="../handlers/review_handler.php" method="POST" class="auth-form">
+                        <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
                         <input type="hidden" name="product_id" value="<?php echo $product_id; ?>">
 
                         <!-- Ratings in stars -->
@@ -474,7 +475,8 @@ $reviews = $reviews_stmt->get_result();
             fetch('../handlers/cart_handler.php', {
                     method: 'POST',
                     headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded'
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
                     },
                     body: `variant_id=${variantId}&quantity=${quantity}`
                 })

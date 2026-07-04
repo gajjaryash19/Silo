@@ -60,13 +60,27 @@ if ($token) {
                     <?php if ($is_token_valid) : ?>
                         <p class="form-header" style="margin-top: -1rem; margin-bottom: 1rem;">Enter and confirm your new password below.</p>
                         <?php
-                        if (isset($_GET['status']) && $_GET['status'] == 'mismatch') {
-                            echo '<div class="alert alert-danger">Passwords do not match. Please try again.</div>';
+                        if (isset($_GET['status'])) {
+                            if ($_GET['status'] == 'mismatch') {
+                                echo '<div class="alert alert-danger">Passwords do not match. Please try again.</div>';
+                            } elseif ($_GET['status'] == 'length') {
+                                echo '<div class="alert alert-danger">Password must be at least 8 characters long.</div>';
+                            } elseif ($_GET['status'] == 'uppercase') {
+                                echo '<div class="alert alert-danger">Password must contain at least one uppercase letter.</div>';
+                            } elseif ($_GET['status'] == 'lowercase') {
+                                echo '<div class="alert alert-danger">Password must contain at least one lowercase letter.</div>';
+                            } elseif ($_GET['status'] == 'number') {
+                                echo '<div class="alert alert-danger">Password must contain at least one number.</div>';
+                            } elseif ($_GET['status'] == 'special') {
+                                echo '<div class="alert alert-danger">Password must contain at least one special character.</div>';
+                            } elseif ($_GET['status'] == 'error') {
+                                echo '<div class="alert alert-danger">An error occurred. Please try again.</div>';
+                            }
                         }
                         ?>
                         <form id="reset-password-form" action="../handlers/password_reset_handler.php" method="POST" class="auth-form">
+                            <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
                             <input type="hidden" name="action" value="reset_password">
-                            <input type="hidden" name="user_id" value="<?php echo htmlspecialchars($payload['user_id']); ?>">
 
                             <div class="form-group">
                                 <label for="new_password" class="form-label">New Password</label>

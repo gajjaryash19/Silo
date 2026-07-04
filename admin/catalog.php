@@ -1,5 +1,13 @@
 <?php
+session_start();
 require_once '../includes/config.php';
+
+// Security Check
+if (!isset($_SESSION['user_id']) || !$_SESSION['is_admin']) {
+    header("Location: ../user/login.php?error=unauthorized");
+    exit();
+}
+
 require_once '../includes/header.php';
 
 // --- EDIT PRODUCT MODE --- //
@@ -75,20 +83,27 @@ $active_tab = 'product'; // Sets which tab is shown by default.
 // A transaction ensures that if any part fails, all changes are rolled back, preventing partial data.
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['add_product'])) {
     $active_tab = 'product';
-    $conn->begin_transaction(); // Start transaction.
     try {
+        // Validate CSRF
+        verify_csrf_request();
+
+        $conn->begin_transaction(); // Start transaction.
+
         // Step 1: Get the brand name to use for creating a folder for product images.
         $brand_id = $_POST['brand_id'];
         $brand_stmt = $conn->prepare("SELECT brand_name FROM brands WHERE brand_id = ?");
         $brand_stmt->bind_param("i", $brand_id);
         $brand_stmt->execute();
         $brand_name_result = $brand_stmt->get_result()->fetch_assoc();
+        if (!$brand_name_result) {
+            throw new Exception("Invalid brand selected.");
+        }
         $brand_folder_name = $brand_name_result['brand_name'];
         $brand_stmt->close();
 
         // Step 2: Prepare and insert the main product data.
-        $product_name = $_POST['product_name'];
-        $description = $_POST['description'];
+        $product_name = trim($_POST['product_name']);
+        $description = trim($_POST['description']);
         $category_id = $_POST['category_id'];
         $status = $_POST['status'];
 
@@ -97,7 +112,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['add_product'])) {
         if (isset($_POST['spec_name']) && isset($_POST['spec_value'])) {
             for ($i = 0; $i < count($_POST['spec_name']); $i++) {
                 if (!empty($_POST['spec_name'][$i]) && !empty($_POST['spec_value'][$i])) {
-                    $specifications[$_POST['spec_name'][$i]] = $_POST['spec_value'][$i];
+                    $specifications[trim($_POST['spec_name'][$i])] = trim($_POST['spec_value'][$i]);
                 }
             }
         }
@@ -114,7 +129,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['add_product'])) {
         // Step 3: Loop through each variant group (e.g., each color) submitted from the form.
         if (isset($_POST['variants'])) {
             foreach ($_POST['variants'] as $key => $variant_group) {
-                $color = $variant_group['color'];
+                $color = trim($variant_group['color']);
                 $is_first_image_for_color = true; // Used to mark the first uploaded image as the thumbnail.
 
                 // Step 4: Handle the file uploads for this color.
@@ -123,15 +138,38 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['add_product'])) {
                     // Create a directory for the brand if it doesn't exist.
                     $upload_dir = "../assets/images/products/" . $brand_folder_name . "/";
                     if (!is_dir($upload_dir)) {
-                        mkdir($upload_dir, 0777, true);
+                        if (!mkdir($upload_dir, 0755, true)) {
+                            throw new Exception("Failed to create upload directory.");
+                        }
                     }
 
                     // Loop through each uploaded image for this variant.
                     for ($i = 0; $i < count($image_files['name'][$key]['images']); $i++) {
                         if ($image_files['error'][$key]['images'][$i] === UPLOAD_ERR_OK) {
                             $tmp_name = $image_files['tmp_name'][$key]['images'][$i];
+                            
+                            // Check file size (5MB limit)
+                            if ($image_files['size'][$key]['images'][$i] > 5 * 1024 * 1024) {
+                                throw new Exception("File size exceeds 5MB limit.");
+                            }
+
+                            // Validate extension whitelist
+                            $allowed_extensions = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+                            $file_extension = strtolower(pathinfo($image_files['name'][$key]['images'][$i], PATHINFO_EXTENSION));
+                            if (!in_array($file_extension, $allowed_extensions)) {
+                                throw new Exception("Only JPG, JPEG, PNG, WEBP, and GIF images are allowed.");
+                            }
+
+                            // Validate MIME type
+                            $finfo = finfo_open(FILEINFO_MIME_TYPE);
+                            $mime_type = finfo_file($finfo, $tmp_name);
+                            finfo_close($finfo);
+                            $allowed_mimes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+                            if (!in_array($mime_type, $allowed_mimes)) {
+                                throw new Exception("Invalid image file type.");
+                            }
+
                             // Create a unique filename to prevent overwriting existing files.
-                            $file_extension = pathinfo($image_files['name'][$key]['images'][$i], PATHINFO_EXTENSION);
                             $new_filename = uniqid($color . '_', true) . '.' . $file_extension;
 
                             // Move the uploaded file to its final destination.
@@ -165,74 +203,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['add_product'])) {
         $conn->commit(); // If everything was successful, commit the changes to the database.
         $message = "Product and all variations were added successfully!";
         $message_type = 'success';
-    } catch (mysqli_sql_exception $exception) {
-        $conn->rollback(); // If any error occurred, undo all database changes from this block.
+    } catch (Exception $exception) {
+        if ($conn->inTransaction()) {
+            $conn->rollback(); // If any error occurred, undo all database changes from this block.
+        }
         $message = "An error occurred: " . $exception->getMessage();
-        $message_type = 'error';
-    }
-}
-
-// --- Handle "Edit Product" Form Submission ---
-if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['edit_product'])) {
-    $active_tab = 'edit_product';
-    $product_id = $_POST['product_id'];
-
-    $conn->begin_transaction(); // Use a transaction for the update as well.
-    try {
-        // Update the main product details first.
-        $product_name = $_POST['product_name'];
-        $description = $_POST['description'];
-        $brand_id = $_POST['brand_id'];
-        $category_id = $_POST['category_id'];
-        $status = $_POST['status'];
-
-        // Re-assemble the specifications JSON object.
-        $specifications = [];
-        if (isset($_POST['spec_name']) && isset($_POST['spec_value'])) {
-            for ($i = 0; $i < count($_POST['spec_name']); $i++) {
-                if (!empty($_POST['spec_name'][$i]) && !empty($_POST['spec_value'][$i])) {
-                    $specifications[$_POST['spec_name'][$i]] = $_POST['spec_value'][$i];
-                }
-            }
-        }
-        $specifications_json = json_encode($specifications);
-
-        // Execute the UPDATE query.
-        $stmt = $conn->prepare("UPDATE products SET product_name = ?, description = ?, specifications = ?, brand_id = ?, category_id = ?, status = ? WHERE product_id = ?");
-        $stmt->bind_param("sssissi", $product_name, $description, $specifications_json, $brand_id, $category_id, $status, $product_id);
-        $stmt->execute();
-        $stmt->close();
-
-        // For variants, the simplest approach is to delete all existing ones and re-insert the submitted ones.
-        // This avoids complex logic for tracking which ones were added, removed, or changed.
-        if (isset($_POST['variants'])) {
-            // First, delete all old variants for this product.
-            $delete_stmt = $conn->prepare("DELETE FROM product_variants WHERE product_id = ?");
-            $delete_stmt->bind_param("i", $product_id);
-            $delete_stmt->execute();
-            $delete_stmt->close();
-
-            // Now, re-insert the variants from the form, just like in the "Add Product" logic.
-            foreach ($_POST['variants'] as $key => $variant_group) {
-                $color = $variant_group['color'];
-
-                if (isset($variant_group['combinations'])) {
-                    foreach ($variant_group['combinations'] as $combo) {
-                        $variant_stmt = $conn->prepare("INSERT INTO product_variants (product_id, color, storage_gb, ram_gb, price, stock_quantity) VALUES (?, ?, ?, ?, ?, ?)");
-                        $variant_stmt->bind_param("isiiid", $product_id, $color, $combo['storage'], $combo['ram'], $combo['price'], $combo['stock']);
-                        $variant_stmt->execute();
-                        $variant_stmt->close();
-                    }
-                }
-            }
-        }
-
-        $conn->commit(); // Finalize the transaction.
-        $message = "Product updated successfully!";
-        $message_type = 'success';
-    } catch (mysqli_sql_exception $exception) {
-        $conn->rollback(); // Rollback on error.
-        $message = "An error occurred during the update: " . $exception->getMessage();
         $message_type = 'error';
     }
 }
@@ -278,12 +253,13 @@ $all_products_result = $conn->query("SELECT p.product_id, p.product_name, b.bran
                         </div>
 
                         <?php if ($message && $active_tab === 'product'): ?>
-                            <div class="alert alert-<?php echo $message_type; ?>">
-                                <?php echo $message; ?>
+                            <div class="alert alert-<?php echo htmlspecialchars($message_type); ?>">
+                                <?php echo htmlspecialchars($message); ?>
                             </div>
                         <?php endif; ?>
 
                         <form method="POST" class="auth-form" enctype="multipart/form-data">
+                            <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
                             <input type="hidden" name="add_product" value="1">
 
                             <div class="section-title" style="text-align: left; margin-bottom: 20px;">
@@ -398,8 +374,8 @@ $all_products_result = $conn->query("SELECT p.product_id, p.product_name, b.bran
                         </div>
 
                         <?php if ($message && $active_tab === 'edit_product'): ?>
-                            <div class="alert alert-<?php echo $message_type; ?>">
-                                <?php echo $message; ?>
+                            <div class="alert alert-<?php echo htmlspecialchars($message_type); ?>">
+                                <?php echo htmlspecialchars($message); ?>
                             </div>
                         <?php endif; ?>
 

@@ -49,6 +49,7 @@ if (isset($_SESSION['user_id'])) {
 
                     <!-- Main form -->
                     <form action="../includes/auth.php" method="POST" class="auth-form">
+                        <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
                         <input type="hidden" name="login" value="1">
 
                         <!-- Email -->

@@ -1,14 +1,16 @@
 <?php
 session_start();
 require_once '../includes/config.php';
-require_once '../includes/header.php';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    // Sanitize and validate input
-    $name = trim(htmlspecialchars($_POST['name'] ?? ''));
-    $email = trim(filter_var($_POST['email'] ?? '', FILTER_SANITIZE_EMAIL));
-    $subject = trim(htmlspecialchars($_POST['subject'] ?? ''));
-    $message = trim(htmlspecialchars($_POST['message'] ?? ''));
+    // Validate CSRF
+    verify_csrf_request();
+
+    // Sanitize and validate input (prepared statement handles SQL injection, no need to apply htmlspecialchars before database insertion)
+    $name = isset($_POST['name']) ? trim($_POST['name']) : '';
+    $email = isset($_POST['email']) ? trim(filter_var($_POST['email'], FILTER_SANITIZE_EMAIL)) : '';
+    $subject = isset($_POST['subject']) ? trim($_POST['subject']) : '';
+    $message = isset($_POST['message']) ? trim($_POST['message']) : '';
 
     // Check for empty fields
     if (empty($name) || empty($email) || empty($subject) || empty($message)) {

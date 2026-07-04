@@ -3,10 +3,6 @@ session_start();
 require_once '../includes/config.php';
 require_once '../includes/header.php';
 
-// Enable error reporting for debugging
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-
 // Security Check
 if (!isset($_SESSION['user_id']) || !$_SESSION['is_admin']) {
     header("Location: ../user/login.php?error=unauthorized");

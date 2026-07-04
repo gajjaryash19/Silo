@@ -40,6 +40,7 @@ require_once '../includes/header.php';
                     ?>
 
                     <form id="forgot-password-form" action="../handlers/password_reset_handler.php" method="POST" class="auth-form">
+                        <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
                         <input type="hidden" name="action" value="verify_user">
 
                         <div class="form-group">

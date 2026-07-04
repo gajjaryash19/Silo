@@ -94,6 +94,7 @@ $saved_address = $user_data['address'] ?? '';
 
                 <!-- Main form -->
                 <form id="checkout-form" action="../handlers/order_handler.php" method="POST" class="auth-form" style="margin:0;">
+                    <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
 
                     <!-- Stores the quantity of the product to be purchased, retrieved from the 'quantity' GET parameter, as a hidden input for form submission. -->
                     <?php if ($is_buy_now && !empty($items_to_display)): ?>

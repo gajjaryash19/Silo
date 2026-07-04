@@ -25,6 +25,7 @@ require_once '../includes/header.php';
 
           <!-- Registeration form -->
           <form action="../includes/auth.php" method="POST" class="auth-form">
+            <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
 
             <div class="form-group">
               <label for="fullname" class="form-label">Full Name</label>

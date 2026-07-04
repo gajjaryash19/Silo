@@ -73,6 +73,7 @@ require_once '../includes/navbar.php';
 
                     <!-- Contact form starts here -->
                     <form action="../handlers/contact_handler.php" method="POST" class="auth-form">
+                        <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
 
                         <div class="form-group">
                             <label for="name" class="form-label">Your Name</label>
