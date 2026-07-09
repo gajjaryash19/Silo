@@ -120,5 +120,4 @@ if (isset($_SESSION['user_id'])) {
     </div>
     <!-- Product grid ends -->
 </main>
-
-<script src="../assets/js/main.js"></script>
+<?php require_once '../includes/footer.php'; ?>

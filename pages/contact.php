@@ -43,7 +43,7 @@ require_once '../includes/navbar.php';
             <!-- Contact content -->
             <div class="contact-content-column">
                 <!-- Contact form -->
-                <div class="form-card" style="min-width: 600px;">
+                <div class="form-card" style="width: 100%; max-width: 600px; box-sizing: border-box;">
                     <!-- Contact header -->
                     <div class="form-header">
                         <h2>Send Us a Message</h2>

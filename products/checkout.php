@@ -174,9 +174,7 @@ $saved_address = $user_data['address'] ?? '';
                             <!-- Address setter -->
                             <div class="form-input">
                                 <ion-icon name="create-outline" style="top: 25px;" role="img" class="md hydrated"></ion-icon>
-                                <textarea name="shipping_address" rows="4" placeholder="Enter your full shipping address" required style="min-height: 120px; width: 100%; padding: 15px 15px 15px 45px; border: 1px solid var(--glass); border-radius: 10px; font-size: 0.95rem;">
-                                    <?php echo htmlspecialchars($saved_address); ?>
-                                </textarea>
+                                <textarea name="shipping_address" rows="4" placeholder="Enter your full shipping address" required style="min-height: 120px; width: 100%; padding: 15px 15px 15px 45px; border: 1px solid var(--glass); border-radius: 10px; font-size: 0.95rem; box-sizing: border-box;"><?php echo htmlspecialchars(trim($saved_address)); ?></textarea>
                             </div>
                         </div>
 
@@ -238,6 +236,9 @@ $saved_address = $user_data['address'] ?? '';
 
                 fetch('../handlers/cart_handler.php', {
                         method: 'POST',
+                        headers: {
+                            'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                        },
                         body: formData
                     })
                     .then(response => response.json())

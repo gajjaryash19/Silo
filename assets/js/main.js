@@ -43,8 +43,17 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
   if (mobileMenuBtn && mobileMenu) {
-    mobileMenuBtn.addEventListener("click", (e) => e.stopPropagation());
-    document.body.addEventListener('click', (e) => mobileMenu.classList.toggle("active", mobileMenuBtn.contains(e.target)));
+    mobileMenuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isActive = mobileMenu.classList.toggle("active");
+      mobileMenuBtn.setAttribute("aria-expanded", isActive ? "true" : "false");
+    });
+    document.body.addEventListener('click', (e) => {
+      if (!mobileMenuBtn.contains(e.target) && !mobileMenu.contains(e.target)) {
+        mobileMenu.classList.remove("active");
+        mobileMenuBtn.setAttribute("aria-expanded", "false");
+      }
+    });
   }
   document.addEventListener("click", (e) => {
     if (searchInput && !searchBtn.contains(e.target) && !searchInput.contains(e.target)) {
@@ -136,7 +145,7 @@ async function toggleWishlistItem(productId, button) {
       if (data.message.includes('logged in')) {
         showAlert('error', 'Please login to use wishlist');
         setTimeout(() => {
-          window.location.href = '/user/index.php';
+          window.location.href = BASE_URL + 'user/login.php';
         }, 1500);
       } else {
         showAlert('error', data.message);
@@ -149,7 +158,7 @@ async function toggleWishlistItem(productId, button) {
     if (error.message.includes('logged in')) {
       showAlert('error', 'Please login to use wishlist');
       setTimeout(() => {
-        window.location.href = '/user/index.php';
+        window.location.href = BASE_URL + 'user/login.php';
       }, 1500);
     } else if (error.message.includes('404') || error.message.includes('file path')) {
       showAlert('error', 'Wishlist service unavailable. Please try again later.');
@@ -170,6 +179,11 @@ async function toggleWishlistItem(productId, button) {
 function showAlert(type, message) {
   // Use your existing alert container
   let alertContainer = document.querySelector(".alert-container");
+  if (!alertContainer) {
+    alertContainer = document.createElement("div");
+    alertContainer.className = "alert-container";
+    document.body.appendChild(alertContainer);
+  }
 
   // Create alert element that matches your CSS
   const alert = document.createElement("div");

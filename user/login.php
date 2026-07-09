@@ -2,20 +2,9 @@
 $page_title = 'Login | The Mobile Store';
 require_once '../includes/auth.php';
 require_once '../includes/header.php';
-
-// Determine the link for the account icon
-if (isset($_SESSION['user_id'])) {
-    // User is logged in, link to profile page
-    $account_link = './user/profile/index.php';
-    $account_text = 'Account';
-} else {
-    // User is not logged in, link to register page
-    $account_link = 'register.php';
-    $account_text = 'Login / Register';
-}
+require_once '../includes/navbar.php';
 ?>
 
-<body>
     <!-- Form container -->
     <div class="form-container">
         <!-- Form wrapper -->
@@ -101,4 +90,4 @@ if (isset($_SESSION['user_id'])) {
     <!-- Form container ends -->
 
     <script src="../assets/js/auth.js"></script>
-</body>
+    <?php require_once '../includes/footer.php'; ?>

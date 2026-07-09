@@ -197,9 +197,7 @@ $products_result = $products_stmt->get_result();
                     <button class="wishlist-btn <?php echo $is_wishlisted ? 'active' : ''; ?>"
                         data-product-id="<?php echo $product['product_id']; ?>"
                         data-in-wishlist="<?php echo $is_wishlisted ? 'true' : 'false'; ?>">
-                        <span class="material-symbols-rounded">
-                            <?php echo $is_wishlisted ? 'favorite' : 'favorite'; ?>
-                        </span>
+                        <span class="material-symbols-rounded">favorite</span>
                     </button>
 
                     <!-- Product status -->
@@ -211,9 +209,11 @@ $products_result = $products_stmt->get_result();
                     <!-- Product name -->
                     <h3 class="product-title"><?php echo htmlspecialchars($product['product_name']); ?></h3>
 
-                    <!--Product iamge -->
+                    <!--Product image -->
                     <div class="product-image-container">
-                        <img src="../assets/images/products/<?php echo htmlspecialchars($product['image_url']); ?>" alt="<?php echo htmlspecialchars($product['product_name']); ?>">
+                        <a href="product.php?id=<?php echo $product['product_id']; ?>">
+                            <img src="../assets/images/products/<?php echo htmlspecialchars($product['image_url']); ?>" alt="<?php echo htmlspecialchars($product['product_name']); ?>">
+                        </a>
                     </div>
 
                     <!-- Product price and view button -->

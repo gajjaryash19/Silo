@@ -7,16 +7,10 @@ require_once '../includes/navbar.php';
 
 // Check if a brand ID is provided in the URL
 if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
-    header("Location: ../404.php"); // Redirect if no ID
-    exit();
-}
-
-// Check if a brand ID is provided in the URL
-if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
     header("Location: ../index.php"); // Redirect if no ID
     exit();
 }
-$brand_id = $_GET['id'];
+$brand_id = (int)$_GET['id'];
 
 // Fetch Brand Details 
 $brand_stmt = $conn->prepare("SELECT brand_name, brand_logo_url FROM brands WHERE brand_id = ?");
@@ -24,7 +18,7 @@ $brand_stmt->bind_param("i", $brand_id);
 $brand_stmt->execute();
 $brand_result = $brand_stmt->get_result();
 if ($brand_result->num_rows === 0) {
-    header("Location: ../404.html"); // Redirect if brand not found
+    header("Location: ../index.php"); // Redirect if brand not found
     exit();
 }
 $brand = $brand_result->fetch_assoc();
@@ -274,7 +268,7 @@ if (isset($_SESSION['user_id'])) {
 
             for ($i = 1; $i <= $total_pages; $i++):
         ?>
-                <a href="?<?php echo $query_string . '&page=' . $i; ?>" class="<?php if ($i == $current_page) echo 'active'; ?>">
+                <a href="?<?php echo htmlspecialchars($query_string . '&page=' . $i); ?>" class="<?php if ($i == $current_page) echo 'active'; ?>">
                     <?php echo $i; ?>
                 </a>
         <?php

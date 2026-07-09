@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const error = urlParams.get("error");
   const success = urlParams.get("success");
 
-  if (error) {
+  if (alertContainer && error) {
     let message = "";
     // Define messages for different errors
     const errorMessages = {
@@ -37,7 +37,7 @@ document.addEventListener("DOMContentLoaded", function () {
       `;
   }
 
-  if (success === "registered") {
+  if (alertContainer && success === "registered") {
     alertContainer.innerHTML = `
             <div class="alert alert-success" role="alert">
                <ion-icon name="checkmark-done-circle-outline" class="alert-icon"></ion-icon>
@@ -48,9 +48,56 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   // --- Close Button Functionality ---
-  alertContainer.addEventListener("click", function (e) {
-    if (e.target.classList.contains("alert-close")) {
-      e.target.parentElement.style.display = "none";
-    }
-  });
+  if (alertContainer) {
+    alertContainer.addEventListener("click", function (e) {
+      if (e.target.classList.contains("alert-close")) {
+        e.target.parentElement.style.display = "none";
+      }
+    });
+  }
+
+  // --- Password Strength Meter ---
+  if (passwordInput && strengthMeter && strengthBar) {
+    passwordInput.addEventListener("input", function () {
+      const val = passwordInput.value;
+      if (val.length === 0) {
+        strengthMeter.style.display = "none";
+        const strengthText = document.getElementById("strength-text");
+        if (strengthText) strengthText.textContent = "";
+        return;
+      }
+      strengthMeter.style.display = "block";
+      let score = 0;
+      if (val.length >= 8) score++;
+      if (/[A-Z]/.test(val)) score++;
+      if (/[a-z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+
+      let color = "#ff4d4d"; // Too Weak
+      let width = "20%";
+      let text = "Too Weak";
+      if (score >= 4) {
+        color = "#2ecc71"; // Strong
+        width = "100%";
+        text = "Strong";
+      } else if (score >= 3) {
+        color = "#f1c40f"; // Medium
+        width = "60%";
+        text = "Medium";
+      } else if (score >= 2) {
+        color = "#e67e22"; // Weak
+        width = "40%";
+        text = "Weak";
+      }
+      
+      strengthBar.style.width = width;
+      strengthBar.style.backgroundColor = color;
+      const strengthText = document.getElementById("strength-text");
+      if (strengthText) {
+        strengthText.textContent = `Strength: ${text}`;
+        strengthText.style.color = color;
+      }
+    });
+  }
 });

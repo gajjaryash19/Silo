@@ -7,7 +7,7 @@
             <div class="nav-wrapper">
                 <nav class="navbar">
                     <form action="<?php echo $base_path; ?>products/search.php" method="GET" class="search-container">
-                        <input type="search" name="query" class="search-input" placeholder="Search..." required>
+                        <input type="search" name="query" class="search-input" placeholder="Search..." required aria-label="Search products">
                         <button type="submit" class="nav-icon search-btn" style="border:none; background: var(--glass); cursor:pointer;" title="Search">
                             <span class="material-symbols-rounded">search</span>
                         </button>
@@ -30,17 +30,17 @@
                         </a>
                     <?php endif; ?>
                 </nav>
-
-                <button class="mobile-menu-btn">
+ 
+                <button class="mobile-menu-btn" aria-label="Toggle mobile menu" aria-expanded="false">
                     <span class="material-symbols-rounded">
                         menu
                     </span>
                 </button>
             </div>
-
+ 
             <div class="mobile-menu">
                 <form action="<?php echo $base_path; ?>products/search.php" method="GET" class="mobile-search-container">
-                    <input type="search" name="query" class="mobile-search-input" placeholder="Search..." required>
+                    <input type="search" name="query" class="mobile-search-input" placeholder="Search..." required aria-label="Search products">
                     <button type="submit" class="mobile-search-btn" title="Search">
                         <span class="material-symbols-rounded">search</span>
                     </button>
@@ -49,7 +49,7 @@
                     <span class="material-symbols-rounded">home</span>
                     <span>Home</span>
                 </a>
-                <a href="<?php echo $base_path; ?>cart.php" class="mobile-nav-icon" title="View Cart">
+                <a href="<?php echo $base_path; ?>products/cart.php" class="mobile-nav-icon" title="View Cart">
                     <span class="material-symbols-rounded">shopping_cart</span>
                     <span>Cart</span>
                     <?php if ($cart_count > 0): ?>

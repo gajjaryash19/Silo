@@ -92,10 +92,9 @@
 
         <div class="footer-section footer-contact">
             <h3>Contact Us</h3>
-            </a>
             <p>123 Mobile Street, Tech City, 12345</p>
-            <p>Email: <a href="#">info@themobilestore.com</a></p>
-            <p>Phone: <a href="#">+91 1234567890</a></p>
+            <p>Email: <a href="mailto:info@themobilestore.com">info@themobilestore.com</a></p>
+            <p>Phone: <a href="tel:+911234567890">+91 1234567890</a></p>
         </div>
     </div>
 
@@ -105,8 +104,6 @@
 </footer>
 
 <script src="<?php echo $base_path; ?>assets/js/main.js"></script>
-<script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
-<script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
 </body>
 
 </html>

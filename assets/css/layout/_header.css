@@ -121,7 +121,7 @@
     width: 200px;
     opacity: 1;
     padding: 15px 20px;
-    font: var(--kumbh);
+    font-family: var(--kumbh);
 }
 
 /* Cart */

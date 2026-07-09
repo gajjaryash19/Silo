@@ -2,9 +2,9 @@
 $error = isset($_GET['error']) ? $_GET['error'] : '';
 $page_title = 'Register | The Mobile Store';
 require_once '../includes/header.php';
+require_once '../includes/navbar.php';
 ?>
 
-<body>
   <div class="form-container">
     <div class="form-wrapper">
 
@@ -61,6 +61,10 @@ require_once '../includes/header.php';
 
                 <input type="password" id="password" name="password" placeholder="Enter your password" required />
               </div>
+              <div id="strength-meter" style="display: none; margin-top: 8px; width: 100%; height: 6px; background-color: #ddd; border-radius: 3px; overflow: hidden;">
+                <div id="strength-bar-fill" style="width: 0%; height: 100%; transition: width 0.3s, background-color: 0.3s;"></div>
+              </div>
+              <div id="strength-text" style="font-size: 0.8rem; margin-top: 4px; font-family: var(--kumbh);"></div>
             </div>
 
             <div class="form-group">
@@ -97,6 +101,4 @@ require_once '../includes/header.php';
   </div>
 
   <script src="../assets/js/auth.js"></script>
-</body>
-
-</html>
+  <?php require_once '../includes/footer.php'; ?>

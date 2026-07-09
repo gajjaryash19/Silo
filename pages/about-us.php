@@ -20,7 +20,7 @@ require_once '../includes/navbar.php';
             <!-- Content column -->
             <div class=" contact-content-column">
                 <!-- Content form -->
-                <div class="form-card" style="padding: 20px; min-width: 600px;">
+                <div class="form-card" style="padding: 20px; width: 100%; max-width: 600px; box-sizing: border-box;">
                     <div class="form-header">
                         <h2>Welcome to The Mobile Store</h2>
                     </div>

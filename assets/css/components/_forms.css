@@ -25,7 +25,7 @@
     left: -50%;
     width: 200%;
     height: 200%;
-    background: radial-gradient(circle, va 0%, transparent 70%);
+    background: radial-gradient(circle, var(--lightblue) 0%, transparent 70%);
     transform: rotate(30deg);
     z-index: 0;
 }
@@ -178,10 +178,6 @@
     color: var(--blue);
 }
 
-.form-input {
-    position: relative;
-}
-
 .form-input .form-control {
     padding-right: 45px !important;
 }
@@ -197,9 +193,6 @@
     margin-top: 15px;
     margin-left: 5px;
     margin-bottom: 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
 }
 
 .remember-me {

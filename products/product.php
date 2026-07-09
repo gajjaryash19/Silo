@@ -297,7 +297,7 @@ $reviews = $reviews_stmt->get_result();
                             </label>
                             <!-- Write comments -->
                             <div class="form-input">
-                                <textarea name="comment" id="comment" rows="3" placeholder="Share your thoughts on the product..." style="width: 838px; padding: 10px;"></textarea>
+                                <textarea name="comment" id="comment" rows="3" placeholder="Share your thoughts on the product..." style="width: 100%; max-width: 838px; padding: 10px; box-sizing: border-box;"></textarea>
                             </div>
                         </div>
 
@@ -316,7 +316,7 @@ $reviews = $reviews_stmt->get_result();
             <?php else: ?>
                 <p>
                     Please
-                    <a href="../user/login.php?redirect=products/product.php?id=<?php echo $product_id; ?>">
+                    <a href="../user/login.php?redirect=<?php echo urlencode('products/product.php?id=' . $product_id); ?>">
                         log in
                     </a>
                     to write a review.
@@ -491,7 +491,7 @@ $reviews = $reviews_stmt->get_result();
                         }
                     } else {
                         if (data.message.includes('logged in')) {
-                            window.location.href = '../user/login.php?redirect=products/product.php?id=<?php echo $product_id; ?>';
+                            window.location.href = '../user/login.php?redirect=' + encodeURIComponent('products/product.php?id=<?php echo $product_id; ?>');
                         } else {
                             showAlert('error', data.message);
                         }

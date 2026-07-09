@@ -241,3 +241,5 @@ $stmt_wishlist->close();
         </div>
     </section>
 </main>
+
+<?php require_once '../includes/footer.php'; ?>

@@ -13,7 +13,7 @@ require_once '../includes/header.php';
     <!-- Form container -->
     <div class="contact-form-container">
         <!-- Form wrapper -->
-        <div class="contact-form-wrapper" style="width: 1200px;">
+        <div class="contact-form-wrapper" style="width: 100%; max-width: 1200px;">
             <!-- Image column -->
             <div class="contact-image-column" style="width: 40%;  padding: 0;">
                 <img src="../assets/images/svg/terms.svg" alt="Terms and Conditions Image" class="login-image" style="width: 70%;">
@@ -22,7 +22,7 @@ require_once '../includes/header.php';
             <!-- Content column -->
             <div class="contact-content-column">
                 <!-- Form card -->
-                <div class="form-card" style="padding: 20px; min-width: 600px;">
+                <div class="form-card" style="padding: 20px; width: 100%; max-width: 600px; box-sizing: border-box;">
 
                     <div class="policy-section" style="margin-bottom: 20px;">
                         <h3 style="font-size: 1.3rem; margin-bottom: 10px;">1. Introduction</h3>

@@ -79,6 +79,10 @@ $cart_total = 0;
                             <div class="cart-item-price">
                                 Price: &#8377;<?php echo number_format($item['price']); ?>
                             </div>
+                            <!-- Item subtotal -->
+                            <div class="cart-item-subtotal" style="margin-top: 5px; font-size: 0.9rem; color: var(--darkest);">
+                                Subtotal: &#8377;<span><?php echo number_format($subtotal); ?></span>
+                            </div>
                         </div>
 
                         <!-- Quantity -->
@@ -151,7 +155,7 @@ $cart_total = 0;
             </div>
 
             <!-- Checkout button -->
-            <a href="checkout.php" class="button" id="checkout-btn" style="padding: 15px 60px; margin-left: 250px;" <?php if ($cart_items_result->num_rows === 0) echo 'disabled'; ?>>
+            <a href="checkout.php" class="button <?php if ($cart_items_result->num_rows === 0) echo 'disabled'; ?>" id="checkout-btn" style="padding: 15px 60px; display: block; text-align: center; text-decoration: none; margin-top: 20px;">
                 Proceed to Checkout
             </a>
         </div>
@@ -193,7 +197,7 @@ $cart_total = 0;
             }
             if (newCount === 0) {
                 cartItemsList.innerHTML = '<p style="text-align: center; padding: 50px;">Your cart is empty.</p>';
-                document.getElementById('checkout-btn').setAttribute('disabled', true);
+                document.getElementById('checkout-btn').classList.add('disabled');
             }
         }
 
@@ -211,13 +215,46 @@ $cart_total = 0;
                         console.error('Failed to remove item:', data.message);
                     }
                 });
+                return;
+            }
+
+            const qtyBtn = e.target.closest('.quantity-btn');
+            if (qtyBtn) {
+                const itemId = qtyBtn.dataset.itemId;
+                const action = qtyBtn.dataset.action;
+                const input = document.querySelector(`.quantity-input[data-item-id='${itemId}']`);
+                if (input) {
+                    let val = parseInt(input.value);
+                    if (action === 'increment') {
+                        if (val < 5) {
+                            val++;
+                        } else {
+                            return;
+                        }
+                    } else if (action === 'decrement') {
+                        if (val > 1) {
+                            val--;
+                        } else {
+                            return;
+                        }
+                    }
+                    input.value = val;
+                    input.dispatchEvent(new Event('change', { bubbles: true }));
+                }
             }
         });
 
         cartItemsList.addEventListener('change', e => {
             if (e.target.classList.contains('quantity-input')) {
                 const itemId = e.target.dataset.itemId;
-                const newQuantity = e.target.value;
+                let newQuantity = parseInt(e.target.value);
+                if (isNaN(newQuantity) || newQuantity < 1) {
+                    newQuantity = 1;
+                    e.target.value = 1;
+                } else if (newQuantity > 5) {
+                    newQuantity = 5;
+                    e.target.value = 5;
+                }
                 const itemElement = document.querySelector(`.cart-item[data-cart-item-id='${itemId}']`);
 
                 updateCartOnServer(itemId, 'update', newQuantity).then(data => {
@@ -225,7 +262,9 @@ $cart_total = 0;
                         // Update subtotal for this specific item
                         const price = parseFloat(itemElement.querySelector('.cart-item-price').textContent.replace(/[^0-9.-]+/g, ""));
                         const subtotalElement = itemElement.querySelector('.cart-item-subtotal span');
-                        subtotalElement.textContent = (price * newQuantity).toLocaleString();
+                        if (subtotalElement) {
+                            subtotalElement.textContent = (price * newQuantity).toLocaleString();
+                        }
 
                         // Update the main totals
                         updatePageTotals(data.cart_total, data.cart_count);

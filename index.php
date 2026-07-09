@@ -69,24 +69,6 @@ if (isset($_SESSION['user_id'])) {
 }
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Home | The Mobile Store</title>
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
-        rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
-        crossorigin="anonymous" referrerpolicy="no-referrer" />
-
-    <link rel="stylesheet" href="./assets/css/main.css">
-</head>
-
-<body>
     <section class="hero-section">
         <div class="hero-container">
             <div class="hero-image-column">
@@ -113,7 +95,9 @@ if (isset($_SESSION['user_id'])) {
                     <div class="slide">
                         <div class="slide-image">
                             <div class="slide-status <?php echo strtolower(htmlspecialchars($product['status'])); ?>"><?php echo htmlspecialchars($product['status']); ?></div>
-                            <img src="./assets/images/products/<?php echo htmlspecialchars($product['image_url']); ?>" alt="<?php echo htmlspecialchars($product['product_name']); ?>">
+                            <a href="./products/product.php?id=<?php echo $product['product_id']; ?>">
+                                <img src="./assets/images/products/<?php echo htmlspecialchars($product['image_url']); ?>" alt="<?php echo htmlspecialchars($product['product_name']); ?>">
+                            </a>
                         </div>
                         <div class="slide-details">
                             <div class="slide-name"><?php echo htmlspecialchars($product['product_name']); ?></div>
@@ -164,9 +148,7 @@ if (isset($_SESSION['user_id'])) {
                     <button class="wishlist-btn <?php echo $is_wishlisted ? 'active' : ''; ?>"
                         data-product-id="<?php echo $product['product_id']; ?>"
                         data-in-wishlist="<?php echo $is_wishlisted ? 'true' : 'false'; ?>">
-                        <span class="material-symbols-rounded">
-                            <?php echo $is_wishlisted ? 'favorite' : 'favorite'; ?>
-                        </span>
+                        <span class="material-symbols-rounded">favorite</span>
                     </button>
 
                     <?php if ($product['status']): ?>
@@ -192,13 +174,8 @@ if (isset($_SESSION['user_id'])) {
         </div>
     </section>
 
-    <?php require_once 'includes/footer.php'; ?>
-
     <button id="scrollToTop" class="scroll-to-top" title="Go to top">
         <span class="material-symbols-rounded">arrow_upward</span>
     </button>
 
-    <script src="./assets/js/main.js"></script>
-</body>
-
-</html>
+    <?php require_once 'includes/footer.php'; ?>
