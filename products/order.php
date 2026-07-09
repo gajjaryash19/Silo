@@ -1,12 +1,14 @@
 <?php
-$page_title = 'Order Confirmed | The Mobile Store';
-require_once '../includes/header.php';
-require_once '../includes/navbar.php';
-
+session_start();
 if (!isset($_GET['order_id'])) {
     header('Location: index.php');
     exit();
 }
+
+$page_title = 'Order Confirmed | The Mobile Store';
+require_once '../includes/config.php';
+require_once '../includes/header.php';
+require_once '../includes/navbar.php';
 ?>
 
 <main class="confirmation-container">

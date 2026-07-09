@@ -1,15 +1,16 @@
 <?php
 session_start();
-$page_title = 'Profile | The Mobile Store ';
-require_once '../includes/config.php';
-require_once '../includes/header.php';
-require_once '../includes/navbar.php';
-
 // Redirect if not logged in
 if (!isset($_SESSION['user_id'])) {
     header("Location: login.php");
     exit();
 }
+
+$page_title = 'Profile | The Mobile Store ';
+require_once '../includes/config.php';
+require_once '../includes/header.php';
+require_once '../includes/navbar.php';
+
 
 $user_id = $_SESSION['user_id'];
 $user_name = $_SESSION['full_name'];
@@ -48,19 +49,15 @@ $stmt_wishlist->close();
 ?>
 
 <main class="profile-container">
-    <!-- Sidebar -->
     <aside class="profile-sidebar">
         <div class="sidebar" style="position: static; height: auto; transform: none;">
-            <!-- Logo -->
             <div class="sidebar-logo-container">
                 <img src="../assets/images/svg/user.svg" alt="User Avatar" class="sidebar-logo-image">
                 <span class="sidebar-logo-text"><?php echo htmlspecialchars($user_name); ?></span>
             </div>
 
-            <!-- Navigation links -->
             <nav class="sidebar-nav">
                 <ul class="sidebar-nav-list">
-                    <!-- Profile details -->
                     <li class="sidebar-nav-item">
                         <a href="#profile-details" class="sidebar-nav-link">
                             <span class="material-symbols-rounded">person</span>
@@ -68,7 +65,6 @@ $stmt_wishlist->close();
                         </a>
                     </li>
 
-                    <!-- Orders -->
                     <li class="sidebar-nav-item">
                         <a href="#recent-orders" class="sidebar-nav-link">
                             <span class="material-symbols-rounded">receipt_long</span>
@@ -76,7 +72,6 @@ $stmt_wishlist->close();
                         </a>
                     </li>
 
-                    <!-- Wishlists -->
                     <li class="sidebar-nav-item">
                         <a href="#wishlist" class="sidebar-nav-link">
                             <span class="material-symbols-rounded">favorite</span>
@@ -84,7 +79,6 @@ $stmt_wishlist->close();
                         </a>
                     </li>
 
-                    <!-- Logout -->
                     <li class="sidebar-nav-item">
                         <a href="../includes/auth.php?action=logout&csrf_token=<?php echo get_csrf_token(); ?>" class="sidebar-nav-link">
                             <span class="material-symbols-rounded">logout</span>
@@ -93,9 +87,7 @@ $stmt_wishlist->close();
                     </li>
                 </ul>
             </nav>
-            <!-- Navigation ends -->
         </div>
-        <!-- Sidebar ends -->
     </aside>
 
 

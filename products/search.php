@@ -56,68 +56,55 @@ if (isset($_SESSION['user_id'])) {
 ?>
 
 <main class="products-page-section" style="padding-top: 150px;">
-    <!-- Header -->
     <div class="section-title">
         <h2>Search Results</h2>
         <p>Showing results for: <strong>"<?php echo htmlspecialchars($search_query); ?>"</strong></p>
         <div class="title-line"></div>
     </div>
 
-    <!-- Alert box -->
     <div class="alert-container"></div>
 
-    <!-- Products searched -->
     <div class="products-grid">
         <?php if ($products_result && $products_result->num_rows > 0): ?>
             <?php while ($product = $products_result->fetch_assoc()): ?>
-                <!-- Product cards -->
                 <div class="product-card">
-                    <!-- Wishlist -->
                     <?php $is_wishlisted = in_array($product['product_id'], $wishlist_product_ids); ?>
                     <button class="wishlist-btn <?php if ($is_wishlisted) echo 'active'; ?>" data-product-id="<?php echo $product['product_id']; ?>">
                         <span class="material-symbols-rounded">favorite</span>
                     </button>
 
-                    <!-- Status -->
                     <?php if ($product['status']): ?>
                         <div class="product-badge <?php echo strtolower(htmlspecialchars($product['status'])); ?>">
                             <?php echo htmlspecialchars($product['status']); ?>
                         </div>
                     <?php endif; ?>
 
-                    <!-- Product name -->
                     <h3 class="product-title">
                         <?php echo htmlspecialchars($product['product_name']); ?>
                     </h3>
 
-                    <!-- Product image -->
                     <div class="product-image-container">
                         <a href="product.php?id=<?php echo $product['product_id']; ?>">
                             <img src="../assets/images/products/<?php echo htmlspecialchars($product['image_url']); ?>" alt="<?php echo htmlspecialchars($product['product_name']); ?>">
                         </a>
                     </div>
 
-                    <!-- Price -->
                     <div class="product-info-bottom">
                         <div class="product-price">
                             From &#8377;<?php echo number_format($product['starting_price']); ?>
                         </div>
-                        <!-- Buy now button -->
                         <a href="product.php?id=<?php echo $product['product_id']; ?>" class="button buy-button">
                             View
                         </a>
                     </div>
                 </div>
             <?php endwhile; ?>
-            <!-- Product card ends -->
 
-            <!-- If no product founded -->
         <?php else: ?>
             <p style="text-align: center; grid-column: 1 / -1; padding: 40px;">
                 No products found matching your search. Try a different keyword.
             </p>
         <?php endif; ?>
     </div>
-    <!-- Product grid ends -->
 </main>
 <?php require_once '../includes/footer.php'; ?>

@@ -7,10 +7,10 @@
     padding: 20px;
     margin: 0 auto 40px;
     max-width: 1250px;
-    background: var(--background);
-    border-radius: 15px;
-    border: 1px solid rgba(0, 0, 0, 0.100);
-    box-shadow: var(--light-shadow);
+    background: var(--card-bg);
+    border-radius: 16px;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow);
     flex-wrap: wrap;
 }
 
@@ -37,12 +37,20 @@
 .filter-form select {
     padding: 10px 12px;
     border-radius: 10px;
-    border: 1px solid var(--glass);
-    background: white;
-    font-family: var(--kumbh);
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+    font-family: var(--apple-font), var(--kumbh);
     font-weight: 500;
+    color: var(--darkblue);
     cursor: pointer;
     min-width: 200px;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.filter-form select:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.1);
+    outline: none;
 }
 
 /* --- Pagination Styles --- */
@@ -50,31 +58,33 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 15px;
+    gap: 12px;
     margin-top: 50px;
 }
 
 .pagination a {
-    color: var(--dark);
-    padding: 9px 15px;
+    color: var(--darker);
+    padding: 10px 16px;
     text-decoration: none;
-    background-color: var(--body);
-    transition: all 0.3s ease;
-    border: 1px solid rgba(0, 0, 0, 0.400);
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
     font-weight: 600;
-    border-radius: 50%;
+    border-radius: 30px;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .pagination a:hover {
-    background: var(--gradient);
+    background: var(--blue);
     color: white;
-    box-shadow: var(--light-shadow);
+    border-color: var(--blue);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
 }
 
 .pagination a.active {
-    background: var(--gradient);
+    background: var(--blue);
     color: white;
-    box-shadow: var(--dark-shadow);
+    border-color: var(--blue);
     cursor: default;
-padding: 9px 15px;
+    box-shadow: var(--blue-shadow);
 }

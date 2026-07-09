@@ -8,6 +8,7 @@ if (!isset($_SESSION['user_id']) || !$_SESSION['is_admin']) {
     exit();
 }
 
+$body_class = 'admin-page';
 require_once '../includes/header.php';
 
 $message = '';
@@ -198,8 +199,6 @@ while ($variant = $variants_result->fetch_assoc()) {
 $brands_result = $conn->query("SELECT * FROM brands ORDER BY brand_name");
 $categories_result = $conn->query("SELECT * FROM categories ORDER BY category_name");
 ?>
-
-<body class="admin-page">
 
     <div class="form-container">
         <div class="form-wrapper">

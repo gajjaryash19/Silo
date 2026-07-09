@@ -11,25 +11,24 @@
     transform: translateX(-50%);
     width: 90%;
     max-width: 1200px;
-    padding: 20px;
-    margin: 20px auto;
-    background: rgba(255, 255, 255, 0.316);
-    backdrop-filter: blur(16px) saturate(180%);
-    -webkit-backdrop-filter: blur(16px) saturate(180%);
-    border: 2px solid rgba(255, 255, 255, 0.3);
+    padding: 16px 24px;
+    margin: 0 auto;
+    background: rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(20px) saturate(190%);
+    -webkit-backdrop-filter: blur(20px) saturate(190%);
+    border: 1px solid rgba(255, 255, 255, 0.4);
     border-radius: 100px;
-    box-shadow: var(--light-shadow);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
     display: flex;
     justify-content: space-between;
     align-items: center;
-    transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
     z-index: 1000;
 }
 
 .header:hover {
-    transition: all 0.5s ease-in-out;
-    background-color: rgba(255, 255, 255, 0.1);
-    box-shadow: var(--dark-shadow);
+    background-color: rgba(255, 255, 255, 0.75);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.02);
 }
 
 /* Logo Container */
@@ -38,7 +37,11 @@
     align-items: center;
     gap: 20px;
     text-decoration: none;
-    transition: transform 0.3s ease;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.logo-container:hover {
+    transform: scale(1.03);
 }
 
 /* Main Logo Image */
@@ -64,32 +67,29 @@
 }
 
 .nav-icon {
-    width: 60px;
-    height: 60px;
+    width: 50px;
+    height: 50px;
     display: flex;
     justify-content: center;
     align-items: center;
     border-radius: 50%;
-    background: rgba(200, 231, 255, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
-    box-shadow: var(--shadow);
-    transition: all 0.3s ease;
+    background: rgba(0, 0, 0, 0.03);
+    border: 1px solid rgba(0, 0, 0, 0.01);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
     text-decoration: none;
 }
 
 .nav-icon .material-symbols-rounded {
     color: var(--darkest);
-    font-size: 25px;
-    transition: all 0.3s ease;
+    font-size: 22px;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .nav-icon:hover {
-    background: var(--body);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow);
+    background: rgba(0, 0, 0, 0.06);
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
 }
 
 .nav-icon:hover .material-symbols-rounded {

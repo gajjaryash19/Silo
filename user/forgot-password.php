@@ -2,10 +2,10 @@
 session_start();
 $page_title = 'Forgot Password | The Mobile Store';
 require_once '../includes/header.php';
+require_once '../includes/navbar.php';
 ?>
 
-<body>
-    <div class="form-container">
+    <div class="form-container" style="margin-top: 100px;">
         <div class="form-wrapper">
 
             <div class="form-image-column">
@@ -14,15 +14,9 @@ require_once '../includes/header.php';
 
             <div class="form-content-column">
                 <div class="form-card">
-                    <!-- Header -->
                     <div class="form-header">
-                        <h2 class="form-header">
-                            Forgot Password
-                        </h2>
-
-                        <p class="form-header">
-                            Enter your email and phone to verify your account
-                        </p>
+                        <h2 class="form-header">Forgot Password</h2>
+                        <p class="form-header">Enter your email and phone to verify your account</p>
                     </div>
 
                     <?php

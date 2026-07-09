@@ -1,11 +1,10 @@
 <?php
-require_once 'header.php';
-
 if (session_status() == PHP_SESSION_NONE) {
     session_start();
 }
 
 require_once 'config.php';
+
 
 // --- Logout Logic ---
 if (isset($_GET['action']) && $_GET['action'] == 'logout') {
@@ -166,8 +165,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['login'])) {
 
                 // Set the cookie securely
                 setcookie(
-                    'remember_me', 
-                    $selector . ':' . $validator, 
+                    'remember_me',
+                    $selector . ':' . $validator,
                     [
                         'expires' => time() + (86400 * 30),
                         'path' => '/',
@@ -200,4 +199,4 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['login'])) {
         header("Location: ../user/login.php?error=usernotfound");
         exit();
     }
-}
+}

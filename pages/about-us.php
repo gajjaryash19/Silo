@@ -12,14 +12,11 @@ require_once '../includes/navbar.php';
 
     <div class="contact-form-container">
         <div class="contact-form-wrapper">
-            <!-- Image column -->
             <div class="contact-image-column" style="padding: 0;">
                 <img src="../assets/images/svg/about_us.svg" alt="About Us Image" class="login-image" style="width: 70%;">
             </div>
 
-            <!-- Content column -->
             <div class=" contact-content-column">
-                <!-- Content form -->
                 <div class="form-card" style="padding: 20px; width: 100%; max-width: 600px; box-sizing: border-box;">
                     <div class="form-header">
                         <h2>Welcome to The Mobile Store</h2>
@@ -37,13 +34,9 @@ require_once '../includes/navbar.php';
                         At The Mobile Store, we value our customers and strive to build long-lasting relationships. Our team of experts is always here to help you with any queries you may have. Thank you for choosing us as your trusted mobile phone provider.
                     </p>
                 </div>
-                <!-- Form card ends here -->
             </div>
-            <!-- Content column ends here -->
         </div>
-        <!-- Contact form wrapper ends here -->
     </div>
-    <!-- Contact form container ends here -->
 </main>
 
 <?php

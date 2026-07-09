@@ -91,3 +91,4 @@ if (!isset($_SESSION['user_id']) && isset($_COOKIE['remember_me'])) {
     
     <link rel="stylesheet" href="<?php echo $base_path; ?>assets/css/main.css">
 </head>
+<body<?php echo isset($body_class) ? ' class="' . htmlspecialchars($body_class) . '"' : ''; ?>>

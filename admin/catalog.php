@@ -217,7 +217,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['add_product'])) {
 $all_products_result = $conn->query("SELECT p.product_id, p.product_name, b.brand_name FROM products p JOIN brands b ON p.brand_id = b.brand_id ORDER BY p.product_name");
 ?>
 
-<body>
     <div class="form-container">
         <div class="form-wrapper" style="max-width: 1300px;">
 

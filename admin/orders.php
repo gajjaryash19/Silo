@@ -1,13 +1,14 @@
 <?php
 session_start();
-require_once '../includes/config.php';
-require_once '../includes/header.php';
-
 // Security Check
 if (!isset($_SESSION['user_id']) || !$_SESSION['is_admin']) {
     header("Location: ../user/login.php?error=unauthorized");
     exit();
 }
+
+require_once '../includes/config.php';
+$body_class = 'admin-page';
+require_once '../includes/header.php';
 
 // Fetch all orders - FIXED: Using the correct column name
 $orders_stmt = $conn->prepare("
@@ -19,7 +20,6 @@ $orders_stmt->execute();
 $orders_result = $orders_stmt->get_result();
 ?>
 
-<body class="admin-page">
     <main class="main-content" style="margin-left: 50px; margin-top: 50px;">
 
         <div class="dashboard-header-top">

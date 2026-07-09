@@ -3,6 +3,7 @@ session_start();
 $page_title = 'Reset Password | The Mobile Store';
 require_once '../includes/header.php';
 require_once '../includes/config.php';
+require_once '../includes/navbar.php';
 
 // Check for the temporary token in the session
 $token = $_SESSION['reset_token'] ?? '';
@@ -34,12 +35,9 @@ if ($token) {
 } else {
     $error_message = 'No permission to access this page. Please verify first.';
 }
-
-// The line `unset($_SESSION['reset_token']);` has been removed from here.
 ?>
 
-<body>
-    <div class="form-container">
+    <div class="form-container" style="margin-top: 100px;">
         <div class="form-wrapper">
             <div class="form-image-column">
                 <img src="../assets/images/svg/register.svg" alt="Reset Password Image" class="login-image">

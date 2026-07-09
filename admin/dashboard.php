@@ -1,13 +1,13 @@
 <?php
 session_start();
-require_once '../includes/config.php';
-require_once '../includes/header.php';
-
 // Security Check
 if (!isset($_SESSION['user_id']) || !$_SESSION['is_admin']) {
     header("Location: ../user/login.php?error=unauthorized");
     exit();
 }
+
+require_once '../includes/config.php';
+require_once '../includes/header.php';
 
 // --- Fetch Dashboard Data (Limiting to 5) ---
 $total_users = $conn->query("SELECT COUNT(id) as total FROM users WHERE is_admin = 0")->fetch_assoc()['total'];
@@ -27,7 +27,6 @@ if (isset($_SESSION['user_id'])) {
 }
 ?>
 
-<body>
     <section class="header-container" id="header-section">
 
         <header class="header admin-header">

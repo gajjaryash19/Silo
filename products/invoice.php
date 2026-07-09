@@ -1,7 +1,5 @@
 <?php
-$page_title = 'Invoice | The Mobile Store';
-require_once '../includes/header.php';
-require_once '../includes/navbar.php';
+session_start();
 require_once '../includes/config.php';
 
 // Check if user is logged in
@@ -12,61 +10,70 @@ if (!isset($_SESSION['user_id'])) {
 
 $user_id = $_SESSION['user_id'];
 $is_admin = $_SESSION['is_admin'] ?? false;
+$error_message = '';
+$order = null;
+$order_items = [];
 
 // Check for a valid order_id in the URL
 if (!isset($_GET['order_id']) || empty($_GET['order_id'])) {
-    echo "<h1>Error: No Order ID was provided.</h1>";
-    require_once '../includes/footer.php';
-    exit();
+    $error_message = "No Order ID was provided.";
+} else {
+    $order_id = $_GET['order_id'];
+    
+    // Fetch the main order details
+    $order_query = "SELECT * FROM `orders` WHERE `order_id` = ?";
+    $stmt = $conn->prepare($order_query);
+    if ($stmt === false) {
+        $error_message = "Database query failed: " . htmlspecialchars($conn->error);
+    } else {
+        $stmt->bind_param("i", $order_id);
+        $stmt->execute();
+        $order_result = $stmt->get_result();
+        $order = $order_result->fetch_assoc();
+        $stmt->close();
+        
+        if (!$order) {
+            $error_message = "Order with ID #" . htmlspecialchars($order_id) . " was not found.";
+        } elseif ($order['user_id'] != $user_id && !$is_admin) {
+            $error_message = "You do not have permission to view this invoice.";
+        } else {
+            // Fetch order items
+            $order_items_query = "
+                SELECT oi.quantity, oi.price_per_item, p.product_name 
+                FROM `order_items` oi 
+                LEFT JOIN `product_variants` pv ON oi.variant_id = pv.variant_id
+                LEFT JOIN `products` p ON pv.product_id = p.product_id 
+                WHERE oi.order_id = ?";
+            $stmt_items = $conn->prepare($order_items_query);
+            if ($stmt_items === false) {
+                $error_message = "Database query for items failed: " . htmlspecialchars($conn->error);
+            } else {
+                $stmt_items->bind_param("i", $order_id);
+                $stmt_items->execute();
+                $order_items_result = $stmt_items->get_result();
+                while ($item = $order_items_result->fetch_assoc()) {
+                    $order_items[] = $item;
+                }
+                $stmt_items->close();
+            }
+        }
+    }
 }
 
-$order_id = $_GET['order_id'];
-
-// Fetch the main order details - FIXED: Changed 'id' to 'order_id'
-$order_query = "SELECT * FROM `orders` WHERE `order_id` = ?";
-$stmt = $conn->prepare($order_query);
-
-if ($stmt === false) {
-    die("Database query failed: " . htmlspecialchars($conn->error));
-}
-
-$stmt->bind_param("i", $order_id);
-$stmt->execute();
-$order_result = $stmt->get_result();
-$order = $order_result->fetch_assoc();
-
-// If no order is found, display an error
-if (!$order) {
-    echo "<h1>Error: Order with ID #" . htmlspecialchars($order_id) . " was not found.</h1>";
-    require_once '../includes/footer.php';
-    exit();
-}
-
-// Ownership check
-if ($order['user_id'] != $user_id && !$is_admin) {
-    echo "<h1>Error: You do not have permission to view this invoice.</h1>";
-    require_once '../includes/footer.php';
-    exit();
-}
-
-// Fetch order items
-$order_items_query = "
-    SELECT oi.quantity, oi.price_per_item, p.product_name 
-    FROM `order_items` oi 
-    LEFT JOIN `product_variants` pv ON oi.variant_id = pv.variant_id
-    LEFT JOIN `products` p ON pv.product_id = p.product_id 
-    WHERE oi.order_id = ?";
-
-$stmt_items = $conn->prepare($order_items_query);
-
-if ($stmt_items === false) {
-    die("Database query for items failed: " . htmlspecialchars($conn->error));
-}
-
-$stmt_items->bind_param("i", $order_id);
-$stmt_items->execute();
-$order_items_result = $stmt_items->get_result();
+$page_title = 'Invoice | The Mobile Store';
+require_once '../includes/header.php';
+require_once '../includes/navbar.php';
 ?>
+
+<?php if (!empty($error_message)): ?>
+<div class="invoice-container">
+    <div style="text-align: center; padding: 40px;">
+        <h1 style="color: var(--red);"><?php echo $error_message; ?></h1>
+        <br>
+        <a href="../index.php" class="button" style="text-decoration: none; display: inline-block;">Go to Homepage</a>
+    </div>
+</div>
+<?php require_once '../includes/footer.php'; exit(); endif; ?>
 
 <div class="invoice-container">
     <div class="invoice-header">
@@ -114,8 +121,8 @@ $order_items_result = $stmt_items->get_result();
         </thead>
 
         <tbody>
-            <?php if ($order_items_result->num_rows > 0): ?>
-                <?php while ($item = $order_items_result->fetch_assoc()): ?>
+            <?php if (count($order_items) > 0): ?>
+                <?php foreach ($order_items as $item): ?>
                     <tr>
                         <td>
                             <?php
@@ -138,7 +145,7 @@ $order_items_result = $stmt_items->get_result();
                             <?php echo htmlspecialchars(number_format($item['quantity'] * $item['price_per_item'], 2)); ?>
                         </td>
                     </tr>
-                <?php endwhile; ?>
+                <?php endforeach; ?>
 
             <?php else: ?>
                 <tr>
@@ -174,4 +181,4 @@ $order_items_result = $stmt_items->get_result();
     </div>
 </div>
 
-<?php require_once '../includes/footer.php'; ?> 
+<?php require_once '../includes/footer.php'; ?>

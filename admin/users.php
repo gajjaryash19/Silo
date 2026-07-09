@@ -1,13 +1,14 @@
 <?php
 session_start();
-require_once '../includes/config.php';
-require_once '../includes/header.php';
-
 // Security Check
 if (!isset($_SESSION['user_id']) || !$_SESSION['is_admin']) {
     header("Location: ../user/login.php?error=unauthorized");
     exit();
 }
+
+require_once '../includes/config.php';
+$body_class = 'admin-page';
+require_once '../includes/header.php';
 
 // Fetch all non-admin users
 $users_stmt = $conn->prepare("SELECT full_name, email, created_at FROM users WHERE is_admin = 0 ORDER BY created_at DESC");
@@ -15,7 +16,6 @@ $users_stmt->execute();
 $users_result = $users_stmt->get_result();
 ?>
 
-<body class="admin-page">
     <main class="main-content" style="margin-left: 50px; margin-top: 50px;">
 
         <div class="dashboard-header-top">

@@ -1,6 +1,7 @@
 <?php
 $page_title = 'Terms and Conditions | The Mobile Store';
 require_once '../includes/header.php';
+require_once '../includes/navbar.php';
 ?>
 
 <main class="products-page-section">
@@ -61,3 +62,7 @@ require_once '../includes/header.php';
     </div>
     <!-- Form container ends here -->
 </main>
+
+<?php
+require_once '../includes/footer.php';
+?>

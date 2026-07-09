@@ -34,18 +34,58 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'Kumbh Sans', sans-serif;
+    font-family: var(--apple-font), var(--kumbh);
     scroll-behavior: smooth;
 }
 
 html,
 body {
     background-color: var(--body);
-    background-image:
-        repeating-linear-gradient(0deg, transparent, transparent 20px, rgba(75, 85, 99, 0.08) 20px, rgba(75, 85, 99, 0.08) 21px),
-        repeating-linear-gradient(90deg, transparent, transparent 30px, rgba(107, 114, 128, 0.06) 30px, rgba(107, 114, 128, 0.06) 31px),
-        repeating-linear-gradient(60deg, transparent, transparent 40px, rgba(55, 65, 81, 0.05) 40px, rgba(55, 65, 81, 0.05) 41px),
-        repeating-linear-gradient(150deg, transparent, transparent 35px, rgba(31, 41, 55, 0.04) 35px, rgba(31, 41, 55, 0.04) 36px)
+    background-image: radial-gradient(rgba(0, 0, 0, 0.02) 1.2px, transparent 1.2px);
+    background-size: 24px 24px;
+    position: relative;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Floating blurred ambient mesh gradients */
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    filter: blur(140px);
+    opacity: 0.08;
+    z-index: -1;
+    pointer-events: none;
+}
+
+body::before {
+    background: radial-gradient(circle, var(--blue) 0%, transparent 70%);
+    top: -10%;
+    left: -10%;
+    animation: float-slow 25s infinite alternate ease-in-out;
+}
+
+body::after {
+    background: radial-gradient(circle, var(--lightblue) 0%, transparent 70%);
+    bottom: -10%;
+    right: -10%;
+    animation: float-slow 30s infinite alternate-reverse ease-in-out;
+}
+
+@keyframes float-slow {
+    0% {
+        transform: translate(0, 0) scale(1);
+    }
+    50% {
+        transform: translate(120px, 80px) scale(1.15);
+    }
+    100% {
+        transform: translate(-60px, 150px) scale(0.9);
+    }
 }
 
 a {
@@ -56,16 +96,16 @@ textarea {
     min-height: 120px;
     width: 100%;
     padding: 15px 15px 15px 45px;
-    border: 1px solid var(--glass);
-    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
     font-size: 0.95rem;
     resize: vertical;
-    transition: all 0.3s ease-in-out;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    background: var(--card-bg);
 }
 
 textarea:focus {
-    border: 2px solid var(--dark);
-    box-shadow: var(--dark-shadow);
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
+    border: 1px solid var(--blue);
+    box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.15);
+    outline: none;
 }

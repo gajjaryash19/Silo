@@ -1,13 +1,14 @@
 <?php
 session_start();
-require_once '../includes/config.php';
-require_once '../includes/header.php';
-
 // Security Check
 if (!isset($_SESSION['user_id']) || !$_SESSION['is_admin']) {
     header("Location: ../user/login.php?error=unauthorized");
     exit();
 }
+
+require_once '../includes/config.php';
+$body_class = 'admin-page';
+require_once '../includes/header.php';
 
 // Fetch all contact messages
 $messages_stmt = $conn->prepare("SELECT name, email, subject, message, submitted_at FROM contact_messages ORDER BY submitted_at DESC");
@@ -15,7 +16,6 @@ $messages_stmt->execute();
 $messages_result = $messages_stmt->get_result();
 ?>
 
-<body class="admin-page">
     <main class="main-content" style="margin-left: 50px; margin-top: 50px;">
 
         <div class="dashboard-header-top">

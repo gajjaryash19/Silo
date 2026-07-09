@@ -1,9 +1,6 @@
 <?php
 session_start();
-$page_title = 'Brands | The Mobile Store';
 require_once '../includes/config.php';
-require_once '../includes/header.php';
-require_once '../includes/navbar.php';
 
 // Check if a brand ID is provided in the URL
 if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
@@ -18,11 +15,17 @@ $brand_stmt->bind_param("i", $brand_id);
 $brand_stmt->execute();
 $brand_result = $brand_stmt->get_result();
 if ($brand_result->num_rows === 0) {
+    $brand_stmt->close();
     header("Location: ../index.php"); // Redirect if brand not found
     exit();
 }
 $brand = $brand_result->fetch_assoc();
 $brand_stmt->close();
+
+$page_title = 'Brands | The Mobile Store';
+require_once '../includes/header.php';
+require_once '../includes/navbar.php';
+
 
 // Fetch User's Wishlist
 $wishlist_product_ids = [];
@@ -132,136 +135,86 @@ if (isset($_SESSION['user_id'])) {
         <div class="title-line" style="margin-top: 45px;"></div>
     </div>
 
-    <!-- Filter bar -->
     <div class="filter-options-bar">
-        <!-- Filter form -->
         <form action="brand.php" method="GET" class="filter-form">
             <input type="hidden" name="id" value="<?php echo $brand_id; ?>">
 
-            <!-- Price -->
             <div class="form-group">
                 <label class="form-label">Price Range:</label>
                 <select name="price_range">
                     <option value="">All Prices</option>
-
-                    <option value="0-50000" <?php if ($price_range == '0-50000') echo 'selected'; ?>>
-                        Under ₹50,000
-                    </option>
-
-                    <option value="50000-70000" <?php if ($price_range == '50000-70000') echo 'selected'; ?>>
-                        ₹50,000 - ₹70,000
-                    </option>
-
-                    <option value="70000-100000" <?php if ($price_range == '70000-100000') echo 'selected'; ?>>
-                        ₹70,000 - ₹1,00,000
-                    </option>
-
-                    <option value="100000-999999" <?php if ($price_range == '100000-999999') echo 'selected'; ?>>
-                        Over ₹1,00,000
-                    </option>
+                    <option value="0-50000" <?php if ($price_range == '0-50000') echo 'selected'; ?>>Under ₹50,000</option>
+                    <option value="50000-70000" <?php if ($price_range == '50000-70000') echo 'selected'; ?>>₹50,000 - ₹70,000</option>
+                    <option value="70000-100000" <?php if ($price_range == '70000-100000') echo 'selected'; ?>>₹70,000 - ₹1,00,000</option>
+                    <option value="100000-999999" <?php if ($price_range == '100000-999999') echo 'selected'; ?>>Over ₹1,00,000</option>
                 </select>
             </div>
 
-            <!-- Status -->
             <div class="form-group">
                 <label class="form-label">Popularity:</label>
                 <select name="popularity">
                     <option value="">All</option>
-
                     <option value="New" <?php if ($popularity == 'New') echo 'selected'; ?>>New</option>
-
                     <option value="Hot" <?php if ($popularity == 'Hot') echo 'selected'; ?>>Hot</option>
-
                     <option value="Trending" <?php if ($popularity == 'Trending') echo 'selected'; ?>>Trending</option>
                 </select>
             </div>
 
-            <!-- Price - High-Low, Low-High -->
             <div class="form-group">
                 <label class="form-label">Sort By:</label>
                 <select name="sort">
-                    <option value="default" <?php if ($sort_option == 'default') echo 'selected'; ?>>
-                        Featured
-                    </option>
-
-                    <option value="price_asc" <?php if ($sort_option == 'price_asc') echo 'selected'; ?>>
-                        Price: Low to High
-                    </option>
-
-                    <option value="price_desc" <?php if ($sort_option == 'price_desc') echo 'selected'; ?>>
-                        Price: High to Low
-                    </option>
+                    <option value="default" <?php if ($sort_option == 'default') echo 'selected'; ?>>Featured</option>
+                    <option value="price_asc" <?php if ($sort_option == 'price_asc') echo 'selected'; ?>>Price: Low to High</option>
+                    <option value="price_desc" <?php if ($sort_option == 'price_desc') echo 'selected'; ?>>Price: High to Low</option>
                 </select>
             </div>
 
-            <!-- Buttons -->
             <button type="submit" class="button" style="width: 100px; margin: 0; padding: 12px 20px;">Apply</button>
-
-            <a href="brand.php?id=<?php echo $brand_id; ?>" class="button button-secondary" style="width: 100px; margin: 0; padding: 12px 20px; text-decoration: none;">
-                Reset
-            </a>
+            <a href="brand.php?id=<?php echo $brand_id; ?>" class="button button-secondary" style="width: 100px; margin: 0; padding: 12px 20px; text-decoration: none;">Reset</a>
         </form>
-        <!-- Form ends -->
     </div>
 
-    <!-- Alert box -->
     <div class="alert-container"></div>
 
-    <!-- Products -->
     <div class="products-grid">
         <?php if ($products_result->num_rows > 0): ?>
             <?php while ($product = $products_result->fetch_assoc()): ?>
-
-                <!-- Product cards -->
                 <div class="product-card">
-
-                    <!-- Wishlist items -->
                     <?php $is_wishlisted = in_array($product['product_id'], $wishlist_product_ids); ?>
                     <button class="wishlist-btn <?php if ($is_wishlisted) echo 'active'; ?>" data-product-id="<?php echo $product['product_id']; ?>">
                         <span class="material-symbols-rounded">favorite</span>
                     </button>
 
-                    <!-- Product status -->
                     <?php if ($product['status']): ?>
                         <div class="product-badge <?php echo strtolower(htmlspecialchars($product['status'])); ?>"><?php echo htmlspecialchars($product['status']); ?></div>
                     <?php endif; ?>
 
-                    <!-- Product name -->
                     <h3 class="product-title"><?php echo htmlspecialchars($product['product_name']); ?></h3>
 
-                    <!-- Product image -->
                     <div class="product-image-container">
                         <a href="product.php?id=<?php echo $product['product_id']; ?>">
                             <img src="../assets/images/products/<?php echo htmlspecialchars($product['image_url']); ?>" alt="<?php echo htmlspecialchars($product['product_name']); ?>">
                         </a>
                     </div>
 
-                    <!-- Product price and view product button -->
                     <div class="product-info-bottom">
                         <div class="product-price">
                             From &#8377;<?php echo number_format($product['starting_price']); ?>
                         </div>
                         <a href="product.php?id=<?php echo $product['product_id']; ?>" class="button buy-button">View</a>
                     </div>
-
                 </div>
             <?php endwhile; ?>
-            <!-- Product card ends -->
-
-            <!-- Error if no product found -->
         <?php else: ?>
             <p style="text-align: center; grid-column: 1 / -1; padding: 40px;">
                 No products found for this brand matching your criteria.
             </p>
         <?php endif; ?>
     </div>
-    <!-- Product grid ends -->
 
-    <!-- Pagination -->
     <div class="pagination">
         <?php
         if ($total_pages > 1):
-            // Build query string while excluding 'page'
             $query_params = $_GET;
             unset($query_params['page']);
             $query_string = http_build_query($query_params);
@@ -276,7 +229,6 @@ if (isset($_SESSION['user_id'])) {
         endif;
         ?>
     </div>
-    <!-- Pagination ends -->
 </main>
 
 <?php require_once '../includes/footer.php'; ?>
