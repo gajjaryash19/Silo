@@ -1,0 +1,29 @@
+:root {
+    /* Colors */
+    --background-body-color: #ffffff;
+    --text-primary-color: #0f172a;
+    --text-secondary-color: #64748b;
+    --background-light-color: #f8fafc;
+    --primary-color: #0B57D0;
+    --primary-hover: #1068d5;
+    --input-bg: #ffffff;
+    --input-border: #cbd5e1;
+
+    /* Fonts */
+    --font-google: "Google Sans Flex", sans-serif;
+    --font-mono: "Geist Mono", monospace;
+
+    /* Border radius */
+    --border-radius-xs: 8px;
+    --border-radius-sm: 16px;
+    --border-radius-md: 24px;
+    --border-radius-lg: 32px;
+    --border-radius-xl: 48px;
+
+    /* Borders */
+    --border: 1px solid rgba(0, 0, 0, 0.1);
+
+
+    /* Box shadow */
+    --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
