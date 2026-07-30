@@ -25,18 +25,4 @@ include dirname(__DIR__) . '/includes/admin-header.php';
 
         <div class="form-group" style="margin-bottom: 2rem; display: flex; flex-direction: column; gap: 0.5rem;">
             <label for="brand_logo" style="font-weight: 500; font-size: 0.95rem;">Brand Logo Image</label>
-            <input type="file" id="brand_logo" name="brand_logo" accept="image/*" class="admin-search-input" style="max-width: none; padding: 0.5rem 1rem;" required>
-            <small style="color: var(--text-secondary-color); font-size: 0.8rem;">Upload a clean PNG, JPG, or WEBP logo. Max file size: 5MB.</small>
-        </div>
-
-        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
-            <button type="submit" class="btn-pill btn-pill-primary">
-                <span class="material-symbols-rounded">save</span>
-                Save Brand
-            </button>
-            <a href="index.php" class="btn-pill btn-secondary">Cancel</a>
-        </div>
-    </form>
-</div>
-
-<?php include dirname(__DIR__) . '/includes/admin-footer.php'; ?>
+            <input type="file" id="brand_logo" name="brand_logo" accept="image

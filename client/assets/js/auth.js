@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Bind Registration Form
+    
     const registerForm = document.getElementById('register-form');
     if (registerForm) {
         registerForm.addEventListener('submit', (e) => {
@@ -9,8 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const email = document.getElementById('email').value.trim();
             const password = document.getElementById('password').value;
             const confirmPassword = document.getElementById('confirm_password').value;
-            
-            // Client-side validations
+
             if (password !== confirmPassword) {
                 showAlert('error', 'Passwords do not match.');
                 return;
@@ -24,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
             submitForm(registerForm, '../api/auth/register.php', (data) => {
                 showAlert('success', data.message);
                 registerForm.reset();
-                // Optionally redirect to login after a brief delay
+                
                 setTimeout(() => {
                     window.location.href = 'login.php';
                 }, 1800);
@@ -32,7 +31,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 2. Bind Login Form
     const loginForm = document.getElementById('login-form');
     if (loginForm) {
         loginForm.addEventListener('submit', (e) => {
@@ -48,7 +46,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 3. Bind Forgot Password Form
     const forgotPasswordForm = document.getElementById('forgot-password-form');
     if (forgotPasswordForm) {
         forgotPasswordForm.addEventListener('submit', (e) => {
@@ -57,7 +54,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 showAlert('success', data.message);
                 forgotPasswordForm.reset();
 
-                // If in local/dev environment, display the simulated email reset link directly in UI for testing convenience
                 if (data.debug_link) {
                     const debugContainer = document.createElement('div');
                     debugContainer.style.marginTop = '15px';
@@ -76,7 +72,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 4. Bind Reset Password Form
     const resetPasswordForm = document.getElementById('reset-password-form');
     if (resetPasswordForm) {
         resetPasswordForm.addEventListener('submit', (e) => {
@@ -106,24 +101,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-// Helper function to submit forms via Fetch AJAX
 function submitForm(formElement, endpoint, onSuccess) {
     const submitBtn = formElement.querySelector('button[type="submit"]');
     const alertContainer = document.getElementById('alert-container');
-    
-    // Clear previous alerts
+
     if (alertContainer) {
         alertContainer.innerHTML = '';
     }
 
-    // Set loading state on button
     const originalBtnHTML = submitBtn.innerHTML;
     submitBtn.disabled = true;
     submitBtn.innerHTML = `<span class="btn-loader"></span> Processing...`;
 
     const formData = new FormData(formElement);
 
-    // Read CSRF token from form
     const csrfToken = formElement.querySelector('input[name="csrf_token"]')?.value;
 
     fetch(endpoint, {
@@ -160,18 +151,15 @@ function submitForm(formElement, endpoint, onSuccess) {
     });
 }
 
-// Restore Button State
 function restoreButtonState(btn, originalHTML) {
     btn.disabled = false;
     btn.innerHTML = originalHTML;
 }
 
-// Display Beautiful Banner Alerts
 function showAlert(type, message) {
     const alertContainer = document.getElementById('alert-container');
     if (!alertContainer) return;
 
-    // Map alert icons
     const icons = {
         success: 'check_circle',
         error: 'error',
@@ -180,7 +168,6 @@ function showAlert(type, message) {
 
     const icon = icons[type] || 'info';
 
-    // Create the alert element
     const alertEl = document.createElement('div');
     alertEl.className = `alert alert-${type}`;
     alertEl.innerHTML = `
@@ -188,7 +175,6 @@ function showAlert(type, message) {
         <span>${message}</span>
     `;
 
-    // Clear previous and insert new alert
     alertContainer.innerHTML = '';
     alertContainer.appendChild(alertEl);
 }

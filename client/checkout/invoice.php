@@ -3,7 +3,6 @@ require_once __DIR__ . '/../../server/middleware/AuthMiddleware.php';
 require_once __DIR__ . '/../../server/config/database.php';
 require_once __DIR__ . '/../../server/helpers/utils.php';
 
-// Force authentication
 AuthMiddleware::requireAuth(false);
 
 $userId = $_SESSION['user_id'];
@@ -17,8 +16,7 @@ $customer = [];
 if ($orderId > 0) {
     try {
         $db = getDatabaseConnection();
-        
-        // 1. Fetch Order details
+
         $orderStmt = $db->prepare("
             SELECT o.*, u.full_name, u.email, u.phone_number
             FROM orders o
@@ -28,9 +26,8 @@ if ($orderId > 0) {
         $orderStmt->execute(['id' => $orderId]);
         $order = $orderStmt->fetch();
 
-        // Security check: Only allow the owner of the order or an admin to view the invoice
         if ($order && ($order['user_id'] == $userId || $isAdmin)) {
-            // 2. Fetch Order Items
+            
             $itemsStmt = $db->prepare("
                 SELECT oi.*, oi.price_per_item AS price, p.product_name, b.brand_name, pv.color, pv.storage_gb, pv.ram_gb
                 FROM order_items oi
@@ -41,8 +38,13 @@ if ($orderId > 0) {
             ");
             $itemsStmt->execute(['order_id' => $orderId]);
             $items = $itemsStmt->fetchAll();
+
+            $payStmt = $db->prepare("SELECT payment_status FROM payments WHERE order_id = :id LIMIT 1");
+            $payStmt->execute(['id' => $orderId]);
+            $payRow = $payStmt->fetch();
+            $paymentStatus = $payRow ? $payRow['payment_status'] : ($order['status'] === 'Delivered' ? 'Completed' : 'Pending');
         } else {
-            $order = null; // Deny access
+            $order = null; 
         }
     } catch (PDOException $e) {
         error_log("Invoice load DB error: " . $e->getMessage());
@@ -50,17 +52,16 @@ if ($orderId > 0) {
 }
 
 if (!$order) {
-    // Unauthorized or invalid order
+    
     echo "<h3>Unauthorized Access or Invoice Not Found</h3>";
     exit;
 }
 
-// Calculate subtotal
 $subtotal = 0;
 foreach ($items as $item) {
     $subtotal += $item['price'] * $item['quantity'];
 }
-$shippingCost = $order['total_amount'] - $subtotal;
+$shippingCost = max(0, (float)$order['total_amount'] - $subtotal);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -71,7 +72,7 @@ $shippingCost = $order['total_amount'] - $subtotal;
     <link rel="shortcut icon" href="../assets/media/logo/logo(1).png" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&family=Google+Sans+Flex:ROND,opsz,wdth,wght@0..100,6..144,25..151,1..1000&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:ROND,opsz,wdth,wght@0..100,6..144,25..151,1..1000&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
     
     <style>
@@ -103,7 +104,6 @@ $shippingCost = $order['total_amount'] - $subtotal;
             position: relative;
         }
 
-        /* Toolbar Actions */
         .invoice-toolbar {
             max-width: 800px;
             margin: 0 auto 20px auto;
@@ -145,7 +145,6 @@ $shippingCost = $order['total_amount'] - $subtotal;
             color: #ffffff;
         }
 
-        /* Invoice Header */
         .invoice-header {
             display: flex;
             justify-content: space-between;
@@ -205,7 +204,6 @@ $shippingCost = $order['total_amount'] - $subtotal;
             color: var(--text-primary);
         }
 
-        /* Billing Section */
         .billing-section {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -237,7 +235,6 @@ $shippingCost = $order['total_amount'] - $subtotal;
             color: var(--text-secondary);
         }
 
-        /* Items Table */
         .items-table {
             width: 100%;
             border-collapse: collapse;
@@ -280,7 +277,6 @@ $shippingCost = $order['total_amount'] - $subtotal;
             text-align: right;
         }
 
-        /* Summary Section */
         .summary-section {
             display: flex;
             justify-content: flex-end;
@@ -312,7 +308,6 @@ $shippingCost = $order['total_amount'] - $subtotal;
             color: var(--primary);
         }
 
-        /* Footer Note */
         .invoice-footer {
             border-top: 1px solid var(--border-color);
             padding-top: 30px;
@@ -322,7 +317,6 @@ $shippingCost = $order['total_amount'] - $subtotal;
             line-height: 1.5;
         }
 
-        /* Print styles */
         @media print {
             body {
                 background-color: #ffffff;
@@ -342,7 +336,7 @@ $shippingCost = $order['total_amount'] - $subtotal;
 <body>
 
     <div class="invoice-toolbar">
-        <a href="../user/profile.php" class="btn-action">
+        <a href="<?php echo $isAdmin ? '../admin/orders/order-details.php?id=' . $order['order_id'] : '../user/profile.php'; ?>" class="btn-action">
             <span class="material-symbols-rounded">arrow_back</span> Back to Orders
         </a>
         <button onclick="window.print();" class="btn-action btn-print">
@@ -351,7 +345,7 @@ $shippingCost = $order['total_amount'] - $subtotal;
     </div>
 
     <div class="invoice-page">
-        <!-- Header -->
+        
         <div class="invoice-header">
             <div>
                 <div class="brand-details">
@@ -372,12 +366,11 @@ $shippingCost = $order['total_amount'] - $subtotal;
                     <li>Invoice No: <strong>#TMS-<?php echo $order['order_id']; ?></strong></li>
                     <li>Date: <strong><?php echo date('M d, Y', strtotime($order['order_date'])); ?></strong></li>
                     <li>Payment: <strong style="text-transform: uppercase;"><?php echo htmlspecialchars($order['payment_method']); ?></strong></li>
-                    <li>Status: <strong>Paid</strong></li>
+                    <li>Payment Status: <strong><?php echo htmlspecialchars(ucfirst($paymentStatus)); ?></strong></li>
                 </ul>
             </div>
         </div>
 
-        <!-- Billing Info -->
         <div class="billing-section">
             <div>
                 <h3 class="billing-title">Billed To</h3>
@@ -395,7 +388,6 @@ $shippingCost = $order['total_amount'] - $subtotal;
             </div>
         </div>
 
-        <!-- Items Table -->
         <table class="items-table">
             <thead>
                 <tr>
@@ -420,7 +412,6 @@ $shippingCost = $order['total_amount'] - $subtotal;
             </tbody>
         </table>
 
-        <!-- Summary -->
         <div class="summary-section">
             <div class="summary-box">
                 <div class="summary-row">
@@ -438,7 +429,6 @@ $shippingCost = $order['total_amount'] - $subtotal;
             </div>
         </div>
 
-        <!-- Footer -->
         <div class="invoice-footer">
             <p>Thank you for shopping at The Mobile Store!</p>
             <p>This is a computer-generated document. No signature is required.</p>

@@ -86,14 +86,7 @@ try {
                             <td>
                                 <?php
                                 $status = strtolower($order['status']);
-                                $badgeClass = 'badge-info';
-                                if ($status === 'delivered' || $status === 'approved' || $status === 'accepted' || $status === 'completed') {
-                                    $badgeClass = 'badge-success';
-                                } elseif ($status === 'pending') {
-                                    $badgeClass = 'badge-warning';
-                                } elseif ($status === 'declined' || $status === 'cancelled' || $status === 'rejected') {
-                                    $badgeClass = 'badge-error';
-                                }
+                                $badgeClass = getStatusBadgeClass($order['status']);
                                 ?>
                                 <span class="badge <?php echo $badgeClass; ?>">
                                     <?php echo sanitizeInput($order['status']); ?>

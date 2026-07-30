@@ -3,7 +3,6 @@ require_once dirname(__DIR__, 2) . '/middleware/AuthMiddleware.php';
 require_once dirname(__DIR__, 2) . '/config/database.php';
 require_once dirname(__DIR__, 2) . '/helpers/utils.php';
 
-// Guard
 AuthMiddleware::requireAuth(true);
 if (!isset($_SESSION['is_admin']) || $_SESSION['is_admin'] != 1) {
     jsonResponse(false, 'Forbidden. Administrator privileges required.', [], 403);
@@ -23,7 +22,6 @@ if ($method === 'POST') {
         jsonResponse(false, 'Order ID and status are required.', [], 400);
     }
 
-    // Validate status values
     $validStatuses = ['Pending', 'Processing', 'Accepted', 'Rejected', 'Shipping', 'Out for Delivery', 'Delivered', 'Cancelled'];
     if (!in_array($status, $validStatuses)) {
         jsonResponse(false, 'Invalid order status selected.', [], 400);
@@ -32,7 +30,6 @@ if ($method === 'POST') {
     try {
         $db->beginTransaction();
 
-        // 1. Fetch order details to know the current payment method, total, etc.
         $stmt = $db->prepare("SELECT * FROM orders WHERE order_id = :order_id");
         $stmt->execute(['order_id' => $orderId]);
         $order = $stmt->fetch();
@@ -42,17 +39,22 @@ if ($method === 'POST') {
             jsonResponse(false, 'Order not found.', [], 404);
         }
 
-        // 2. Update order status
+        $retCheck = $db->prepare("SELECT status FROM return_requests WHERE order_id = :order_id AND status IN ('Requested', 'Approved', 'Processing', 'Completed')");
+        $retCheck->execute(['order_id' => $orderId]);
+        $activeReturn = $retCheck->fetch();
+
+        $currentStatusClean = strtolower($order['status']);
+        if ($activeReturn || in_array($currentStatusClean, ['returned', 'return processing', 'cancelled'])) {
+            $db->rollBack();
+            jsonResponse(false, 'Order status changes are locked because a return request exists or the order has been returned/cancelled.', [], 400);
+        }
+
         $updateStmt = $db->prepare("UPDATE orders SET status = :status WHERE order_id = :order_id");
         $updateStmt->execute([
             'status' => $status,
             'order_id' => $orderId
         ]);
 
-        // 3. Update payment status if needed
-        // If order is Delivered, set payment status to Completed.
-        // If order is Cancelled or Rejected, and it was COD, set payment status to Cancelled.
-        // If order is Cancelled or Rejected, and it was prepaid (card/upi), set payment status to Refunded.
         if ($status === 'Delivered') {
             $upPay = $db->prepare("UPDATE payments SET payment_status = 'Completed' WHERE order_id = :order_id");
             $upPay->execute(['order_id' => $orderId]);

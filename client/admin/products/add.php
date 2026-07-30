@@ -10,23 +10,6 @@ try {
     $brands = $db->query("SELECT brand_id, brand_name FROM brands ORDER BY brand_name ASC")->fetchAll();
     $categories = $db->query("SELECT category_id, category_name FROM categories ORDER BY category_name ASC")->fetchAll();
 
-    function getSpecIcon($key)
-    {
-        $k = strtolower(trim($key));
-        if (strpos($k, 'processor') !== false || strpos($k, 'cpu') !== false || strpos($k, 'chip') !== false || strpos($k, 'soc') !== false) {
-            return 'memory';
-        }
-        if (strpos($k, 'display') !== false || strpos($k, 'screen') !== false || strpos($k, 'refresh') !== false || strpos($k, 'resolution') !== false) {
-            return 'smartphone';
-        }
-        if (strpos($k, 'battery') !== false || strpos($k, 'power') !== false || strpos($k, 'charge') !== false || strpos($k, 'charging') !== false) {
-            return 'battery_charging_full';
-        }
-        if (strpos($k, 'camera') !== false || strpos($k, 'lens') !== false || strpos($k, 'video') !== false || strpos($k, 'megapixels') !== false) {
-            return 'photo_camera';
-        }
-        return 'tune';
-    }
 } catch (PDOException $e) {
     error_log("Failed to load brands/categories list dropdown data: " . $e->getMessage());
     $brands = [];
@@ -121,7 +104,6 @@ try {
 
         <hr style="border: 0; border-top: 1px solid rgba(0,0,0,0.08); margin: 2rem 0;">
 
-        <!-- Specifications Section -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
             <h3 style="font-size: 1.15rem; font-weight: 500; color: var(--primary-color);">Product Specifications</h3>
             <button type="button" class="btn-pill btn-secondary" id="add-spec-btn"
@@ -160,7 +142,6 @@ try {
 
         <hr style="border: 0; border-top: 1px solid rgba(0,0,0,0.08); margin: 2rem 0;">
 
-        <!-- Starting Variant Section -->
         <h3 style="font-size: 1.15rem; font-weight: 500; margin-bottom: 1.5rem; color: var(--primary-color);">Starting
             Variant</h3>
 
@@ -178,58 +159,4 @@ try {
                     (Multiple)</label>
                 <div class="admin-input-wrapper">
                     <span class="material-symbols-rounded admin-input-icon">photo_library</span>
-                    <input type="file" id="variant_images" name="variant_images[]" accept="image/*"
-                        class="admin-search-input" style="max-width: none; padding: 0.45rem 0.8rem 0.45rem 2.75rem;"
-                        multiple required>
-                </div>
-            </div>
-        </div>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
-            <div class="form-group" style="display: flex; flex-direction: column; gap: 0.5rem;">
-                <label for="storage_gb" style="font-weight: 500; font-size: 0.95rem;">Storage (GB)</label>
-                <div class="admin-input-wrapper">
-                    <span class="material-symbols-rounded admin-input-icon">sd_card</span>
-                    <input type="number" id="storage_gb" name="storage_gb" class="admin-search-input"
-                        placeholder="e.g. 256" style="max-width: none;" required>
-                </div>
-            </div>
-            <div class="form-group" style="display: flex; flex-direction: column; gap: 0.5rem;">
-                <label for="ram_gb" style="font-weight: 500; font-size: 0.95rem;">RAM (GB)</label>
-                <div class="admin-input-wrapper">
-                    <span class="material-symbols-rounded admin-input-icon">memory</span>
-                    <input type="number" id="ram_gb" name="ram_gb" class="admin-search-input" placeholder="e.g. 12"
-                        style="max-width: none;" required>
-                </div>
-            </div>
-            <div class="form-group" style="display: flex; flex-direction: column; gap: 0.5rem;">
-                <label for="stock_quantity" style="font-weight: 500; font-size: 0.95rem;">Stock Qty</label>
-                <div class="admin-input-wrapper">
-                    <span class="material-symbols-rounded admin-input-icon">inventory_2</span>
-                    <input type="number" id="stock_quantity" name="stock_quantity" class="admin-search-input"
-                        placeholder="e.g. 50" style="max-width: none;" required>
-                </div>
-            </div>
-        </div>
-
-        <div class="form-group"
-            style="margin-bottom: 2rem; display: flex; flex-direction: column; gap: 0.5rem; max-width: 300px;">
-            <label for="price" style="font-weight: 500; font-size: 0.95rem;">Price (INR ₹)</label>
-            <div class="admin-input-wrapper">
-                <span class="material-symbols-rounded admin-input-icon">currency_rupee</span>
-                <input type="number" step="0.01" id="price" name="price" class="admin-search-input"
-                    placeholder="e.g. 74999.00" style="max-width: none;" required>
-            </div>
-        </div>
-
-        <div style="display: flex; gap: 1rem; margin-top: 3rem;">
-            <button type="submit" class="btn-pill btn-pill-primary">
-                <span class="material-symbols-rounded">save</span>
-                Save Product
-            </button>
-            <a href="index.php" class="btn-pill btn-secondary">Cancel</a>
-        </div>
-    </form>
-</div>
-
-<?php include dirname(__DIR__) . '/includes/admin-footer.php'; ?>
+                    <input type="file" id="variant_images" name="variant_images[]" accept="image

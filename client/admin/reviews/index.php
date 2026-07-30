@@ -9,7 +9,7 @@ $db = getDatabaseConnection();
 $search = isset($_GET['search']) ? trim($_GET['search']) : '';
 
 try {
-    // Select reviews with a subquery check verifying if user has completed orders for this product
+    
     if ($search !== '') {
         $stmt = $db->prepare("
             SELECT r.*, p.product_name, u.full_name, u.email,

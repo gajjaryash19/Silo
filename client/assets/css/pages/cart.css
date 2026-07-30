@@ -13,7 +13,6 @@
     letter-spacing: -0.03em;
 }
 
-/* Layout */
 .cart-layout {
     display: grid;
     grid-template-columns: 1fr 380px;
@@ -21,7 +20,6 @@
     align-items: start;
 }
 
-/* Items List Column */
 .cart-items-column {
     display: flex;
     flex-direction: column;
@@ -34,7 +32,6 @@
     gap: 1.25rem;
 }
 
-/* Item Card */
 .cart-item-card {
     display: grid;
     grid-template-columns: 100px 1fr auto auto;
@@ -53,7 +50,6 @@
     border-color: #cbd5e1;
 }
 
-/* Thumbnail */
 .item-thumbnail-wrapper {
     width: 100px;
     height: 100px;
@@ -80,7 +76,6 @@
     font-size: 2.5rem;
 }
 
-/* Details */
 .item-details {
     display: flex;
     flex-direction: column;
@@ -109,14 +104,13 @@
     color: #64748b;
 }
 
-/* Quantity Wrapper */
 .item-quantity-row {
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
-.quantity-input-wrapper {
+.cart-page-container .quantity-input-wrapper {
     display: inline-flex;
     align-items: center;
     border: 1px solid #cbd5e1;
@@ -126,7 +120,7 @@
     height: 38px;
 }
 
-.qty-btn {
+.cart-page-container .qty-btn {
     background: #f8fafc;
     border: none;
     width: 36px;
@@ -138,7 +132,7 @@
     transition: background 0.15s ease, color 0.15s ease;
 }
 
-.qty-btn:hover {
+.cart-page-container .qty-btn:hover {
     background: #e2e8f0;
     color: #0f172a;
 }
@@ -160,7 +154,6 @@
     margin: 0;
 }
 
-/* Actions Column (Subtotal & Delete) */
 .item-actions-column {
     display: flex;
     flex-direction: column;
@@ -199,7 +192,6 @@
     background: #fef2f2;
 }
 
-/* Summary Column */
 .cart-summary-column {
     position: sticky;
     top: 100px;
@@ -296,7 +288,6 @@
     font-weight: 600;
 }
 
-/* Empty State */
 .empty-cart-state {
     text-align: center;
     padding: 5rem 2rem;
@@ -326,12 +317,12 @@
     margin-bottom: 2rem;
 }
 
-/* Responsive */
 @media (max-width: 968px) {
     .cart-layout {
         grid-template-columns: 1fr;
         gap: 2rem;
     }
+
     .cart-summary-column {
         position: static;
     }
@@ -342,7 +333,7 @@
         grid-template-columns: 80px 1fr;
         gap: 1rem;
     }
-    
+
     .item-thumbnail-wrapper {
         width: 80px;
         height: 80px;

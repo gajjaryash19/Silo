@@ -1,5 +1,5 @@
 <?php
-// Function to load env variables from project root
+
 if (!function_exists('loadEnv')) {
     function loadEnv($path)
     {
@@ -9,18 +9,16 @@ if (!function_exists('loadEnv')) {
 
         $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
         foreach ($lines as $line) {
-            // Skip comments
+            
             if (strpos(trim($line), '#') === 0) {
                 continue;
             }
 
-            // Split by the first '=' character
             $parts = explode('=', $line, 2);
             if (count($parts) === 2) {
                 $key = trim($parts[0]);
                 $val = trim($parts[1]);
 
-                // Remove surrounding quotes if they exist
                 $val = trim($val, '"\'');
 
                 if (!array_key_exists($key, $_SERVER) && !array_key_exists($key, $_ENV)) {
@@ -34,10 +32,8 @@ if (!function_exists('loadEnv')) {
     }
 }
 
-// Load environment variables
 loadEnv(dirname(__DIR__, 2) . '/.env');
 
-// Function to return connection instance
 function getDatabaseConnection()
 {
     static $pdo = null;
@@ -59,7 +55,7 @@ function getDatabaseConnection()
         try {
             $pdo = new PDO($dsn, $user, $pass, $options);
         } catch (\PDOException $e) {
-            // Write log or output secure message. Do not expose connection details in production
+            
             error_log("Database connection failed: " . $e->getMessage());
             header('Content-Type: application/json', true, 500);
             echo json_encode(['success' => false, 'message' => 'Internal Server Database Error.']);

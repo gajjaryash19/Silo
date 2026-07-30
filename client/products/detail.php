@@ -13,7 +13,7 @@ if ($productId <= 0) {
 }
 
 try {
-    // 1. Fetch Product details
+    
     $prodStmt = $db->prepare("
         SELECT p.*, b.brand_name, c.category_name 
         FROM products p 
@@ -29,17 +29,14 @@ try {
         exit;
     }
 
-    // 2. Fetch all variants of this product
     $varStmt = $db->prepare("SELECT * FROM product_variants WHERE product_id = :product_id ORDER BY price ASC");
     $varStmt->execute(['product_id' => $productId]);
     $variants = $varStmt->fetchAll();
 
-    // 3. Fetch all gallery images for this product
     $imgStmt = $db->prepare("SELECT * FROM product_color_images WHERE product_id = :product_id ORDER BY is_thumbnail DESC, image_id ASC");
     $imgStmt->execute(['product_id' => $productId]);
     $images = $imgStmt->fetchAll();
 
-    // 4. Fetch all approved reviews
     $revStmt = $db->prepare("
         SELECT r.*, u.full_name,
                (SELECT COUNT(*) FROM order_items oi 
@@ -54,7 +51,6 @@ try {
     $revStmt->execute(['product_id' => $productId]);
     $reviews = $revStmt->fetchAll();
 
-    // Calculate rating stats
     $avgRating = 0;
     $totalReviews = count($reviews);
     if ($totalReviews > 0) {
@@ -65,7 +61,6 @@ try {
         $avgRating = round($sum / $totalReviews, 1);
     }
 
-    // 5. Check if this product is in the user's wishlist
     $isWishlisted = false;
     if (isset($_SESSION['user_id'])) {
         $wishCheck = $db->prepare("SELECT 1 FROM wishlist WHERE user_id = :user_id AND product_id = :product_id");
@@ -83,7 +78,6 @@ try {
     exit;
 }
 
-// Group variants by color, storage, and ram for selection lists
 $colors = [];
 $storages = [];
 $rams = [];
@@ -99,11 +93,8 @@ sort($storages);
 sort($rams);
 ?>
 
-<!-- Include Details Page Stylesheet -->
-<link rel="stylesheet" href="<?php echo $relativePrefix; ?>assets/css/pages/product-detail.css">
-
-<main class="detail-container">
-    <!-- Breadcrumbs -->
+<main class="detail-container" id="main-content">
+    
     <div class="detail-breadcrumb">
         <a href="index.php">Home</a>
         <span class="breadcrumb-separator">/</span>
@@ -115,26 +106,23 @@ sort($rams);
         <span class="breadcrumb-current"><?php echo sanitizeInput($product['product_name']); ?></span>
     </div>
 
-    <!-- Product Layout -->
     <div class="product-detail-layout">
-        <!-- Left: Image Gallery -->
+        
         <div class="product-gallery-column">
             <div class="gallery-wrapper">
                 <div class="main-preview-container">
                     <img id="main-gallery-preview" src="" alt="Product Preview">
                 </div>
                 <div class="thumbnails-row" id="gallery-thumbnails">
-                    <!-- Thumbnails generated dynamically by JS based on selected color -->
+                    
                 </div>
             </div>
         </div>
 
-        <!-- Right: Configurations and Info -->
         <div class="product-info-column">
             <span class="info-brand-label"><?php echo sanitizeInput($product['brand_name']); ?></span>
             <h1 class="info-title"><?php echo sanitizeInput($product['product_name']); ?></h1>
 
-            <!-- Ratings Summary -->
             <div class="info-rating-row">
                 <?php if ($totalReviews > 0): ?>
                     <span class="rating-stars-fill">
@@ -153,7 +141,6 @@ sort($rams);
                 <?php endif; ?>
             </div>
 
-            <!-- Price -->
             <div class="info-price-row">
                 <span class="price-val" id="display-price">₹0.00</span>
                 <span class="price-tax-label">Includes all taxes</span>
@@ -161,7 +148,6 @@ sort($rams);
 
             <hr class="info-divider">
 
-            <!-- Specs Summary (JSON) -->
             <?php
             $specs = [];
             if ($product['specifications']) {
@@ -178,11 +164,10 @@ sort($rams);
                 </div>
             <?php endif; ?>
 
-            <form action="../cart/index.php" method="POST" id="add-to-cart-form">
+            <form action="<?php echo $relativePrefix; ?>api/cart/index.php" method="POST" id="add-to-cart-form">
                 <input type="hidden" name="action" value="add">
                 <input type="hidden" name="variant_id" id="selected-variant-id" value="">
 
-                <!-- Color Selection -->
                 <?php if (!empty($colors)): ?>
                     <div class="selector-group">
                         <label class="selector-label">Select Color</label>
@@ -197,7 +182,6 @@ sort($rams);
                     </div>
                 <?php endif; ?>
 
-                <!-- Storage Selection -->
                 <?php if (!empty($storages)): ?>
                     <div class="selector-group">
                         <label class="selector-label">Select Storage</label>
@@ -212,7 +196,6 @@ sort($rams);
                     </div>
                 <?php endif; ?>
 
-                <!-- RAM Selection -->
                 <?php if (!empty($rams)): ?>
                     <div class="selector-group">
                         <label class="selector-label">Select RAM</label>
@@ -227,13 +210,11 @@ sort($rams);
                     </div>
                 <?php endif; ?>
 
-                <!-- Stock / Availability Status -->
                 <div class="stock-status-row" id="stock-status-container">
                     <span class="material-symbols-rounded">check_circle</span>
                     <span id="stock-status-text">In Stock</span>
                 </div>
 
-                <!-- Add to Cart / Buy Actions -->
                 <div class="purchase-actions-row">
                     <div class="quantity-input-wrapper">
                         <button type="button" class="qty-btn" id="qty-minus">-</button>
@@ -252,7 +233,6 @@ sort($rams);
 
             <hr class="info-divider">
 
-            <!-- Full Specifications Accordion -->
             <div class="specs-accordion">
                 <details open>
                     <summary>Full Product Specifications</summary>
@@ -277,19 +257,15 @@ sort($rams);
                 </details>
             </div>
 
-            <div class="description-section" style="margin-top: 2rem;">
-                <h3
-                    style="font-family: var(--font-google); font-size: 1.2rem; font-weight: 500; margin-bottom: 0.75rem;">
-                    Description</h3>
-                <p
-                    style="color: var(--text-secondary-color); line-height: 1.6; font-size: 0.95rem; white-space: pre-line;">
+            <div class="description-section">
+                <h3>Description</h3>
+                <p>
                     <?php echo sanitizeInput($product['description']); ?>
                 </p>
             </div>
         </div>
     </div>
 
-    <!-- Reviews Section -->
     <section class="detail-reviews-section">
         <div class="reviews-section-header">
             <h2>Reviews (<?php echo $totalReviews; ?>)</h2>
@@ -297,11 +273,10 @@ sort($rams);
             <?php if (isset($_SESSION['user_id'])): ?>
                 <button class="btn-write-review" id="btn-show-review-form">Write a Review</button>
             <?php else: ?>
-                <a href="user/login.php" class="btn-write-review" style="text-decoration: none;">Sign in to Review</a>
+                <a href="<?php echo $relativePrefix; ?>user/login.php" class="btn-write-review" style="text-decoration: none;">Sign in to Review</a>
             <?php endif; ?>
         </div>
 
-        <!-- Write Review Form Container -->
         <?php if (isset($_SESSION['user_id'])): ?>
             <div class="write-review-container" id="review-form-container" style="display: none;">
                 <form action="<?php echo $relativePrefix; ?>api/reviews/index.php" method="POST" id="submit-review-form">
@@ -336,7 +311,6 @@ sort($rams);
             </div>
         <?php endif; ?>
 
-        <!-- Reviews Grid -->
         <?php if ($totalReviews > 0): ?>
             <div class="reviews-list-grid">
                 <?php foreach ($reviews as $rev): ?>
@@ -372,28 +346,25 @@ sort($rams);
 </main>
 
 <script>
-    // JSON payload parsed from PHP
+    
     const productVariants = <?php echo json_encode($variants); ?>;
     const productImages = <?php echo json_encode($images); ?>;
     const relativePrefix = '<?php echo $relativePrefix; ?>';
 
-    // Selected state
     let activeColor = '';
     let activeStorage = null;
     let activeRam = null;
 
-    // Initial Setup
     document.addEventListener('DOMContentLoaded', () => {
-        // 1. Setup selectors and select default option
+        
         const firstColorPill = document.querySelector('.color-pill');
         if (firstColorPill) {
             activeColor = firstColorPill.getAttribute('data-color');
         }
 
-        // Select default storage and ram from first variant
         if (productVariants.length > 0) {
             const sortedVars = [...productVariants];
-            // Find first variant matching active color
+            
             const match = sortedVars.find(v => v.color === activeColor);
             if (match) {
                 activeStorage = match.storage_gb;
@@ -406,17 +377,15 @@ sort($rams);
 
         updateUI();
 
-        // Setup click handlers for colors
         document.querySelectorAll('.color-pill').forEach(btn => {
             btn.addEventListener('click', () => {
                 activeColor = btn.getAttribute('data-color');
                 document.querySelectorAll('.color-pill').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
 
-                // Adjust available storage & ram for new color if needed
                 const validVariants = productVariants.filter(v => v.color === activeColor);
                 if (validVariants.length > 0) {
-                    // Ensure active storage/ram are valid for this color, else pick first available
+                    
                     const stillValid = validVariants.find(v => v.storage_gb === activeStorage && v.ram_gb === activeRam);
                     if (!stillValid) {
                         activeStorage = validVariants[0].storage_gb;
@@ -427,7 +396,6 @@ sort($rams);
             });
         });
 
-        // Setup click handlers for storage
         document.querySelectorAll('[data-storage]').forEach(btn => {
             btn.addEventListener('click', () => {
                 activeStorage = parseInt(btn.getAttribute('data-storage'));
@@ -435,7 +403,6 @@ sort($rams);
             });
         });
 
-        // Setup click handlers for RAM
         document.querySelectorAll('[data-ram]').forEach(btn => {
             btn.addEventListener('click', () => {
                 activeRam = parseInt(btn.getAttribute('data-ram'));
@@ -443,7 +410,6 @@ sort($rams);
             });
         });
 
-        // Quantity Input Handlers
         const qtyInput = document.getElementById('quantity-input');
         document.getElementById('qty-plus').addEventListener('click', () => {
             qtyInput.value = parseInt(qtyInput.value) + 1;
@@ -453,7 +419,6 @@ sort($rams);
             if (val > 1) qtyInput.value = val - 1;
         });
 
-        // Review Form Toggle
         const btnShowReview = document.getElementById('btn-show-review-form');
         const btnHideReview = document.getElementById('btn-hide-review-form');
         const reviewFormContainer = document.getElementById('review-form-container');
@@ -471,7 +436,6 @@ sort($rams);
             });
         }
 
-        // Interactive Star Rating Select
         const starsSelect = document.querySelectorAll('.star-rating-select');
         const ratingInput = document.getElementById('review-rating-val');
 
@@ -480,7 +444,6 @@ sort($rams);
                 const rating = parseInt(star.getAttribute('data-rating'));
                 ratingInput.value = rating;
 
-                // Highlight stars
                 starsSelect.forEach(s => {
                     const sRating = parseInt(s.getAttribute('data-rating'));
                     if (sRating <= rating) {
@@ -492,10 +455,8 @@ sort($rams);
             });
         });
 
-        // Initial highlight for 5 stars
         starsSelect.forEach(s => s.classList.add('selected'));
 
-        // AJAX review form submission
         const reviewForm = document.getElementById('submit-review-form');
         if (reviewForm) {
             reviewForm.addEventListener('submit', (e) => {
@@ -508,22 +469,24 @@ sort($rams);
                     .then(res => res.json())
                     .then(data => {
                         if (data.success) {
-                            alert(data.message);
+                            if (window.showToast) window.showToast(data.message || 'Review submitted successfully!', 'success');
+                            else alert(data.message);
                             reviewForm.reset();
                             if (reviewFormContainer) reviewFormContainer.style.display = 'none';
                             if (btnShowReview) btnShowReview.style.display = 'block';
                         } else {
-                            alert(data.message || 'Failed to submit review.');
+                            if (window.showToast) window.showToast(data.message || 'Failed to submit review.', 'error');
+                            else alert(data.message || 'Failed to submit review.');
                         }
                     })
                     .catch(err => {
                         console.error(err);
-                        alert('An error occurred. Please try again.');
+                        if (window.showToast) window.showToast('An error occurred. Please try again.', 'error');
+                        else alert('An error occurred. Please try again.');
                     });
             });
         }
 
-        // AJAX Add to Cart form submission
         const cartForm = document.getElementById('add-to-cart-form');
         if (cartForm) {
             cartForm.addEventListener('submit', (e) => {
@@ -533,7 +496,8 @@ sort($rams);
                 const quantity = document.getElementById('quantity-input').value;
 
                 if (!variantId) {
-                    alert('Please select a valid product configuration.');
+                    if (window.showToast) window.showToast('Please select a valid product configuration.', 'info');
+                    else alert('Please select a valid product configuration.');
                     return;
                 }
 
@@ -563,20 +527,22 @@ sort($rams);
                         if (data.success) {
                             window.location.href = siteRoot + 'cart/index.php';
                         } else {
-                            alert(data.message || 'Failed to add item to cart.');
+                            if (window.showToast) window.showToast(data.message || 'Failed to add item to cart.', 'error');
+                            else alert(data.message || 'Failed to add item to cart.');
                         }
                     })
                     .catch(err => {
                         if (err.message !== 'Login required') {
                             console.error(err);
-                            alert('An error occurred. Please try again.');
+                            if (window.showToast) window.showToast('An error occurred. Please try again.', 'error');
+                            else alert('An error occurred. Please try again.');
                         }
                     });
             });
         }
     });
     function updateUI() {
-        // 1. Update selection visual state of storage & ram pills
+        
         document.querySelectorAll('[data-storage]').forEach(btn => {
             const st = parseInt(btn.getAttribute('data-storage'));
             if (st === activeStorage) {
@@ -585,7 +551,6 @@ sort($rams);
                 btn.classList.remove('active');
             }
 
-            // Disable option if it doesn't exist for the selected color
             const match = productVariants.find(v => v.color === activeColor && v.storage_gb === st);
             btn.disabled = !match;
         });
@@ -598,12 +563,10 @@ sort($rams);
                 btn.classList.remove('active');
             }
 
-            // Disable option if it doesn't exist for the selected color & storage
             const match = productVariants.find(v => v.color === activeColor && v.storage_gb === activeStorage && v.ram_gb === ram);
             btn.disabled = !match;
         });
 
-        // 2. Find matching variant to update price, stock, and hidden inputs
         const matchingVariant = productVariants.find(v =>
             v.color === activeColor &&
             v.storage_gb === activeStorage &&
@@ -640,15 +603,14 @@ sort($rams);
             addBtn.disabled = true;
         }
 
-        // 3. Render Image Gallery for the current color
         const colorImages = productImages.filter(img => img.color === activeColor);
         const mainPreview = document.getElementById('main-gallery-preview');
         const thumbsRow = document.getElementById('gallery-thumbnails');
 
-        thumbsRow.innerHTML = ''; // Clear existing thumbnails
+        thumbsRow.innerHTML = ''; 
 
         if (colorImages.length > 0) {
-            // Set main image to thumbnail or first image
+            
             const primary = colorImages.find(img => img.is_thumbnail == 1) || colorImages[0];
             mainPreview.src = relativePrefix + 'assets/media/products/' + primary.image_url;
 
@@ -671,7 +633,7 @@ sort($rams);
                 thumbsRow.appendChild(thumbDiv);
             });
         } else {
-            // Fallback placeholder
+            
             mainPreview.src = '';
         }
     }

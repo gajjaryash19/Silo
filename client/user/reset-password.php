@@ -41,7 +41,7 @@ include __DIR__ . '/../includes/header.php';
                     <?php endif; ?>
                 </div>
 
-                <form action="" method="POST" class="auth-form" id="reset-password-form">
+                <form action="../api/auth/reset_password.php" method="POST" class="auth-form" id="reset-password-form">
                     <input type="hidden" name="csrf_token" value="<?php echo generateCSRFToken(); ?>">
                     <input type="hidden" name="selector" value="<?php echo htmlspecialchars($selector, ENT_QUOTES, 'UTF-8'); ?>">
                     <input type="hidden" name="validator" value="<?php echo htmlspecialchars($validator, ENT_QUOTES, 'UTF-8'); ?>">

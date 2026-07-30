@@ -1,5 +1,4 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // 1. Expandable Search Bar Functionality
   const searchForm = document.querySelector(".search-form-wrapper");
   const searchInput = document.querySelector(".search-input");
   const searchBtn = document.querySelector(".search-submit-btn");
@@ -13,7 +12,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 2. Profile Dropdown Functionality
   const avatarBtn = document.getElementById("avatarBtn");
   const profileDropdown = document.getElementById("profileDropdown");
 
@@ -24,51 +22,87 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 3. Mobile Navigation Drawer Functionality
   const menuToggleBtn = document.getElementById("menuToggleBtn");
   const mobileDrawer = document.getElementById("mobileDrawer");
-  const menuToggleIcon = menuToggleBtn
-    ? menuToggleBtn.querySelector("span")
-    : null;
+  const drawerOverlay = document.getElementById("drawerOverlay");
+  const drawerCloseBtn = document.getElementById("drawerCloseBtn");
 
-  if (menuToggleBtn && mobileDrawer) {
+  const openDrawer = () => {
+    if (!mobileDrawer) return;
+    mobileDrawer.classList.add("open");
+    if (drawerOverlay) drawerOverlay.classList.add("open");
+    if (menuToggleBtn) menuToggleBtn.setAttribute("aria-expanded", "true");
+    mobileDrawer.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  };
+
+  const closeDrawer = () => {
+    if (!mobileDrawer) return;
+    mobileDrawer.classList.remove("open");
+    if (drawerOverlay) drawerOverlay.classList.remove("open");
+    if (menuToggleBtn) menuToggleBtn.setAttribute("aria-expanded", "false");
+    mobileDrawer.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  };
+
+  if (menuToggleBtn) {
     menuToggleBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      mobileDrawer.classList.toggle("open");
-      if (menuToggleIcon) {
-        if (mobileDrawer.classList.contains("open")) {
-          menuToggleIcon.textContent = "close";
-        } else {
-          menuToggleIcon.textContent = "menu";
-        }
+      if (mobileDrawer && mobileDrawer.classList.contains("open")) {
+        closeDrawer();
+      } else {
+        openDrawer();
       }
     });
   }
 
-  // 4. Click Outside to Close Dropdown and Mobile Drawer
+  if (drawerCloseBtn) {
+    drawerCloseBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeDrawer();
+    });
+  }
+
+  if (drawerOverlay) {
+    drawerOverlay.addEventListener("click", closeDrawer);
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (
+      e.key === "Escape" &&
+      mobileDrawer &&
+      mobileDrawer.classList.contains("open")
+    ) {
+      closeDrawer();
+    }
+  });
+
+  if (mobileDrawer) {
+    mobileDrawer.querySelectorAll(".drawer-link").forEach((link) => {
+      link.addEventListener("click", () => {
+        closeDrawer();
+      });
+    });
+  }
+
+  window.addEventListener("resize", () => {
+    if (
+      window.innerWidth > 992 &&
+      mobileDrawer &&
+      mobileDrawer.classList.contains("open")
+    ) {
+      closeDrawer();
+    }
+  });
+
   document.addEventListener("click", (e) => {
-    // Close profile dropdown if clicked outside
     if (profileDropdown && profileDropdown.classList.contains("show")) {
       if (!profileDropdown.contains(e.target) && e.target !== avatarBtn) {
         profileDropdown.classList.remove("show");
       }
     }
-
-    // Close mobile drawer if clicked outside
-    if (mobileDrawer && mobileDrawer.classList.contains("open")) {
-      if (
-        !mobileDrawer.contains(e.target) &&
-        (!menuToggleBtn || !menuToggleBtn.contains(e.target))
-      ) {
-        mobileDrawer.classList.remove("open");
-        if (menuToggleIcon) {
-          menuToggleIcon.textContent = "menu";
-        }
-      }
-    }
   });
 
-  // 5. Global Wishlist Toggle Click Handler
   document.addEventListener("click", (e) => {
     const btn = e.target.closest(".wishlist-card-btn, .btn-wishlist-detail");
     if (!btn) return;
@@ -128,7 +162,6 @@ document.addEventListener("DOMContentLoaded", () => {
             btn.classList.remove("active");
           }
 
-          // If we are on the profile page, dynamically remove the card from the wishlist grid
           if (window.location.pathname.includes("profile.php") && !data.added) {
             const card = btn.closest(".product-item-card");
             if (card) {
@@ -141,34 +174,123 @@ document.addEventListener("DOMContentLoaded", () => {
               }
             }
           }
+          if (window.showToast) {
+            window.showToast(
+              data.added ? "Added to wishlist" : "Removed from wishlist",
+              data.added ? "success" : "remove",
+            );
+          }
         } else {
-          alert(data.message || "Failed to update wishlist.");
+          if (window.showToast) {
+            window.showToast(
+              data.message || "Failed to update wishlist.",
+              "error",
+            );
+          } else {
+            alert(data.message || "Failed to update wishlist.");
+          }
         }
       })
       .catch((err) => {
         if (err.message !== "Login required") {
           console.error(err);
-          alert("An error occurred. Please try again.");
+          if (window.showToast) {
+            window.showToast("An error occurred. Please try again.", "error");
+          } else {
+            alert("An error occurred. Please try again.");
+          }
         }
       });
   });
 
-  // 6. FAQ Accordion Toggle
   const faqQuestions = document.querySelectorAll(".faq-question");
   faqQuestions.forEach((btn) => {
+    btn.setAttribute("aria-expanded", "false");
     btn.addEventListener("click", () => {
       const item = btn.closest(".faq-item");
       const isActive = item.classList.contains("active");
 
-      // Close all items
-      document
-        .querySelectorAll(".faq-item")
-        .forEach((el) => el.classList.remove("active"));
+      document.querySelectorAll(".faq-item").forEach((el) => {
+        el.classList.remove("active");
+        const qBtn = el.querySelector(".faq-question");
+        if (qBtn) qBtn.setAttribute("aria-expanded", "false");
+      });
 
-      // Toggle current
       if (!isActive) {
         item.classList.add("active");
+        btn.setAttribute("aria-expanded", "true");
       }
     });
   });
+
+  const newsletterForm = document.getElementById("newsletter-form");
+  const newsletterFeedback = document.getElementById("newsletter-feedback");
+  if (newsletterForm && newsletterFeedback) {
+    newsletterForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      newsletterFeedback.style.display = "block";
+      newsletterFeedback.textContent =
+        "Thank you for subscribing! Check your inbox for exclusive offers.";
+      newsletterForm.reset();
+      setTimeout(() => {
+        newsletterFeedback.style.display = "none";
+      }, 5000);
+    });
+  }
+
+  window.showToast = (message, type = "info", duration = 3500) => {
+    let container = document.getElementById("toast-container");
+    if (!container) {
+      container = document.createElement("div");
+      container.id = "toast-container";
+      container.className = "toast-container";
+      container.setAttribute("aria-live", "polite");
+      document.body.appendChild(container);
+    }
+
+    const toast = document.createElement("div");
+    toast.className = `toast toast-${type}`;
+
+    const iconMap = {
+      success: "check_circle",
+      remove: "heart_minus",
+      error: "error",
+      danger: "error",
+      warning: "warning",
+      info: "info",
+    };
+
+    toast.innerHTML = `
+      <span class="toast-icon">${iconMap[type] || "info"}</span>
+      <span class="toast-message">${message}</span>
+    `;
+
+    container.appendChild(toast);
+
+    setTimeout(() => {
+      toast.classList.add("toast-removing");
+      toast.addEventListener("animationend", () => toast.remove());
+    }, duration);
+  };
+
+  const backToTopBtn = document.getElementById("backToTopBtn");
+  if (backToTopBtn) {
+    const toggleBackToTop = () => {
+      if (window.scrollY > 300) {
+        backToTopBtn.classList.add("visible");
+      } else {
+        backToTopBtn.classList.remove("visible");
+      }
+    };
+
+    window.addEventListener("scroll", toggleBackToTop, { passive: true });
+    toggleBackToTop();
+
+    backToTopBtn.addEventListener("click", () => {
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
+    });
+  }
 });

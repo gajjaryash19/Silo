@@ -2,7 +2,6 @@
 require_once dirname(__DIR__, 3) . '/server/middleware/AuthMiddleware.php';
 require_once dirname(__DIR__, 3) . '/server/config/database.php';
 
-// Auth Guard
 AuthMiddleware::requireAuth(false);
 if (!isset($_SESSION['is_admin']) || $_SESSION['is_admin'] != 1) {
     header("Location: ../dashboard.php");
@@ -17,7 +16,6 @@ if ($variantId > 0 && $productId > 0) {
     try {
         $db->beginTransaction();
 
-        // 1. Get the color of the variant to be deleted
         $colorStmt = $db->prepare("SELECT color FROM product_variants WHERE variant_id = :variant_id AND product_id = :product_id");
         $colorStmt->execute([
             'variant_id' => $variantId,
@@ -25,14 +23,12 @@ if ($variantId > 0 && $productId > 0) {
         ]);
         $color = $colorStmt->fetchColumn();
 
-        // 2. Delete the variant
         $stmt = $db->prepare("DELETE FROM product_variants WHERE variant_id = :variant_id AND product_id = :product_id");
         $stmt->execute([
             'variant_id' => $variantId,
             'product_id' => $productId
         ]);
 
-        // 3. If there was a color, check if any other variant uses this color for the same product
         if ($color) {
             $checkStmt = $db->prepare("SELECT COUNT(*) FROM product_variants WHERE product_id = :product_id AND color = :color");
             $checkStmt->execute([
@@ -41,7 +37,6 @@ if ($variantId > 0 && $productId > 0) {
             ]);
             $count = (int)$checkStmt->fetchColumn();
 
-            // 4. If no other variant uses this color, delete the associated color images
             if ($count === 0) {
                 $imagesStmt = $db->prepare("SELECT image_url FROM product_color_images WHERE product_id = :product_id AND color = :color");
                 $imagesStmt->execute([

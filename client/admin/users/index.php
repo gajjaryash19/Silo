@@ -65,8 +65,8 @@ try {
                     <?php foreach ($usersList as $userRow): ?>
                         <tr>
                             <td>
-                                <span style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-secondary-color);">
-                                    #<?php echo sanitizeInput($userRow['id']); ?>
+                                <span style="font-family: var(--font-google); font-size: 0.85rem; color: var(--text-secondary-color);">
+                                   
                                 </span>
                             </td>
                             <td>

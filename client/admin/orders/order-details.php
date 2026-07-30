@@ -14,7 +14,7 @@ if ($orderId <= 0) {
 }
 
 try {
-    // 1. Fetch Order and Customer details
+    
     $orderStmt = $db->prepare("
         SELECT o.*, u.full_name, u.email, u.phone_number 
         FROM orders o 
@@ -29,7 +29,6 @@ try {
         exit;
     }
 
-    // 2. Fetch Order Items details
     $itemsStmt = $db->prepare("
         SELECT oi.*, pv.color, pv.storage_gb, pv.ram_gb, p.product_name, p.product_id,
                (SELECT image_url FROM product_color_images pci 
@@ -43,7 +42,6 @@ try {
     $itemsStmt->execute(['order_id' => $orderId]);
     $items = $itemsStmt->fetchAll();
 
-    // 3. Fetch Payment details
     $payStmt = $db->prepare("
         SELECT p.*, pm.method_name 
         FROM payments p
@@ -53,6 +51,10 @@ try {
     ");
     $payStmt->execute(['order_id' => $orderId]);
     $payment = $payStmt->fetch();
+
+    $retStmt = $db->prepare("SELECT * FROM return_requests WHERE order_id = :order_id ORDER BY created_at DESC LIMIT 1");
+    $retStmt->execute(['order_id' => $orderId]);
+    $returnReq = $retStmt->fetch();
 
 } catch (PDOException $e) {
     error_log("Order details load error: " . $e->getMessage());
@@ -121,7 +123,6 @@ try {
     line-height: 1.5;
 }
 
-/* Status control buttons */
 .status-action-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -227,22 +228,48 @@ try {
 }
 </style>
 
-<div class="panel-header" style="display: flex; justify-content: space-between; align-items: center;">
+<div class="panel-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
     <div>
         <h1 class="panel-title">Order #<?php echo $order['order_id']; ?></h1>
         <p class="panel-desc">Placed on <?php echo date('M d, Y H:i', strtotime($order['order_date'])); ?></p>
     </div>
-    <a href="index.php" class="btn-status-action btn-status-cancel" style="text-decoration: none;">
-        <span class="material-symbols-rounded">arrow_back</span> Back to List
-    </a>
+    <div style="display: flex; gap: 0.75rem; align-items: center;">
+        <a href="../../checkout/invoice.php?id=<?php echo $order['order_id']; ?>" target="_blank" class="btn-status-action" style="background-color: var(--primary-color, #0b57d0); color: #fff; text-decoration: none; border: none;">
+            <span class="material-symbols-rounded">receipt_long</span> View Invoice
+        </a>
+        <a href="index.php" class="btn-status-action btn-status-cancel" style="text-decoration: none;">
+            <span class="material-symbols-rounded">arrow_back</span> Back to List
+        </a>
+    </div>
 </div>
 
 <div id="alert-container"></div>
 
+<?php if ($returnReq): ?>
+<div class="detail-card" style="background-color: #fff4e5; border: 1px solid #ffe0b2;">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h3 style="margin: 0 0 0.25rem 0; font-size: 1.1rem; color: #b76e00; display: flex; align-items: center; gap: 6px;">
+                <span class="material-symbols-rounded">assignment_return</span> Return Request: <?php echo sanitizeInput($returnReq['status']); ?>
+            </h3>
+            <p style="margin: 0; font-size: 0.9rem; color: #5c3b00;">
+                Reason: <strong><?php echo sanitizeInput($returnReq['reason']); ?></strong>
+                <?php if ($returnReq['comments']): ?>
+                    | Comments: "<?php echo sanitizeInput($returnReq['comments']); ?>"
+                <?php endif; ?>
+            </p>
+        </div>
+        <a href="../returns/index.php?status=all" class="btn-status-action" style="background-color: #b76e00; color: #fff; text-decoration: none; border: none;">
+            <span class="material-symbols-rounded">open_in_new</span> Manage Return
+        </a>
+    </div>
+</div>
+<?php endif; ?>
+
 <div class="details-layout">
-    <!-- Left Column: Items and Customer details -->
+    
     <div>
-        <!-- Order Items -->
+        
         <div class="detail-card">
             <h2 class="detail-card-title">
                 <span class="material-symbols-rounded">local_mall</span> Ordered Items
@@ -291,7 +318,6 @@ try {
             </table>
         </div>
 
-        <!-- Customer Information -->
         <div class="detail-card">
             <h2 class="detail-card-title">
                 <span class="material-symbols-rounded">person</span> Customer Information
@@ -319,9 +345,8 @@ try {
         </div>
     </div>
 
-    <!-- Right Column: Status Controls & Payments info -->
     <div>
-        <!-- Order Status -->
+        
         <div class="detail-card">
             <h2 class="detail-card-title">
                 <span class="material-symbols-rounded">track_changes</span> Order Status
@@ -346,30 +371,42 @@ try {
 
             <hr style="border: 0; border-top: 1px solid rgba(0,0,0,0.06); margin: 1rem 0;">
 
+            <?php 
+            $hasActiveReturn = ($returnReq && in_array($returnReq['status'], ['Requested', 'Approved', 'Processing', 'Completed']));
+            $isOrderFinalOrReturned = in_array(strtolower($order['status']), ['returned', 'return processing', 'cancelled', 'rejected']);
+            $isLocked = ($hasActiveReturn || $isOrderFinalOrReturned);
+            ?>
+
+            <?php if ($isLocked): ?>
+                <div style="background-color: #fff4e5; border: 1px solid #ffe0b2; color: #b76e00; padding: 0.85rem 1rem; border-radius: 8px; font-size: 0.85rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; font-weight: 500;">
+                    <span class="material-symbols-rounded" style="font-size: 1.2rem;">lock</span>
+                    <span>Order status changes are locked while return processing is active or for completed/returned orders.</span>
+                </div>
+            <?php endif; ?>
+
             <label style="display: block; font-size: 0.8rem; color: var(--text-secondary-color); margin-bottom: 0.75rem; font-weight: 500;">UPDATE ORDER STATUS</label>
             <div class="status-action-grid">
-                <button type="button" class="btn-status-action btn-status-accept" data-status="Accepted">
+                <button type="button" class="btn-status-action btn-status-accept" data-status="Accepted" <?php if ($isLocked) echo 'disabled style="opacity:0.4; cursor:not-allowed; pointer-events:none;"'; ?>>
                     <span class="material-symbols-rounded" style="font-size: 1rem;">check_circle</span> Accept
                 </button>
-                <button type="button" class="btn-status-action btn-status-reject" data-status="Rejected">
+                <button type="button" class="btn-status-action btn-status-reject" data-status="Rejected" <?php if ($isLocked) echo 'disabled style="opacity:0.4; cursor:not-allowed; pointer-events:none;"'; ?>>
                     <span class="material-symbols-rounded" style="font-size: 1rem;">block</span> Reject
                 </button>
-                <button type="button" class="btn-status-action btn-status-ship" data-status="Shipping">
+                <button type="button" class="btn-status-action btn-status-ship" data-status="Shipping" <?php if ($isLocked) echo 'disabled style="opacity:0.4; cursor:not-allowed; pointer-events:none;"'; ?>>
                     <span class="material-symbols-rounded" style="font-size: 1rem;">local_shipping</span> Ship
                 </button>
-                <button type="button" class="btn-status-action btn-status-out-for-delivery" data-status="Out for Delivery">
+                <button type="button" class="btn-status-action btn-status-out-for-delivery" data-status="Out for Delivery" <?php if ($isLocked) echo 'disabled style="opacity:0.4; cursor:not-allowed; pointer-events:none;"'; ?>>
                     <span class="material-symbols-rounded" style="font-size: 1rem;">delivery_dining</span> Out for Delivery
                 </button>
-                <button type="button" class="btn-status-action btn-status-deliver" data-status="Delivered" style="grid-column: span 2;">
+                <button type="button" class="btn-status-action btn-status-deliver" data-status="Delivered" style="grid-column: span 2;" <?php if ($isLocked) echo 'disabled style="opacity:0.4; cursor:not-allowed; pointer-events:none;"'; ?>>
                     <span class="material-symbols-rounded" style="font-size: 1rem;">task_alt</span> Mark as Delivered
                 </button>
-                <button type="button" class="btn-status-action btn-status-cancel" data-status="Cancelled" style="grid-column: span 2; margin-top: 0.5rem;">
+                <button type="button" class="btn-status-action btn-status-cancel" data-status="Cancelled" style="grid-column: span 2; margin-top: 0.5rem;" <?php if ($isLocked) echo 'disabled style="opacity:0.4; cursor:not-allowed; pointer-events:none;"'; ?>>
                     <span class="material-symbols-rounded" style="font-size: 1rem;">cancel</span> Cancel Order
                 </button>
             </div>
         </div>
 
-        <!-- Payment Details -->
         <div class="detail-card">
             <h2 class="detail-card-title">
                 <span class="material-symbols-rounded">payments</span> Payment Details
@@ -411,8 +448,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const statusBadge = document.getElementById('order-status-badge');
     const paymentBadge = document.getElementById('payment-status-badge');
     const orderId = <?php echo $orderId; ?>;
-    
-    // Read CSRF Token from meta
+
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
     statusButtons.forEach(btn => {
@@ -441,11 +477,9 @@ document.addEventListener('DOMContentLoaded', () => {
             .then(data => {
                 if (data.success) {
                     showCrudAlert('success', data.message);
-                    
-                    // Update order status badge on screen
+
                     statusBadge.textContent = targetStatus;
-                    
-                    // Update badge style
+
                     const cleanStatus = targetStatus.toLowerCase();
                     let badgeClass = 'badge-info';
                     if (cleanStatus === 'delivered' || cleanStatus === 'approved' || cleanStatus === 'accepted' || cleanStatus === 'completed') {
@@ -457,8 +491,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                     
                     statusBadge.className = `badge ${badgeClass}`;
-                    
-                    // Dynamic payment badge update based on logic:
+
                     if (targetStatus === 'Delivered') {
                         paymentBadge.textContent = 'Completed';
                         paymentBadge.className = 'badge badge-success';

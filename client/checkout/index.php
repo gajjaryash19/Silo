@@ -2,7 +2,6 @@
 require_once __DIR__ . '/../../server/middleware/AuthMiddleware.php';
 require_once __DIR__ . '/../../server/config/database.php';
 
-// Force authentication
 AuthMiddleware::requireAuth(false);
 
 $pageTitle = "Checkout - The Mobile Store";
@@ -12,17 +11,16 @@ $userId = $_SESSION['user_id'];
 $db = getDatabaseConnection();
 
 try {
-    // 1. Fetch user information
+    
     $userStmt = $db->prepare("SELECT full_name, email, phone_number, address FROM users WHERE id = :id");
     $userStmt->execute(['id' => $userId]);
     $userData = $userStmt->fetch();
 
     if (!$userData) {
-        // Fallback
+        
         $userData = ['full_name' => '', 'email' => '', 'phone_number' => '', 'address' => ''];
     }
 
-    // 2. Fetch cart items
     $cartStmt = $db->prepare("
         SELECT c.cart_item_id, c.quantity, pv.variant_id, pv.color, pv.storage_gb, pv.ram_gb, pv.price, p.product_name, p.product_id
         FROM cart c
@@ -34,7 +32,7 @@ try {
     $cartItems = $cartStmt->fetchAll();
 
     if (count($cartItems) === 0) {
-        // Redirect to cart if empty
+        
         header("Location: ../cart/index.php");
         exit;
     }
@@ -45,7 +43,6 @@ try {
     exit;
 }
 
-// Calculate summary numbers
 $subtotal = 0;
 foreach ($cartItems as $item) {
     $subtotal += $item['price'] * $item['quantity'];
@@ -61,11 +58,11 @@ $grandTotal = $subtotal + $shippingCost;
 <main class="checkout-page-container">
     <h1 class="checkout-page-title">Checkout</h1>
 
-    <form id="checkout-submission-form" action="api/checkout/index.php" method="POST">
+    <form id="checkout-submission-form" action="<?php echo $relativePrefix; ?>api/checkout/index.php" method="POST">
         <div class="checkout-layout">
-            <!-- Left: Checkout Information Fields -->
+            
             <section class="checkout-forms-column">
-                <!-- Shipping Section -->
+                
                 <div class="checkout-section-card">
                     <h2><span class="material-symbols-rounded">local_shipping</span> Shipping Information</h2>
                     
@@ -87,12 +84,11 @@ $grandTotal = $subtotal + $shippingCost;
                     </div>
                 </div>
 
-                <!-- Payment Section -->
                 <div class="checkout-section-card">
                     <h2><span class="material-symbols-rounded">payments</span> Payment Method</h2>
                     
                     <div class="payment-methods-grid">
-                        <!-- COD Option -->
+                        
                         <label class="payment-method-option active">
                             <input type="radio" name="payment_method" value="cod" checked>
                             <span class="option-content">
@@ -102,7 +98,6 @@ $grandTotal = $subtotal + $shippingCost;
                             </span>
                         </label>
 
-                        <!-- Card Option -->
                         <label class="payment-method-option">
                             <input type="radio" name="payment_method" value="card">
                             <span class="option-content">
@@ -112,7 +107,6 @@ $grandTotal = $subtotal + $shippingCost;
                             </span>
                         </label>
 
-                        <!-- UPI Option -->
                         <label class="payment-method-option">
                             <input type="radio" name="payment_method" value="upi">
                             <span class="option-content">
@@ -123,7 +117,6 @@ $grandTotal = $subtotal + $shippingCost;
                         </label>
                     </div>
 
-                    <!-- Card Detail Inputs (hidden by default) -->
                     <div class="payment-subform" id="card-subform" style="display: none;">
                         <div class="credit-card-layout-preview">
                             <div class="card-chip"></div>
@@ -150,7 +143,6 @@ $grandTotal = $subtotal + $shippingCost;
                         </div>
                     </div>
 
-                    <!-- UPI Detail Inputs (hidden by default) -->
                     <div class="payment-subform" id="upi-subform" style="display: none;">
                         <div class="form-group full-width">
                             <label for="upi_id">UPI ID</label>
@@ -159,14 +151,12 @@ $grandTotal = $subtotal + $shippingCost;
                         </div>
                     </div>
 
-                    <!-- COD Disclaimer -->
                     <div class="payment-subform" id="cod-subform">
                         <p class="cod-disclaimer-text">🎉 No advance payment is needed! Place your order now, and pay when the delivery driver hands you the package.</p>
                     </div>
                 </div>
             </section>
 
-            <!-- Right: Order Summary Review -->
             <aside class="checkout-review-column">
                 <div class="review-card">
                     <h3>Review Items</h3>
@@ -227,16 +217,13 @@ document.addEventListener('DOMContentLoaded', () => {
         upi: document.getElementById('upi-subform')
     };
 
-    // 1. Payment subform toggles
     paymentOptions.forEach(opt => {
         opt.addEventListener('change', () => {
-            // Remove active style from all labels
-            document.querySelectorAll('.payment-method-option').forEach(lbl => lbl.classList.remove('active'));
             
-            // Add active style to matching parent
+            document.querySelectorAll('.payment-method-option').forEach(lbl => lbl.classList.remove('active'));
+
             opt.closest('.payment-method-option').classList.add('active');
 
-            // Toggle subforms
             const selectedMethod = opt.value;
             Object.keys(subforms).forEach(method => {
                 if (method === selectedMethod) {
@@ -246,7 +233,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
 
-            // Make inputs required/not-required depending on choice
             toggleRequiredFields(selectedMethod);
         });
     });
@@ -275,7 +261,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // 2. Interactive Card Input Previews
     const cardNumInput = document.getElementById('card_number');
     const cardExpiryInput = document.getElementById('card_expiry');
     const cardNameInput = document.getElementById('full_name');
@@ -284,7 +269,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const previewName = document.getElementById('preview-card-name');
     const previewExp = document.getElementById('preview-card-exp');
 
-    // Auto format Card Number (spaces every 4 digits)
     cardNumInput.addEventListener('input', (e) => {
         let val = cardNumInput.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
         let formatted = '';
@@ -296,7 +280,6 @@ document.addEventListener('DOMContentLoaded', () => {
         previewNum.textContent = formatted || '•••• •••• •••• ••••';
     });
 
-    // Auto format Expiry Date (slash after 2 digits)
     cardExpiryInput.addEventListener('input', () => {
         let val = cardExpiryInput.value.replace(/[^0-9]/g, '');
         if (val.length >= 2) {
@@ -311,10 +294,8 @@ document.addEventListener('DOMContentLoaded', () => {
         previewName.textContent = cardNameInput.value.toUpperCase() || 'CARDHOLDER NAME';
     });
 
-    // Initialize Card Name Preview with default input val
     previewName.textContent = cardNameInput.value.toUpperCase() || 'CARDHOLDER NAME';
 
-    // 3. AJAX Submission
     checkoutForm.addEventListener('submit', (e) => {
         e.preventDefault();
 
@@ -337,7 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
         .then(res => res.json())
         .then(data => {
             if (data.success) {
-                // Redirect to Order Success receipt page
+                
                 window.location.href = siteRoot + "checkout/success.php?id=" + data.order_id;
             } else {
                 alert(data.message || 'Checkout failed. Please try again.');

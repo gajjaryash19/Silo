@@ -2,7 +2,6 @@
 require_once dirname(__DIR__, 2) . '/middleware/AuthMiddleware.php';
 require_once dirname(__DIR__, 2) . '/config/database.php';
 
-// Restrict to admins
 AuthMiddleware::requireAuth(true);
 if (!isset($_SESSION['is_admin']) || $_SESSION['is_admin'] != 1) {
     jsonResponse(false, 'Forbidden. Administrator privileges required.', [], 403);
@@ -21,8 +20,7 @@ if ($method === 'POST') {
     if (empty($brandName)) {
         jsonResponse(false, 'Brand name is required.', [], 400);
     }
-    
-    // File upload handler
+
     $logoUrl = null;
     if (isset($_FILES['brand_logo']) && $_FILES['brand_logo']['error'] === UPLOAD_ERR_OK) {
         $fileTmpPath = $_FILES['brand_logo']['tmp_name'];
@@ -43,8 +41,7 @@ if ($method === 'POST') {
         if ($fileSize > 5 * 1024 * 1024) {
             jsonResponse(false, 'File size exceeds limit of 5MB.', [], 400);
         }
-        
-        // Sanitize name and generate unique destination path
+
         $cleanBrandName = preg_replace('/[^a-zA-Z0-9]/', '', $brandName);
         $newFileName = $cleanBrandName . '_' . time() . '.' . $fileExtension;
         
@@ -94,7 +91,7 @@ if ($method === 'POST') {
             }
             
             if ($logoUrl !== null) {
-                // Remove old logo if it exists
+                
                 $oldStmt = $db->prepare("SELECT brand_logo_url FROM brands WHERE brand_id = :brand_id");
                 $oldStmt->execute(['brand_id' => $brandId]);
                 $oldLogo = $oldStmt->fetchColumn();
@@ -128,7 +125,7 @@ if ($method === 'POST') {
         jsonResponse(false, 'Invalid command action parameters.', [], 400);
     }
 } elseif ($method === 'DELETE' || (isset($_GET['action']) && $_GET['action'] === 'delete')) {
-    // If DELETE request or dynamic GET routing delete trigger
+    
     if ($method !== 'DELETE') {
         AuthMiddleware::checkCSRF();
     }
@@ -139,7 +136,7 @@ if ($method === 'POST') {
     }
     
     try {
-        // Delete brand logo file
+        
         $logoStmt = $db->prepare("SELECT brand_logo_url FROM brands WHERE brand_id = :brand_id");
         $logoStmt->execute(['brand_id' => $brandId]);
         $logo = $logoStmt->fetchColumn();

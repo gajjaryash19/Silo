@@ -31,7 +31,7 @@ include __DIR__ . '/../includes/header.php';
 
                 <div id="alert-container"></div>
 
-                <form action="" method="POST" class="auth-form" id="register-form">
+                <form action="../api/auth/register.php" method="POST" class="auth-form" id="register-form">
                     <input type="hidden" name="csrf_token" value="<?php echo generateCSRFToken(); ?>">
                     <div class="form-group">
                         <label for="fullname">Full Name</label>

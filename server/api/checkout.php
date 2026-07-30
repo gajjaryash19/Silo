@@ -7,15 +7,12 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     jsonResponse(false, 'Method Not Allowed.', [], 405);
 }
 
-// Start secure session to access $_SESSION
 secureSessionStart();
 
-// 1. Check if user is logged in
 if (!isset($_SESSION['user_id'])) {
     jsonResponse(false, 'Please sign in to place an order.', ['login_required' => true], 401);
 }
 
-// 2. Validate CSRF token
 AuthMiddleware::checkCSRF();
 
 $userId = $_SESSION['user_id'];
@@ -30,7 +27,6 @@ if (!in_array($paymentMethod, ['cod', 'card', 'upi'])) {
     jsonResponse(false, 'Please select a valid payment method.', [], 400);
 }
 
-// Simple credit card validation
 if ($paymentMethod === 'card') {
     $cardNumber = isset($_POST['card_number']) ? preg_replace('/\s+/', '', $_POST['card_number']) : '';
     $cardExpiry = isset($_POST['card_expiry']) ? trim($_POST['card_expiry']) : '';
@@ -47,7 +43,6 @@ if ($paymentMethod === 'card') {
     }
 }
 
-// Simple UPI validation
 if ($paymentMethod === 'upi') {
     $upiId = isset($_POST['upi_id']) ? trim($_POST['upi_id']) : '';
     if (empty($upiId) || strpos($upiId, '@') === false) {
@@ -59,14 +54,12 @@ try {
     $db = getDatabaseConnection();
     $db->beginTransaction();
 
-    // Ensure payment method options exist
     $db->exec("INSERT IGNORE INTO payment_methods (payment_method_id, method_name) VALUES 
         (1, 'Cash On Delivery'),
         (2, 'Credit Card'),
         (3, 'UPI')
     ");
 
-    // Fetch user's cart items with stock info
     $cartStmt = $db->prepare("
         SELECT c.cart_item_id, c.quantity, pv.variant_id, pv.price, pv.stock_quantity, p.product_name 
         FROM cart c
@@ -82,7 +75,6 @@ try {
         jsonResponse(false, 'Your cart is empty.', [], 400);
     }
 
-    // Verify stock availability and calculate subtotal
     $subtotal = 0;
     foreach ($cartItems as $item) {
         $qtyOrdered = (int) $item['quantity'];
@@ -96,18 +88,15 @@ try {
         $subtotal += $item['price'] * $qtyOrdered;
     }
 
-    // Apply shipping charge rules
     $shippingThreshold = 1999;
     $shippingCost = ($subtotal >= $shippingThreshold) ? 0 : 150;
     $grandTotal = $subtotal + $shippingCost;
 
-    // 1. Insert order
     $orderStmt = $db->prepare("
         INSERT INTO orders (user_id, total_amount, status, shipping_address, payment_method) 
         VALUES (:user_id, :total, 'Pending', :address, :method)
     ");
 
-    // Friendly payment name for order display
     $paymentLabel = 'cod';
     if ($paymentMethod === 'card')
         $paymentLabel = 'card';
@@ -122,7 +111,6 @@ try {
     ]);
     $orderId = $db->lastInsertId();
 
-    // 2. Insert items and decrement stock
     $itemInsStmt = $db->prepare("
         INSERT INTO order_items (order_id, variant_id, quantity, price_per_item) 
         VALUES (:order_id, :variant_id, :qty, :price)
@@ -134,7 +122,7 @@ try {
     ");
 
     foreach ($cartItems as $item) {
-        // Insert order item
+        
         $itemInsStmt->execute([
             'order_id' => $orderId,
             'variant_id' => $item['variant_id'],
@@ -142,15 +130,13 @@ try {
             'price' => $item['price']
         ]);
 
-        // Decrement stock
         $stockDecStmt->execute([
             'qty' => $item['quantity'],
             'variant_id' => $item['variant_id']
         ]);
     }
 
-    // 3. Log payment status
-    $paymentMethodId = 1; // COD
+    $paymentMethodId = 1; 
     $paymentStatus = 'Pending';
 
     if ($paymentMethod === 'card') {
@@ -172,13 +158,11 @@ try {
         'payment_status' => $paymentStatus
     ]);
 
-    // Update order status if payment completed successfully
     if ($paymentStatus === 'Completed') {
         $upOrderStmt = $db->prepare("UPDATE orders SET status = 'Processing' WHERE order_id = :id");
         $upOrderStmt->execute(['id' => $orderId]);
     }
 
-    // 4. Clear user's cart
     $clearStmt = $db->prepare("DELETE FROM cart WHERE user_id = :user_id");
     $clearStmt->execute(['user_id' => $userId]);
 

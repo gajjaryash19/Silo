@@ -2,7 +2,6 @@
 require_once dirname(__DIR__, 2) . '/middleware/AuthMiddleware.php';
 require_once dirname(__DIR__, 2) . '/config/database.php';
 
-// Auth Guard
 AuthMiddleware::requireAuth(true);
 if (!isset($_SESSION['is_admin']) || $_SESSION['is_admin'] != 1) {
     jsonResponse(false, 'Forbidden. Administrator privileges required.', [], 403);
@@ -27,8 +26,7 @@ if ($method === 'POST') {
         if (empty($productName)) {
             jsonResponse(false, 'Product name is required.', [], 400);
         }
-        
-        // Build JSON specifications
+
         $specs = [];
         if (isset($_POST['spec_keys']) && isset($_POST['spec_values'])) {
             $keys = $_POST['spec_keys'];
@@ -59,8 +57,7 @@ if ($method === 'POST') {
                 'specifications' => $specsJson
             ]);
             $productId = $db->lastInsertId();
-            
-            // If starting variant is provided
+
             $color = isset($_POST['color']) ? sanitizeInput($_POST['color']) : '';
             $storage = isset($_POST['storage_gb']) ? (int)$_POST['storage_gb'] : 0;
             $ram = isset($_POST['ram_gb']) ? (int)$_POST['ram_gb'] : 0;
@@ -68,7 +65,7 @@ if ($method === 'POST') {
             $stock = isset($_POST['stock_quantity']) ? (int)$_POST['stock_quantity'] : 0;
             
             if (!empty($color) && $price > 0) {
-                // Add Variant
+                
                 $varStmt = $db->prepare("
                     INSERT INTO product_variants (product_id, color, storage_gb, ram_gb, price, stock_quantity) 
                     VALUES (:product_id, :color, :storage_gb, :ram_gb, :price, :stock_quantity)
@@ -81,10 +78,9 @@ if ($method === 'POST') {
                     'price' => $price,
                     'stock_quantity' => $stock
                 ]);
-                
-                // Add Color Images (If uploaded)
+
                 if (isset($_FILES['variant_images']) && is_array($_FILES['variant_images']['name'])) {
-                    // Fetch brand name to structure subdirectories
+                    
                     $brandStmt = $db->prepare("SELECT brand_name FROM brands WHERE brand_id = :brand_id");
                     $brandStmt->execute(['brand_id' => $brandId]);
                     $brandName = $brandStmt->fetchColumn() ?: 'Generic';
@@ -116,8 +112,7 @@ if ($method === 'POST') {
                                 $destPath = $uploadFileDir . $newFileName;
                                 if (move_uploaded_file($fileTmpPath, $destPath)) {
                                     $dbImgUrl = $cleanBrandFolder . '/' . $newFileName;
-                                    
-                                    // Set first image as thumbnail
+
                                     $isThumbnail = ($i === 0) ? 1 : 0;
                                     
                                     $imgStmt = $db->prepare("
@@ -155,8 +150,7 @@ if ($method === 'POST') {
         if ($productId <= 0 || empty($productName)) {
             jsonResponse(false, 'Product ID and name are required.', [], 400);
         }
-        
-        // Build JSON specifications
+
         $specs = [];
         if (isset($_POST['spec_keys']) && isset($_POST['spec_values'])) {
             $keys = $_POST['spec_keys'];
@@ -220,10 +214,9 @@ if ($method === 'POST') {
                 'price' => $price,
                 'stock_quantity' => $stock
             ]);
-            
-            // Check if user uploaded variant images
+
             if (isset($_FILES['variant_images']) && is_array($_FILES['variant_images']['name'])) {
-                // Get product and brand name
+                
                 $infoStmt = $db->prepare("
                     SELECT p.product_name, b.brand_name 
                     FROM products p 
@@ -262,8 +255,7 @@ if ($method === 'POST') {
                             $destPath = $uploadFileDir . $newFileName;
                             if (move_uploaded_file($fileTmpPath, $destPath)) {
                                 $dbImgUrl = $cleanBrandFolder . '/' . $newFileName;
-                                
-                                // Check if thumbnail already exists for this color/product
+
                                 $checkThumb = $db->prepare("SELECT image_id FROM product_color_images WHERE product_id = :product_id AND color = :color AND is_thumbnail = 1");
                                 $checkThumb->execute(['product_id' => $productId, 'color' => $color]);
                                 $hasThumbnail = $checkThumb->fetch();
@@ -308,14 +300,13 @@ if ($method === 'POST') {
         
         try {
             $db->beginTransaction();
-            
-            // Get old color name to check for renaming
+
             $oldColorStmt = $db->prepare("SELECT color FROM product_variants WHERE variant_id = :variant_id");
             $oldColorStmt->execute(['variant_id' => $variantId]);
             $oldColor = $oldColorStmt->fetchColumn();
             
             if ($oldColor && $oldColor !== $color) {
-                // Rename color in product_color_images
+                
                 $renameStmt = $db->prepare("
                     UPDATE product_color_images 
                     SET color = :new_color 
@@ -327,8 +318,7 @@ if ($method === 'POST') {
                     'old_color' => $oldColor
                 ]);
             }
-            
-            // Update variant details
+
             $stmt = $db->prepare("
                 UPDATE product_variants 
                 SET color = :color, storage_gb = :storage_gb, ram_gb = :ram_gb, price = :price, stock_quantity = :stock_quantity 
@@ -342,10 +332,9 @@ if ($method === 'POST') {
                 'stock_quantity' => $stock,
                 'variant_id' => $variantId
             ]);
-            
-            // Add variant images if uploaded
+
             if (isset($_FILES['variant_images']) && is_array($_FILES['variant_images']['name'])) {
-                // Get product and brand name
+                
                 $infoStmt = $db->prepare("
                     SELECT p.product_name, b.brand_name 
                     FROM products p 
@@ -384,8 +373,7 @@ if ($method === 'POST') {
                             $destPath = $uploadFileDir . $newFileName;
                             if (move_uploaded_file($fileTmpPath, $destPath)) {
                                 $dbImgUrl = $cleanBrandFolder . '/' . $newFileName;
-                                
-                                // Check if thumbnail already exists
+
                                 $checkThumb = $db->prepare("SELECT image_id FROM product_color_images WHERE product_id = :product_id AND color = :color AND is_thumbnail = 1");
                                 $checkThumb->execute(['product_id' => $productId, 'color' => $color]);
                                 $hasThumbnail = $checkThumb->fetch();

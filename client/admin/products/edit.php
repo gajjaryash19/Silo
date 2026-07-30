@@ -30,23 +30,6 @@ try {
 
     $specs = json_decode($product['specifications'], true) ?: [];
 
-    function getSpecIcon($key) {
-        $k = strtolower(trim($key));
-        if (strpos($k, 'processor') !== false || strpos($k, 'cpu') !== false || strpos($k, 'chip') !== false || strpos($k, 'soc') !== false) {
-            return 'memory';
-        }
-        if (strpos($k, 'display') !== false || strpos($k, 'screen') !== false || strpos($k, 'refresh') !== false || strpos($k, 'resolution') !== false) {
-            return 'smartphone';
-        }
-        if (strpos($k, 'battery') !== false || strpos($k, 'power') !== false || strpos($k, 'charge') !== false || strpos($k, 'charging') !== false) {
-            return 'battery_charging_full';
-        }
-        if (strpos($k, 'camera') !== false || strpos($k, 'lens') !== false || strpos($k, 'video') !== false || strpos($k, 'megapixels') !== false) {
-            return 'photo_camera';
-        }
-        return 'tune';
-    }
-
 } catch (PDOException $e) {
     error_log("Failed to load edit product DB data: " . $e->getMessage());
     header("Location: index.php");
@@ -65,7 +48,6 @@ try {
 
 <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; align-items: start;">
 
-    <!-- Left Column: Product Info & Specs -->
     <div class="panel-card">
         <div id="alert-container"></div>
 
@@ -150,7 +132,6 @@ try {
 
             <hr style="border: 0; border-top: 1px solid rgba(0,0,0,0.08); margin: 2rem 0;">
 
-            <!-- Specifications -->
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
                 <h3 style="font-size: 1.15rem; font-weight: 500; color: var(--primary-color);">Product Specifications
                 </h3>
@@ -213,10 +194,8 @@ try {
         </form>
     </div>
 
-    <!-- Right Column: Product Variants -->
     <div style="display: flex; flex-direction: column; gap: 2rem;">
 
-        <!-- Add Variant Card -->
         <div class="panel-card" style="border: 1px solid rgba(0, 0, 0, 0.08); padding: 1.5rem; border-radius: 16px;">
             <h3 style="font-size: 1.15rem; font-weight: 500; margin-bottom: 1.5rem; color: var(--primary-color);">Add
                 Color Variant</h3>
@@ -244,99 +223,4 @@ try {
                         (Multiple)</label>
                     <div class="admin-input-wrapper">
                         <span class="material-symbols-rounded admin-input-icon">photo_library</span>
-                        <input type="file" id="variant_images" name="variant_images[]" accept="image/*"
-                            class="admin-search-input" style="max-width: none; padding: 0.45rem 0.8rem 0.45rem 2.75rem;"
-                            multiple required>
-                    </div>
-                </div>
-
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
-                    <div class="form-group" style="display: flex; flex-direction: column; gap: 0.35rem;">
-                        <label for="storage_gb" style="font-weight: 500; font-size: 0.9rem;">Storage (GB)</label>
-                        <div class="admin-input-wrapper">
-                            <span class="material-symbols-rounded admin-input-icon">sd_card</span>
-                            <input type="number" id="storage_gb" name="storage_gb" class="admin-search-input"
-                                placeholder="256" style="max-width: none;" required>
-                        </div>
-                    </div>
-                    <div class="form-group" style="display: flex; flex-direction: column; gap: 0.35rem;">
-                        <label for="ram_gb" style="font-weight: 500; font-size: 0.9rem;">RAM (GB)</label>
-                        <div class="admin-input-wrapper">
-                            <span class="material-symbols-rounded admin-input-icon">memory</span>
-                            <input type="number" id="ram_gb" name="ram_gb" class="admin-search-input" placeholder="12"
-                                style="max-width: none;" required>
-                        </div>
-                    </div>
-                </div>
-
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
-                    <div class="form-group" style="display: flex; flex-direction: column; gap: 0.35rem;">
-                        <label for="price" style="font-weight: 500; font-size: 0.9rem;">Price (₹)</label>
-                        <div class="admin-input-wrapper">
-                            <span class="material-symbols-rounded admin-input-icon">currency_rupee</span>
-                            <input type="number" step="0.01" id="price" name="price" class="admin-search-input"
-                                placeholder="69999.00" style="max-width: none;" required>
-                        </div>
-                    </div>
-                    <div class="form-group" style="display: flex; flex-direction: column; gap: 0.35rem;">
-                        <label for="stock_quantity" style="font-weight: 500; font-size: 0.9rem;">Stock Qty</label>
-                        <div class="admin-input-wrapper">
-                            <span class="material-symbols-rounded admin-input-icon">inventory_2</span>
-                            <input type="number" id="stock_quantity" name="stock_quantity" class="admin-search-input"
-                                placeholder="20" style="max-width: none;" required>
-                        </div>
-                    </div>
-                </div>
-
-                <button type="submit" class="btn-pill btn-pill-primary" style="width: 100%; justify-content: center;">
-                    <span class="material-symbols-rounded">add</span> Add Variant
-                </button>
-            </form>
-        </div>
-
-        <!-- Existing Variants List Card -->
-        <div class="panel-card" style="border: 1px solid rgba(0, 0, 0, 0.08); padding: 1.5rem; border-radius: 16px;">
-            <h3 style="font-size: 1.15rem; font-weight: 500; margin-bottom: 1.5rem; color: var(--text-primary-color);">
-                Existing Variants</h3>
-
-            <?php if (count($variants) > 0): ?>
-                <div style="display: flex; flex-direction: column; gap: 0.75rem;">
-                    <?php foreach ($variants as $v): ?>
-                        <div
-                            style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; border: 1px solid rgba(0,0,0,0.06); border-radius: 8px;">
-                            <div>
-                                <span style="font-weight: 500; display: block;"><?php echo sanitizeInput($v['color']); ?></span>
-                                <span style="font-size: 0.8rem; color: var(--text-secondary-color);">
-                                    <?php echo $v['storage_gb']; ?>GB / <?php echo $v['ram_gb']; ?>GB RAM • Qty:
-                                    <?php echo $v['stock_quantity']; ?>
-                                </span>
-                            </div>
-                            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem;">
-                                <span
-                                    style="font-weight: 500; font-size: 0.95rem; display: block;">₹<?php echo number_format($v['price'], 2); ?></span>
-                                <div style="display: flex; gap: 0.25rem; align-items: center; margin-top: 0.2rem;">
-                                    <a href="edit-variant.php?id=<?php echo $v['variant_id']; ?>&product_id=<?php echo $productId; ?>"
-                                        class="btn-icon" title="Edit Variant"
-                                        style="color: #1a73e8; background-color: #e8f0fe; width: 28px; height: 28px;">
-                                        <span class="material-symbols-rounded" style="font-size: 1.05rem;">edit</span>
-                                    </a>
-                                    <a href="delete-variant.php?id=<?php echo $v['variant_id']; ?>&product_id=<?php echo $productId; ?>"
-                                        class="btn-icon btn-delete" title="Delete Variant"
-                                        style="color: #c5221f; background-color: #fce8e6; width: 28px; height: 28px;"
-                                        onclick="return confirm('Delete this variant?');">
-                                        <span class="material-symbols-rounded" style="font-size: 1.05rem;">delete</span>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
-            <?php else: ?>
-                <p style="color: var(--text-secondary-color); font-size: 0.9rem;">No variants found. Add a variant color
-                    above.</p>
-            <?php endif; ?>
-        </div>
-    </div>
-</div>
-
-<?php include dirname(__DIR__) . '/includes/admin-footer.php'; ?>
+                        <input type="file" id="variant_images" name="variant_images[]" accept="image

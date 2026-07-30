@@ -1,177 +1,154 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // GreenSock Animation Platform (GSAP) & ScrollTrigger Animations
+  
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return;
+  }
+
   if (typeof gsap !== "undefined") {
-    // Register ScrollTrigger plugin
+    
     if (typeof ScrollTrigger !== "undefined") {
       gsap.registerPlugin(ScrollTrigger);
     }
 
-    // A. Header Navbar Load
-    gsap.from(".header", {
-      y: -25,
-      opacity: 0,
-      duration: 0.8,
-      ease: "power3.out"
-    });
+    gsap.fromTo(
+      ".header",
+      { y: -20, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.7, ease: "power3.out", clearProps: "transform,opacity" }
+    );
 
-    // B. Homepage Specific Animations
     if (document.querySelector(".hero")) {
       const heroTl = gsap.timeline({ defaults: { ease: "power3.out" } });
-      heroTl.from(".hero-badge", { y: -20, opacity: 0, duration: 0.6 })
-            .from(".hero-title", { y: 35, opacity: 0, duration: 0.8 }, "-=0.4")
-            .from(".hero-description", { y: 20, opacity: 0, duration: 0.8 }, "-=0.6")
-            .from(".hero-btn", { y: 20, opacity: 0, duration: 0.6, stagger: 0.15 }, "-=0.6")
-            .from(".hero-image-wrapper", { x: 40, scale: 0.95, opacity: 0, duration: 1.0 }, "-=0.8");
+      heroTl
+        .fromTo(".hero-badge-wrapper", { y: -15, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, clearProps: "all" })
+        .fromTo(".hero-title", { y: 25, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, clearProps: "all" }, "-=0.3")
+        .fromTo(".hero-description", { y: 15, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, clearProps: "all" }, "-=0.4")
+        .fromTo(".hero-btn", { y: 15, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.1, clearProps: "all" }, "-=0.4")
+        .fromTo(".hero-highlights .highlight-pill", { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, stagger: 0.08, clearProps: "all" }, "-=0.3")
+        .fromTo(".hero-image-wrapper", { scale: 0.95, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.8, clearProps: "all" }, "-=0.6");
     }
 
-    if (document.querySelector(".brands-grid")) {
-      gsap.from(".brand-card", {
-        scrollTrigger: {
-          trigger: ".brands-grid",
-          start: "top 85%",
-          toggleActions: "play none none none"
-        },
-        y: 30,
-        opacity: 0,
-        duration: 0.6,
-        stagger: 0.08,
-        ease: "power2.out"
-      });
-    }
+    const animateSection = (triggerSelector, targetSelector, fromVars, toVars) => {
+      if (document.querySelector(triggerSelector)) {
+        if (typeof ScrollTrigger !== "undefined") {
+          gsap.fromTo(
+            targetSelector,
+            fromVars,
+            Object.assign({}, toVars, {
+              scrollTrigger: {
+                trigger: triggerSelector,
+                start: "top 92%",
+                once: true
+              },
+              clearProps: "transform,opacity"
+            })
+          );
+        } else {
+          gsap.fromTo(targetSelector, fromVars, Object.assign({}, toVars, { clearProps: "transform,opacity" }));
+        }
+      }
+    };
 
-    if (document.querySelector(".spotlight-grid")) {
-      gsap.from(".spotlight-card", {
-        scrollTrigger: {
-          trigger: ".spotlight-grid",
-          start: "top 85%"
-        },
-        y: 40,
-        opacity: 0,
-        duration: 0.8,
-        stagger: 0.15,
-        ease: "power3.out"
-      });
-    }
+    animateSection(
+      ".categories-grid",
+      ".categories-grid .category-card",
+      { y: 30, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.6, stagger: 0.1, ease: "power2.out" }
+    );
 
-    if (document.querySelector(".section-featured .products-grid")) {
-      gsap.from(".section-featured .product-item-card", {
-        scrollTrigger: {
-          trigger: ".section-featured .products-grid",
-          start: "top 85%"
-        },
-        y: 40,
-        opacity: 0,
-        duration: 0.7,
-        stagger: 0.1,
-        ease: "power2.out"
-      });
-    }
+    animateSection(
+      ".brands-grid",
+      ".brand-card",
+      { y: 20, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.5, stagger: 0.05, ease: "power2.out" }
+    );
 
-    if (document.querySelector(".trust-grid")) {
-      gsap.from(".trust-item", {
-        scrollTrigger: {
-          trigger: ".trust-grid",
-          start: "top 85%"
-        },
-        scale: 0.9,
-        y: 20,
-        opacity: 0,
-        duration: 0.6,
-        stagger: 0.15,
-        ease: "back.out(1.5)"
-      });
-    }
+    animateSection(
+      ".section-featured .products-grid",
+      ".section-featured .product-item-card",
+      { y: 25, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.6, stagger: 0.07, ease: "power2.out" }
+    );
 
-    if (document.querySelector(".testimonials-grid")) {
-      gsap.from(".testimonial-card", {
-        scrollTrigger: {
-          trigger: ".testimonials-grid",
-          start: "top 85%"
-        },
-        y: 30,
-        opacity: 0,
-        duration: 0.7,
-        stagger: 0.12,
-        ease: "power2.out"
-      });
-    }
+    animateSection(
+      ".section-promo-banner",
+      ".promo-card",
+      { y: 30, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }
+    );
 
-    if (document.querySelector(".faq-accordion")) {
-      gsap.from(".faq-item", {
-        scrollTrigger: {
-          trigger: ".faq-accordion",
-          start: "top 85%"
-        },
-        y: 20,
-        opacity: 0,
-        duration: 0.6,
-        stagger: 0.1,
-        ease: "power2.out"
-      });
-    }
+    animateSection(
+      ".trust-grid",
+      ".trust-item",
+      { y: 25, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.5, stagger: 0.1, ease: "power2.out" }
+    );
 
-    if (document.querySelector(".section-newsletter")) {
-      gsap.from(".newsletter-container", {
-        scrollTrigger: {
-          trigger: ".section-newsletter",
-          start: "top 90%"
-        },
-        scale: 0.95,
-        opacity: 0,
-        duration: 0.8,
-        ease: "power3.out"
-      });
-    }
+    animateSection(
+      ".testimonials-grid",
+      ".testimonial-card",
+      { y: 25, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.6, stagger: 0.1, ease: "power2.out" }
+    );
 
-    // C. Catalog Page Animations
+    animateSection(
+      ".faq-accordion",
+      ".faq-item",
+      { y: 15, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.5, stagger: 0.08, ease: "power2.out" }
+    );
+
+    animateSection(
+      ".section-newsletter",
+      ".newsletter-container",
+      { scale: 0.96, opacity: 0 },
+      { scale: 1, opacity: 1, duration: 0.7, ease: "power3.out" }
+    );
+
     if (document.querySelector(".catalog-layout")) {
-      gsap.from(".catalog-filters", {
-        x: -40,
-        opacity: 0,
-        duration: 0.8,
-        ease: "power3.out"
-      });
-      
-      gsap.from(".catalog-layout .product-item-card", {
-        y: 30,
-        opacity: 0,
-        duration: 0.6,
-        stagger: 0.08,
-        ease: "power2.out",
-        delay: 0.2
-      });
+      gsap.fromTo(".catalog-filters", { x: -30, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: "power3.out", clearProps: "all" });
+      gsap.fromTo(".catalog-layout .product-item-card", { y: 25, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.06, ease: "power2.out", delay: 0.1, clearProps: "all" });
     }
 
-    // D. Product Details Page Animations
     if (document.querySelector(".detail-container")) {
       const detailsTl = gsap.timeline({ defaults: { ease: "power3.out" } });
-      detailsTl.from(".detail-breadcrumb", { y: -10, opacity: 0, duration: 0.5 })
-               .from(".gallery-column", { x: -30, opacity: 0, duration: 0.8 }, "-=0.3")
-               .from(".info-column", { x: 30, opacity: 0, duration: 0.8 }, "-=0.8")
-               .from(".info-column > *", { y: 15, opacity: 0, duration: 0.5, stagger: 0.1 }, "-=0.6");
+      detailsTl
+        .fromTo(".detail-breadcrumb", { y: -10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, clearProps: "all" })
+        .fromTo(".product-gallery-column", { x: -25, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, clearProps: "all" }, "-=0.2")
+        .fromTo(".product-info-column", { x: 25, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, clearProps: "all" }, "-=0.7");
     }
 
-    // E. Cart Page Animations
     if (document.querySelector(".cart-page-container")) {
-      gsap.from(".cart-page-title", { y: -20, opacity: 0, duration: 0.6 });
-      gsap.from(".cart-layout", { y: 20, opacity: 0, duration: 0.8, delay: 0.1 });
+      gsap.fromTo(".cart-page-title", { y: -15, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, clearProps: "all" });
+      gsap.fromTo(".cart-layout", { y: 15, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, delay: 0.1, clearProps: "all" });
     }
 
-    // F. Checkout Page Animations
     if (document.querySelector(".checkout-page-container")) {
-      gsap.from(".checkout-page-title", { y: -20, opacity: 0, duration: 0.6 });
-      gsap.from(".checkout-layout", { y: 20, opacity: 0, duration: 0.8, delay: 0.1 });
+      gsap.fromTo(".checkout-page-title", { y: -15, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, clearProps: "all" });
+      gsap.fromTo(".checkout-layout", { y: 15, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, delay: 0.1, clearProps: "all" });
     }
 
-    // G. Order Success Card Pop Animation
     if (document.querySelector(".success-card")) {
-      const successTl = gsap.timeline({ defaults: { ease: "back.out(1.7)" } });
-      successTl.from(".success-card", { scale: 0.8, opacity: 0, duration: 0.8 })
-               .from(".success-icon-circle", { scale: 0, duration: 0.6 }, "-=0.4")
-               .from(".success-card h1", { y: 20, opacity: 0, duration: 0.5, ease: "power3.out" }, "-=0.2")
-               .from(".success-card p", { y: 15, opacity: 0, duration: 0.5, ease: "power3.out" }, "-=0.3")
-               .from(".order-summary-box", { y: 20, opacity: 0, duration: 0.6, ease: "power3.out" }, "-=0.3")
-               .from(".success-actions", { y: 15, opacity: 0, duration: 0.5, ease: "power3.out" }, "-=0.4");
+      const successTl = gsap.timeline({ defaults: { ease: "back.out(1.5)" } });
+      successTl
+        .fromTo(".success-card", { scale: 0.92, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, clearProps: "all" })
+        .fromTo(".success-icon-wrapper", { scale: 0 }, { scale: 1, duration: 0.4, clearProps: "all" }, "-=0.2")
+        .fromTo(".success-title", { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power3.out", clearProps: "all" }, "-=0.1")
+        .fromTo(".receipt-table", { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power3.out", clearProps: "all" }, "-=0.1");
+    }
+
+    if (document.querySelector(".profile-page-container")) {
+      gsap.fromTo(".profile-sidebar", { x: -25, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: "power3.out", clearProps: "all" });
+      gsap.fromTo(".profile-content-area", { x: 25, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, delay: 0.1, ease: "power3.out", clearProps: "all" });
     }
   }
+
+  setTimeout(() => {
+    document.querySelectorAll(".hero-btn, .category-card, .brand-card, .product-item-card, .promo-card, .trust-item, .testimonial-card, .faq-item").forEach((el) => {
+      const style = window.getComputedStyle(el);
+      if (style.opacity === "0" || el.style.opacity === "0") {
+        el.style.opacity = "1";
+        el.style.transform = "none";
+      }
+    });
+  }, 800);
 });

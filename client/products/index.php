@@ -5,12 +5,10 @@ include dirname(__DIR__) . '/includes/header.php';
 require_once dirname(dirname(__DIR__)) . '/server/config/database.php';
 $db = getDatabaseConnection();
 
-// Get filter inputs
 $search = isset($_GET['search']) ? trim($_GET['search']) : '';
 $brandFilter = isset($_GET['brand']) ? trim($_GET['brand']) : '';
 $categoryKey = isset($_GET['category']) ? trim($_GET['category']) : '';
 
-// Map header category keys to database category names
 $categoryFilter = '';
 if ($categoryKey === 'phones') {
     $categoryFilter = 'Smart Phones';
@@ -21,15 +19,13 @@ if ($categoryKey === 'phones') {
 }
 
 try {
-    // 1. Fetch all Brands for filter sidebar
+    
     $brandsStmt = $db->query("SELECT * FROM brands ORDER BY brand_name ASC");
     $brands = $brandsStmt->fetchAll();
 
-    // 2. Fetch all Categories for filter sidebar
     $categoriesStmt = $db->query("SELECT * FROM categories ORDER BY category_name ASC");
     $categories = $categoriesStmt->fetchAll();
 
-    // 3. Build dynamic SQL for products query
     $query = "
         SELECT p.product_id, p.product_name, b.brand_name, c.category_name,
                MIN(pv.price) as starting_price,
@@ -70,7 +66,6 @@ try {
     $productStmt->execute($params);
     $products = $productStmt->fetchAll();
 
-    // 4. Fetch user's wishlist if logged in
     $wishlistIds = [];
     if (isset($_SESSION['user_id'])) {
         $wishStmt = $db->prepare("SELECT product_id FROM wishlist WHERE user_id = :user_id");
@@ -86,19 +81,17 @@ try {
 }
 ?>
 
-<!-- Include Catalog Stylesheet -->
 <link rel="stylesheet" href="<?php echo $relativePrefix; ?>assets/css/pages/products.css">
 
 <main class="catalog-container">
     <div class="catalog-layout">
-        <!-- Sidebar Filters -->
+        
         <aside class="catalog-filters">
             <div class="filter-header">
                 <span class="material-symbols-rounded">filter_alt</span>
                 <h3>Filters</h3>
             </div>
-            
-            <!-- Category Filter Group -->
+
             <div class="filter-group">
                 <h4>Categories</h4>
                 <div class="filter-options">
@@ -109,8 +102,7 @@ try {
                         <?php 
                         $key = ($cat['category_name'] === 'Smart Phones') ? 'phones' : (($cat['category_name'] === 'Accessories') ? 'watches' : $cat['category_name']);
                         $active = ($categoryFilter === $cat['category_name']);
-                        
-                        // Keep search term in query if present
+
                         $url = "index.php?category=" . urlencode($key);
                         if ($search) $url .= "&search=" . urlencode($search);
                         if ($brandFilter) $url .= "&brand=" . urlencode($brandFilter);
@@ -122,7 +114,6 @@ try {
                 </div>
             </div>
 
-            <!-- Brand Filter Group -->
             <div class="filter-group">
                 <h4>Brands</h4>
                 <div class="filter-options">
@@ -151,7 +142,6 @@ try {
             <?php endif; ?>
         </aside>
 
-        <!-- Product Grid List -->
         <section class="catalog-results">
             <div class="catalog-results-header">
                 <h2>
@@ -174,14 +164,12 @@ try {
                 <div class="products-grid">
                     <?php foreach ($products as $prod): ?>
                         <div class="product-item-card">
+                            <?php $isWishlisted = in_array($prod['product_id'], $wishlistIds); ?>
+                            <button type="button" class="wishlist-card-btn <?php echo $isWishlisted ? 'active' : ''; ?>" data-product-id="<?php echo $prod['product_id']; ?>" title="Add to Wishlist" aria-label="Add to Wishlist">
+                                <span class="material-symbols-rounded">favorite</span>
+                            </button>
                             <a href="detail.php?id=<?php echo $prod['product_id']; ?>" class="product-link">
                                 <div class="product-image-container">
-                                    <?php 
-                                    $isWishlisted = in_array($prod['product_id'], $wishlistIds); 
-                                    ?>
-                                    <button type="button" class="wishlist-card-btn <?php echo $isWishlisted ? 'active' : ''; ?>" data-product-id="<?php echo $prod['product_id']; ?>" title="Add to Wishlist">
-                                        <span class="material-symbols-rounded">favorite</span>
-                                    </button>
                                     <?php if ($prod['image_url']): ?>
                                         <img src="<?php echo $relativePrefix; ?>assets/media/products/<?php echo sanitizeInput($prod['image_url']); ?>" alt="<?php echo sanitizeInput($prod['product_name']); ?>" class="product-card-img">
                                     <?php else: ?>

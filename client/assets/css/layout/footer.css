@@ -1,4 +1,4 @@
-/* Google Store Style Footer Styles */
+
 
 .main-footer {
     background-color: var(--background-light-color);
@@ -151,7 +151,6 @@
     color: var(--primary-color);
 }
 
-/* Responsiveness */
 @media (max-width: 1024px) {
     .footer-grid {
         grid-template-columns: 1fr 1fr;

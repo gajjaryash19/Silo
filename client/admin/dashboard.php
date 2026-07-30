@@ -94,7 +94,7 @@ try {
             <p class="panel-desc">Latest order activities on your store.</p>
         </div>
         <?php if (count($recentOrders) > 0): ?>
-            <a href="orders.php" class="btn-pill btn-secondary">
+            <a href="orders/index.php" class="btn-pill btn-secondary">
                 View All Orders
                 <span class="material-symbols-rounded">arrow_forward</span>
             </a>
@@ -130,14 +130,7 @@ try {
                             <td>
                                 <?php
                                 $status = strtolower($order['status']);
-                                $badgeClass = 'badge-info';
-                                if ($status === 'delivered' || $status === 'approved' || $status === 'accepted' || $status === 'completed') {
-                                    $badgeClass = 'badge-success';
-                                } elseif ($status === 'pending') {
-                                    $badgeClass = 'badge-warning';
-                                } elseif ($status === 'declined' || $status === 'cancelled' || $status === 'rejected') {
-                                    $badgeClass = 'badge-error';
-                                }
+                                $badgeClass = getStatusBadgeClass($order['status']);
                                 ?>
                                 <span class="badge <?php echo $badgeClass; ?>">
                                     <?php echo sanitizeInput($order['status']); ?>

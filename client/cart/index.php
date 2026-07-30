@@ -2,7 +2,6 @@
 require_once __DIR__ . '/../../server/middleware/AuthMiddleware.php';
 require_once __DIR__ . '/../../server/config/database.php';
 
-// Force authentication
 AuthMiddleware::requireAuth(false);
 
 $pageTitle = "Shopping Cart - The Mobile Store";
@@ -12,7 +11,7 @@ $userId = $_SESSION['user_id'];
 $db = getDatabaseConnection();
 
 try {
-    // Fetch cart items
+    
     $stmt = $db->prepare("
         SELECT c.cart_item_id, c.quantity, pv.variant_id, pv.color, pv.storage_gb, pv.ram_gb, pv.price, pv.stock_quantity, p.product_name, p.product_id,
                (SELECT image_url FROM product_color_images pci 
@@ -32,7 +31,6 @@ try {
     $cartItems = [];
 }
 
-// Calculate summary numbers
 $subtotal = 0;
 foreach ($cartItems as $item) {
     $subtotal += $item['price'] * $item['quantity'];
@@ -43,14 +41,12 @@ $shippingCost = ($subtotal >= $shippingThreshold || $subtotal == 0) ? 0 : 150;
 $grandTotal = $subtotal + $shippingCost;
 ?>
 
-<link rel="stylesheet" href="<?php echo $relativePrefix; ?>assets/css/pages/cart.css">
-
-<main class="cart-page-container">
+<main class="cart-page-container" id="main-content">
     <h1 class="cart-page-title">Shopping Cart</h1>
 
     <?php if (count($cartItems) > 0): ?>
         <div class="cart-layout">
-            <!-- Left: Cart Items List -->
+            
             <section class="cart-items-column">
                 <div class="cart-items-list" id="cart-list-container">
                     <?php foreach ($cartItems as $item): ?>
@@ -58,10 +54,10 @@ $grandTotal = $subtotal + $shippingCost;
                         $itemSubtotal = $item['price'] * $item['quantity'];
                         ?>
                         <div class="cart-item-card" data-cart-item-id="<?php echo $item['cart_item_id']; ?>" data-price="<?php echo $item['price']; ?>" data-stock="<?php echo $item['stock_quantity']; ?>">
-                            <!-- Thumbnail -->
+                            
                             <div class="item-thumbnail-wrapper">
                                 <?php if ($item['image_url']): ?>
-                                    <img src="assets/media/products/<?php echo sanitizeInput($item['image_url']); ?>" alt="<?php echo sanitizeInput($item['product_name']); ?>">
+                                    <img src="<?php echo $relativePrefix; ?>assets/media/products/<?php echo sanitizeInput($item['image_url']); ?>" alt="<?php echo sanitizeInput($item['product_name']); ?>">
                                 <?php else: ?>
                                     <div class="item-thumbnail-placeholder">
                                         <span class="material-symbols-rounded">smartphone</span>
@@ -69,7 +65,6 @@ $grandTotal = $subtotal + $shippingCost;
                                 <?php endif; ?>
                             </div>
 
-                            <!-- Details -->
                             <div class="item-details">
                                 <a href="../products/detail.php?id=<?php echo $item['product_id']; ?>" class="item-title">
                                     <?php echo sanitizeInput($item['product_name']); ?>
@@ -82,7 +77,6 @@ $grandTotal = $subtotal + $shippingCost;
                                 <span class="item-unit-price">₹<?php echo number_format($item['price'], 2); ?> each</span>
                             </div>
 
-                            <!-- Quantity Controls -->
                             <div class="item-quantity-row">
                                 <div class="quantity-input-wrapper">
                                     <button type="button" class="qty-btn cart-qty-minus">-</button>
@@ -91,7 +85,6 @@ $grandTotal = $subtotal + $shippingCost;
                                 </div>
                             </div>
 
-                            <!-- Price Subtotal & Delete -->
                             <div class="item-actions-column">
                                 <span class="item-subtotal-price">₹<?php echo number_format($itemSubtotal, 2); ?></span>
                                 <button type="button" class="item-remove-btn" title="Remove item">
@@ -103,7 +96,6 @@ $grandTotal = $subtotal + $shippingCost;
                 </div>
             </section>
 
-            <!-- Right: Order Summary Sidebar -->
             <aside class="cart-summary-column">
                 <div class="summary-card">
                     <h3>Order Summary</h3>
@@ -146,7 +138,7 @@ $grandTotal = $subtotal + $shippingCost;
             </aside>
         </div>
     <?php else: ?>
-        <!-- Empty Cart State -->
+        
         <div class="empty-cart-state">
             <span class="material-symbols-rounded">shopping_cart</span>
             <h2>Your cart is empty</h2>
@@ -162,17 +154,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const siteRoot = document.querySelector('meta[name="site-root"]')?.getAttribute('content') || '/';
     const apiPath = siteRoot + "api/cart/index.php";
 
-    // 1. Quantity Adjustments (Plus / Minus)
     document.querySelectorAll('.cart-qty-plus').forEach(btn => {
         btn.addEventListener('click', () => {
             const card = btn.closest('.cart-item-card');
+            if (card.dataset.updating === 'true') return;
+
             const cartItemId = card.getAttribute('data-cart-item-id');
             const qtyInput = card.querySelector('.qty-input-field');
             const currentQty = parseInt(qtyInput.value);
             const maxStock = parseInt(card.getAttribute('data-stock'));
 
             if (currentQty >= maxStock) {
-                alert(`Cannot add more. Only ${maxStock} items available in stock.`);
+                if (window.showToast) window.showToast(`Cannot add more. Only ${maxStock} items available in stock.`, 'info');
+                else alert(`Cannot add more. Only ${maxStock} items available in stock.`);
                 return;
             }
 
@@ -183,12 +177,14 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.cart-qty-minus').forEach(btn => {
         btn.addEventListener('click', () => {
             const card = btn.closest('.cart-item-card');
+            if (card.dataset.updating === 'true') return;
+
             const cartItemId = card.getAttribute('data-cart-item-id');
             const qtyInput = card.querySelector('.qty-input-field');
             const currentQty = parseInt(qtyInput.value);
 
             if (currentQty <= 1) {
-                // If quantity reaches 0, trigger remove
+                
                 removeItem(cartItemId, card);
                 return;
             }
@@ -197,17 +193,27 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 2. Remove Button click handler
     document.querySelectorAll('.item-remove-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             const card = btn.closest('.cart-item-card');
+            if (card.dataset.updating === 'true') return;
             const cartItemId = card.getAttribute('data-cart-item-id');
             removeItem(cartItemId, card);
         });
     });
 
-    // Send AJAX to update quantity
     function updateQuantity(cartItemId, qty, inputElement, cardElement) {
+        const previousQty = parseInt(inputElement.value);
+
+        cardElement.dataset.updating = 'true';
+        cardElement.classList.add('is-loading');
+        const plusBtn = cardElement.querySelector('.cart-qty-plus');
+        const minusBtn = cardElement.querySelector('.cart-qty-minus');
+        if (plusBtn) plusBtn.disabled = true;
+        if (minusBtn) minusBtn.disabled = true;
+
+        inputElement.value = qty;
+
         const formData = new FormData();
         formData.append('action', 'update');
         formData.append('cart_item_id', cartItemId);
@@ -222,26 +228,33 @@ document.addEventListener('DOMContentLoaded', () => {
         .then(res => res.json())
         .then(data => {
             if (data.success) {
-                inputElement.value = qty;
                 
-                // Recalculate line subtotal
                 const price = parseFloat(cardElement.getAttribute('data-price'));
                 const lineTotal = price * qty;
                 cardElement.querySelector('.item-subtotal-price').textContent = '₹' + lineTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                
-                // Recalculate summary totals
+
                 recalculateTotals();
             } else {
-                alert(data.message || 'Failed to update quantity.');
+                inputElement.value = previousQty;
+                if (window.showToast) window.showToast(data.message || 'Failed to update quantity.', 'error');
+                else alert(data.message || 'Failed to update quantity.');
             }
         })
         .catch(err => {
             console.error(err);
-            alert('An error occurred. Please try again.');
+            inputElement.value = previousQty;
+            if (window.showToast) window.showToast('An error occurred. Please try again.', 'error');
+            else alert('An error occurred. Please try again.');
+        })
+        .finally(() => {
+            
+            delete cardElement.dataset.updating;
+            cardElement.classList.remove('is-loading');
+            if (plusBtn) plusBtn.disabled = false;
+            if (minusBtn) minusBtn.disabled = false;
         });
     }
 
-    // Send AJAX to remove item
     function removeItem(cartItemId, cardElement) {
         if (!confirm('Are you sure you want to remove this item from your cart?')) return;
 
@@ -258,26 +271,30 @@ document.addEventListener('DOMContentLoaded', () => {
         .then(res => res.json())
         .then(data => {
             if (data.success) {
-                cardElement.remove();
-                
-                // If cart is empty, reload to show empty state
-                const cartList = document.getElementById('cart-list-container');
-                if (cartList && cartList.children.length === 0) {
-                    window.location.reload();
-                } else {
-                    recalculateTotals();
-                }
+                cardElement.style.animation = 'slideOutRight 0.3s ease forwards';
+                setTimeout(() => {
+                    cardElement.remove();
+
+                    const cartList = document.getElementById('cart-list-container');
+                    if (cartList && cartList.children.length === 0) {
+                        window.location.reload();
+                    } else {
+                        recalculateTotals();
+                    }
+                    if (window.showToast) window.showToast('Item removed from cart', 'success');
+                }, 300);
             } else {
-                alert(data.message || 'Failed to remove item.');
+                if (window.showToast) window.showToast(data.message || 'Failed to remove item.', 'error');
+                else alert(data.message || 'Failed to remove item.');
             }
         })
         .catch(err => {
             console.error(err);
-            alert('An error occurred. Please try again.');
+            if (window.showToast) window.showToast('An error occurred. Please try again.', 'error');
+            else alert('An error occurred. Please try again.');
         });
     }
 
-    // Recalculate subtotals, shipping, taxes, and grand totals dynamically
     function recalculateTotals() {
         let subtotal = 0;
         document.querySelectorAll('.cart-item-card').forEach(card => {
@@ -291,13 +308,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const grandTotal = subtotal + shipping;
         const tax = subtotal - (subtotal / 1.18);
 
-        // Update elements
         document.getElementById('summary-subtotal').textContent = '₹' + subtotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         document.getElementById('summary-shipping').textContent = shipping > 0 ? '₹' + shipping.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'Free';
         document.getElementById('summary-tax').textContent = '₹' + tax.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         document.getElementById('summary-total').textContent = '₹' + grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-        // Update shipping progress bar
         const progressBox = document.getElementById('shipping-progress-box');
         if (progressBox) {
             if (shipping > 0) {

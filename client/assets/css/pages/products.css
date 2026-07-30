@@ -1,4 +1,4 @@
-/* Catalog Container */
+
 .catalog-container {
     max-width: 1200px;
     margin: 0 auto;
@@ -12,7 +12,6 @@
     align-items: start;
 }
 
-/* Sidebar Filters */
 .catalog-filters {
     background-color: var(--background-body-color);
     border: 1px solid rgba(0, 0, 0, 0.06);
@@ -111,7 +110,6 @@
     font-size: 1rem;
 }
 
-/* Catalog Results Header */
 .catalog-results-header {
     display: flex;
     justify-content: space-between;
@@ -133,7 +131,6 @@
     color: var(--text-secondary-color);
 }
 
-/* No Results State */
 .no-results-state {
     text-align: center;
     padding: 6rem 2rem;
@@ -154,7 +151,6 @@
     margin-bottom: 1.5rem;
 }
 
-/* Responsive styles */
 @media (max-width: 900px) {
     .catalog-layout {
         grid-template-columns: 1fr;

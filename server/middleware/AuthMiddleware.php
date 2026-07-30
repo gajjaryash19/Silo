@@ -2,18 +2,16 @@
 require_once dirname(__DIR__) . '/helpers/utils.php';
 
 class AuthMiddleware {
-    
-    // Validate CSRF token for any state-changing requests
+
     public static function checkCSRF() {
         secureSessionStart();
 
         $token = null;
 
-        // Try reading from POST parameters
         if (isset($_POST['csrf_token'])) {
             $token = $_POST['csrf_token'];
         } 
-        // Try reading from custom headers (ideal for AJAX requests)
+        
         elseif (isset($_SERVER['HTTP_X_CSRF_TOKEN'])) {
             $token = $_SERVER['HTTP_X_CSRF_TOKEN'];
         }
@@ -23,7 +21,6 @@ class AuthMiddleware {
         }
     }
 
-    // Restrict access: user MUST be authenticated
     public static function requireAuth($isAjax = false) {
         secureSessionStart();
 
@@ -31,7 +28,7 @@ class AuthMiddleware {
             if ($isAjax) {
                 jsonResponse(false, 'Authentication required. Please log in.', [], 401);
             } else {
-                // Redirect user to login page
+                
                 $relativePrefix = self::getRelativePrefixToUserFolder();
                 header("Location: " . $relativePrefix . "user/login.php");
                 exit;
@@ -39,7 +36,6 @@ class AuthMiddleware {
         }
     }
 
-    // Restrict access: user MUST be a guest (not authenticated)
     public static function requireGuest($isAjax = false) {
         secureSessionStart();
 
@@ -47,7 +43,7 @@ class AuthMiddleware {
             if ($isAjax) {
                 jsonResponse(false, 'Already authenticated.', [], 403);
             } else {
-                // Redirect authenticated users to home page
+                
                 $relativePrefix = self::getRelativePrefixToUserFolder();
                 header("Location: " . $relativePrefix . "index.php");
                 exit;
@@ -55,7 +51,6 @@ class AuthMiddleware {
         }
     }
 
-    // Helper to calculate navigation paths to root relative to current directory depth
     private static function getRelativePrefixToUserFolder() {
         $clientRoot = dirname(__DIR__, 2) . '/client';
         $currentScriptDir = dirname($_SERVER['SCRIPT_FILENAME']);

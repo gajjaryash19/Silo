@@ -3,7 +3,6 @@ require_once dirname(__DIR__) . '/helpers/utils.php';
 
 secureSessionStart();
 
-// Clear remember me cookie and database token
 if (!empty($_COOKIE['remember_me'])) {
     $parts = explode(':', $_COOKIE['remember_me'], 2);
     if (count($parts) === 2) {
