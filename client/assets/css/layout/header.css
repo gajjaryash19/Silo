@@ -2,16 +2,14 @@
     position: relative;
     z-index: 100;
     height: auto;
-    min-height: 60px;
     width: 80%;
     padding: 20px;
     display: flex;
-    margin: 2rem auto;
+    margin: 0.5rem auto;
     align-items: center;
     justify-content: center;
     font-family: var(--font-google), sans-serif;
 }
-
 .navbar {
     width: 100%;
     height: auto;
@@ -24,18 +22,15 @@
     background-color: var(--background-body-color);
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
 }
-
 .nav-left {
     display: flex;
     align-items: center;
     gap: 15px;
 }
-
 .nav-left img {
     height: 35px;
     width: auto;
 }
-
 .nav-left a {
     text-decoration: none;
     color: var(--text-primary-color);
@@ -43,20 +38,17 @@
     font-size: 1.3rem;
     font-variation-settings: 'ROND' 30, 'wdth' 100;
 }
-
 .nav-right {
     display: flex;
     align-items: center;
     gap: 15px;
 }
-
 .nav-menu {
     display: flex;
     align-items: center;
     list-style: none;
     gap: 16px;
 }
-
 .nav-menu li a,
 .nav-right>a,
 .nav-right>button:not(.mobile-menu-btn),
@@ -77,7 +69,6 @@
     overflow: hidden;
     transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s, border-color 0.2s, color 0.2s;
 }
-
 .nav-menu li a:hover,
 .nav-right>a:hover,
 .nav-right>button:not(.mobile-menu-btn):hover,
@@ -87,7 +78,6 @@
     color: var(--text-primary-color);
     border-color: transparent;
 }
-
 .nav-menu li a span,
 .nav-right>a span,
 .nav-right>button span,
@@ -95,12 +85,10 @@
 .search-submit-btn span {
     font-size: 22px;
 }
-
 .search-form-wrapper {
     justify-content: flex-end;
     position: relative;
 }
-
 .search-submit-btn {
     display: flex;
     align-items: center;
@@ -115,11 +103,9 @@
     transition: color 0.2s;
     flex-shrink: 0;
 }
-
 .search-form-wrapper:not(:focus-within):hover .search-submit-btn {
     color: var(--text-primary-color);
 }
-
 .search-form-wrapper:focus-within {
     width: 240px;
     background-color: var(--background-body-color);
@@ -128,7 +114,6 @@
     padding-left: 14px;
     cursor: default;
 }
-
 .search-input {
     border: none;
     outline: none;
@@ -142,29 +127,24 @@
     padding: 0;
     transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
 }
-
 .search-input:focus,
 .search-input:focus-visible {
     outline: none !important;
     border: none !important;
     box-shadow: none !important;
 }
-
 .search-form-wrapper:focus-within .search-input {
     width: calc(100% - 45px);
     opacity: 1;
     padding-right: 8px;
 }
-
 .search-form-wrapper:focus-within .search-submit-btn {
     color: var(--primary-color);
     background-color: transparent;
 }
-
 .profile-container {
     position: relative;
 }
-
 .profile-dropdown {
     position: absolute;
     top: 50px;
@@ -180,47 +160,39 @@
     z-index: 1000;
     animation: slideDown 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
-
 .profile-dropdown.show {
     display: flex;
 }
-
 @keyframes slideDown {
     from {
         opacity: 0;
         transform: translateY(-8px);
     }
-
     to {
         opacity: 1;
         transform: translateY(0);
     }
 }
-
 .dropdown-header {
     padding-bottom: 10px;
 }
-
 .user-name {
     margin: 0;
     font-size: 0.95rem;
     font-weight: 600;
     color: var(--text-primary-color);
 }
-
 .user-email {
     margin: 2px 0 0 0;
     font-size: 0.8rem;
     color: var(--text-secondary-color);
     word-break: break-all;
 }
-
 .dropdown-divider {
     border: 0;
     border-top: 1px solid #f1f5f9;
     margin: 8px 0;
 }
-
 .dropdown-item {
     display: flex;
     align-items: center;
@@ -232,32 +204,25 @@
     border-radius: 8px;
     transition: background-color 0.2s;
 }
-
 .dropdown-item:hover {
     background-color: var(--background-light-color);
 }
-
 .dropdown-item span {
     font-size: 18px;
     color: var(--text-secondary-color);
 }
-
 .dropdown-item.logout-link {
     color: #e11d48;
 }
-
 .dropdown-item.logout-link:hover {
     background-color: #fff1f2;
 }
-
 .dropdown-item.logout-link span {
     color: #e11d48;
 }
-
 .mobile-menu-btn {
     display: none !important;
 }
-
 .mobile-drawer-overlay {
     position: fixed;
     inset: 0;
@@ -270,12 +235,10 @@
     visibility: hidden;
     transition: opacity 0.3s ease, visibility 0.3s ease;
 }
-
 .mobile-drawer-overlay.open {
     opacity: 1;
     visibility: visible;
 }
-
 .mobile-drawer {
     position: fixed;
     top: 0;
@@ -292,12 +255,10 @@
     visibility: hidden;
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.3s ease;
 }
-
 .mobile-drawer.open {
     transform: translateX(0);
     visibility: visible;
 }
-
 .drawer-header {
     display: flex;
     align-items: center;
@@ -305,7 +266,6 @@
     padding: 1.2rem 1.5rem;
     border-bottom: 1px solid #f1f5f9;
 }
-
 .drawer-brand {
     display: flex;
     align-items: center;
@@ -314,11 +274,9 @@
     font-size: 1.05rem;
     color: var(--text-primary-color);
 }
-
 .drawer-brand img {
     height: 28px;
 }
-
 .drawer-close-btn {
     background: transparent;
     border: none;
@@ -332,12 +290,10 @@
     border-radius: 50%;
     transition: background-color 0.2s;
 }
-
 .drawer-close-btn:hover {
     background-color: var(--background-light-color);
     color: var(--text-primary-color);
 }
-
 .drawer-body {
     padding: 1.2rem 1.5rem;
     overflow-y: auto;
@@ -346,7 +302,6 @@
     flex-direction: column;
     gap: 1rem;
 }
-
 .drawer-search-form {
     display: flex;
     align-items: center;
@@ -355,7 +310,6 @@
     padding: 6px 14px;
     border: 1px solid rgba(0, 0, 0, 0.06);
 }
-
 .drawer-search-input {
     border: none;
     background: transparent;
@@ -364,7 +318,6 @@
     font-size: 0.9rem;
     color: var(--text-primary-color);
 }
-
 .drawer-search-btn {
     background: transparent;
     border: none;
@@ -373,7 +326,6 @@
     display: flex;
     align-items: center;
 }
-
 .drawer-menu-list {
     list-style: none;
     padding: 0;
@@ -382,7 +334,6 @@
     flex-direction: column;
     gap: 4px;
 }
-
 .drawer-link {
     display: flex;
     align-items: center;
@@ -395,30 +346,24 @@
     border-radius: 10px;
     transition: background-color 0.2s, color 0.2s;
 }
-
 .drawer-link:hover,
 .drawer-link:focus-visible {
     background-color: var(--background-light-color);
     color: var(--primary-color);
 }
-
 .drawer-link span {
     font-size: 20px;
     color: var(--text-secondary-color);
 }
-
 .drawer-link:hover span {
     color: var(--primary-color);
 }
-
 .drawer-link.drawer-logout {
     color: #e11d48;
 }
-
 .drawer-link.drawer-logout span {
     color: #e11d48;
 }
-
 @media (max-width: 992px) {
     .header {
         width: 94%;
@@ -426,56 +371,46 @@
         margin: 0.75rem auto;
         padding: 0;
     }
-
     .navbar {
         padding: 0.8rem 1rem;
         border-radius: 16px;
     }
-
     .nav-left {
         gap: 10px;
         flex-shrink: 1;
         min-width: 0;
     }
-
     .nav-left img {
         height: 28px;
     }
-
     .nav-left a {
         font-size: 1.05rem;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
-
     .nav-right {
         gap: 8px;
         flex-shrink: 0;
     }
-
     .nav-menu,
     .search-form-wrapper {
         display: none !important;
     }
-
     .mobile-menu-btn {
         display: flex !important;
     }
-
     .nav-right > a,
     .nav-right > button,
     .profile-container > button {
         width: 38px;
         height: 38px;
     }
-
     .nav-right > a span,
     .nav-right > button span,
     .profile-container > button span {
         font-size: 20px;
     }
-
     .profile-dropdown {
         right: 0;
         max-width: calc(100vw - 32px);

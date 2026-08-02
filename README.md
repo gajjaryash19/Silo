@@ -31,25 +31,48 @@ A modern, full-featured e-commerce platform for flagship smartphones and smartwa
 ```text
 mobile-store/
 ├── client/
-│   ├── admin/                # Admin Panel panels (Products, Orders, Users, Reviews)
 │   ├── assets/
-│   │   ├── css/              # Core stylesheets (layouts, pages, and base rules)
-│   │   │   ├── base/
-│   │   │   ├── layout/
-│   │   │   └── pages/
-│   │   ├── js/               # Frontend logic (AJAX carts, animations.js, script.js)
-│   │   └── media/            # Product images, SVG graphics, and brand logos
-│   ├── cart/                 # Shopping cart view
-│   ├── checkout/             # Checkout billing & invoice.php pages
-│   ├── includes/             # Shared page templates (header.php, footer.php)
-│   ├── products/             # Product catalog grid and item detail layouts
-│   └── user/                 # Profile, order history, and security dashboard
+│   │   ├── css/
+│   │   │   ├── base/             # CSS resets and global base rules
+│   │   │   ├── components/       # Reusable UI components (forms, alerts)
+│   │   │   ├── layout/           # Header & footer layout styles
+│   │   │   ├── pages/            # Page-specific stylesheets
+│   │   │   ├── settings/         # CSS custom properties / design tokens
+│   │   │   └── style.css         # Main CSS entry point (imports all partials)
+│   │   ├── js/
+│   │   │   ├── admin/            # Admin panel scripts (admin.js)
+│   │   │   ├── pages/            # Storefront page scripts (script.js)
+│   │   │   └── utils/            # Shared utilities (auth.js, crud.js, animations.js)
+│   │   └── media/                # Product images, SVG graphics, and brand logos
+│   ├── includes/                 # Shared page templates (header.php, footer.php)
+│   ├── views/                    # All routable PHP page views
+│   │   ├── admin/                # Admin panel pages (dashboard, products, orders, etc.)
+│   │   │   └── includes/         # Admin layout partials (admin-header.php, admin-footer.php)
+│   │   ├── cart/                 # Shopping cart view
+│   │   ├── checkout/             # Checkout billing & invoice pages
+│   │   ├── products/             # Product catalog grid and item detail layouts
+│   │   └── user/                 # Login, register, profile, and auth pages
+│   └── index.php                 # Homepage / application entry point
 ├── server/
-│   ├── config/               # Database PDO connection configurations
-│   ├── database/             # Raw SQL schema dump files (mobile_store.sql)
-│   ├── helpers/              # Text sanitizers & utility handlers
-│   └── middleware/           # Auth guard middlewares
-└── readme.md                 # Project guide
+│   ├── api/                      # REST API endpoint handlers (JSON responses)
+│   │   └── admin/                # Admin-only API endpoints
+│   ├── config/                   # Database PDO connection (database.php)
+│   ├── controllers/              # Request controllers (AuthController.php)
+│   ├── database/                 # SQL schema dump (mobile_store.sql)
+│   ├── helpers/                  # Text sanitizers & utility functions (utils.php)
+│   ├── logs/                     # Application error/access logs (git-ignored)
+│   ├── middleware/               # Auth guard middleware (AuthMiddleware.php)
+│   └── models/                  # Data access layer — one class per resource
+│       ├── ProductModel.php
+│       ├── OrderModel.php
+│       ├── UserModel.php
+│       ├── BrandModel.php
+│       ├── CategoryModel.php
+│       ├── ReviewModel.php
+│       └── ReturnModel.php
+├── .env.example                  # Environment variable template (copy to .env)
+├── .gitignore                    # Ignores .env, logs, OS files, uploads
+└── README.md                     # Project guide
 ```
 
 ---
@@ -65,22 +88,26 @@ mobile-store/
 1. **Clone & Place Project**:
    Copy the `mobile-store` directory into your server's public document root (e.g., `C:/xampp/htdocs/mobile-store`).
 
-2. **Configure Database**:
-   * Open **phpMyAdmin** (`http://localhost/phpmyadmin`).
-   * Create a new database named `mobile_store`.
-   * Import the database schema from [server/database/mobile_store.sql](file:///c:/xampp/htdocs/mobile-store/server/database/mobile_store.sql).
-
-3. **Verify Configuration**:
-   Ensure connection properties align with your local MySQL settings in [server/config/database.php](file:///c:/xampp/htdocs/mobile-store/server/config/database.php):
-   ```php
-   $host = '127.0.0.1';
-   $db   = 'mobile_store';
-   $user = 'root';
-   $pass = ''; // Leave empty for default XAMPP setups
+2. **Configure Environment**:
+   Copy `.env.example` to `.env` and fill in your local database credentials:
+   ```bash
+   cp .env.example .env
+   ```
+   Then edit `.env`:
+   ```env
+   DB_SERVER=localhost
+   DB_NAME=mobile_store
+   DB_USERNAME=root
+   DB_PASSWORD=
    ```
 
+3. **Import Database**:
+   * Open **phpMyAdmin** (`http://localhost/phpmyadmin`).
+   * Create a new database named `mobile_store`.
+   * Import the schema from [server/database/mobile_store.sql](server/database/mobile_store.sql).
+
 4. **Launch Application**:
-   Start Apache and MySQL modules in your control panel and visit:
-   ```text
+   Start Apache and MySQL in your XAMPP control panel and visit:
+   ```
    http://localhost/mobile-store/client/index.php
    ```

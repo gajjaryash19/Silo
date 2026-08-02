@@ -1,11 +1,6 @@
-
-
 .hero {
     position: relative;
     width: 100%;
-    background: radial-gradient(circle at 80% 20%, rgba(11, 87, 208, 0.04) 0%, transparent 60%),
-        radial-gradient(circle at 10% 80%, rgba(26, 115, 232, 0.03) 0%, transparent 50%),
-        var(--background-body-color);
     padding: 3.5rem 1.5rem 4.5rem;
     overflow: hidden;
     border-bottom: 1px solid rgba(0, 0, 0, 0.04);
@@ -57,13 +52,6 @@
     font-weight: 500;
     color: var(--text-primary-color);
     letter-spacing: -0.02em;
-}
-
-.hero-title .brand-text {
-    background: linear-gradient(135deg, #0B57D0 0%, #1a73e8 50%, #4285f4 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    font-weight: 600;
 }
 
 .hero-description {

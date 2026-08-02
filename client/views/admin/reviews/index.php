@@ -1,0 +1,165 @@
+﻿<?php
+$pageTitle = "Reviews Moderation";
+$pageName = "Reviews";
+include dirname(__DIR__) . '/includes/admin-header.php';
+require_once dirname(__DIR__, 4) . '/server/config/database.php';
+$db = getDatabaseConnection();
+$search = isset($_GET['search']) ? trim($_GET['search']) : '';
+try {
+    if ($search !== '') {
+        $stmt = $db->prepare("
+            SELECT r.*, p.product_name, u.full_name, u.email,
+                   (SELECT COUNT(*)
+                    FROM orders o
+                    JOIN order_items oi ON o.order_id = oi.order_id
+                    JOIN product_variants pv ON oi.variant_id = pv.variant_id
+                    WHERE o.user_id = r.user_id
+                      AND pv.product_id = r.product_id
+                      AND o.status IN ('Delivered', 'Completed', 'Approved')
+                   ) AS verified_purchase
+            FROM reviews r
+            JOIN products p ON r.product_id = p.product_id
+            JOIN users u ON r.user_id = u.id
+            WHERE p.product_name LIKE :search1
+               OR u.full_name LIKE :search2
+               OR r.comment LIKE :search3
+            ORDER BY r.created_at DESC
+        ");
+        $stmt->execute([
+            'search1' => "%$search%",
+            'search2' => "%$search%",
+            'search3' => "%$search%"
+        ]);
+    } else {
+        $stmt = $db->query("
+            SELECT r.*, p.product_name, u.full_name, u.email,
+                   (SELECT COUNT(*)
+                    FROM orders o
+                    JOIN order_items oi ON o.order_id = oi.order_id
+                    JOIN product_variants pv ON oi.variant_id = pv.variant_id
+                    WHERE o.user_id = r.user_id
+                      AND pv.product_id = r.product_id
+                      AND o.status IN ('Delivered', 'Completed', 'Approved')
+                   ) AS verified_purchase
+            FROM reviews r
+            JOIN products p ON r.product_id = p.product_id
+            JOIN users u ON r.user_id = u.id
+            ORDER BY r.created_at DESC
+        ");
+    }
+    $reviews = $stmt->fetchAll();
+} catch (PDOException $e) {
+    error_log("Reviews query error: " . $e->getMessage());
+    $reviews = [];
+}
+?>
+<div class="admin-page-header">
+    <div>
+        <h1 class="admin-page-title">Reviews</h1>
+        <p class="admin-page-desc">Moderate customer product ratings, reviews, and verified purchases.</p>
+    </div>
+</div>
+<div class="admin-card">
+    <div class="admin-controls-bar">
+        <form action="" method="GET" class="admin-search-wrapper">
+            <span class="material-symbols-rounded admin-search-icon">search</span>
+            <input type="text" name="search" class="admin-search-input" placeholder="Search by product, user, or review text..." value="<?php echo sanitizeInput($search); ?>">
+        </form>
+    </div>
+    <?php if (count($reviews) > 0): ?>
+        <div class="admin-table-wrapper">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">ID</th>
+                        <th>Product</th>
+                        <th>User</th>
+                        <th>Rating</th>
+                        <th>Comment</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th style="width: 140px; text-align: center;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($reviews as $rev): ?>
+                        <tr>
+                            <td><strong>
+                            <td>
+                                <strong style="font-weight: 500;"><?php echo sanitizeInput($rev['product_name']); ?></strong>
+                            </td>
+                            <td>
+                                <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                                    <strong style="font-weight: 500;"><?php echo sanitizeInput($rev['full_name']); ?></strong>
+                                    <span style="font-size: 0.8rem; color: var(--text-secondary-color);"><?php echo sanitizeInput($rev['email']); ?></span>
+                                    <?php if ($rev['verified_purchase'] > 0): ?>
+                                        <div style="display: inline-flex; align-items: center; gap: 0.25rem; margin-top: 0.2rem;">
+                                            <span class="admin-badge admin-badge-success" style="font-size: 0.72rem; padding: 0.2rem 0.5rem;">
+                                                <span class="material-symbols-rounded" style="font-size: 0.85rem;">verified</span>
+                                                Verified Purchase
+                                            </span>
+                                        </div>
+                                    <?php else: ?>
+                                        <div style="display: inline-flex; align-items: center; gap: 0.25rem; margin-top: 0.2rem;">
+                                            <span class="admin-badge admin-badge-neutral" style="font-size: 0.72rem; padding: 0.2rem 0.5rem;">
+                                                <span class="material-symbols-rounded" style="font-size: 0.85rem;">info</span>
+                                                Not Verified
+                                            </span>
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
+                            </td>
+                            <td>
+                                <div style="display: flex; color: #f2994a;">
+                                    <?php for ($i = 1; $i <= 5; $i++): ?>
+                                        <span class="material-symbols-rounded" style="font-size: 1.15rem; font-variation-settings: 'FILL' <?php echo $i <= $rev['rating'] ? '1' : '0'; ?>;">star</span>
+                                    <?php endfor; ?>
+                                </div>
+                            </td>
+                            <td style="color: var(--text-secondary-color); max-width: 280px; line-height: 1.4;"><?php echo sanitizeInput($rev['comment']); ?></td>
+                            <td>
+                                <?php
+                                $status = strtolower($rev['status']);
+                                if ($status === 'approved') {
+                                    echo '<span class="admin-badge admin-badge-success">Approved</span>';
+                                } elseif ($status === 'rejected') {
+                                    echo '<span class="admin-badge admin-badge-danger">Rejected</span>';
+                                } else {
+                                    echo '<span class="admin-badge admin-badge-warning">Pending</span>';
+                                }
+                                ?>
+                            </td>
+                            <td><?php echo date('M d, Y', strtotime($rev['created_at'])); ?></td>
+                            <td style="text-align: center;">
+                                <div class="admin-action-btn-group" style="justify-content: center; gap: 0.35rem;">
+                                    <?php if ($status !== 'approved'): ?>
+                                        <a href="approve.php?id=<?php echo $rev['review_id']; ?>" class="btn-icon" style="color: #137333; background-color: #e6f4ea;" title="Approve Review">
+                                            <span class="material-symbols-rounded">check</span>
+                                        </a>
+                                    <?php endif; ?>
+                                    <?php if ($status !== 'rejected'): ?>
+                                        <a href="reject.php?id=<?php echo $rev['review_id']; ?>" class="btn-icon" style="color: #b06000; background-color: #fef7e0;" title="Reject Review">
+                                            <span class="material-symbols-rounded">block</span>
+                                        </a>
+                                    <?php endif; ?>
+                                    <a href="delete.php?id=<?php echo $rev['review_id']; ?>" class="btn-icon btn-delete" style="background-color: #fce8e6;" title="Delete Permanently" onclick="return confirm('Are you sure you want to permanently delete this review?');">
+                                        <span class="material-symbols-rounded">delete</span>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php else: ?>
+        <div class="admin-empty-state">
+            <div class="admin-empty-icon">
+                <span class="material-symbols-rounded">reviews</span>
+            </div>
+            <h3 class="admin-empty-title">No reviews found</h3>
+            <p class="admin-empty-desc">No product reviews exist or matched your query.</p>
+        </div>
+    <?php endif; ?>
+</div>
+<?php include dirname(__DIR__) . '/includes/admin-footer.php'; ?>

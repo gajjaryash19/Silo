@@ -1,1 +1,45 @@
+# ──────────────────────────────────────────────────────────
+# Environment
+# ──────────────────────────────────────────────────────────
 .env
+
+# ──────────────────────────────────────────────────────────
+# OS & Editor Noise
+# ──────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# ──────────────────────────────────────────────────────────
+# Logs & Runtime files
+# ──────────────────────────────────────────────────────────
+server/logs/*.log
+server/logs/*.txt
+!server/logs/.gitkeep
+
+# ──────────────────────────────────────────────────────────
+# Uploaded User Media (never commit user uploads)
+# ──────────────────────────────────────────────────────────
+client/assets/media/uploads/
+client/assets/media/products/
+
+# ──────────────────────────────────────────────────────────
+# Composer / PHP dependencies (if added in the future)
+# ──────────────────────────────────────────────────────────
+vendor/
+composer.lock
+
+# ──────────────────────────────────────────────────────────
+# Node / NPM (if added in the future)
+# ──────────────────────────────────────────────────────────
+node_modules/
+package-lock.json
+npm-debug.log*
+yarn-error.log*

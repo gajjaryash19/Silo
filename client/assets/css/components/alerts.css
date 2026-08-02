@@ -6,7 +6,6 @@
     gap: 0.5rem;
     animation: alertSlideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
-
 .alert {
     display: flex;
     align-items: center;
@@ -20,7 +19,6 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
     transition: all 0.3s ease;
 }
-
 .alert-icon {
     font-family: 'Material Symbols Rounded';
     font-weight: normal;
@@ -36,17 +34,14 @@
     flex-shrink: 0;
     -webkit-font-smoothing: antialiased;
 }
-
 .alert-success {
     background-color: #f0fdf4;
     border-color: #bbf7d0;
     color: #15803d;
 }
-
 .alert-success .alert-icon {
     color: #16a34a;
 }
-
 .alert-error,
 .alert-danger,
 .alert-remove {
@@ -54,33 +49,27 @@
     border-color: #fecaca;
     color: #b91c1c;
 }
-
 .alert-error .alert-icon,
 .alert-danger .alert-icon,
 .alert-remove .alert-icon {
     color: #dc2626;
 }
-
 .alert-warning {
     background-color: #fffbeb;
     border-color: #fef3c7;
     color: #b45309;
 }
-
 .alert-warning .alert-icon {
     color: #d97706;
 }
-
 .alert-info {
     background-color: #eff6ff;
     border-color: #bfdbfe;
     color: #1d4ed8;
 }
-
 .alert-info .alert-icon {
     color: #2563eb;
 }
-
 @keyframes alertSlideDown {
     from {
         opacity: 0;

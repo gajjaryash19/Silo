@@ -1,17 +1,14 @@
-
 .catalog-container {
     max-width: 1200px;
     margin: 0 auto;
     padding: 3rem 2rem;
 }
-
 .catalog-layout {
     display: grid;
     grid-template-columns: 260px 1fr;
     gap: 3rem;
     align-items: start;
 }
-
 .catalog-filters {
     background-color: var(--background-body-color);
     border: 1px solid rgba(0, 0, 0, 0.06);
@@ -20,7 +17,6 @@
     position: sticky;
     top: 100px;
 }
-
 .filter-header {
     display: flex;
     align-items: center;
@@ -29,23 +25,19 @@
     border-bottom: 1px solid rgba(0, 0, 0, 0.08);
     margin-bottom: 1.5rem;
 }
-
 .filter-header h3 {
     font-family: var(--font-google), sans-serif;
     font-size: 1.15rem;
     font-weight: 500;
     color: var(--text-primary-color);
 }
-
 .filter-header span {
     color: var(--text-secondary-color);
     font-size: 1.25rem;
 }
-
 .filter-group {
     margin-bottom: 2rem;
 }
-
 .filter-group h4 {
     font-family: var(--font-google), sans-serif;
     font-size: 0.95rem;
@@ -55,13 +47,11 @@
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
-
 .filter-options {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
 }
-
 .filter-link {
     font-family: var(--font-google), sans-serif;
     font-size: 0.95rem;
@@ -71,19 +61,16 @@
     border-radius: 8px;
     transition: background-color 0.2s, color 0.2s, padding-left 0.2s;
 }
-
 .filter-link:hover {
     background-color: rgba(11, 87, 208, 0.04);
     color: var(--primary-color);
     padding-left: 1rem;
 }
-
 .filter-link.active {
     background-color: rgba(11, 87, 208, 0.08);
     color: var(--primary-color);
     font-weight: 500;
 }
-
 .clear-filters-btn {
     display: inline-flex;
     align-items: center;
@@ -101,15 +88,12 @@
     margin-top: 1rem;
     transition: background-color 0.2s;
 }
-
 .clear-filters-btn:hover {
     background-color: #e8eaed;
 }
-
 .clear-filters-btn span {
     font-size: 1rem;
 }
-
 .catalog-results-header {
     display: flex;
     justify-content: space-between;
@@ -118,19 +102,16 @@
     border-bottom: 1px solid rgba(0, 0, 0, 0.06);
     padding-bottom: 1rem;
 }
-
 .catalog-results-header h2 {
     font-family: var(--font-google), sans-serif;
     font-size: 1.75rem;
     font-weight: 500;
     color: var(--text-primary-color);
 }
-
 .results-count {
     font-size: 0.95rem;
     color: var(--text-secondary-color);
 }
-
 .no-results-state {
     text-align: center;
     padding: 6rem 2rem;
@@ -138,25 +119,21 @@
     border-radius: var(--border-radius-sm);
     color: var(--text-secondary-color);
 }
-
 .no-results-state h3 {
     font-family: var(--font-google), sans-serif;
     font-size: 1.5rem;
     color: var(--text-primary-color);
     margin-bottom: 0.5rem;
 }
-
 .no-results-state p {
     font-size: 1rem;
     margin-bottom: 1.5rem;
 }
-
 @media (max-width: 900px) {
     .catalog-layout {
         grid-template-columns: 1fr;
         gap: 2rem;
     }
-    
     .catalog-filters {
         position: static;
     }

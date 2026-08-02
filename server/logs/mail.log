@@ -43,3 +43,33 @@ This link will expire in 1 hour.
 If you did not make this request, please ignore this email.
 ==================================================
 
+==================================================
+Timestamp: 2026-08-02 11:39:13
+To: admin@gmail.com
+Subject: Password Reset Request - The Mobile Store
+--------------------------------------------------
+Hello,
+
+We received a request to reset your password. You can reset it by clicking the link below:
+http://localhost/mobile-store/client/user/reset-password.php?selector=0add21e38e058cdc&validator=d64114d4741df8b131a81571f6367051ee66853afb7ab17f68c82ba1649df4d9
+
+This link will expire in 1 hour.
+
+If you did not make this request, please ignore this email.
+==================================================
+
+==================================================
+Timestamp: 2026-08-02 11:58:19
+To: yash@gmail.com
+Subject: Password Reset Request - The Mobile Store
+--------------------------------------------------
+Hello,
+
+We received a request to reset your password. You can reset it by clicking the link below:
+http://localhost/mobile-store/client/user/reset-password.php?selector=c7b6c41a3a365521&validator=95c852c9185ee358ba53ce8e1c1ad4b6870dc99019c76cb2beed6376f615820b
+
+This link will expire in 1 hour.
+
+If you did not make this request, please ignore this email.
+==================================================
+

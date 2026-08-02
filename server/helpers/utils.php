@@ -1,33 +1,25 @@
 <?php
-
 if (!function_exists('secureSessionStart')) {
     function secureSessionStart()
     {
         if (session_status() === PHP_SESSION_NONE) {
-            
             $cookieParams = session_get_cookie_params();
-
             $isSecure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
                 || (isset($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == 443);
-
             session_set_cookie_params([
-                'lifetime' => 0, 
+                'lifetime' => 0,
                 'path' => '/',
                 'domain' => '',
                 'secure' => $isSecure,
                 'httponly' => true,
-                'samesite' => 'Lax' 
+                'samesite' => 'Lax'
             ]);
-
             session_name('MOBILE_STORE_SESSID');
-
             session_start();
-
             checkRememberMe();
         }
     }
 }
-
 if (!function_exists('generateCSRFToken')) {
     function generateCSRFToken()
     {
@@ -38,7 +30,6 @@ if (!function_exists('generateCSRFToken')) {
         return $_SESSION['csrf_token'];
     }
 }
-
 if (!function_exists('validateCSRFToken')) {
     function validateCSRFToken($token)
     {
@@ -49,27 +40,22 @@ if (!function_exists('validateCSRFToken')) {
         return hash_equals($_SESSION['csrf_token'], $token);
     }
 }
-
 if (!function_exists('jsonResponse')) {
     function jsonResponse($success, $message, $data = [], $statusCode = 200)
     {
         header('Content-Type: application/json; charset=utf-8');
         http_response_code($statusCode);
-
         $response = [
             'success' => (bool) $success,
             'message' => $message
         ];
-
         if (!empty($data)) {
             $response = array_merge($response, $data);
         }
-
         echo json_encode($response);
         exit;
     }
 }
-
 if (!function_exists('sanitizeInput')) {
     function sanitizeInput($data)
     {
@@ -78,21 +64,18 @@ if (!function_exists('sanitizeInput')) {
         return htmlspecialchars(trim($data), ENT_QUOTES, 'UTF-8');
     }
 }
-
 if (!function_exists('generateSecureToken')) {
     function generateSecureToken($bytes = 32)
     {
         return bin2hex(random_bytes($bytes));
     }
 }
-
 if (!function_exists('hashToken')) {
     function hashToken($token)
     {
         return hash('sha256', $token);
     }
 }
-
 if (!function_exists('sendMockResetEmail')) {
     function sendMockResetEmail($email, $resetLink)
     {
@@ -100,10 +83,8 @@ if (!function_exists('sendMockResetEmail')) {
         if (!file_exists($logDir)) {
             mkdir($logDir, 0777, true);
         }
-
         $logFile = $logDir . '/mail.log';
         $timestamp = date('Y-m-d H:i:s');
-
         $emailContent = "==================================================\n";
         $emailContent .= "Timestamp: $timestamp\n";
         $emailContent .= "To: $email\n";
@@ -115,87 +96,68 @@ if (!function_exists('sendMockResetEmail')) {
         $emailContent .= "This link will expire in 1 hour.\n\n";
         $emailContent .= "If you did not make this request, please ignore this email.\n";
         $emailContent .= "==================================================\n\n";
-
         file_put_contents($logFile, $emailContent, FILE_APPEND);
         return true;
     }
 }
-
 if (!function_exists('checkRememberMe')) {
     function checkRememberMe()
     {
-        
         if (session_status() === PHP_SESSION_NONE || isset($_SESSION['user_id'])) {
             return;
         }
-
         if (!empty($_COOKIE['remember_me'])) {
             $cookieValue = $_COOKIE['remember_me'];
             $parts = explode(':', $cookieValue, 2);
-
             if (count($parts) === 2) {
                 $selector = $parts[0];
                 $validator = $parts[1];
-
                 require_once dirname(__DIR__) . '/config/database.php';
                 $db = getDatabaseConnection();
-
                 try {
-                    
                     $stmt = $db->prepare("SELECT * FROM user_tokens WHERE selector = :selector");
                     $stmt->execute(['selector' => $selector]);
                     $tokenRow = $stmt->fetch();
-
                     if ($tokenRow) {
                         $currentTimestamp = time();
                         $expiryTimestamp = strtotime($tokenRow['expires']);
-
                         if ($expiryTimestamp > $currentTimestamp) {
                             $hashedValidator = hashToken($validator);
-
                             if (hash_equals($tokenRow['hashed_validator'], $hashedValidator)) {
-                                
                                 $userStmt = $db->prepare("SELECT * FROM users WHERE id = :id");
                                 $userStmt->execute(['id' => $tokenRow['user_id']]);
                                 $user = $userStmt->fetch();
-
                                 if ($user) {
-                                    
                                     $_SESSION['user_id'] = $user['id'];
                                     $_SESSION['email'] = $user['email'];
                                     $_SESSION['full_name'] = $user['full_name'];
                                     $_SESSION['is_admin'] = (int)$user['is_admin'];
-
                                     $newValidator = generateSecureToken(32);
                                     $newHashedValidator = hashToken($newValidator);
-
                                     $updateStmt = $db->prepare("
-                                        UPDATE user_tokens 
-                                        SET hashed_validator = :hashed_validator 
+                                        UPDATE user_tokens
+                                        SET hashed_validator = :hashed_validator
                                         WHERE id = :id
                                     ");
                                     $updateStmt->execute([
                                         'hashed_validator' => $newHashedValidator,
                                         'id' => $tokenRow['id']
                                     ]);
-
                                     $isSecure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
                                         || (isset($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == 443);
-
                                     setcookie(
                                         'remember_me',
                                         $selector . ':' . $newValidator,
-                                        $expiryTimestamp, 
+                                        $expiryTimestamp,
                                         '/',
                                         '',
                                         $isSecure,
-                                        true 
+                                        true
                                     );
                                     return;
                                 }
                             }
                         }
-
                         $deleteStmt = $db->prepare("DELETE FROM user_tokens WHERE id = :id");
                         $deleteStmt->execute(['id' => $tokenRow['id']]);
                     }
@@ -203,12 +165,10 @@ if (!function_exists('checkRememberMe')) {
                     error_log("Remember Me verification database error: " . $e->getMessage());
                 }
             }
-
             setcookie('remember_me', '', time() - 3600, '/');
         }
     }
 }
-
 if (!function_exists('ensureReturnRequestsTableExists')) {
     function ensureReturnRequestsTableExists($db)
     {
@@ -235,7 +195,6 @@ if (!function_exists('ensureReturnRequestsTableExists')) {
         }
     }
 }
-
 if (!function_exists('getSpecIcon')) {
     function getSpecIcon($key) {
         $map = [
@@ -266,7 +225,6 @@ if (!function_exists('getSpecIcon')) {
         return $map[$normalized] ?? 'info';
     }
 }
-
 if (!function_exists('getStatusBadgeClass')) {
     function getStatusBadgeClass($status) {
         $st = strtolower(trim((string)$status));

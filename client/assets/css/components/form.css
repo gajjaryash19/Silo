@@ -5,7 +5,6 @@
     align-items: center;
     justify-content: center;
 }
-
 .form-container {
     height: 82vh;
     width: 65vw;
@@ -15,7 +14,6 @@
     border-radius: var(--border-radius-sm);
     border: var(--border);
 }
-
 .form-left {
     width: 40%;
     height: 100%;
@@ -23,12 +21,10 @@
     align-items: center;
     justify-content: center;
 }
-
 .form-left img {
     width: 80%;
     height: 80%;
 }
-
 .form-right {
     width: 60%;
     height: 100%;
@@ -38,7 +34,6 @@
     justify-content: center;
     align-items: center;
 }
-
 .form-card {
     width: 85%;
     max-width: 420px;
@@ -47,7 +42,6 @@
     gap: 1rem;
     padding: 0;
 }
-
 .logo-container {
     display: flex;
     align-items: center;
@@ -55,43 +49,36 @@
     gap: 10px;
     margin: 10px 0;
 }
-
 .logo-container img {
     height: 48px;
     object-fit: contain;
 }
-
 .logo-container h4 {
     font-size: 1.2rem;
     font-weight: 700;
     font-family: var(--font-google), sans-serif;
     color: var(--text-primary-color);
 }
-
 .form-header h2 {
     font-size: 1.6rem;
     font-weight: 700;
     color: var(--text-primary-color);
     margin-bottom: 0.4rem;
 }
-
 .form-header p {
     font-size: 0.9rem;
     color: var(--text-secondary-color);
 }
-
 .auth-form {
     display: flex;
     flex-direction: column;
     gap: 0.3rem;
 }
-
 .auth-form .form-group {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
 }
-
 .auth-form .form-group label {
     font-size: 0.75rem;
     font-weight: 600;
@@ -99,7 +86,6 @@
     text-transform: uppercase;
     margin: 0 0.35rem;
 }
-
 .input-wrapper {
     position: relative;
     display: flex;
@@ -107,7 +93,6 @@
     width: 100%;
     margin-bottom: 0.7rem;
 }
-
 .input-wrapper .material-symbols-rounded {
     position: absolute;
     left: 0.85rem;
@@ -118,7 +103,6 @@
     pointer-events: none;
     z-index: 2;
 }
-
 .input-wrapper input {
     width: 100%;
     padding: 0.9rem 1rem 0.9rem 2.85rem !important;
@@ -130,33 +114,28 @@
     color: var(--text-primary-color);
     transition: all 0.2s ease;
 }
-
 .input-wrapper input:focus {
     outline: none;
     border: 2px solid var(--primary-color);
     box-shadow: var(--shadow);
     transition: all 0.2s ease-in-out;
 }
-
 .auth-footer {
     text-align: center;
     font-size: 0.85rem;
     color: var(--text-secondary-color);
     margin-top: 0.4rem;
 }
-
 .auth-footer a {
     color: var(--primary-color);
     text-decoration: none;
     font-weight: 600;
     transition: color 0.2s ease;
 }
-
 .auth-footer a:hover {
     color: var(--primary-hover);
     text-decoration: underline;
 }
-
 .forgot-password-link {
     font-size: 0.8rem;
     text-decoration: none;
@@ -165,11 +144,9 @@
     margin-right: 0.5rem;
     transition: color 0.2s ease;
 }
-
 .forgot-password-link:hover {
     color: var(--primary-hover);
 }
-
 .remember-me-group {
     display: flex !important;
     flex-direction: row !important;
@@ -179,7 +156,6 @@
     margin: 0.4rem 0 !important;
     width: auto !important;
 }
-
 .remember-me-group input[type="checkbox"] {
     width: 16px !important;
     height: 16px !important;
@@ -197,7 +173,6 @@
     outline: none !important;
     flex-shrink: 0 !important;
 }
-
 .remember-me-group label {
     text-transform: none !important;
     cursor: pointer !important;
@@ -209,7 +184,6 @@
     line-height: 1 !important;
     user-select: none !important;
 }
-
 @media (max-width: 900px) {
     .form-container {
         width: 90vw;
@@ -217,18 +191,15 @@
         min-height: 80vh;
         flex-direction: column;
     }
-
     .form-left {
         width: 100%;
         height: 200px;
         padding: 1.5rem;
     }
-
     .form-left img {
         width: 50%;
         height: auto;
     }
-
     .form-right {
         width: 100%;
         height: auto;
@@ -236,27 +207,22 @@
         border-top: var(--border);
         padding: 2rem 0;
     }
-
     .form-card {
         width: 90%;
         padding: 0 1rem;
     }
 }
-
 @media (max-width: 600px) {
     .form-container {
         width: 95vw;
         border-radius: var(--border-radius-xs);
     }
-
     .form-left {
         display: none;
     }
-
     .form-right {
         border: none;
     }
-
     .form-card {
         width: 95%;
         padding: 0;

@@ -1,8 +1,6 @@
 <?php
 require_once dirname(__DIR__) . '/helpers/utils.php';
-
 secureSessionStart();
-
 if (!empty($_COOKIE['remember_me'])) {
     $parts = explode(':', $_COOKIE['remember_me'], 2);
     if (count($parts) === 2) {
@@ -18,9 +16,7 @@ if (!empty($_COOKIE['remember_me'])) {
     }
     setcookie('remember_me', '', time() - 3600, '/');
 }
-
 $_SESSION = [];
-
 if (ini_get("session.use_cookies")) {
     $params = session_get_cookie_params();
     setcookie(
@@ -33,8 +29,6 @@ if (ini_get("session.use_cookies")) {
         $params["httponly"]
     );
 }
-
 session_destroy();
-
 header("Location: ../../user/login.php");
 exit;
