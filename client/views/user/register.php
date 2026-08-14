@@ -14,7 +14,7 @@ include __DIR__ . '/../../includes/header.php';
         <div class="form-right">
             <div class="form-card">
                 <div class="logo-container">
-                    <img src="../../assets/media/logo/logo(2).png" alt="The Mobile Store Logo">
+                    <img src="../../assets/media/logo/logo.png" alt="The Mobile Store Logo">
                     <h4>
                         The Mobile Store
                     </h4>
@@ -24,7 +24,7 @@ include __DIR__ . '/../../includes/header.php';
                     <p>Join us to get the best deals on mobile phones!</p>
                 </div>
                 <div id="alert-container"></div>
-                <form action="../../../server/api/register.php" method="POST" class="auth-form" id="register-form">
+                <form action="../../../server/api/auth/register.php" method="POST" class="auth-form" id="register-form">
                     <input type="hidden" name="csrf_token" value="<?php echo generateCSRFToken(); ?>">
                     <div class="form-group">
                         <label for="fullname">Full Name</label>
@@ -45,14 +45,19 @@ include __DIR__ . '/../../includes/header.php';
                         <div class="input-wrapper">
                             <span class="material-symbols-rounded">lock</span>
                             <input type="password" id="password" name="password" placeholder="••••••••" required>
+                            <button type="button" class="password-toggle-btn" aria-label="Toggle password visibility" tabindex="-1">
+                                <span class="material-symbols-rounded">visibility</span>
+                            </button>
                         </div>
                     </div>
                     <div class="form-group">
                         <label for="confirm_password">Confirm Password</label>
                         <div class="input-wrapper">
                             <span class="material-symbols-rounded">lock_reset</span>
-                            <input type="password" id="confirm_password" name="confirm_password" placeholder="••••••••"
-                                required>
+                            <input type="password" id="confirm_password" name="confirm_password" placeholder="••••••••" required>
+                            <button type="button" class="password-toggle-btn" aria-label="Toggle password visibility" tabindex="-1">
+                                <span class="material-symbols-rounded">visibility</span>
+                            </button>
                         </div>
                     </div>
                     <button type="submit" class="btn btn-primary">Sign Up</button>

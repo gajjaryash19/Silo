@@ -35,7 +35,18 @@ class AuthController
                 'email' => $email,
                 'password' => $hashedPassword
             ]);
-            return ['success' => true, 'message' => 'Registration successful! You can now login.'];
+            $userId = (int) $this->db->lastInsertId();
+            secureSessionStart();
+            session_regenerate_id(true);
+            $_SESSION['user_id'] = $userId;
+            $_SESSION['email'] = $email;
+            $_SESSION['full_name'] = $fullName;
+            $_SESSION['is_admin'] = 0;
+            return [
+                'success' => true,
+                'message' => 'Registration successful! Welcome to The Mobile Store.',
+                'redirect' => '../../index.php'
+            ];
         } catch (PDOException $e) {
             error_log("Registration DB Error: " . $e->getMessage());
             return ['success' => false, 'message' => 'Registration failed due to a database error.'];
@@ -90,7 +101,7 @@ class AuthController
             return [
                 'success' => true,
                 'message' => 'Login successful! Redirecting...',
-                'redirect' => '../index.php'
+                'redirect' => '../../index.php'
             ];
         } catch (PDOException $e) {
             error_log("Login DB Error: " . $e->getMessage());
@@ -134,9 +145,8 @@ class AuthController
                 || (isset($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == 443) ? "https://" : "http://";
             $host = $_SERVER['HTTP_HOST'];
             $scriptDir = dirname($_SERVER['SCRIPT_NAME']);
-            $projectPath = dirname($scriptDir);
-            $projectRoot = dirname($projectPath);
-            $resetLink = $protocol . $host . $projectRoot . "/user/reset-password.php?selector=" . $selector . "&validator=" . $validator;
+            $projectRoot = rtrim(dirname(dirname(dirname($scriptDir))), '/\\');
+            $resetLink = $protocol . $host . $projectRoot . "/client/views/user/reset-password.php?selector=" . $selector . "&validator=" . $validator;
             sendMockResetEmail($email, $resetLink);
             $responseData = [];
             if ($host === 'localhost' || $host === '127.0.0.1') {

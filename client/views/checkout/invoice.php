@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 require_once __DIR__ . '/../../../server/middleware/AuthMiddleware.php';
 require_once __DIR__ . '/../../../server/config/database.php';
 require_once __DIR__ . '/../../../server/helpers/utils.php';
@@ -58,7 +58,7 @@ $shippingCost = max(0, (float)$order['total_amount'] - $subtotal);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Invoice
-    <link rel="shortcut icon" href="../assets/media/logo/logo(1).png" type="image/x-icon">
+    <link rel="shortcut icon" href="../assets/media/logo/favicon.png" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:ROND,opsz,wdth,wght@0..100,6..144,25..151,1..1000&display=swap" rel="stylesheet">
@@ -300,7 +300,7 @@ $shippingCost = max(0, (float)$order['total_amount'] - $subtotal);
         <div class="invoice-header">
             <div>
                 <div class="brand-details">
-                    <img src="../assets/media/logo/logo(2).png" alt="The Mobile Store Logo" class="brand-logo">
+                    <img src="../assets/media/logo/logo.png" alt="The Mobile Store Logo" class="brand-logo">
                     <span class="brand-name">The Mobile Store</span>
                 </div>
                 <div class="brand-address">

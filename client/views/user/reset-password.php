@@ -16,7 +16,7 @@ include __DIR__ . '/../../includes/header.php';
         <div class="form-right">
             <div class="form-card">
                 <div class="logo-container">
-                    <img src="../../assets/media/logo/logo(2).png" alt="The Mobile Store Logo">
+                    <img src="../../assets/media/logo/logo.png" alt="The Mobile Store Logo">
                     <h4>
                         The Mobile Store
                     </h4>
@@ -33,7 +33,7 @@ include __DIR__ . '/../../includes/header.php';
                         </div>
                     <?php endif; ?>
                 </div>
-                <form action="../../../server/api/reset-password.php" method="POST" class="auth-form" id="reset-password-form">
+                <form action="../../../server/api/auth/reset-password.php" method="POST" class="auth-form" id="reset-password-form">
                     <input type="hidden" name="csrf_token" value="<?php echo generateCSRFToken(); ?>">
                     <input type="hidden" name="selector" value="<?php echo htmlspecialchars($selector, ENT_QUOTES, 'UTF-8'); ?>">
                     <input type="hidden" name="validator" value="<?php echo htmlspecialchars($validator, ENT_QUOTES, 'UTF-8'); ?>">
@@ -43,6 +43,9 @@ include __DIR__ . '/../../includes/header.php';
                             <span class="material-symbols-rounded">lock</span>
                             <input type="password" id="password" name="password" placeholder="••••••••" required
                                    <?php echo (empty($selector) || empty($validator)) ? 'disabled' : ''; ?>>
+                            <button type="button" class="password-toggle-btn" aria-label="Toggle password visibility" tabindex="-1" <?php echo (empty($selector) || empty($validator)) ? 'disabled' : ''; ?>>
+                                <span class="material-symbols-rounded">visibility</span>
+                            </button>
                         </div>
                     </div>
                     <div class="form-group">
@@ -51,6 +54,9 @@ include __DIR__ . '/../../includes/header.php';
                             <span class="material-symbols-rounded">lock_reset</span>
                             <input type="password" id="confirm_password" name="confirm_password" placeholder="••••••••" required
                                    <?php echo (empty($selector) || empty($validator)) ? 'disabled' : ''; ?>>
+                            <button type="button" class="password-toggle-btn" aria-label="Toggle password visibility" tabindex="-1" <?php echo (empty($selector) || empty($validator)) ? 'disabled' : ''; ?>>
+                                <span class="material-symbols-rounded">visibility</span>
+                            </button>
                         </div>
                     </div>
                     <button type="submit" class="btn btn-primary"

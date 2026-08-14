@@ -14,7 +14,7 @@ include __DIR__ . '/../../includes/header.php';
         <div class="form-right">
             <div class="form-card">
                 <div class="logo-container">
-                    <img src="../../assets/media/logo/logo(2).png" alt="The Mobile Store Logo">
+                    <img src="../../assets/media/logo/logo.png" alt="The Mobile Store Logo">
                     <h4>
                         The Mobile Store
                     </h4>
@@ -24,7 +24,7 @@ include __DIR__ . '/../../includes/header.php';
                     <p>Login to access your account and search our products!</p>
                 </div>
                 <div id="alert-container"></div>
-                <form action="../../../server/api/login.php" method="POST" class="auth-form" id="login-form">
+                <form action="../../../server/api/auth/login.php" method="POST" class="auth-form" id="login-form">
                     <input type="hidden" name="csrf_token" value="<?php echo generateCSRFToken(); ?>">
                     <div class="form-group">
                         <label for="email">Email Address</label>
@@ -41,6 +41,9 @@ include __DIR__ . '/../../includes/header.php';
                         <div class="input-wrapper">
                             <span class="material-symbols-rounded">lock</span>
                             <input type="password" id="password" name="password" placeholder="••••••••" required>
+                            <button type="button" class="password-toggle-btn" aria-label="Toggle password visibility" tabindex="-1">
+                                <span class="material-symbols-rounded">visibility</span>
+                            </button>
                         </div>
                     </div>
                     <div class="form-group remember-me-group">

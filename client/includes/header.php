@@ -42,7 +42,7 @@ if (session_status() === PHP_SESSION_NONE) {
     <meta name="csrf-token" content="<?php echo generateCSRFToken(); ?>">
     <meta name="site-root" content="<?php echo $siteRootUrl; ?>">
     <meta name="server-api-root" content="<?php echo rtrim($siteRootUrl, '/') . '/../server/api/'; ?>">
-    <link rel="shortcut icon" href="<?php echo $relativePrefix; ?>assets/media/logo/logo(1).png" type="image/x-icon">
+    <link rel="shortcut icon" href="<?php echo $relativePrefix; ?>assets/media/logo/favicon.png" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -51,6 +51,33 @@ if (session_status() === PHP_SESSION_NONE) {
     <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" />
     <link rel="stylesheet" href="<?php echo $relativePrefix; ?>assets/css/style.css">
+    <script>
+    function togglePasswordVisibility(target) {
+        if (!target) return;
+        var btn = target.closest ? target.closest('.password-toggle-btn') : target;
+        if (!btn) btn = target;
+        var wrapper = btn.closest ? btn.closest('.input-wrapper') : btn.parentElement;
+        var input = wrapper ? wrapper.querySelector('input') : null;
+        if (input) {
+            var icon = btn.querySelector('.material-symbols-rounded');
+            var isPassword = (input.type === 'password');
+            var newType = isPassword ? 'text' : 'password';
+            input.type = newType;
+            input.setAttribute('type', newType);
+            if (icon) {
+                icon.textContent = isPassword ? 'visibility_off' : 'visibility';
+            }
+            btn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+        }
+    }
+    document.addEventListener('click', function(e) {
+        var toggleBtn = e.target.closest ? e.target.closest('.password-toggle-btn') : null;
+        if (toggleBtn) {
+            e.preventDefault();
+            togglePasswordVisibility(toggleBtn);
+        }
+    });
+    </script>
 </head>
 <body>
     <a href="#main-content" class="skip-to-content">Skip to main content</a>
@@ -58,7 +85,7 @@ if (session_status() === PHP_SESSION_NONE) {
         <header class="header">
             <nav class="navbar">
                 <div class="nav-left">
-                    <img src="<?php echo $relativePrefix; ?>assets/media/logo/logo(2).png" alt="The Mobile Store Logo">
+                    <img src="<?php echo $relativePrefix; ?>assets/media/logo/logo.png" alt="The Mobile Store Logo">
                     <a href="<?php echo $relativePrefix; ?>index.php" aria-label="The Mobile Store Homepage">
                         The Mobile Store
                     </a>
@@ -123,7 +150,7 @@ if (session_status() === PHP_SESSION_NONE) {
                                     <span class="material-symbols-rounded">person</span> My Profile
                                 </a>
                                 <hr class="dropdown-divider">
-                                <a href="<?php echo $serverApiRoot; ?>logout.php" class="dropdown-item logout-link">
+                                <a href="<?php echo $serverApiRoot; ?>auth/logout.php" class="dropdown-item logout-link">
                                     <span class="material-symbols-rounded">logout</span> Sign Out
                                 </a>
                             </div>
@@ -142,7 +169,7 @@ if (session_status() === PHP_SESSION_NONE) {
             <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
                 <div class="drawer-header">
                     <div class="drawer-brand">
-                        <img src="<?php echo $relativePrefix; ?>assets/media/logo/logo(2).png" alt="Logo">
+                        <img src="<?php echo $relativePrefix; ?>assets/media/logo/logo.png" alt="Logo">
                         <span>The Mobile Store</span>
                     </div>
                     <button class="drawer-close-btn" id="drawerCloseBtn" aria-label="Close menu">
@@ -196,7 +223,7 @@ if (session_status() === PHP_SESSION_NONE) {
                                 </li>
                             <?php endif; ?>
                             <li>
-                                <a href="<?php echo $serverApiRoot; ?>logout.php" class="drawer-link drawer-logout">
+                                <a href="<?php echo $serverApiRoot; ?>auth/logout.php" class="drawer-link drawer-logout">
                                     <span class="material-symbols-rounded">logout</span> Sign Out
                                 </a>
                             </li>

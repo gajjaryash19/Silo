@@ -93,7 +93,7 @@
     width: 100%;
     margin-bottom: 0.7rem;
 }
-.input-wrapper .material-symbols-rounded {
+.input-wrapper > .material-symbols-rounded {
     position: absolute;
     left: 0.85rem;
     top: 50%;
@@ -105,7 +105,7 @@
 }
 .input-wrapper input {
     width: 100%;
-    padding: 0.9rem 1rem 0.9rem 2.85rem !important;
+    padding: 0.9rem 2.85rem 0.9rem 2.85rem !important;
     border: var(--border);
     background-color: var(--input-bg);
     border-radius: var(--border-radius-xs);
@@ -119,6 +119,38 @@
     border: 2px solid var(--primary-color);
     box-shadow: var(--shadow);
     transition: all 0.2s ease-in-out;
+}
+.password-toggle-btn {
+    position: absolute !important;
+    right: 0.75rem !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 0.25rem !important;
+    cursor: pointer !important;
+    color: var(--text-secondary-color, #70757a) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 50% !important;
+    z-index: 10 !important;
+    width: 32px !important;
+    height: 32px !important;
+    transition: color 0.2s ease, background-color 0.2s ease !important;
+}
+.password-toggle-btn:hover {
+    color: var(--text-primary-color, #202124) !important;
+    background-color: rgba(0, 0, 0, 0.08) !important;
+}
+.password-toggle-btn .material-symbols-rounded {
+    position: static !important;
+    transform: none !important;
+    font-size: 1.25rem !important;
+    pointer-events: none !important;
+    color: inherit !important;
+    display: inline-block !important;
+    user-select: none !important;
 }
 .auth-footer {
     text-align: center;

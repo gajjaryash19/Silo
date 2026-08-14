@@ -12,7 +12,8 @@ $password = isset($_POST['password']) ? $_POST['password'] : '';
 $authController = new AuthController();
 $result = $authController->register($fullName, $email, $password);
 if ($result['success']) {
-    jsonResponse(true, $result['message']);
+    $responseData = isset($result['redirect']) ? ['redirect' => $result['redirect']] : [];
+    jsonResponse(true, $result['message'], $responseData);
 } else {
     jsonResponse(false, $result['message'], [], 400);
 }

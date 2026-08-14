@@ -14,7 +14,7 @@ include __DIR__ . '/../../includes/header.php';
         <div class="form-right">
             <div class="form-card">
                 <div class="logo-container">
-                    <img src="../../assets/media/logo/logo(2).png" alt="The Mobile Store Logo">
+                    <img src="../../assets/media/logo/logo.png" alt="The Mobile Store Logo">
                     <h4>
                         The Mobile Store
                     </h4>
@@ -24,7 +24,7 @@ include __DIR__ . '/../../includes/header.php';
                     <p>Enter your registered email address to receive a password reset link.</p>
                 </div>
                 <div id="alert-container"></div>
-                <form action="../../../server/api/forgot-password.php" method="POST" class="auth-form" id="forgot-password-form">
+                <form action="../../../server/api/auth/forgot-password.php" method="POST" class="auth-form" id="forgot-password-form">
                     <input type="hidden" name="csrf_token" value="<?php echo generateCSRFToken(); ?>">
                     <div class="form-group">
                         <label for="email">Email Address</label>

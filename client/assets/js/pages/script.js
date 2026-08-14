@@ -102,12 +102,12 @@ document.addEventListener("DOMContentLoaded", () => {
       ?.getAttribute("content");
     let apiPath = "";
     if (siteRootMeta) {
-      apiPath = siteRootMeta.getAttribute("content") + "wishlist/index.php";
+      apiPath = siteRootMeta.getAttribute("content") + "user/wishlist.php";
     } else {
       const isUserFolder = window.location.pathname.includes("/views/user/");
       apiPath = isUserFolder
-        ? "../../../server/api/wishlist/index.php"
-        : "../server/api/wishlist/index.php";
+        ? "../../../server/api/user/wishlist.php"
+        : "../server/api/user/wishlist.php";
     }
     const formData = new FormData();
     formData.append("product_id", productId);
@@ -314,4 +314,5 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
   }
+
 });

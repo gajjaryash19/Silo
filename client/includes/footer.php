@@ -3,7 +3,7 @@
         <div class="footer-grid">
             <div class="footer-column brand-col">
                 <div class="footer-brand">
-                    <img src="<?php echo $relativePrefix; ?>assets/media/logo/logo(2).png" alt="The Mobile Store Logo" class="footer-logo">
+                    <img src="<?php echo $relativePrefix; ?>assets/media/logo/logo.png" alt="The Mobile Store Logo" class="footer-logo">
                     <span class="footer-brand-name">The Mobile Store</span>
                 </div>
                 <p class="footer-description">
@@ -41,8 +41,8 @@
                 <ul class="footer-links-list">
                     <?php if (isset($_SESSION['user_id'])): ?>
                         <li><a href="<?php echo $relativePrefix; ?>views/user/profile.php">My Profile</a></li>
-                        <li><a href="<?php echo $relativePrefix; ?>views/user/orders.php">My Orders</a></li>
-                        <li><a href="<?php echo $serverApiRoot; ?>logout.php" class="logout-link">Sign Out</a></li>
+                        <li><a href="<?php echo $relativePrefix; ?>views/user/profile.php?tab=order-history">My Orders</a></li>
+                        <li><a href="<?php echo $serverApiRoot; ?>auth/logout.php" class="logout-link">Sign Out</a></li>
                     <?php else: ?>
                         <li><a href="<?php echo $relativePrefix; ?>views/user/login.php">Sign In</a></li>
                         <li><a href="<?php echo $relativePrefix; ?>views/user/register.php">Register</a></li>

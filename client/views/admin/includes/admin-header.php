@@ -33,7 +33,7 @@ if (!isset($_SESSION['user_id']) || !isset($_SESSION['is_admin']) || $_SESSION['
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?php echo generateCSRFToken(); ?>">
     <title><?php echo isset($pageTitle) ? $pageTitle : 'Admin Dashboard'; ?> - The Mobile Store</title>
-    <link rel="shortcut icon" href="<?php echo $clientPrefix; ?>assets/media/logo/logo(1).png" type="image/x-icon">
+    <link rel="shortcut icon" href="<?php echo $clientPrefix; ?>assets/media/logo/favicon.png" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -49,7 +49,7 @@ if (!isset($_SESSION['user_id']) || !isset($_SESSION['is_admin']) || $_SESSION['
         <aside class="admin-sidebar">
             <div class="admin-sidebar-top">
                 <a href="<?php echo $clientPrefix; ?>index.php" class="admin-brand">
-                    <img src="<?php echo $clientPrefix; ?>assets/media/logo/logo(2).png" alt="Logo">
+                    <img src="<?php echo $clientPrefix; ?>assets/media/logo/logo.png" alt="Logo">
                     <span>The Mobile Store</span>
                 </a>
                 <nav class="admin-nav">
@@ -113,7 +113,7 @@ if (!isset($_SESSION['user_id']) || !isset($_SESSION['is_admin']) || $_SESSION['
                     </a>
                 </div>
                 <div class="admin-nav-item">
-                    <a href="<?php echo $projectRoot; ?>server/api/logout.php">
+                    <a href="<?php echo $projectRoot; ?>server/api/auth/logout.php">
                         <span class="material-symbols-rounded">logout</span>
                         Sign Out
                     </a>

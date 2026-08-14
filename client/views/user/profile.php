@@ -11,7 +11,7 @@ try {
     $userStmt->execute(['id' => $userId]);
     $userData = $userStmt->fetch();
     if (!$userData) {
-        header("Location: " . $serverApiRoot . "logout.php");
+        header("Location: " . $serverApiRoot . "auth/logout.php");
         exit;
     }
     $orderStmt = $db->prepare("
@@ -114,7 +114,7 @@ if (in_array($requestedTab, ['orders', 'order-history', 'my-orders'])) {
             <div class="profile-tab-content <?php echo $activeTab === 'personal-info' ? 'active' : ''; ?>" id="personal-info">
                 <h2>Personal Information</h2>
                 <p class="tab-subtitle">Update your personal details and contact information.</p>
-                <form action="<?php echo $serverApiRoot; ?>profile/index.php" method="POST" id="form-update-profile">
+                <form action="<?php echo $serverApiRoot; ?>user/profile.php" method="POST" id="form-update-profile">
                     <input type="hidden" name="csrf_token" value="<?php echo generateCSRFToken(); ?>">
                     <input type="hidden" name="action" value="update_profile">
                     <div class="form-group">
@@ -140,20 +140,38 @@ if (in_array($requestedTab, ['orders', 'order-history', 'my-orders'])) {
             <div class="profile-tab-content <?php echo $activeTab === 'change-password' ? 'active' : ''; ?>" id="change-password">
                 <h2>Change Password</h2>
                 <p class="tab-subtitle">Secure your account by updating your password.</p>
-                <form action="<?php echo $serverApiRoot; ?>profile/index.php" method="POST" id="form-change-password">
+                <form action="<?php echo $serverApiRoot; ?>user/profile.php" method="POST" id="form-change-password">
                     <input type="hidden" name="csrf_token" value="<?php echo generateCSRFToken(); ?>">
                     <input type="hidden" name="action" value="change_password">
                     <div class="form-group">
                         <label for="current_password">Current Password</label>
-                        <input type="password" id="current_password" name="current_password" required placeholder="Enter current password">
+                        <div class="input-wrapper">
+                            <span class="material-symbols-rounded">lock</span>
+                            <input type="password" id="current_password" name="current_password" required placeholder="Enter current password">
+                            <button type="button" class="password-toggle-btn" aria-label="Toggle password visibility" tabindex="-1">
+                                <span class="material-symbols-rounded">visibility</span>
+                            </button>
+                        </div>
                     </div>
                     <div class="form-group">
                         <label for="new_password">New Password</label>
-                        <input type="password" id="new_password" name="new_password" required placeholder="Enter new password (min. 6 characters)">
+                        <div class="input-wrapper">
+                            <span class="material-symbols-rounded">lock</span>
+                            <input type="password" id="new_password" name="new_password" required placeholder="Enter new password (min. 6 characters)">
+                            <button type="button" class="password-toggle-btn" aria-label="Toggle password visibility" tabindex="-1">
+                                <span class="material-symbols-rounded">visibility</span>
+                            </button>
+                        </div>
                     </div>
                     <div class="form-group">
                         <label for="confirm_new_password">Confirm New Password</label>
-                        <input type="password" id="confirm_new_password" name="confirm_new_password" required placeholder="Confirm new password">
+                        <div class="input-wrapper">
+                            <span class="material-symbols-rounded">lock_reset</span>
+                            <input type="password" id="confirm_new_password" name="confirm_new_password" required placeholder="Confirm new password">
+                            <button type="button" class="password-toggle-btn" aria-label="Toggle password visibility" tabindex="-1">
+                                <span class="material-symbols-rounded">visibility</span>
+                            </button>
+                        </div>
                     </div>
                     <button type="submit" class="btn-save-profile">Update Password</button>
                 </form>
