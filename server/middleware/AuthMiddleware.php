@@ -38,6 +38,18 @@ class AuthMiddleware {
             }
         }
     }
+    public static function requireAdmin($isAjax = false) {
+        self::requireAuth($isAjax);
+        if (!isset($_SESSION['is_admin']) || (int)$_SESSION['is_admin'] !== 1) {
+            if ($isAjax) {
+                jsonResponse(false, 'Forbidden. Administrator privileges required.', [], 403);
+            } else {
+                $relativePrefix = self::getRelativePrefixToUserFolder();
+                header("Location: " . $relativePrefix . "index.php");
+                exit;
+            }
+        }
+    }
     private static function getRelativePrefixToUserFolder() {
         $clientRoot = dirname(__DIR__, 2) . '/client';
         $currentScriptDir = dirname($_SERVER['SCRIPT_FILENAME']);

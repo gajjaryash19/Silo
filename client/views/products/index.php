@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $pageTitle = "Products Catalog - The Mobile Store";
 include dirname(dirname(__DIR__)) . '/includes/header.php';
 require_once dirname(dirname(dirname(__DIR__))) . '/server/config/database.php';
@@ -138,47 +138,7 @@ try {
             <?php if (count($products) > 0): ?>
                 <div class="products-grid">
                     <?php foreach ($products as $prod): ?>
-                        <div class="product-item-card">
-                            <?php $isWishlisted = in_array($prod['product_id'], $wishlistIds); ?>
-                            <button type="button" class="wishlist-card-btn <?php echo $isWishlisted ? 'active' : ''; ?>" data-product-id="<?php echo $prod['product_id']; ?>" title="Add to Wishlist" aria-label="Add to Wishlist">
-                                <span class="material-symbols-rounded">favorite</span>
-                            </button>
-                            <a href="detail.php?id=<?php echo $prod['product_id']; ?>" class="product-link">
-                                <div class="product-image-container">
-                                    <?php if ($prod['image_url']): ?>
-                                        <img src="<?php echo $relativePrefix; ?>assets/media/products/<?php echo sanitizeInput($prod['image_url']); ?>" alt="<?php echo sanitizeInput($prod['product_name']); ?>" class="product-card-img">
-                                    <?php else: ?>
-                                        <div class="product-card-img-placeholder">
-                                            <span class="material-symbols-rounded">smartphone</span>
-                                        </div>
-                                    <?php endif; ?>
-                                </div>
-                                <div class="product-info">
-                                    <span class="product-brand-tag"><?php echo sanitizeInput($prod['brand_name']); ?></span>
-                                    <h3 class="product-title"><?php echo sanitizeInput($prod['product_name']); ?></h3>
-                                    <div class="product-rating-row">
-                                        <?php if ($prod['review_count'] > 0): ?>
-                                            <span class="rating-stars">
-                                                <?php
-                                                $stars = round($prod['avg_rating']);
-                                                for ($i = 1; $i <= 5; $i++) {
-                                                    echo $i <= $stars ? 'â˜…' : 'â˜†';
-                                                }
-                                                ?>
-                                            </span>
-                                            <span class="rating-value"><?php echo $prod['avg_rating']; ?> (<?php echo $prod['review_count']; ?>)</span>
-                                        <?php else: ?>
-                                            <span class="rating-stars-empty">â˜†â˜†â˜†â˜†â˜†</span>
-                                            <span class="rating-value">No reviews</span>
-                                        <?php endif; ?>
-                                    </div>
-                                    <div class="product-price-row">
-                                        <span class="price-from">From</span>
-                                        <span class="price-amount">â‚¹<?php echo number_format($prod['starting_price'], 2); ?></span>
-                                    </div>
-                                </div>
-                            </a>
-                        </div>
+                        <?php include dirname(__DIR__, 2) . '/includes/product-card.php'; ?>
                     <?php endforeach; ?>
                 </div>
             <?php else: ?>

@@ -12,13 +12,33 @@ class UserModel
 
     public function getAll(array $filters = []): array
     {
-        // TODO: migrate user query logic from server/api/admin/ and controllers/AuthController.php
-        return [];
+        $sql = "
+            SELECT u.id, u.full_name, u.email, u.is_admin, u.created_at,
+                   (SELECT COUNT(*) FROM orders o WHERE o.user_id = u.id) as order_count
+            FROM users u
+            WHERE 1=1
+        ";
+        $params = [];
+
+        if (!empty($filters['search'])) {
+            $sql .= " AND (u.full_name LIKE :search OR u.email LIKE :search)";
+            $params['search'] = '%' . $filters['search'] . '%';
+        }
+
+        $sql .= " ORDER BY u.created_at DESC";
+
+        if (!empty($filters['limit'])) {
+            $sql .= " LIMIT " . (int)$filters['limit'];
+        }
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll();
     }
 
     public function findById(int $id): array|false
     {
-        $stmt = $this->db->prepare('SELECT * FROM users WHERE user_id = ?');
+        $stmt = $this->db->prepare('SELECT id, full_name, email, is_admin, created_at FROM users WHERE id = ?');
         $stmt->execute([$id]);
         return $stmt->fetch();
     }
@@ -30,9 +50,9 @@ class UserModel
         return $stmt->fetch();
     }
 
-    public function updateStatus(int $userId, int $isActive): bool
+    public function updateAdminStatus(int $userId, int $isAdmin): bool
     {
-        $stmt = $this->db->prepare('UPDATE users SET is_active = ? WHERE user_id = ?');
-        return $stmt->execute([$isActive, $userId]);
+        $stmt = $this->db->prepare('UPDATE users SET is_admin = ? WHERE id = ?');
+        return $stmt->execute([$isAdmin, $userId]);
     }
 }

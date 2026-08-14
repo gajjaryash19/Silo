@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 require_once __DIR__ . '/../../../server/middleware/AuthMiddleware.php';
 AuthMiddleware::requireGuest(false);
 $hideNavbar = true;
@@ -24,7 +24,7 @@ include __DIR__ . '/../../includes/header.php';
                     <p>Enter your registered email address to receive a password reset link.</p>
                 </div>
                 <div id="alert-container"></div>
-                <form action="../../../server/api/auth/forgot_password.php" method="POST" class="auth-form" id="forgot-password-form">
+                <form action="../../../server/api/forgot-password.php" method="POST" class="auth-form" id="forgot-password-form">
                     <input type="hidden" name="csrf_token" value="<?php echo generateCSRFToken(); ?>">
                     <div class="form-group">
                         <label for="email">Email Address</label>
@@ -42,5 +42,5 @@ include __DIR__ . '/../../includes/header.php';
         </div>
     </div>
 </div>
-<script src="../../assets/js/auth.js"></script>
+<script src="../../assets/js/utils/auth.js"></script>
 <?php include __DIR__ . '/../../includes/footer.php'; ?>

@@ -1,12 +1,59 @@
 <?php
 require_once dirname(__DIR__, 2) . '/middleware/AuthMiddleware.php';
 require_once dirname(__DIR__, 2) . '/config/database.php';
-AuthMiddleware::requireAuth(true);
-if (!isset($_SESSION['is_admin']) || $_SESSION['is_admin'] != 1) {
-    jsonResponse(false, 'Forbidden. Administrator privileges required.', [], 403);
-}
+
+AuthMiddleware::requireAdmin(true);
+
 $db = getDatabaseConnection();
 $method = $_SERVER['REQUEST_METHOD'];
+
+function handleVariantImageUpload($db, $productId, $color, $brandName, $productName)
+{
+    if (!isset($_FILES['variant_images']) || !is_array($_FILES['variant_images']['name'])) {
+        return;
+    }
+    $files = $_FILES['variant_images'];
+    $fileCount = count($files['name']);
+    $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+
+    for ($i = 0; $i < $fileCount; $i++) {
+        if ($files['error'][$i] === UPLOAD_ERR_OK) {
+            $fileTmpPath = $files['tmp_name'][$i];
+            $fileName = $files['name'][$i];
+            $fileNameCmps = explode(".", $fileName);
+            $fileExtension = strtolower(end($fileNameCmps));
+            if (in_array($fileExtension, $allowedExtensions)) {
+                $cleanBrandFolder = preg_replace('/[^a-zA-Z0-9]/', '', $brandName);
+                $cleanProductName = preg_replace('/[^a-zA-Z0-9]/', '', $productName);
+                $cleanColor = preg_replace('/[^a-zA-Z0-9]/', '', $color);
+                $newFileName = $cleanProductName . '_' . $cleanColor . '_' . $i . '_' . time() . '.' . $fileExtension;
+                $uploadFileDir = dirname(__DIR__, 3) . '/client/assets/media/products/' . $cleanBrandFolder . '/';
+                if (!file_exists($uploadFileDir)) {
+                    mkdir($uploadFileDir, 0777, true);
+                }
+                $destPath = $uploadFileDir . $newFileName;
+                if (move_uploaded_file($fileTmpPath, $destPath)) {
+                    $dbImgUrl = $cleanBrandFolder . '/' . $newFileName;
+                    $checkThumb = $db->prepare("SELECT image_id FROM product_color_images WHERE product_id = :product_id AND color = :color AND is_thumbnail = 1");
+                    $checkThumb->execute(['product_id' => $productId, 'color' => $color]);
+                    $hasThumbnail = $checkThumb->fetch();
+                    $isThumbnail = (!$hasThumbnail && $i === 0) ? 1 : 0;
+                    $imgStmt = $db->prepare("
+                        INSERT INTO product_color_images (product_id, color, image_url, is_thumbnail)
+                        VALUES (:product_id, :color, :image_url, :is_thumbnail)
+                    ");
+                    $imgStmt->execute([
+                        'product_id' => $productId,
+                        'color' => $color,
+                        'image_url' => $dbImgUrl,
+                        'is_thumbnail' => $isThumbnail
+                    ]);
+                }
+            }
+        }
+    }
+}
+
 if ($method === 'POST') {
     AuthMiddleware::checkCSRF();
     $action = isset($_POST['action']) ? trim($_POST['action']) : '';
@@ -65,47 +112,10 @@ if ($method === 'POST') {
                     'price' => $price,
                     'stock_quantity' => $stock
                 ]);
-                if (isset($_FILES['variant_images']) && is_array($_FILES['variant_images']['name'])) {
-                    $brandStmt = $db->prepare("SELECT brand_name FROM brands WHERE brand_id = :brand_id");
-                    $brandStmt->execute(['brand_id' => $brandId]);
-                    $brandName = $brandStmt->fetchColumn() ?: 'Generic';
-                    $files = $_FILES['variant_images'];
-                    $fileCount = count($files['name']);
-                    for ($i = 0; $i < $fileCount; $i++) {
-                        if ($files['error'][$i] === UPLOAD_ERR_OK) {
-                            $fileTmpPath = $files['tmp_name'][$i];
-                            $fileName = $files['name'][$i];
-                            $fileNameCmps = explode(".", $fileName);
-                            $fileExtension = strtolower(end($fileNameCmps));
-                            $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
-                            if (in_array($fileExtension, $allowedExtensions)) {
-                                $cleanBrandFolder = preg_replace('/[^a-zA-Z0-9]/', '', $brandName);
-                                $cleanProductName = preg_replace('/[^a-zA-Z0-9]/', '', $productName);
-                                $cleanColor = preg_replace('/[^a-zA-Z0-9]/', '', $color);
-                                $newFileName = $cleanProductName . '_' . $cleanColor . '_' . $i . '_' . time() . '.' . $fileExtension;
-                                $uploadFileDir = dirname(__DIR__, 3) . '/client/assets/media/products/' . $cleanBrandFolder . '/';
-                                if (!file_exists($uploadFileDir)) {
-                                    mkdir($uploadFileDir, 0777, true);
-                                }
-                                $destPath = $uploadFileDir . $newFileName;
-                                if (move_uploaded_file($fileTmpPath, $destPath)) {
-                                    $dbImgUrl = $cleanBrandFolder . '/' . $newFileName;
-                                    $isThumbnail = ($i === 0) ? 1 : 0;
-                                    $imgStmt = $db->prepare("
-                                        INSERT INTO product_color_images (product_id, color, image_url, is_thumbnail)
-                                        VALUES (:product_id, :color, :image_url, :is_thumbnail)
-                                    ");
-                                    $imgStmt->execute([
-                                        'product_id' => $productId,
-                                        'color' => $color,
-                                        'image_url' => $dbImgUrl,
-                                        'is_thumbnail' => $isThumbnail
-                                    ]);
-                                }
-                            }
-                        }
-                    }
-                }
+                $brandStmt = $db->prepare("SELECT brand_name FROM brands WHERE brand_id = :brand_id");
+                $brandStmt->execute(['brand_id' => $brandId]);
+                $brandName = $brandStmt->fetchColumn() ?: 'Generic';
+                handleVariantImageUpload($db, $productId, $color, $brandName, $productName);
             }
             $db->commit();
             jsonResponse(true, 'Product created successfully!', ['product_id' => $productId]);
@@ -182,57 +192,17 @@ if ($method === 'POST') {
                 'price' => $price,
                 'stock_quantity' => $stock
             ]);
-            if (isset($_FILES['variant_images']) && is_array($_FILES['variant_images']['name'])) {
-                $infoStmt = $db->prepare("
-                    SELECT p.product_name, b.brand_name
-                    FROM products p
-                    LEFT JOIN brands b ON p.brand_id = b.brand_id
-                    WHERE p.product_id = :product_id
-                ");
-                $infoStmt->execute(['product_id' => $productId]);
-                $info = $infoStmt->fetch();
-                $productName = $info['product_name'] ?? 'Product';
-                $brandName = $info['brand_name'] ?? 'Generic';
-                $files = $_FILES['variant_images'];
-                $fileCount = count($files['name']);
-                for ($i = 0; $i < $fileCount; $i++) {
-                    if ($files['error'][$i] === UPLOAD_ERR_OK) {
-                        $fileTmpPath = $files['tmp_name'][$i];
-                        $fileName = $files['name'][$i];
-                        $fileNameCmps = explode(".", $fileName);
-                        $fileExtension = strtolower(end($fileNameCmps));
-                        $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
-                        if (in_array($fileExtension, $allowedExtensions)) {
-                            $cleanBrandFolder = preg_replace('/[^a-zA-Z0-9]/', '', $brandName);
-                            $cleanProductName = preg_replace('/[^a-zA-Z0-9]/', '', $productName);
-                            $cleanColor = preg_replace('/[^a-zA-Z0-9]/', '', $color);
-                            $newFileName = $cleanProductName . '_' . $cleanColor . '_' . $i . '_' . time() . '.' . $fileExtension;
-                            $uploadFileDir = dirname(__DIR__, 3) . '/client/assets/media/products/' . $cleanBrandFolder . '/';
-                            if (!file_exists($uploadFileDir)) {
-                                mkdir($uploadFileDir, 0777, true);
-                            }
-                            $destPath = $uploadFileDir . $newFileName;
-                            if (move_uploaded_file($fileTmpPath, $destPath)) {
-                                $dbImgUrl = $cleanBrandFolder . '/' . $newFileName;
-                                $checkThumb = $db->prepare("SELECT image_id FROM product_color_images WHERE product_id = :product_id AND color = :color AND is_thumbnail = 1");
-                                $checkThumb->execute(['product_id' => $productId, 'color' => $color]);
-                                $hasThumbnail = $checkThumb->fetch();
-                                $isThumbnail = (!$hasThumbnail && $i === 0) ? 1 : 0;
-                                $imgStmt = $db->prepare("
-                                    INSERT INTO product_color_images (product_id, color, image_url, is_thumbnail)
-                                    VALUES (:product_id, :color, :image_url, :is_thumbnail)
-                                ");
-                                $imgStmt->execute([
-                                    'product_id' => $productId,
-                                    'color' => $color,
-                                    'image_url' => $dbImgUrl,
-                                    'is_thumbnail' => $isThumbnail
-                                ]);
-                            }
-                        }
-                    }
-                }
-            }
+            $infoStmt = $db->prepare("
+                SELECT p.product_name, b.brand_name
+                FROM products p
+                LEFT JOIN brands b ON p.brand_id = b.brand_id
+                WHERE p.product_id = :product_id
+            ");
+            $infoStmt->execute(['product_id' => $productId]);
+            $info = $infoStmt->fetch();
+            $productName = $info['product_name'] ?? 'Product';
+            $brandName = $info['brand_name'] ?? 'Generic';
+            handleVariantImageUpload($db, $productId, $color, $brandName, $productName);
             $db->commit();
             jsonResponse(true, 'Variant added successfully!');
         } catch (PDOException $e) {
@@ -281,57 +251,17 @@ if ($method === 'POST') {
                 'stock_quantity' => $stock,
                 'variant_id' => $variantId
             ]);
-            if (isset($_FILES['variant_images']) && is_array($_FILES['variant_images']['name'])) {
-                $infoStmt = $db->prepare("
-                    SELECT p.product_name, b.brand_name
-                    FROM products p
-                    LEFT JOIN brands b ON p.brand_id = b.brand_id
-                    WHERE p.product_id = :product_id
-                ");
-                $infoStmt->execute(['product_id' => $productId]);
-                $info = $infoStmt->fetch();
-                $productName = $info['product_name'] ?? 'Product';
-                $brandName = $info['brand_name'] ?? 'Generic';
-                $files = $_FILES['variant_images'];
-                $fileCount = count($files['name']);
-                for ($i = 0; $i < $fileCount; $i++) {
-                    if ($files['error'][$i] === UPLOAD_ERR_OK) {
-                        $fileTmpPath = $files['tmp_name'][$i];
-                        $fileName = $files['name'][$i];
-                        $fileNameCmps = explode(".", $fileName);
-                        $fileExtension = strtolower(end($fileNameCmps));
-                        $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
-                        if (in_array($fileExtension, $allowedExtensions)) {
-                            $cleanBrandFolder = preg_replace('/[^a-zA-Z0-9]/', '', $brandName);
-                            $cleanProductName = preg_replace('/[^a-zA-Z0-9]/', '', $productName);
-                            $cleanColor = preg_replace('/[^a-zA-Z0-9]/', '', $color);
-                            $newFileName = $cleanProductName . '_' . $cleanColor . '_' . $i . '_' . time() . '.' . $fileExtension;
-                            $uploadFileDir = dirname(__DIR__, 3) . '/client/assets/media/products/' . $cleanBrandFolder . '/';
-                            if (!file_exists($uploadFileDir)) {
-                                mkdir($uploadFileDir, 0777, true);
-                            }
-                            $destPath = $uploadFileDir . $newFileName;
-                            if (move_uploaded_file($fileTmpPath, $destPath)) {
-                                $dbImgUrl = $cleanBrandFolder . '/' . $newFileName;
-                                $checkThumb = $db->prepare("SELECT image_id FROM product_color_images WHERE product_id = :product_id AND color = :color AND is_thumbnail = 1");
-                                $checkThumb->execute(['product_id' => $productId, 'color' => $color]);
-                                $hasThumbnail = $checkThumb->fetch();
-                                $isThumbnail = !$hasThumbnail ? 1 : 0;
-                                $imgStmt = $db->prepare("
-                                    INSERT INTO product_color_images (product_id, color, image_url, is_thumbnail)
-                                    VALUES (:product_id, :color, :image_url, :is_thumbnail)
-                                ");
-                                $imgStmt->execute([
-                                    'product_id' => $productId,
-                                    'color' => $color,
-                                    'image_url' => $dbImgUrl,
-                                    'is_thumbnail' => $isThumbnail
-                                ]);
-                            }
-                        }
-                    }
-                }
-            }
+            $infoStmt = $db->prepare("
+                SELECT p.product_name, b.brand_name
+                FROM products p
+                LEFT JOIN brands b ON p.brand_id = b.brand_id
+                WHERE p.product_id = :product_id
+            ");
+            $infoStmt->execute(['product_id' => $productId]);
+            $info = $infoStmt->fetch();
+            $productName = $info['product_name'] ?? 'Product';
+            $brandName = $info['brand_name'] ?? 'Generic';
+            handleVariantImageUpload($db, $productId, $color, $brandName, $productName);
             $db->commit();
             jsonResponse(true, 'Variant updated successfully!');
         } catch (PDOException $e) {

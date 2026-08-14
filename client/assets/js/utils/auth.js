@@ -1,4 +1,4 @@
-﻿document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', () => {
     const registerForm = document.getElementById('register-form');
     if (registerForm) {
         registerForm.addEventListener('submit', (e) => {
@@ -15,7 +15,7 @@
                 showAlert('error', 'Password must be at least 8 characters long.');
                 return;
             }
-            submitForm(registerForm, '../../../server/api/auth/register.php', (data) => {
+            submitForm(registerForm, '../../../server/api/register.php', (data) => {
                 showAlert('success', data.message);
                 registerForm.reset();
                 setTimeout(() => {
@@ -28,7 +28,7 @@
     if (loginForm) {
         loginForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            submitForm(loginForm, '../../../server/api/auth/login.php', (data) => {
+            submitForm(loginForm, '../../../server/api/login.php', (data) => {
                 showAlert('success', data.message);
                 if (data.redirect) {
                     setTimeout(() => {
@@ -42,7 +42,7 @@
     if (forgotPasswordForm) {
         forgotPasswordForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            submitForm(forgotPasswordForm, '../../../server/api/auth/forgot-password.php', (data) => {
+            submitForm(forgotPasswordForm, '../../../server/api/forgot-password.php', (data) => {
                 showAlert('success', data.message);
                 forgotPasswordForm.reset();
                 if (data.debug_link) {
@@ -76,7 +76,7 @@
                 showAlert('error', 'Password must be at least 8 characters long.');
                 return;
             }
-            submitForm(resetPasswordForm, '../../../server/api/auth/reset-password.php', (data) => {
+            submitForm(resetPasswordForm, '../../../server/api/reset-password.php', (data) => {
                 showAlert('success', data.message);
                 resetPasswordForm.reset();
                 setTimeout(() => {

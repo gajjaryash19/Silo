@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 require_once __DIR__ . '/../../../server/middleware/AuthMiddleware.php';
 require_once __DIR__ . '/../../../server/config/database.php';
 AuthMiddleware::requireAuth(false);
@@ -11,7 +11,7 @@ try {
     $userStmt->execute(['id' => $userId]);
     $userData = $userStmt->fetch();
     if (!$userData) {
-        header("Location: " . $serverApiRoot . "auth/logout.php");
+        header("Location: " . $serverApiRoot . "logout.php");
         exit;
     }
     $orderStmt = $db->prepare("
@@ -235,46 +235,7 @@ if (in_array($requestedTab, ['orders', 'order-history', 'my-orders'])) {
                 <?php if (count($wishlistProducts) > 0): ?>
                     <div class="products-grid" style="display: flex; flex-wrap: wrap; gap: 2rem; justify-content: flex-start;">
                         <?php foreach ($wishlistProducts as $prod): ?>
-                            <div class="product-item-card" style="width: 260px; position: relative;">
-                                <button type="button" class="wishlist-card-btn active" data-product-id="<?php echo $prod['product_id']; ?>" title="Remove from Wishlist" aria-label="Remove from Wishlist">
-                                    <span class="material-symbols-rounded">favorite</span>
-                                </button>
-                                <a href="<?php echo $relativePrefix; ?>products/detail.php?id=<?php echo $prod['product_id']; ?>" class="product-link">
-                                    <div class="product-image-container">
-                                        <?php if ($prod['image_url']): ?>
-                                            <img src="<?php echo $relativePrefix; ?>assets/media/products/<?php echo sanitizeInput($prod['image_url']); ?>" alt="<?php echo sanitizeInput($prod['product_name']); ?>" class="product-card-img">
-                                        <?php else: ?>
-                                            <div class="product-card-img-placeholder">
-                                                <span class="material-symbols-rounded">smartphone</span>
-                                            </div>
-                                        <?php endif; ?>
-                                    </div>
-                                    <div class="product-info">
-                                        <span class="product-brand-tag"><?php echo sanitizeInput($prod['brand_name']); ?></span>
-                                        <h3 class="product-title"><?php echo sanitizeInput($prod['product_name']); ?></h3>
-                                        <div class="product-rating-row">
-                                            <?php if ($prod['review_count'] > 0): ?>
-                                                <span class="rating-stars">
-                                                    <?php
-                                                    $stars = round($prod['avg_rating']);
-                                                    for ($i = 1; $i <= 5; $i++) {
-                                                        echo $i <= $stars ? 'â˜…' : 'â˜†';
-                                                    }
-                                                    ?>
-                                                </span>
-                                                <span class="rating-value"><?php echo $prod['avg_rating']; ?> (<?php echo $prod['review_count']; ?>)</span>
-                                            <?php else: ?>
-                                                <span class="rating-stars-empty">â˜†â˜†â˜†â˜†â˜†</span>
-                                                <span class="rating-value">No reviews</span>
-                                            <?php endif; ?>
-                                        </div>
-                                        <div class="product-price-row">
-                                            <span class="price-from">From</span>
-                                            <span class="price-amount">â‚¹<?php echo number_format($prod['starting_price'], 2); ?></span>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
+                            <?php include __DIR__ . '/../../includes/product-card.php'; ?>
                         <?php endforeach; ?>
                     </div>
                 <?php else: ?>

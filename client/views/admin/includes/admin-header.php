@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $adminDir = str_replace('\\', '/', realpath(dirname(__DIR__)));
 $currentScriptDir = str_replace('\\', '/', realpath(dirname($_SERVER['SCRIPT_FILENAME'])));
 $adminPrefix = '';
@@ -113,7 +113,7 @@ if (!isset($_SESSION['user_id']) || !isset($_SESSION['is_admin']) || $_SESSION['
                     </a>
                 </div>
                 <div class="admin-nav-item">
-                    <a href="<?php echo $projectRoot; ?>server/api/auth/logout.php">
+                    <a href="<?php echo $projectRoot; ?>server/api/logout.php">
                         <span class="material-symbols-rounded">logout</span>
                         Sign Out
                     </a>

@@ -172,6 +172,10 @@ if (!function_exists('checkRememberMe')) {
 if (!function_exists('ensureReturnRequestsTableExists')) {
     function ensureReturnRequestsTableExists($db)
     {
+        static $ensured = false;
+        if ($ensured) {
+            return;
+        }
         try {
             $sql = "CREATE TABLE IF NOT EXISTS `return_requests` (
                 `return_id` int(11) NOT NULL AUTO_INCREMENT,
@@ -190,6 +194,7 @@ if (!function_exists('ensureReturnRequestsTableExists')) {
                 KEY `order_item_id` (`order_item_id`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;";
             $db->exec($sql);
+            $ensured = true;
         } catch (\PDOException $e) {
             error_log("Failed to ensure return_requests table: " . $e->getMessage());
         }

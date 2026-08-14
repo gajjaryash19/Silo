@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 require_once __DIR__ . '/../../../server/middleware/AuthMiddleware.php';
 AuthMiddleware::requireGuest(false);
 $selector = isset($_GET['selector']) ? sanitizeInput($_GET['selector']) : '';
@@ -33,7 +33,7 @@ include __DIR__ . '/../../includes/header.php';
                         </div>
                     <?php endif; ?>
                 </div>
-                <form action="../../../server/api/auth/reset_password.php" method="POST" class="auth-form" id="reset-password-form">
+                <form action="../../../server/api/reset-password.php" method="POST" class="auth-form" id="reset-password-form">
                     <input type="hidden" name="csrf_token" value="<?php echo generateCSRFToken(); ?>">
                     <input type="hidden" name="selector" value="<?php echo htmlspecialchars($selector, ENT_QUOTES, 'UTF-8'); ?>">
                     <input type="hidden" name="validator" value="<?php echo htmlspecialchars($validator, ENT_QUOTES, 'UTF-8'); ?>">
@@ -41,7 +41,7 @@ include __DIR__ . '/../../includes/header.php';
                         <label for="password">New Password</label>
                         <div class="input-wrapper">
                             <span class="material-symbols-rounded">lock</span>
-                            <input type="password" id="password" name="password" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" required
+                            <input type="password" id="password" name="password" placeholder="••••••••" required
                                    <?php echo (empty($selector) || empty($validator)) ? 'disabled' : ''; ?>>
                         </div>
                     </div>
@@ -49,7 +49,7 @@ include __DIR__ . '/../../includes/header.php';
                         <label for="confirm_password">Confirm New Password</label>
                         <div class="input-wrapper">
                             <span class="material-symbols-rounded">lock_reset</span>
-                            <input type="password" id="confirm_password" name="confirm_password" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" required
+                            <input type="password" id="confirm_password" name="confirm_password" placeholder="••••••••" required
                                    <?php echo (empty($selector) || empty($validator)) ? 'disabled' : ''; ?>>
                         </div>
                     </div>
@@ -65,5 +65,5 @@ include __DIR__ . '/../../includes/header.php';
         </div>
     </div>
 </div>
-<script src="../../assets/js/auth.js"></script>
+<script src="../../assets/js/utils/auth.js"></script>
 <?php include __DIR__ . '/../../includes/footer.php'; ?>

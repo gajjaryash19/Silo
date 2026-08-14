@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 require_once __DIR__ . '/../../../server/middleware/AuthMiddleware.php';
 AuthMiddleware::requireGuest(false);
 $hideNavbar = true;
@@ -24,7 +24,7 @@ include __DIR__ . '/../../includes/header.php';
                     <p>Login to access your account and search our products!</p>
                 </div>
                 <div id="alert-container"></div>
-                <form action="../../../server/api/auth/login.php" method="POST" class="auth-form" id="login-form">
+                <form action="../../../server/api/login.php" method="POST" class="auth-form" id="login-form">
                     <input type="hidden" name="csrf_token" value="<?php echo generateCSRFToken(); ?>">
                     <div class="form-group">
                         <label for="email">Email Address</label>
@@ -40,7 +40,7 @@ include __DIR__ . '/../../includes/header.php';
                         </div>
                         <div class="input-wrapper">
                             <span class="material-symbols-rounded">lock</span>
-                            <input type="password" id="password" name="password" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" required>
+                            <input type="password" id="password" name="password" placeholder="••••••••" required>
                         </div>
                     </div>
                     <div class="form-group remember-me-group">
@@ -56,5 +56,5 @@ include __DIR__ . '/../../includes/header.php';
         </div>
     </div>
 </div>
-<script src="../../assets/js/auth.js"></script>
+<script src="../../assets/js/utils/auth.js"></script>
 <?php include __DIR__ . '/../../includes/footer.php'; ?>

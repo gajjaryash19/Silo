@@ -1,4 +1,4 @@
-﻿<?php if (!isset($hideFooter) || !$hideFooter): ?>
+<?php if (!isset($hideFooter) || !$hideFooter): ?>
     <footer class="main-footer">
         <div class="footer-grid">
             <div class="footer-column brand-col">
@@ -42,7 +42,7 @@
                     <?php if (isset($_SESSION['user_id'])): ?>
                         <li><a href="<?php echo $relativePrefix; ?>views/user/profile.php">My Profile</a></li>
                         <li><a href="<?php echo $relativePrefix; ?>views/user/orders.php">My Orders</a></li>
-                        <li><a href="<?php echo $serverApiRoot; ?>auth/logout.php" class="logout-link">Sign Out</a></li>
+                        <li><a href="<?php echo $serverApiRoot; ?>logout.php" class="logout-link">Sign Out</a></li>
                     <?php else: ?>
                         <li><a href="<?php echo $relativePrefix; ?>views/user/login.php">Sign In</a></li>
                         <li><a href="<?php echo $relativePrefix; ?>views/user/register.php">Register</a></li>

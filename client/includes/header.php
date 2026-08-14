@@ -123,7 +123,7 @@ if (session_status() === PHP_SESSION_NONE) {
                                     <span class="material-symbols-rounded">person</span> My Profile
                                 </a>
                                 <hr class="dropdown-divider">
-                                <a href="<?php echo $serverApiRoot; ?>auth/logout.php" class="dropdown-item logout-link">
+                                <a href="<?php echo $serverApiRoot; ?>logout.php" class="dropdown-item logout-link">
                                     <span class="material-symbols-rounded">logout</span> Sign Out
                                 </a>
                             </div>
@@ -196,7 +196,7 @@ if (session_status() === PHP_SESSION_NONE) {
                                 </li>
                             <?php endif; ?>
                             <li>
-                                <a href="<?php echo $serverApiRoot; ?>auth/logout.php" class="drawer-link drawer-logout">
+                                <a href="<?php echo $serverApiRoot; ?>logout.php" class="drawer-link drawer-logout">
                                     <span class="material-symbols-rounded">logout</span> Sign Out
                                 </a>
                             </li>

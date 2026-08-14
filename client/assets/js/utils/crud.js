@@ -222,6 +222,78 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('.custom-select-wrapper').forEach(w => w.classList.remove('open'));
     });
 });
+function submitForm(formElement, endpoint, onSuccess) {
+    const submitBtn = formElement.querySelector('button[type="submit"]');
+    const alertContainer = document.getElementById('alert-container');
+    if (alertContainer) {
+        alertContainer.innerHTML = '';
+    }
+    const originalBtnHTML = submitBtn ? submitBtn.innerHTML : '';
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<span class="btn-loader"></span> Processing...`;
+    }
+    const formData = new FormData(formElement);
+    const csrfToken = formElement.querySelector('input[name="csrf_token"]')?.value ||
+                      document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+    fetch(endpoint, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRF-Token': csrfToken || ''
+        }
+    })
+    .then(async (response) => {
+        const isJson = response.headers.get('content-type')?.includes('application/json');
+        const data = isJson ? await response.json() : null;
+        if (!response.ok) {
+            const errorMsg = (data && data.message) ? data.message : `HTTP error: ${response.status}`;
+            throw new Error(errorMsg);
+        }
+        return data;
+    })
+    .then((data) => {
+        if (data && data.success) {
+            onSuccess(data);
+        } else {
+            const errorMsg = data && data.message ? data.message : 'Action failed.';
+            showAlert('error', errorMsg);
+            if (submitBtn) restoreButtonState(submitBtn, originalBtnHTML);
+        }
+    })
+    .catch((error) => {
+        console.error('API Error:', error);
+        showAlert('error', error.message || 'An unexpected error occurred. Please try again.');
+        if (submitBtn) restoreButtonState(submitBtn, originalBtnHTML);
+    });
+}
+
+function restoreButtonState(btn, originalHTML) {
+    if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = originalHTML;
+    }
+}
+
+function showAlert(type, message) {
+    if (window.showToast) {
+        window.showToast(message, type);
+        return;
+    }
+    const alertContainer = document.getElementById('alert-container');
+    if (!alertContainer) {
+        alert(message);
+        return;
+    }
+    const icons = { success: 'check_circle', error: 'error', info: 'info' };
+    const icon = icons[type] || 'info';
+    const alertEl = document.createElement('div');
+    alertEl.className = `alert alert-${type}`;
+    alertEl.innerHTML = `<span class="alert-icon">${icon}</span><span>${message}</span>`;
+    alertContainer.innerHTML = '';
+    alertContainer.appendChild(alertEl);
+}
+
 const submitCrudForm = submitForm;
 const restoreBtnState = restoreButtonState;
 const showCrudAlert = showAlert;

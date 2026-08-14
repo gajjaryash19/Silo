@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $pageTitle = "Reviews Moderation";
 $pageName = "Reviews";
 include dirname(__DIR__) . '/includes/admin-header.php';
@@ -84,7 +84,7 @@ try {
                 <tbody>
                     <?php foreach ($reviews as $rev): ?>
                         <tr>
-                            <td><strong>
+                            <td>#<?php echo $rev['review_id']; ?></td>
                             <td>
                                 <strong style="font-weight: 500;"><?php echo sanitizeInput($rev['product_name']); ?></strong>
                             </td>

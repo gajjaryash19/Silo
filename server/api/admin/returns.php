@@ -2,10 +2,7 @@
 require_once dirname(__DIR__, 2) . '/middleware/AuthMiddleware.php';
 require_once dirname(__DIR__, 2) . '/config/database.php';
 require_once dirname(__DIR__, 2) . '/helpers/utils.php';
-AuthMiddleware::requireAuth(true);
-if (!isset($_SESSION['is_admin']) || $_SESSION['is_admin'] != 1) {
-    jsonResponse(false, 'Forbidden. Administrator privileges required.', [], 403);
-}
+AuthMiddleware::requireAdmin(true);
 $db = getDatabaseConnection();
 ensureReturnRequestsTableExists($db);
 $method = $_SERVER['REQUEST_METHOD'];

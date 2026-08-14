@@ -1,11 +1,7 @@
 <?php
 require_once dirname(__DIR__, 2) . '/middleware/AuthMiddleware.php';
-require_once dirname(__DIR__, 2) . '/config/database.php';
-AuthMiddleware::requireAuth(true);
-if (!isset($_SESSION['is_admin']) || $_SESSION['is_admin'] != 1) {
-    jsonResponse(false, 'Forbidden. Administrator privileges required.', [], 403);
-}
-$db = getDatabaseConnection();
+require_once dirname(__DIR__, 2) . '/models/ReviewModel.php';
+AuthMiddleware::requireAdmin(true);
 $method = $_SERVER['REQUEST_METHOD'];
 if ($method === 'POST') {
     AuthMiddleware::checkCSRF();
@@ -15,17 +11,15 @@ if ($method === 'POST') {
         jsonResponse(false, 'Review ID and action are required.', [], 400);
     }
     try {
+        $reviewModel = new ReviewModel();
         if ($action === 'approve') {
-            $stmt = $db->prepare("UPDATE reviews SET status = 'approved' WHERE review_id = :review_id");
-            $stmt->execute(['review_id' => $reviewId]);
+            $reviewModel->updateStatus($reviewId, 'approved');
             jsonResponse(true, 'Review approved successfully.');
         } elseif ($action === 'reject') {
-            $stmt = $db->prepare("UPDATE reviews SET status = 'rejected' WHERE review_id = :review_id");
-            $stmt->execute(['review_id' => $reviewId]);
+            $reviewModel->updateStatus($reviewId, 'rejected');
             jsonResponse(true, 'Review rejected successfully.');
         } elseif ($action === 'delete') {
-            $stmt = $db->prepare("DELETE FROM reviews WHERE review_id = :review_id");
-            $stmt->execute(['review_id' => $reviewId]);
+            $reviewModel->delete($reviewId);
             jsonResponse(true, 'Review deleted successfully.');
         } else {
             jsonResponse(false, 'Invalid moderation action.', [], 400);

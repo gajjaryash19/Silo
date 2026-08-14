@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 require_once __DIR__ . '/../../../server/middleware/AuthMiddleware.php';
 AuthMiddleware::requireGuest(false);
 $hideNavbar = true;
@@ -24,7 +24,7 @@ include __DIR__ . '/../../includes/header.php';
                     <p>Join us to get the best deals on mobile phones!</p>
                 </div>
                 <div id="alert-container"></div>
-                <form action="../../../server/api/auth/register.php" method="POST" class="auth-form" id="register-form">
+                <form action="../../../server/api/register.php" method="POST" class="auth-form" id="register-form">
                     <input type="hidden" name="csrf_token" value="<?php echo generateCSRFToken(); ?>">
                     <div class="form-group">
                         <label for="fullname">Full Name</label>
@@ -44,14 +44,14 @@ include __DIR__ . '/../../includes/header.php';
                         <label for="password">Password</label>
                         <div class="input-wrapper">
                             <span class="material-symbols-rounded">lock</span>
-                            <input type="password" id="password" name="password" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" required>
+                            <input type="password" id="password" name="password" placeholder="••••••••" required>
                         </div>
                     </div>
                     <div class="form-group">
                         <label for="confirm_password">Confirm Password</label>
                         <div class="input-wrapper">
                             <span class="material-symbols-rounded">lock_reset</span>
-                            <input type="password" id="confirm_password" name="confirm_password" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                            <input type="password" id="confirm_password" name="confirm_password" placeholder="••••••••"
                                 required>
                         </div>
                     </div>
@@ -64,5 +64,5 @@ include __DIR__ . '/../../includes/header.php';
         </div>
     </div>
 </div>
-<script src="../../assets/js/auth.js"></script>
+<script src="../../assets/js/utils/auth.js"></script>
 <?php include __DIR__ . '/../../includes/footer.php'; ?>
