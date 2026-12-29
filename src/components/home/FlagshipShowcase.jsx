@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { ShieldCheck, Smartphone, Watch } from 'lucide-react';
-import { EASE_OUT, gsap, ScrollTrigger, useGSAP } from '../../lib/animations';
+import { EASE_OUT, SPRING_GLASS_BOUNCE, gsap, ScrollTrigger, useGSAP } from '../../lib/animations';
 import { useLenisContext } from '../../context/LenisContext';
+import { DraftingGridBg } from '../ui/LiquidBits';
 import { SmartProductImage } from '../ui/SmartProductImage';
 
 function pickChapterImage(featured, matcher, usedIds) {
@@ -201,12 +202,13 @@ export function FlagshipShowcase({ featured = [], excludeHeroIds = [] }) {
     <section
       ref={sectionRef}
       data-header-dark
-      className="relative w-full overflow-clip bg-obsidian text-white"
+      className="relative w-full overflow-clip rounded-t-[32px] bg-obsidian text-white shadow-[0_-24px_60px_-28px_rgba(0,0,0,0.28)] lg:rounded-t-[40px]"
     >
-      {/* Subtle architectural monochrome rim sheen */}
+      {/* Subtle architectural dark drafting grid + monochrome rim sheen */}
+      <DraftingGridBg tone="dark" />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-40 right-0 h-[520px] w-[520px] rounded-full opacity-20"
+        className="pointer-events-none absolute -top-40 right-0 h-130 w-130 rounded-full opacity-20"
         style={{
           background:
             'radial-gradient(circle, rgba(255,255,255,0.22) 0%, rgba(0,0,0,0) 70%)',
@@ -218,7 +220,7 @@ export function FlagshipShowcase({ featured = [], excludeHeroIds = [] }) {
         <div ref={trackRef} className="hidden lg:block lg:h-[260svh]">
           <div
             data-showcase-pin
-            className="sticky top-0 flex h-[100svh] items-center pt-16"
+            className="sticky top-0 flex h-svh items-center pt-16"
           >
             <div className="wrap relative grid grid-cols-12 items-center gap-12 py-12">
               <div className="col-span-5 flex flex-col justify-between">
@@ -228,7 +230,7 @@ export function FlagshipShowcase({ featured = [], excludeHeroIds = [] }) {
                   </p>
                   <hr className="my-5 border-white/15" />
 
-                  <div className="min-h-[224px]">
+                  <div className="min-h-56">
                     <AnimatePresence mode="wait">
                       <motion.div
                         key={current.num}
@@ -237,7 +239,7 @@ export function FlagshipShowcase({ featured = [], excludeHeroIds = [] }) {
                         exit={{ opacity: 0, y: -8 }}
                         transition={{ duration: 0.22, ease: EASE_OUT }}
                       >
-                        <h2 className="text-[clamp(2rem,3.2vw,2.75rem)] font-semibold leading-[1.06] tracking-[-0.025em] text-white">
+                        <h2 className="text-[clamp(2rem,3.2vw,2.75rem)] font-semibold leading-[1.06] tracking-tight text-white">
                           {current.title}
                         </h2>
                         <p className="mt-4 max-w-[40ch] text-[16px] leading-[1.58] text-white/75">
@@ -245,7 +247,7 @@ export function FlagshipShowcase({ featured = [], excludeHeroIds = [] }) {
                         </p>
                         <Link
                           to={current.to}
-                          className="btn-press mt-7 inline-flex min-h-[44px] items-center justify-center rounded-full bg-white px-6 text-[14px] font-semibold text-obsidian hover:bg-canvas"
+                          className="btn-press mt-7 inline-flex min-h-11 items-center justify-center rounded-full bg-white px-6 text-[14px] font-semibold text-obsidian hover:bg-canvas"
                         >
                           {current.cta}
                         </Link>
@@ -254,7 +256,7 @@ export function FlagshipShowcase({ featured = [], excludeHeroIds = [] }) {
                   </div>
                 </div>
 
-                <div className="mt-12 space-y-1">
+                <div className="mt-12 space-y-1.5">
                   {chapters.map((ch, idx) => {
                     const isActive = idx === activeChapter;
                     return (
@@ -263,20 +265,28 @@ export function FlagshipShowcase({ featured = [], excludeHeroIds = [] }) {
                         type="button"
                         aria-current={isActive ? 'true' : undefined}
                         onClick={() => jumpToChapter(idx)}
-                        className={`flex min-h-[44px] w-full items-center gap-4 border-b border-white/10 text-left text-[14px] transition-colors last:border-b-0 ${
+                        className={`btn-press relative flex min-h-12 w-full items-center gap-4 rounded-full px-4 text-left text-[14px] transition-colors ${
                           isActive
                             ? 'font-semibold text-white'
                             : 'text-white/60 hover:text-white/90'
                         }`}
                       >
-                        <span className="tabular-nums text-[12px] text-white/55">{ch.num}</span>
-                        <span>{ch.title}</span>
+                        {isActive && (
+                          <motion.span
+                            layoutId="showcase-chapter-pill"
+                            transition={SPRING_GLASS_BOUNCE}
+                            aria-hidden="true"
+                            className="absolute inset-0 rounded-full border border-white/18 bg-white/10 backdrop-blur-md"
+                          />
+                        )}
+                        <span className="relative z-10 tabular-nums text-[12px] text-white/55">{ch.num}</span>
+                        <span className="relative z-10">{ch.title}</span>
                       </button>
                     );
                   })}
 
-                  <div className="pt-4">
-                    <div className="h-[2px] w-full overflow-hidden bg-white/15">
+                  <div className="px-4 pt-4">
+                    <div className="h-0.5 w-full overflow-hidden rounded-full bg-white/15">
                       <div
                         data-showcase-progress
                         className="h-full w-full origin-left bg-white"
@@ -288,7 +298,7 @@ export function FlagshipShowcase({ featured = [], excludeHeroIds = [] }) {
               </div>
 
               <div className="col-span-7">
-                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[28px] bg-surface shadow-[0_32px_64px_-24px_rgba(0,0,0,0.55)] ring-1 ring-white/10">
+                <div className="relative aspect-4/3 w-full overflow-hidden rounded-stage bg-surface shadow-[0_32px_64px_-24px_rgba(0,0,0,0.55)] ring-1 ring-white/10">
                   {chapters.map((ch) => {
                     const Icon = ch.icon;
                     return (
@@ -306,7 +316,7 @@ export function FlagshipShowcase({ featured = [], excludeHeroIds = [] }) {
                         ) : (
                           <div className="flex h-full w-full flex-col items-center justify-center text-center">
                             <Icon className="h-24 w-24 text-ink-muted/35" strokeWidth={1} />
-                            <p className="mt-6 text-[28px] font-semibold tracking-[-0.025em] text-ink">
+                            <p className="mt-6 text-[28px] font-semibold tracking-tight text-ink">
                               {ch.title}
                             </p>
                           </div>
@@ -328,7 +338,7 @@ export function FlagshipShowcase({ featured = [], excludeHeroIds = [] }) {
             const Icon = ch.icon;
             return (
               <div key={ch.num} className="space-y-5">
-                <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-[22px] bg-surface">
+                <div className="relative flex aspect-4/3 w-full items-center justify-center overflow-hidden rounded-[22px] bg-surface">
                   {ch.media ? (
                     <SmartProductImage
                       src={ch.media.src}
@@ -343,13 +353,13 @@ export function FlagshipShowcase({ featured = [], excludeHeroIds = [] }) {
                   <p className="text-[12px] font-medium text-white/60 tabular-nums">
                     {ch.num} / 03
                   </p>
-                  <h2 className="mt-1.5 text-[28px] font-semibold leading-[1.1] tracking-[-0.025em] text-white">
+                  <h2 className="mt-1.5 text-[28px] font-semibold leading-[1.1] tracking-tight text-white">
                     {ch.title}
                   </h2>
                   <p className="mt-3 text-[15px] leading-relaxed text-white/75">{ch.body}</p>
                   <Link
                     to={ch.to}
-                    className="btn-press mt-5 inline-flex min-h-[44px] items-center justify-center rounded-full bg-white px-5 text-[14px] font-semibold text-obsidian"
+                    className="btn-press mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-white px-5 text-[14px] font-semibold text-obsidian"
                   >
                     {ch.cta}
                   </Link>

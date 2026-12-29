@@ -67,7 +67,7 @@ export function FilterControls({
           <button
             type="button"
             onClick={() => onCategoryChange('')}
-            className={`flex min-h-[44px] items-center rounded-[10px] px-3 text-left text-[14px] transition-colors ${
+            className={`flex min-h-11 items-center rounded-control px-3 text-left text-[14px] transition-colors ${
               !category
                 ? 'bg-brand-soft font-semibold text-brand'
                 : 'text-ink-muted hover:bg-surface-sunk hover:text-ink'
@@ -88,7 +88,7 @@ export function FilterControls({
                 key={cat.category_id}
                 type="button"
                 onClick={() => onCategoryChange(key)}
-                className={`flex min-h-[44px] items-center rounded-[10px] px-3 text-left text-[14px] transition-colors ${
+                className={`flex min-h-11 items-center rounded-control px-3 text-left text-[14px] transition-colors ${
                   active
                     ? 'bg-brand-soft font-semibold text-brand'
                     : 'text-ink-muted hover:bg-surface-sunk hover:text-ink'
@@ -107,7 +107,7 @@ export function FilterControls({
           <button
             type="button"
             onClick={() => onBrandChange('')}
-            className={`flex min-h-[44px] items-center rounded-[10px] px-3 text-left text-[14px] transition-colors ${
+            className={`flex min-h-11 items-center rounded-control px-3 text-left text-[14px] transition-colors ${
               !brand
                 ? 'bg-brand-soft font-semibold text-brand'
                 : 'text-ink-muted hover:bg-surface-sunk hover:text-ink'
@@ -122,7 +122,7 @@ export function FilterControls({
                 key={b.brand_id}
                 type="button"
                 onClick={() => onBrandChange(b.brand_name)}
-                className={`flex min-h-[44px] items-center rounded-[10px] px-3 text-left text-[14px] transition-colors ${
+                className={`flex min-h-11 items-center rounded-control px-3 text-left text-[14px] transition-colors ${
                   active
                     ? 'bg-brand-soft font-semibold text-brand'
                     : 'text-ink-muted hover:bg-surface-sunk hover:text-ink'
@@ -174,7 +174,7 @@ export function FilterControls({
           </div>
           <button
             type="submit"
-            className="btn-press inline-flex min-h-[44px] w-full items-center justify-center rounded-[10px] border border-line-strong bg-surface text-[14px] font-medium text-ink hover:bg-surface-sunk"
+            className="btn-press inline-flex min-h-11 w-full items-center justify-center rounded-control border border-line-strong bg-surface text-[14px] font-medium text-ink hover:bg-surface-sunk"
           >
             Apply price range
           </button>
@@ -188,7 +188,7 @@ export function FilterControls({
                 key={preset.label}
                 type="button"
                 onClick={() => onSelectPreset(preset.min, preset.max)}
-                className={`btn-press inline-flex min-h-[44px] items-center rounded-full border px-3.5 text-[12px] font-medium tabular-nums ${
+                className={`btn-press inline-flex min-h-11 items-center rounded-full border px-3.5 text-[12px] font-medium tabular-nums ${
                   active
                     ? 'border-brand bg-brand-soft text-brand'
                     : 'border-line-strong bg-surface text-ink-muted hover:text-ink'
@@ -208,7 +208,7 @@ export function FilterControls({
         <button
           type="button"
           onClick={onClearAll}
-          className="btn-press inline-flex min-h-[44px] w-full items-center justify-center rounded-[10px] bg-surface-sunk text-[14px] font-medium text-ink hover:bg-line"
+          className="btn-press inline-flex min-h-11 w-full items-center justify-center rounded-control bg-surface-sunk text-[14px] font-medium text-ink hover:bg-line"
         >
           Clear all filters
         </button>
@@ -342,14 +342,14 @@ export function MobileFilterSheet({ open, onClose, resultCount, hasFilters, onCl
             exit={{ opacity: 0, transition: { duration: 0.16, ease: EASE_OUT } }}
             transition={{ duration: 0.2, ease: EASE_OUT }}
             onClick={onClose}
-            className="fixed inset-0 z-[160] bg-obsidian/45 backdrop-blur-[2px] lg:hidden"
+            className="fixed inset-0 z-160 bg-obsidian/45 backdrop-blur-[2px] lg:hidden"
           />
           <motion.div
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%', transition: { duration: 0.2, ease: EASE_OUT } }}
             transition={{ duration: 0.28, ease: EASE_DRAWER }}
-            className="fixed inset-x-0 bottom-0 z-[170] flex max-h-[88vh] flex-col lg:hidden"
+            className="fixed inset-x-0 bottom-0 z-170 flex max-h-[88vh] flex-col lg:hidden"
           >
             <motion.div
               ref={sheetRef}
@@ -359,7 +359,7 @@ export function MobileFilterSheet({ open, onClose, resultCount, hasFilters, onCl
               tabIndex={-1}
               data-lenis-prevent
               style={{ y }}
-              className="flex max-h-[88vh] flex-col rounded-t-[24px] bg-surface shadow-[var(--shadow-float)] outline-none"
+              className="flex max-h-[88vh] flex-col rounded-t-3xl bg-surface shadow-(--shadow-float) outline-none"
             >
             <div
               onPointerDown={onHandlePointerDown}
@@ -379,7 +379,7 @@ export function MobileFilterSheet({ open, onClose, resultCount, hasFilters, onCl
                   aria-label="Close filters"
                   className="btn-press -mr-2 flex h-11 w-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface-sunk hover:text-ink"
                 >
-                  <X className="h-[18px] w-[18px]" />
+                  <X className="h-4.5 w-4.5" />
                 </button>
               </div>
             </div>
@@ -393,7 +393,7 @@ export function MobileFilterSheet({ open, onClose, resultCount, hasFilters, onCl
                 <button
                   type="button"
                   onClick={onClearAll}
-                  className="btn-press inline-flex min-h-[48px] items-center justify-center rounded-full px-4 text-[14px] font-medium text-ink-muted hover:text-ink"
+                  className="btn-press inline-flex min-h-12 items-center justify-center rounded-full px-4 text-[14px] font-medium text-ink-muted hover:text-ink"
                 >
                   Reset
                 </button>
@@ -401,7 +401,7 @@ export function MobileFilterSheet({ open, onClose, resultCount, hasFilters, onCl
               <button
                 type="button"
                 onClick={onClose}
-                className="btn-press inline-flex min-h-[48px] flex-1 items-center justify-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white tabular-nums hover:bg-brand-hover"
+                className="btn-press inline-flex min-h-12 flex-1 items-center justify-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white tabular-nums hover:bg-brand-hover"
               >
                 Show {resultCount} device{resultCount === 1 ? '' : 's'}
               </button>

@@ -64,7 +64,7 @@ export function AdminReviewsPage() {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-ink">Reviews</h1>
+          <h1 className="text-[24px] font-semibold tracking-tight text-ink">Reviews</h1>
           <p className="text-[14px] text-ink-muted">Moderate customer ratings and comments.</p>
         </div>
         <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
@@ -73,7 +73,7 @@ export function AdminReviewsPage() {
               key={f}
               type="button"
               onClick={() => setFilter(f)}
-              className={`min-h-[44px] shrink-0 rounded-full px-4 text-[13px] font-medium capitalize transition-colors ${
+              className={`min-h-11 shrink-0 rounded-full px-4 text-[13px] font-medium capitalize transition-colors ${
                 filter === f ? 'bg-ink text-white' : 'bg-surface border border-line text-ink-muted hover:text-ink'
               }`}
             >
@@ -87,14 +87,14 @@ export function AdminReviewsPage() {
         {loading ? (
           <LoadingState label="Loading reviews..." />
         ) : reviews.length === 0 ? (
-          <div className="rounded-[10px] border border-line bg-surface py-14 text-center text-[14px] text-ink-muted">
+          <div className="rounded-control border border-line bg-surface py-14 text-center text-[14px] text-ink-muted">
             No reviews found.
           </div>
         ) : (
           reviews.map((r) => (
             <article
               key={r.review_id}
-              className="flex flex-col justify-between gap-4 rounded-[10px] border border-line bg-surface p-5 sm:flex-row sm:items-start"
+              className="flex flex-col justify-between gap-4 rounded-control border border-line bg-surface p-5 sm:flex-row sm:items-start"
             >
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
@@ -124,7 +124,7 @@ export function AdminReviewsPage() {
                   <button
                     type="button"
                     onClick={() => act(r.review_id, 'approve')}
-                    className="btn-press inline-flex min-h-[44px] items-center rounded-[10px] bg-ok-soft px-4 text-[13px] font-semibold text-ok hover:bg-ok/15"
+                    className="btn-press inline-flex min-h-11 items-center rounded-control bg-ok-soft px-4 text-[13px] font-semibold text-ok hover:bg-ok/15"
                   >
                     Approve
                   </button>
@@ -133,7 +133,7 @@ export function AdminReviewsPage() {
                   <button
                     type="button"
                     onClick={() => act(r.review_id, 'reject')}
-                    className="btn-press inline-flex min-h-[44px] items-center rounded-[10px] bg-warn-soft px-4 text-[13px] font-semibold text-warn hover:bg-warn/15"
+                    className="btn-press inline-flex min-h-11 items-center rounded-control bg-warn-soft px-4 text-[13px] font-semibold text-warn hover:bg-warn/15"
                   >
                     Reject
                   </button>
@@ -141,7 +141,7 @@ export function AdminReviewsPage() {
                 <button
                   type="button"
                   onClick={() => setDeleteTarget(r)}
-                  className="btn-press inline-flex min-h-[44px] items-center rounded-[10px] bg-danger-soft px-4 text-[13px] font-semibold text-danger hover:bg-danger/15"
+                  className="btn-press inline-flex min-h-11 items-center rounded-control bg-danger-soft px-4 text-[13px] font-semibold text-danger hover:bg-danger/15"
                 >
                   Delete
                 </button>

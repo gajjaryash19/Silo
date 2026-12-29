@@ -98,7 +98,7 @@ class AuthController
 
             return [
                 'success' => true,
-                'message' => 'Registration successful! Welcome to The Mobile Store.',
+                'message' => 'Registration successful! Welcome to Silo.',
                 'user' => formatPublicUser($user),
                 'csrf_token' => generateCSRFToken(),
             ];

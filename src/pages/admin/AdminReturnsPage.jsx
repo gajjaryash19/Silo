@@ -78,18 +78,18 @@ export function AdminReturnsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-ink">Returns</h1>
+        <h1 className="text-[24px] font-semibold tracking-tight text-ink">Returns</h1>
         <p className="text-[14px] text-ink-muted">Approve, process, or reject customer return claims.</p>
       </div>
 
-      <div className="rounded-[10px] border border-line bg-surface">
+      <div className="rounded-control border border-line bg-surface">
         <div className="no-scrollbar flex gap-1.5 overflow-x-auto border-b border-line p-4">
           {STATUSES.map((s) => (
             <button
               key={s}
               type="button"
               onClick={() => setFilter(s)}
-              className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors ${
+              className={`min-h-11 shrink-0 whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors ${
                 filter === s ? 'bg-ink text-white' : 'bg-canvas text-ink-muted hover:text-ink'
               }`}
             >
@@ -144,7 +144,7 @@ export function AdminReturnsPage() {
                       <button
                         type="button"
                         onClick={() => openModal(r)}
-                        className="btn-press inline-flex min-h-[44px] items-center rounded-[10px] border border-line-strong bg-surface px-4 text-[13px] font-medium text-ink hover:bg-surface-sunk"
+                        className="btn-press inline-flex min-h-11 items-center rounded-control border border-line-strong bg-surface px-4 text-[13px] font-medium text-ink hover:bg-surface-sunk"
                       >
                         Manage
                       </button>
@@ -165,7 +165,7 @@ export function AdminReturnsPage() {
       >
         {selected && (
           <form onSubmit={handleSaveSubmit} className="space-y-4">
-            <div className="rounded-[10px] bg-canvas p-4 text-[13px] text-ink-muted">
+            <div className="rounded-control bg-canvas p-4 text-[13px] text-ink-muted">
               <p>
                 <strong className="text-ink">Reason:</strong> {selected.reason}
               </p>
@@ -216,14 +216,14 @@ export function AdminReturnsPage() {
                   <button
                     type="button"
                     onClick={() => setSelected(null)}
-                    className="btn-press min-h-[44px] rounded-[10px] border border-line-strong px-4 text-[14px] font-medium text-ink"
+                    className="btn-press min-h-11 rounded-control border border-line-strong px-4 text-[14px] font-medium text-ink"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={saving}
-                    className="btn-press min-h-[44px] rounded-[10px] bg-brand px-5 text-[14px] font-semibold text-white disabled:opacity-60"
+                    className="btn-press min-h-11 rounded-control bg-brand px-5 text-[14px] font-semibold text-white disabled:opacity-60"
                   >
                     {saving ? 'Saving...' : 'Update return'}
                   </button>

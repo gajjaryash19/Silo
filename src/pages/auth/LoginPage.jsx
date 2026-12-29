@@ -48,7 +48,7 @@ export function LoginPage() {
 
   return (
     <AuthShell headline="Welcome back to the showroom.">
-      <h1 className="text-[28px] font-semibold tracking-[-0.025em] text-ink">Sign in</h1>
+      <h1 className="text-[28px] font-semibold tracking-tight text-ink">Sign in</h1>
       <p className="mt-1.5 text-[14px] text-ink-muted">
         Manage orders, returns, and checkout details.
       </p>
@@ -56,7 +56,7 @@ export function LoginPage() {
       {error && (
         <div
           role="alert"
-          className="mt-5 rounded-[10px] bg-danger-soft px-3.5 py-3 text-[13px] font-medium text-danger transition-opacity duration-150"
+          className="mt-5 rounded-control bg-danger-soft px-3.5 py-3 text-[13px] font-medium text-danger transition-opacity duration-150"
         >
           {error}
         </div>
@@ -85,7 +85,7 @@ export function LoginPage() {
             <label htmlFor="login-password" className="text-[13px] font-medium text-ink">
               Password
             </label>
-            <Link to="/forgot-password" className="inline-flex min-h-[44px] items-center -my-3 text-[13px] font-medium text-brand hover:underline">
+            <Link to="/forgot-password" className="inline-flex min-h-11 items-center -my-3 text-[13px] font-medium text-brand hover:underline">
               Forgot password?
             </Link>
           </div>
@@ -107,12 +107,12 @@ export function LoginPage() {
               aria-label={showPassword ? 'Hide password' : 'Show password'}
               className="btn-press absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-r-[4px] text-ink-muted hover:text-ink"
             >
-              {showPassword ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
+              {showPassword ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
             </button>
           </div>
         </div>
 
-        <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-[14px] text-ink-muted">
+        <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-[14px] text-ink-muted">
           <input
             type="checkbox"
             checked={rememberMe}
@@ -125,7 +125,7 @@ export function LoginPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="btn-press flex min-h-[48px] w-full items-center justify-center rounded-full bg-brand text-[15px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
+          className="btn-press flex min-h-12 w-full items-center justify-center rounded-full bg-brand text-[15px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
         >
           {submitting ? 'Signing in...' : 'Sign in'}
         </button>

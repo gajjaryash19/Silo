@@ -158,7 +158,7 @@ if (!function_exists('sendMockResetEmail')) {
         $emailContent = "==================================================\n"
             . "Timestamp: {$timestamp}\n"
             . "To: {$email}\n"
-            . "Subject: Password Reset Request - The Mobile Store\n"
+            . "Subject: Password Reset Request - Silo\n"
             . "--------------------------------------------------\n"
             . "Hello,\n\n"
             . "We received a request to reset your password. You can reset it by clicking the link below:\n"

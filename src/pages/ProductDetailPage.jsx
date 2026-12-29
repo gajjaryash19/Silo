@@ -454,7 +454,7 @@ export function ProductDetailPage() {
         <p className="mt-2 text-[14px] text-ink-muted">{error || 'This product may have been removed.'}</p>
         <Link
           to="/products"
-          className="btn-press mt-6 inline-flex min-h-[44px] items-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white"
+          className="btn-press mt-6 inline-flex min-h-11 items-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white"
         >
           Back to catalog
         </Link>
@@ -511,7 +511,7 @@ export function ProductDetailPage() {
                   touchStartXRef.current = null;
                   if (Math.abs(dx) > 40) stepGallery(dx < 0 ? 1 : -1);
                 }}
-                className="group relative flex aspect-[4/5] w-full items-center justify-center overflow-hidden rounded-[28px] bg-surface ring-1 ring-black/[0.06] outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                className="group relative flex aspect-4/5 w-full items-center justify-center overflow-hidden rounded-stage bg-surface ring-1 ring-black/[0.06] outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
                 <AnimatePresence mode="wait">
                   {activeImage ? (
@@ -549,7 +549,7 @@ export function ProductDetailPage() {
                     aria-label="Inspect image fullscreen"
                     className="btn-press absolute bottom-4 right-4 flex h-11 w-11 items-center justify-center rounded-full bg-surface/90 text-ink hover:bg-surface"
                   >
-                    <ZoomIn className="h-[18px] w-[18px]" />
+                    <ZoomIn className="h-4.5 w-4.5" />
                   </button>
                 )}
 
@@ -583,7 +583,7 @@ export function ProductDetailPage() {
                       type="button"
                       onClick={() => setActiveImage(img.image_src)}
                       aria-label={`View image ${i + 1}`}
-                      className={`btn-press relative h-20 w-20 shrink-0 overflow-hidden rounded-[10px] bg-surface ring-1 transition ${
+                      className={`btn-press relative h-20 w-20 shrink-0 overflow-hidden rounded-control bg-surface ring-1 transition ${
                         activeImage === img.image_src
                           ? 'ring-2 ring-brand ring-offset-2 ring-offset-canvas'
                           : 'ring-black/[0.08] opacity-80 hover:opacity-100'
@@ -639,7 +639,7 @@ export function ProductDetailPage() {
               {activeVariant && (
                 <div className="border-y border-line py-5">
                   <div className="flex flex-wrap items-baseline justify-between gap-3">
-                    <p className="text-[clamp(1.75rem,2.6vw,2.125rem)] font-semibold tracking-[-0.025em] text-ink tabular-nums">
+                    <p className="text-[clamp(1.75rem,2.6vw,2.125rem)] font-semibold tracking-tight text-ink tabular-nums">
                       {formatINRCompact(activeVariant.price)}
                     </p>
                     <span
@@ -667,7 +667,7 @@ export function ProductDetailPage() {
                       type="button"
                       onClick={() => setEmiOpen((o) => !o)}
                       aria-expanded={emiOpen}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-medium text-ink-muted hover:text-ink"
+                      className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-ink-muted hover:text-ink"
                     >
                       <span className="tabular-nums">
                         No-cost EMI from{' '}
@@ -682,14 +682,14 @@ export function ProductDetailPage() {
 
                     <div className="accordion-body" data-open={emiOpen}>
                       <div className="accordion-inner">
-                        <div className="mt-2.5 rounded-[12px] bg-surface p-4">
+                        <div className="mt-2.5 rounded-xl bg-surface p-4">
                           <div className="flex flex-wrap gap-2">
                             {EMI_MONTHS.map((m) => (
                               <button
                                 key={m}
                                 type="button"
                                 onClick={() => setEmiMonths(m)}
-                                className={`btn-press min-h-[44px] rounded-full border px-4 text-[13px] font-medium tabular-nums ${
+                                className={`btn-press min-h-11 rounded-full border px-4 text-[13px] font-medium tabular-nums ${
                                   emiMonths === m
                                     ? 'border-brand bg-brand-soft text-brand'
                                     : 'border-line-strong bg-surface text-ink-muted hover:text-ink'
@@ -723,7 +723,7 @@ export function ProductDetailPage() {
               {switchNotice && (
                 <p
                   role="status"
-                  className="rounded-[10px] bg-warn-soft px-3.5 py-2.5 text-[13px] font-medium text-warn"
+                  className="rounded-control bg-warn-soft px-3.5 py-2.5 text-[13px] font-medium text-warn"
                 >
                   {switchNotice}
                 </p>
@@ -750,7 +750,7 @@ export function ProductDetailPage() {
                             onClick={() => selectAttribute('color', color)}
                             aria-pressed={active}
                             aria-describedby={!compatible ? 'variant-compat-note' : undefined}
-                            className={`btn-press relative inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 text-[14px] font-medium ${
+                            className={`btn-press relative inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-[14px] font-medium ${
                               active
                                 ? 'border-brand bg-brand-soft text-brand'
                                 : 'border-line-strong bg-surface text-ink hover:border-ink'
@@ -814,7 +814,7 @@ export function ProductDetailPage() {
                           onClick={() => selectAttribute('ram', ram)}
                           aria-pressed={active}
                           aria-describedby={!compatible ? 'variant-compat-note' : undefined}
-                          className={`btn-press min-h-[44px] rounded-[10px] border px-4 text-[14px] font-medium tabular-nums ${
+                          className={`btn-press min-h-11 rounded-control border px-4 text-[14px] font-medium tabular-nums ${
                             active
                               ? 'border-brand bg-brand-soft text-brand'
                               : 'border-line-strong bg-surface text-ink hover:border-ink'
@@ -843,7 +843,7 @@ export function ProductDetailPage() {
                           onClick={() => selectAttribute('storage', st)}
                           aria-pressed={active}
                           aria-describedby={!compatible ? 'variant-compat-note' : undefined}
-                          className={`btn-press min-h-[44px] rounded-[10px] border px-4 text-[14px] font-medium tabular-nums ${
+                          className={`btn-press min-h-11 rounded-control border px-4 text-[14px] font-medium tabular-nums ${
                             active
                               ? 'border-brand bg-brand-soft text-brand'
                               : 'border-line-strong bg-surface text-ink hover:border-ink'
@@ -872,7 +872,7 @@ export function ProductDetailPage() {
                   >
                     <Minus className="h-4 w-4" />
                   </button>
-                  <span className="min-w-[28px] text-center text-[15px] font-semibold tabular-nums">
+                  <span className="min-w-7 text-center text-[15px] font-semibold tabular-nums">
                     {quantity}
                   </span>
                   <button
@@ -892,7 +892,7 @@ export function ProductDetailPage() {
                   onClick={handleAddToCart}
                   className="btn-press inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-brand px-6 text-[15px] font-semibold text-white hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <ShoppingBag className="h-[18px] w-[18px]" />
+                  <ShoppingBag className="h-4.5 w-4.5" />
                   {adding ? 'Adding...' : stock <= 0 ? 'Out of stock' : 'Add to cart'}
                 </button>
 
@@ -928,7 +928,7 @@ export function ProductDetailPage() {
         {/* Specifications Plaque */}
         {specsEntries.length > 0 && (
           <section className="mt-20 border-t border-line pt-14">
-            <h2 className="text-[clamp(1.5rem,2.4vw,2rem)] font-semibold tracking-[-0.025em] text-ink">
+            <h2 className="text-[clamp(1.5rem,2.4vw,2rem)] font-semibold tracking-tight text-ink">
               Specifications
             </h2>
             <dl className="mt-8 grid grid-cols-1 gap-x-12 md:grid-cols-2">
@@ -954,12 +954,12 @@ export function ProductDetailPage() {
         <section className="mt-20 border-t border-line pt-14">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <h2 className="text-[clamp(1.5rem,2.4vw,2rem)] font-semibold tracking-[-0.025em] text-ink">
+              <h2 className="text-[clamp(1.5rem,2.4vw,2rem)] font-semibold tracking-tight text-ink">
                 Customer reviews
               </h2>
 
               {totalReviews > 0 && (
-                <div className="mt-6 flex flex-col gap-6 rounded-[18px] bg-surface p-6 sm:flex-row sm:items-center">
+                <div className="mt-6 flex flex-col gap-6 rounded-plinth bg-surface p-6 sm:flex-row sm:items-center">
                   <div className="shrink-0">
                     <p className="text-[40px] font-semibold leading-none text-ink tabular-nums">
                       {Number(product.avg_rating).toFixed(1)}
@@ -1024,7 +1024,7 @@ export function ProductDetailPage() {
             <div className="lg:col-span-5">
               <form
                 onSubmit={handleSubmitReview}
-                className="rounded-[18px] bg-surface p-6 sm:p-7"
+                className="rounded-plinth bg-surface p-6 sm:p-7"
               >
                 <h3 className="text-[18px] font-semibold text-ink">Write a review</h3>
                 <p className="mt-1 text-[13px] text-ink-muted">
@@ -1032,13 +1032,13 @@ export function ProductDetailPage() {
                 </p>
 
                 {reviewSubmitted && (
-                  <p role="status" className="mt-4 rounded-[10px] bg-ok-soft px-3.5 py-2.5 text-[13px] font-medium text-ok">
+                  <p role="status" className="mt-4 rounded-control bg-ok-soft px-3.5 py-2.5 text-[13px] font-medium text-ok">
                     Submitted. Awaiting review before appearing publicly.
                   </p>
                 )}
 
                 {reviewError && (
-                  <p role="alert" className="mt-4 rounded-[10px] bg-danger-soft px-3.5 py-2.5 text-[13px] font-medium text-danger">
+                  <p role="alert" className="mt-4 rounded-control bg-danger-soft px-3.5 py-2.5 text-[13px] font-medium text-danger">
                     {reviewError}
                   </p>
                 )}
@@ -1088,7 +1088,7 @@ export function ProductDetailPage() {
                 <button
                   type="submit"
                   disabled={submittingReview}
-                  className="btn-press mt-4 inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-ink text-[14px] font-semibold text-white hover:bg-ink-hover disabled:opacity-60"
+                  className="btn-press mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-ink text-[14px] font-semibold text-white hover:bg-ink-hover disabled:opacity-60"
                 >
                   {submittingReview ? 'Submitting...' : 'Submit review'}
                 </button>
@@ -1106,7 +1106,7 @@ export function ProductDetailPage() {
             animate={{ y: 0 }}
             exit={{ y: '100%', transition: { duration: 0.18, ease: EASE_OUT } }}
             transition={{ duration: 0.24, ease: EASE_DRAWER }}
-            className="glass-chrome fixed inset-x-0 bottom-0 z-40 border-t border-line px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:hidden"
+            className="glass-chrome fixed inset-x-3 bottom-[calc(max(12px,env(safe-area-inset-bottom))+68px)] z-40 rounded-[22px] border border-line px-4 py-2.5 shadow-(--shadow-float) sm:inset-x-0 sm:bottom-0 sm:rounded-none sm:border-x-0 sm:border-b-0 sm:px-5 sm:pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pt-3 sm:shadow-none lg:hidden"
           >
             <div className="flex items-center gap-4">
               <div className="min-w-0">
@@ -1119,7 +1119,7 @@ export function ProductDetailPage() {
                 type="button"
                 disabled={adding || stock <= 0}
                 onClick={handleAddToCart}
-                className="btn-press ml-auto inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
+                className="btn-press ml-auto inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
               >
                 {adding ? 'Adding...' : stock <= 0 ? 'Out of stock' : 'Add to cart'}
               </button>
@@ -1142,7 +1142,7 @@ export function ProductDetailPage() {
             exit={{ opacity: 0, transition: { duration: 0.16, ease: EASE_OUT } }}
             transition={{ duration: 0.2, ease: EASE_OUT }}
             onClick={() => setLightboxOpen(false)}
-            className="fixed inset-0 z-[220] flex flex-col items-center justify-center bg-obsidian/95 p-6 text-white outline-none"
+            className="fixed inset-0 z-220 flex flex-col items-center justify-center bg-obsidian/95 p-6 text-white outline-none"
           >
             <button
               type="button"
@@ -1163,7 +1163,7 @@ export function ProductDetailPage() {
               <img
                 src={activeImage}
                 alt={product.product_name}
-                className={`max-h-[80vh] w-auto object-contain transition-transform duration-200 ease-[var(--ease-out)] ${
+                className={`max-h-[80vh] w-auto object-contain transition-transform duration-200 ease-out ${
                   zoomed ? 'scale-[1.75] cursor-zoom-out' : 'scale-100 cursor-zoom-in'
                 }`}
               />

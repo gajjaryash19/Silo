@@ -77,7 +77,7 @@ export function RegisterPage() {
 
   return (
     <AuthShell headline="One account for every order and invoice.">
-      <h1 className="text-[28px] font-semibold tracking-[-0.025em] text-ink">Create account</h1>
+      <h1 className="text-[28px] font-semibold tracking-tight text-ink">Create account</h1>
       <p className="mt-1.5 text-[14px] text-ink-muted">
         Faster checkout, saved wishlist, and easy return tracking.
       </p>
@@ -85,7 +85,7 @@ export function RegisterPage() {
       {error && (
         <div
           role="alert"
-          className="mt-5 rounded-[10px] bg-danger-soft px-3.5 py-3 text-[13px] font-medium text-danger"
+          className="mt-5 rounded-control bg-danger-soft px-3.5 py-3 text-[13px] font-medium text-danger"
         >
           {error}
         </div>
@@ -149,7 +149,7 @@ export function RegisterPage() {
               aria-label={showPassword ? 'Hide password' : 'Show password'}
               className="btn-press absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-r-[4px] text-ink-muted hover:text-ink"
             >
-              {showPassword ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
+              {showPassword ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
             </button>
           </div>
           {password && (
@@ -196,7 +196,7 @@ export function RegisterPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="btn-press flex min-h-[48px] w-full items-center justify-center rounded-full bg-brand text-[15px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
+          className="btn-press flex min-h-12 w-full items-center justify-center rounded-full bg-brand text-[15px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
         >
           {submitting ? 'Creating account...' : 'Create account'}
         </button>

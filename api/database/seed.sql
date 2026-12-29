@@ -1,5 +1,5 @@
 -- ============================================================
--- The Mobile Store - Real 2026 Official Catalog Seed (PostgreSQL)
+-- Silo - Real 2026 Official Catalog Seed (PostgreSQL)
 -- Generated from api/database/seed_data.php
 -- Idempotent: safe to re-run without duplicating products.
 -- Requires downloaded assets under api/uploads/products/ (run seed.php --download-only).

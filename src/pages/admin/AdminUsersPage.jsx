@@ -44,11 +44,11 @@ export function AdminUsersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-ink">Users</h1>
+        <h1 className="text-[24px] font-semibold tracking-tight text-ink">Users</h1>
         <p className="text-[14px] text-ink-muted">Customer accounts, spend totals, and admin privileges.</p>
       </div>
 
-      <div className="rounded-[10px] border border-line bg-surface">
+      <div className="rounded-control border border-line bg-surface">
         <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex gap-1.5">
             {ROLE_FILTERS.map((r) => (
@@ -56,7 +56,7 @@ export function AdminUsersPage() {
                 key={r}
                 type="button"
                 onClick={() => setRoleFilter(r)}
-                className={`min-h-[44px] rounded-full px-4 text-[13px] font-medium transition-colors ${
+                className={`min-h-11 rounded-full px-4 text-[13px] font-medium transition-colors ${
                   roleFilter === r ? 'bg-ink text-white' : 'bg-canvas text-ink-muted hover:text-ink'
                 }`}
               >

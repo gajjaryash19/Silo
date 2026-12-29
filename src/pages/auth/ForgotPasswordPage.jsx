@@ -32,12 +32,12 @@ export function ForgotPasswordPage() {
     <AuthShell headline="Recover access quickly and safely.">
       <Link
         to="/login"
-        className="inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-medium text-ink-muted hover:text-ink"
+        className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-ink-muted hover:text-ink"
       >
         <ArrowLeft className="h-4 w-4" /> Back to sign in
       </Link>
 
-      <h1 className="mt-2 text-[28px] font-semibold tracking-[-0.025em] text-ink">
+      <h1 className="mt-2 text-[28px] font-semibold tracking-tight text-ink">
         Forgot password?
       </h1>
       <p className="mt-1.5 text-[14px] text-ink-muted">
@@ -45,13 +45,13 @@ export function ForgotPasswordPage() {
       </p>
 
       {error && (
-        <div role="alert" className="mt-5 rounded-[10px] bg-danger-soft px-3.5 py-3 text-[13px] font-medium text-danger">
+        <div role="alert" className="mt-5 rounded-control bg-danger-soft px-3.5 py-3 text-[13px] font-medium text-danger">
           {error}
         </div>
       )}
 
       {message && (
-        <div role="status" className="mt-5 rounded-[10px] bg-ok-soft px-3.5 py-3 text-[13px] font-medium text-ok">
+        <div role="status" className="mt-5 rounded-control bg-ok-soft px-3.5 py-3 text-[13px] font-medium text-ok">
           <p>{message}</p>
           {debugLink && (
             <p className="mt-2 break-all text-[12px] text-ink">
@@ -84,7 +84,7 @@ export function ForgotPasswordPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="btn-press flex min-h-[48px] w-full items-center justify-center rounded-full bg-brand text-[15px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
+          className="btn-press flex min-h-12 w-full items-center justify-center rounded-full bg-brand text-[15px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
         >
           {submitting ? 'Sending link...' : 'Send reset link'}
         </button>

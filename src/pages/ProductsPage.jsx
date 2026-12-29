@@ -192,7 +192,7 @@ export function ProductsPage() {
         {/* Page Heading + Sort */}
         <div className="flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-[clamp(1.75rem,3vw,2.75rem)] font-semibold leading-[1.06] tracking-[-0.025em] text-ink">
+            <h1 className="text-[clamp(1.75rem,3vw,2.75rem)] font-semibold leading-[1.06] tracking-tight text-ink">
               {pageTitle}
             </h1>
             <p className="mt-1.5 text-[14px] text-ink-muted tabular-nums">
@@ -222,11 +222,11 @@ export function ProductsPage() {
         </div>
 
         {/* Mobile Sticky Filter & Sort Bar */}
-        <div className="glass-chrome sticky top-[76px] z-30 -mx-5 flex items-center gap-2.5 border-b border-line px-5 py-2.5 sm:-mx-8 sm:px-8 lg:hidden">
+        <div className="glass-chrome sticky top-0 z-30 -mx-5 flex items-center gap-2.5 border-b border-line px-5 py-2.5 sm:top-19 sm:-mx-8 sm:px-8 lg:hidden">
           <button
             type="button"
             onClick={() => setSheetOpen(true)}
-            className="btn-press inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full border border-line-strong bg-surface px-4 text-[14px] font-medium text-ink"
+            className="btn-press inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-line-strong bg-surface px-4 text-[14px] font-medium text-ink"
           >
             <SlidersHorizontal className="h-4 w-4" />
             <span>Filters{activeChips.length > 0 ? ` (${activeChips.length})` : ''}</span>
@@ -263,7 +263,7 @@ export function ProductsPage() {
                 key={chip.key}
                 type="button"
                 onClick={chip.remove}
-                className="btn-press inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-line-strong bg-surface pl-4 pr-3 text-[13px] font-medium text-ink hover:bg-surface-sunk"
+                className="btn-press inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-line-strong bg-surface pl-4 pr-3 text-[13px] font-medium text-ink hover:bg-surface-sunk"
               >
                 <span>{chip.label}</span>
                 <X className="h-3.5 w-3.5 text-ink-muted" />
@@ -272,7 +272,7 @@ export function ProductsPage() {
             <button
               type="button"
               onClick={clearAll}
-              className="btn-press inline-flex min-h-[44px] shrink-0 items-center px-3 text-[13px] font-medium text-brand hover:underline"
+              className="btn-press inline-flex min-h-11 shrink-0 items-center px-3 text-[13px] font-medium text-brand hover:underline"
             >
               Clear all
             </button>
@@ -288,12 +288,12 @@ export function ProductsPage() {
           {/* Product Grid */}
           <section>
             {error && (
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-[12px] bg-danger-soft px-4 py-3.5 text-[14px] text-danger">
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-danger-soft px-4 py-3.5 text-[14px] text-danger">
                 <span>{error}</span>
                 <button
                   type="button"
                   onClick={fetchProducts}
-                  className="btn-press inline-flex min-h-[44px] items-center rounded-[8px] bg-surface px-4 text-[13px] font-semibold text-ink hover:bg-surface-sunk"
+                  className="btn-press inline-flex min-h-11 items-center rounded-lg bg-surface px-4 text-[13px] font-semibold text-ink hover:bg-surface-sunk"
                 >
                   Retry
                 </button>
@@ -307,7 +307,7 @@ export function ProductsPage() {
                 ))}
               </div>
             ) : products.length === 0 ? (
-              <div className="flex flex-col items-center justify-center rounded-[18px] bg-surface-sunk px-6 py-16 text-center">
+              <div className="flex flex-col items-center justify-center rounded-plinth bg-surface-sunk px-6 py-16 text-center">
                 <Loupe className="hairline-on-sunk w-44 max-w-full" intensity={0.6} label="Magnifying loupe over empty search grid" />
                 <h2 className="mt-2 text-[18px] font-semibold text-ink">
                   No devices match these filters.
@@ -319,7 +319,7 @@ export function ProductsPage() {
                   <button
                     type="button"
                     onClick={clearAll}
-                    className="btn-press mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white hover:bg-brand-hover"
+                    className="btn-press mt-6 inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white hover:bg-brand-hover"
                   >
                     Clear filters
                   </button>

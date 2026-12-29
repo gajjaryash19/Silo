@@ -86,19 +86,19 @@ export function AdminCategoriesPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-ink">Categories</h1>
+          <h1 className="text-[24px] font-semibold tracking-tight text-ink">Categories</h1>
           <p className="text-[14px] text-ink-muted">Organize devices into storefront categories.</p>
         </div>
         <button
           type="button"
           onClick={() => openModal('add')}
-          className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-full bg-brand px-5 text-[14px] font-semibold text-white hover:bg-brand-hover"
+          className="btn-press inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 text-[14px] font-semibold text-white hover:bg-brand-hover"
         >
           <Plus className="h-4 w-4" /> Add category
         </button>
       </div>
 
-      <div className="rounded-[10px] border border-line bg-surface overflow-x-auto">
+      <div className="rounded-control border border-line bg-surface overflow-x-auto">
         <table className="w-full text-left text-[14px]">
           <thead className="bg-surface-sunk text-[12px] font-medium text-ink-muted">
             <tr>
@@ -157,7 +157,7 @@ export function AdminCategoriesPage() {
       >
         <form onSubmit={handleSave} className="space-y-4">
           {formError && (
-            <p role="alert" className="rounded-[8px] bg-danger-soft px-3.5 py-2.5 text-[13px] font-medium text-danger">
+            <p role="alert" className="rounded-lg bg-danger-soft px-3.5 py-2.5 text-[13px] font-medium text-danger">
               {formError}
             </p>
           )}
@@ -193,14 +193,14 @@ export function AdminCategoriesPage() {
             <button
               type="button"
               onClick={() => setModal(null)}
-              className="btn-press min-h-[44px] rounded-[10px] border border-line-strong px-4 text-[14px] font-medium text-ink"
+              className="btn-press min-h-11 rounded-control border border-line-strong px-4 text-[14px] font-medium text-ink"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="btn-press min-h-[44px] rounded-[10px] bg-brand px-5 text-[14px] font-semibold text-white"
+              className="btn-press min-h-11 rounded-control bg-brand px-5 text-[14px] font-semibold text-white"
             >
               {saving ? 'Saving...' : 'Save changes'}
             </button>

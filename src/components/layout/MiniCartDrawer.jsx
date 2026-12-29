@@ -303,14 +303,14 @@ export function MiniCartDrawer() {
             exit={{ opacity: 0, transition: { duration: 0.16, ease: EASE_OUT } }}
             transition={{ duration: 0.2, ease: EASE_OUT }}
             onClick={closeCart}
-            className="no-print fixed inset-0 z-[180] bg-obsidian/40 backdrop-blur-[2px]"
+            className="no-print fixed inset-0 z-180 bg-obsidian/40 backdrop-blur-[2px]"
           />
           <motion.div
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%', transition: { duration: 0.22, ease: EASE_OUT } }}
             transition={{ duration: 0.28, ease: EASE_DRAWER }}
-            className="no-print fixed inset-y-0 right-0 z-[190] flex w-full max-w-[420px]"
+            className="no-print fixed inset-y-0 right-0 z-190 flex w-full max-w-105"
           >
             <motion.aside
               ref={panelRef}
@@ -324,7 +324,7 @@ export function MiniCartDrawer() {
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerUp}
-              className="flex h-full w-full touch-pan-y flex-col bg-surface text-ink shadow-[var(--shadow-drawer)] outline-none"
+              className="flex h-full w-full touch-pan-y flex-col bg-surface text-ink shadow-(--shadow-drawer) outline-none"
             >
             <div className="flex items-center justify-between border-b border-line px-5 py-4">
               <div>
@@ -344,7 +344,7 @@ export function MiniCartDrawer() {
                 aria-label="Close bag"
                 className="btn-press -mr-2 flex h-11 w-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface-sunk hover:text-ink"
               >
-                <X className="h-[18px] w-[18px]" />
+                <X className="h-4.5 w-4.5" />
               </button>
             </div>
 
@@ -358,7 +358,7 @@ export function MiniCartDrawer() {
                 <Link
                   to="/login"
                   onClick={closeCart}
-                  className="btn-press mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white hover:bg-brand-hover"
+                  className="btn-press mt-6 inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white hover:bg-brand-hover"
                 >
                   Sign in
                 </Link>
@@ -374,7 +374,7 @@ export function MiniCartDrawer() {
                 <button
                   type="button"
                   onClick={fetchCart}
-                  className="btn-press mt-4 inline-flex min-h-[44px] items-center rounded-[10px] border border-line-strong px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
+                  className="btn-press mt-4 inline-flex min-h-11 items-center rounded-control border border-line-strong px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
                 >
                   Retry
                 </button>
@@ -389,7 +389,7 @@ export function MiniCartDrawer() {
                 <Link
                   to="/products"
                   onClick={closeCart}
-                  className="btn-press mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full bg-ink px-6 text-[14px] font-semibold text-white hover:bg-ink-hover"
+                  className="btn-press mt-6 inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-6 text-[14px] font-semibold text-white hover:bg-ink-hover"
                 >
                   Browse catalog
                 </Link>
@@ -409,7 +409,7 @@ export function MiniCartDrawer() {
                   </div>
                   <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-surface-sunk">
                     <div
-                      className="h-full w-full origin-left rounded-full bg-brand transition-transform duration-300 ease-[var(--ease-out)]"
+                      className="h-full w-full origin-left rounded-full bg-brand transition-transform duration-300 ease-out"
                       style={{ transform: `scaleX(${progressRatio})` }}
                     />
                   </div>
@@ -422,7 +422,7 @@ export function MiniCartDrawer() {
                         <Link
                           to={`/products/${item.product_id}`}
                           onClick={closeCart}
-                          className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[12px] bg-surface ring-1 ring-black/[0.06]"
+                          className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-surface ring-1 ring-black/[0.06]"
                         >
                           {item.image_src ? (
                             <SmartProductImage
@@ -465,7 +465,7 @@ export function MiniCartDrawer() {
                               >
                                 <Minus className="h-3.5 w-3.5" />
                               </button>
-                              <span className="min-w-[24px] text-center text-[13px] font-semibold tabular-nums">
+                              <span className="min-w-6 text-center text-[13px] font-semibold tabular-nums">
                                 {item.quantity}
                               </span>
                               <button
@@ -500,14 +500,14 @@ export function MiniCartDrawer() {
                     <Link
                       to="/cart"
                       onClick={closeCart}
-                      className="btn-press inline-flex min-h-[44px] items-center justify-center rounded-full border border-line-strong bg-surface px-4 text-[14px] font-semibold text-ink hover:bg-surface-sunk"
+                      className="btn-press inline-flex min-h-11 items-center justify-center rounded-full border border-line-strong bg-surface px-4 text-[14px] font-semibold text-ink hover:bg-surface-sunk"
                     >
                       View bag
                     </Link>
                     <Link
                       to="/checkout"
                       onClick={closeCart}
-                      className="btn-press inline-flex min-h-[44px] items-center justify-center rounded-full bg-brand px-4 text-[14px] font-semibold text-white hover:bg-brand-hover"
+                      className="btn-press inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-4 text-[14px] font-semibold text-white hover:bg-brand-hover"
                     >
                       Checkout
                     </Link>

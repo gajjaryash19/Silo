@@ -24,7 +24,7 @@ export function ProductSpecsTab({ specs, setSpecs, onDirty }) {
             setSpecs((prev) => [...prev, { key: '', value: '' }]);
             onDirty();
           }}
-          className="btn-press inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border border-line-strong bg-surface px-3.5 text-[13px] font-medium text-ink hover:bg-surface-sunk"
+          className="btn-press inline-flex min-h-11 items-center gap-1.5 rounded-control border border-line-strong bg-surface px-3.5 text-[13px] font-medium text-ink hover:bg-surface-sunk"
         >
           <Plus className="h-4 w-4" /> Add row
         </button>
@@ -36,7 +36,7 @@ export function ProductSpecsTab({ specs, setSpecs, onDirty }) {
             key={preset}
             type="button"
             onClick={() => addPreset(preset)}
-            className="btn-press min-h-[44px] rounded-full border border-line-strong bg-canvas px-3.5 text-[12px] font-medium text-ink-muted hover:text-ink"
+            className="btn-press min-h-11 rounded-full border border-line-strong bg-canvas px-3.5 text-[12px] font-medium text-ink-muted hover:text-ink"
           >
             + {preset}
           </button>

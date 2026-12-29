@@ -32,6 +32,64 @@ import { useMiniCart } from '../../context/MiniCartContext';
 import { useToast } from '../../context/ToastContext';
 import { BrandMark } from '../ui/BrandMark';
 import { SmartProductImage } from '../ui/SmartProductImage';
+import { MobileDock } from './MobileDock';
+
+function parseCssColorLuminance(str) {
+  if (!str || str === 'transparent') return null;
+
+  // rgb(r, g, b) / rgba(r, g, b, a) / rgb(r g b / a)
+  const rgbMatch = str.match(/rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,/]+([\d.]+%?))?\s*\)/i);
+  if (rgbMatch) {
+    let a = 1;
+    if (rgbMatch[4] !== undefined) {
+      a = rgbMatch[4].endsWith('%') ? parseFloat(rgbMatch[4]) / 100 : parseFloat(rgbMatch[4]);
+    }
+    if (a < 0.45) return null;
+    const [r, g, b] = [rgbMatch[1], rgbMatch[2], rgbMatch[3]].map((v) => {
+      const c = Number(v) / 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    });
+    const relLum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    return relLum;
+  }
+
+  // oklab(L a b / alpha) or oklch(L C H / alpha) — emitted by Tailwind v4
+  const okMatch = str.match(/ok(?:lab|lch)\(\s*([\d.]+)(%?)[^/)]*(?:\/\s*([\d.]+%?))?\s*\)/i);
+  if (okMatch) {
+    let a = 1;
+    if (okMatch[3] !== undefined) {
+      a = okMatch[3].endsWith('%') ? parseFloat(okMatch[3]) / 100 : parseFloat(okMatch[3]);
+    }
+    if (a < 0.45) return null;
+    const L = okMatch[2] === '%' ? parseFloat(okMatch[1]) / 100 : parseFloat(okMatch[1]);
+    // Convert perceptual L (0..1) approximately to relative luminance (L^3)
+    return Math.pow(Math.max(0, Math.min(1, L)), 3);
+  }
+
+  return null;
+}
+
+function samplePointIsDark(el) {
+  if (!el || typeof document === 'undefined' || !document.elementsFromPoint) return false;
+  const r = el.getBoundingClientRect();
+  if (r.width === 0 || r.height === 0) return false;
+  const cx = Math.max(1, Math.min(window.innerWidth - 1, r.left + r.width / 2));
+  const cy = Math.max(1, Math.min(window.innerHeight - 1, r.top + r.height / 2));
+
+  const stack = document.elementsFromPoint(cx, cy);
+  for (const node of stack) {
+    if (!(node instanceof Element)) continue;
+    if (node.closest('[data-surface-sample-ignore]')) continue;
+    if (node.tagName === 'IMG' || node.tagName === 'SVG' || node.closest('svg')) continue;
+    const cs = getComputedStyle(node);
+    const lum = parseCssColorLuminance(cs.backgroundColor);
+    if (lum !== null) {
+      return lum < 0.24;
+    }
+    if (node.hasAttribute('data-header-dark')) return true;
+  }
+  return false;
+}
 
 const PRIMARY_NAV = [
   { to: '/', label: 'Home', desc: 'Featured showroom', match: 'home' },
@@ -102,7 +160,7 @@ function MorphingMenuBars({ open, reduceMotion }) {
 function MorphingSearchIcon({ open, reduceMotion }) {
   const spring = reduceMotion ? { duration: 0.12 } : SPRING_ICON_MORPH;
   return (
-    <span className="relative flex h-[18px] w-[18px] items-center justify-center" aria-hidden="true">
+    <span className="relative flex h-4.5 w-4.5 items-center justify-center" aria-hidden="true">
       <motion.span
         animate={
           open
@@ -112,7 +170,7 @@ function MorphingSearchIcon({ open, reduceMotion }) {
         transition={spring}
         className="absolute inset-0 flex items-center justify-center"
       >
-        <Search className="h-[18px] w-[18px]" strokeWidth={1.85} />
+        <Search className="h-4.5 w-4.5" strokeWidth={1.85} />
       </motion.span>
       <motion.span
         animate={
@@ -123,7 +181,7 @@ function MorphingSearchIcon({ open, reduceMotion }) {
         transition={spring}
         className="absolute inset-0 flex items-center justify-center"
       >
-        <X className="h-[18px] w-[18px]" strokeWidth={2} />
+        <X className="h-4.5 w-4.5" strokeWidth={2} />
       </motion.span>
     </span>
   );
@@ -139,8 +197,22 @@ export function Header() {
   const reduceMotion = useReducedMotion();
 
   const [scrolled, setScrolled] = useState(false);
-  const [leftDark, setLeftDark] = useState(false);
-  const [rightDark, setRightDark] = useState(false);
+  const navRef = useRef(null);
+  const [desktopTone, setDesktopTone] = useState({
+    leftPill: false,
+    rightPill: false,
+    search: false,
+    bag: false,
+    menu: false,
+  });
+  const [dockTone, setDockTone] = useState({
+    dockPill: false,
+    home: false,
+    catalog: false,
+    bag: false,
+    menu: false,
+    searchOrb: false,
+  });
   const [menuOpen, setMenuOpen] = useState(false);
   const [hoveredNav, setHoveredNav] = useState('home');
   const [menuOrigin, setMenuOrigin] = useState({ x: 'calc(100% - 74px)', y: '42px', r: 1800 });
@@ -155,6 +227,9 @@ export function Header() {
 
   const leftPillRef = useRef(null);
   const rightPillRef = useRef(null);
+  const desktopSearchBtnRef = useRef(null);
+  const desktopBagBtnRef = useRef(null);
+  const dockRefsRef = useRef({});
   const searchSlotRef = useRef(null);
   const mobileSearchPanelRef = useRef(null);
   const searchInputRef = useRef(null);
@@ -165,47 +240,67 @@ export function Header() {
   const menuBtnRef = useRef(null);
   const menuPrevFocusRef = useRef(null);
 
+  const registerDockRefs = useCallback((refs) => {
+    dockRefsRef.current = refs;
+  }, []);
+
   useEffect(() => {
     let rafId = 0;
-    const isOverDark = (el, darkRects) => {
-      if (!el) return false;
-      const r = el.getBoundingClientRect();
-      if (r.width === 0 || r.height === 0) return false;
-      const cx = r.left + r.width / 2;
-      const cy = r.top + r.height / 2;
-      return darkRects.some(
-        (dr) => cx >= dr.left && cx <= dr.right && cy >= dr.top && cy <= dr.bottom
-      );
-    };
+    const sameObj = (a, b) => Object.keys(b).every((k) => a[k] === b[k]);
+
     const updateContrast = () => {
       rafId = 0;
       setScrolled(window.scrollY > 8);
-      const darkEls = document.querySelectorAll('[data-header-dark]');
-      const darkRects = [];
-      darkEls.forEach((node) => {
-        const dr = node.getBoundingClientRect();
-        if (dr.width > 0 && dr.height > 0 && dr.bottom > 0 && dr.top < 120) {
-          darkRects.push(dr);
-        }
-      });
-      setLeftDark(isOverDark(leftPillRef.current, darkRects));
-      setRightDark(isOverDark(rightPillRef.current, darkRects));
+      if (isDesktop) {
+        const next = {
+          leftPill: samplePointIsDark(leftPillRef.current),
+          rightPill: samplePointIsDark(rightPillRef.current),
+          search: samplePointIsDark(desktopSearchBtnRef.current),
+          bag: samplePointIsDark(desktopBagBtnRef.current),
+          menu: samplePointIsDark(menuBtnRef.current),
+        };
+        setDesktopTone((prev) => (sameObj(prev, next) ? prev : next));
+      } else {
+        const d = dockRefsRef.current;
+        const next = {
+          dockPill: samplePointIsDark(d.dockPill),
+          home: samplePointIsDark(d.home),
+          catalog: samplePointIsDark(d.catalog),
+          bag: samplePointIsDark(d.bag),
+          menu: samplePointIsDark(d.menu || menuBtnRef.current),
+          searchOrb: samplePointIsDark(d.searchOrb),
+        };
+        setDockTone((prev) => (sameObj(prev, next) ? prev : next));
+      }
     };
     const schedule = () => {
       if (!rafId) rafId = requestAnimationFrame(updateContrast);
     };
     updateContrast();
-    // Re-check once lazy route content finishes mounting
-    const settleTimer = setTimeout(updateContrast, 80);
+    const settleTimer = setTimeout(updateContrast, 120);
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule, { passive: true });
+    const handleHeroReveal = () => {
+      schedule();
+      if (navRef.current && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        navRef.current.animate(
+          [
+            { transform: 'translateY(-10px)', opacity: 0.2 },
+            { transform: 'translateY(0px)', opacity: 1 },
+          ],
+          { duration: 540, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'none' }
+        );
+      }
+    };
+    window.addEventListener('silo:hero-reveal', handleHeroReveal);
     return () => {
       clearTimeout(settleTimer);
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
+      window.removeEventListener('silo:hero-reveal', handleHeroReveal);
     };
-  }, [location.pathname, location.search]);
+  }, [location.pathname, location.search, isDesktop]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return undefined;
@@ -449,9 +544,11 @@ export function Header() {
   const ActiveHairline = activeFigure.Component;
 
   const instantSearch = searchInstant || reduceMotion;
-  const leftPillDark = leftDark && !menuOpen;
-  const rightPillDark = rightDark && !menuOpen;
-  const searchIconDark = rightPillDark && !searchOpen;
+  const leftPillDark = desktopTone.leftPill && !menuOpen;
+  const rightPillDark = desktopTone.rightPill && !menuOpen;
+  const searchIconDark = desktopTone.search && !menuOpen && !searchOpen;
+  const bagIconDark = desktopTone.bag && !menuOpen;
+  const menuCircleDark = desktopTone.menu && !menuOpen;
 
   const renderSearchResults = () => (
     <>
@@ -479,9 +576,9 @@ export function Header() {
               <Link
                 to={`/products/${item.product_id}`}
                 onClick={() => setSearchOpen(false)}
-                className="flex min-h-[58px] items-center gap-3.5 rounded-[16px] px-2.5 py-2 transition-colors hover:bg-black/[0.05]"
+                className="flex min-h-14.5 items-center gap-3.5 rounded-2xl px-2.5 py-2 transition-colors hover:bg-black/[0.05]"
               >
-                <div className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-surface ring-1 ring-black/[0.06]">
+                <div className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-control bg-surface ring-1 ring-black/[0.06]">
                   {item.image_src ? (
                     <SmartProductImage
                       src={item.image_src}
@@ -511,7 +608,7 @@ export function Header() {
         <button
           type="button"
           onClick={handleSearchSubmit}
-          className="btn-press inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-semibold text-brand hover:underline"
+          className="btn-press inline-flex min-h-11 items-center gap-1.5 text-[13px] font-semibold text-brand hover:underline"
         >
           View all results for &ldquo;{query.trim()}&rdquo;
           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -519,7 +616,7 @@ export function Header() {
         <button
           type="button"
           onClick={() => closeSearch(true)}
-          className="btn-press inline-flex min-h-[44px] items-center rounded-full px-3 text-[13px] font-medium text-ink-muted hover:bg-black/[0.05] hover:text-ink"
+          className="btn-press inline-flex min-h-11 items-center rounded-full px-3 text-[13px] font-medium text-ink-muted hover:bg-black/[0.05] hover:text-ink"
         >
           Close
         </button>
@@ -529,18 +626,21 @@ export function Header() {
 
   return (
     <>
-      {/* Zero-background progressive top-edge blur veil (activates on scroll so split seams stay razor-sharp at top) */}
-      <div
-        aria-hidden="true"
-        className={`header-blur-veil no-print pointer-events-none fixed inset-x-0 top-0 z-40 h-[84px] ${
-          scrolled ? 'opacity-100' : 'opacity-0'
-        }`}
-      />
+      {/* Zero-background progressive top-edge blur veil (desktop only — mobile uses floating bottom dock) */}
+      {isDesktop && (
+        <div
+          aria-hidden="true"
+          data-surface-sample-ignore
+          className={`header-blur-veil no-print pointer-events-none fixed inset-x-0 top-0 z-40 h-21 ${
+            scrolled ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      )}
 
       {/* Skip link */}
       <a
         href="#main-content"
-        className="sr-only fixed left-4 top-3 z-[240] rounded-full bg-brand px-4 py-2.5 text-[14px] font-semibold text-white focus:not-sr-only"
+        className="sr-only fixed left-4 top-3 z-240 rounded-full bg-brand px-4 py-2.5 text-[14px] font-semibold text-white focus:not-sr-only"
       >
         Skip to main content
       </a>
@@ -550,12 +650,13 @@ export function Header() {
         {searchOpen && (
           <motion.div
             key="search-scrim"
+            data-surface-sample-ignore
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.2, ease: EASE_OUT } }}
             transition={{ duration: instantSearch ? 0 : 0.24, ease: EASE_OUT }}
             onClick={() => closeSearch(true)}
-            className="no-print fixed inset-0 z-[105] bg-black/10"
+            className="no-print fixed inset-0 z-105 bg-black/10"
           />
         )}
       </AnimatePresence>
@@ -566,6 +667,7 @@ export function Header() {
           <motion.div
             key="fullscreen-menu"
             ref={menuRef}
+            data-surface-sample-ignore
             role="dialog"
             aria-modal="true"
             aria-label="Full screen menu"
@@ -601,7 +703,7 @@ export function Header() {
                     opacity: { duration: 0.22, ease: EASE_OUT },
                   }
             }
-            className="liquid-menu-surface no-print no-scrollbar fixed inset-0 z-130 flex flex-col overflow-hidden pt-[72px] text-ink outline-none sm:pt-20"
+            className="liquid-menu-surface no-print no-scrollbar fixed inset-0 z-130 flex flex-col overflow-hidden pb-20 pt-5 text-ink outline-none sm:pb-0 sm:pt-20"
           >
             {/* Editorial Menu Body — Fits cleanly in 100dvh with zero scroll */}
             <div className="wrap flex flex-1 flex-col justify-between py-3 sm:justify-center sm:py-6 lg:py-8">
@@ -641,11 +743,11 @@ export function Header() {
                             onMouseEnter={() => setHoveredNav(item.match)}
                             onFocus={() => setHoveredNav(item.match)}
                             aria-current={active ? 'page' : undefined}
-                            className="menu-primary-row group flex min-h-[58px] items-center justify-between gap-4 py-2.5 transition-opacity duration-200 ease-[var(--ease-out)] sm:min-h-[76px] sm:gap-5 sm:py-3.5 lg:min-h-[84px] lg:py-4"
+                            className="menu-primary-row group flex min-h-14.5 items-center justify-between gap-4 py-2.5 transition-opacity duration-200 ease-out sm:min-h-19 sm:gap-5 sm:py-3.5 lg:min-h-21 lg:py-4"
                           >
                             <div className="min-w-0">
                               <span
-                                className={`menu-primary-title font-display inline-flex items-center gap-2.5 text-[clamp(1.35rem,3.4vw,3.05rem)] font-semibold leading-[1.06] tracking-[-0.03em] transition-[color,transform] duration-200 ease-[var(--ease-out)] sm:gap-3 ${
+                                className={`menu-primary-title font-display inline-flex items-center gap-2.5 text-[clamp(1.35rem,3.4vw,3.05rem)] font-semibold leading-[1.06] tracking-[-0.03em] transition-[color,transform] duration-200 ease-out sm:gap-3 ${
                                   active ? 'text-brand' : 'text-ink'
                                 }`}
                               >
@@ -668,7 +770,7 @@ export function Header() {
                                   {cartCount}
                                 </span>
                               )}
-                              <span className="menu-primary-circle flex h-11 w-11 items-center justify-center rounded-full border border-black/10 bg-surface text-ink transition-[background-color,border-color,color,transform] duration-200 ease-[var(--ease-out)]">
+                              <span className="menu-primary-circle flex h-11 w-11 items-center justify-center rounded-full border border-black/10 bg-surface text-ink transition-[background-color,border-color,color,transform] duration-200 ease-out">
                                 <ArrowUpRight
                                   className="h-4 w-4"
                                   strokeWidth={1.9}
@@ -698,7 +800,7 @@ export function Header() {
                   className="lg:col-span-5"
                 >
                   {/* Open Animated Hairline Stage reacting to hovered nav row */}
-                  <div className="flex min-h-[120px] items-center justify-center sm:min-h-[210px] lg:min-h-[300px] xl:min-h-[350px]">
+                  <div className="flex min-h-30 items-center justify-center sm:min-h-52.5 lg:min-h-75 xl:min-h-87.5">
                     <AnimatePresence mode="wait">
                       <motion.div
                         key={hoveredNav}
@@ -709,7 +811,7 @@ export function Header() {
                         className="flex w-full items-center justify-center"
                       >
                         <ActiveHairline
-                          className="hairline-on-canvas w-40 max-w-full sm:w-64 lg:w-[360px] xl:w-[440px]"
+                          className="hairline-on-canvas w-40 max-w-full sm:w-64 lg:w-90 xl:w-110"
                           intensity={activeFigure.intensity}
                           play={!reduceMotion}
                           label={activeFigure.label}
@@ -732,7 +834,7 @@ export function Header() {
                             <Link
                               to="/admin"
                               onClick={() => setMenuOpen(false)}
-                              className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-full bg-brand px-4 text-[14px] font-semibold text-white hover:bg-brand-hover"
+                              className="btn-press inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-4 text-[14px] font-semibold text-white hover:bg-brand-hover"
                             >
                               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                               Admin panel
@@ -741,7 +843,7 @@ export function Header() {
                           <Link
                             to="/profile"
                             onClick={() => setMenuOpen(false)}
-                            className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-full border border-line-strong bg-surface px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
+                            className="btn-press inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong bg-surface px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
                           >
                             <User className="h-4 w-4 text-ink-muted" aria-hidden="true" />
                             Profile
@@ -749,7 +851,7 @@ export function Header() {
                           <Link
                             to="/profile?tab=orders"
                             onClick={() => setMenuOpen(false)}
-                            className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-full border border-line-strong bg-surface px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
+                            className="btn-press inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong bg-surface px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
                           >
                             <Package className="h-4 w-4 text-ink-muted" aria-hidden="true" />
                             Orders
@@ -757,7 +859,7 @@ export function Header() {
                           <Link
                             to="/profile?tab=returns"
                             onClick={() => setMenuOpen(false)}
-                            className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-full border border-line-strong bg-surface px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
+                            className="btn-press inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong bg-surface px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
                           >
                             <RotateCcw className="h-4 w-4 text-ink-muted" aria-hidden="true" />
                             Returns
@@ -765,7 +867,7 @@ export function Header() {
                           <Link
                             to="/profile?tab=wishlist"
                             onClick={() => setMenuOpen(false)}
-                            className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-full border border-line-strong bg-surface px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
+                            className="btn-press inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong bg-surface px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
                           >
                             <Heart className="h-4 w-4 text-ink-muted" aria-hidden="true" />
                             Wishlist
@@ -773,7 +875,7 @@ export function Header() {
                           <Link
                             to="/profile?tab=security"
                             onClick={() => setMenuOpen(false)}
-                            className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-full border border-line-strong bg-surface px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
+                            className="btn-press inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong bg-surface px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
                           >
                             <Lock className="h-4 w-4 text-ink-muted" aria-hidden="true" />
                             Password
@@ -781,7 +883,7 @@ export function Header() {
                           <button
                             type="button"
                             onClick={handleLogout}
-                            className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-full bg-danger-soft px-4 text-[14px] font-medium text-danger hover:bg-danger/15"
+                            className="btn-press inline-flex min-h-11 items-center gap-2 rounded-full bg-danger-soft px-4 text-[14px] font-medium text-danger hover:bg-danger/15"
                           >
                             <LogOut className="h-4 w-4" aria-hidden="true" />
                             Sign out
@@ -797,21 +899,21 @@ export function Header() {
                           <Link
                             to="/login"
                             onClick={() => setMenuOpen(false)}
-                            className="btn-press inline-flex min-h-[44px] items-center justify-center rounded-full bg-ink px-5 text-[14px] font-semibold text-white hover:bg-ink-hover"
+                            className="btn-press inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-5 text-[14px] font-semibold text-white hover:bg-ink-hover"
                           >
                             Sign in
                           </Link>
                           <Link
                             to="/register"
                             onClick={() => setMenuOpen(false)}
-                            className="btn-press inline-flex min-h-[44px] items-center justify-center rounded-full border border-line-strong bg-surface px-5 text-[14px] font-medium text-ink hover:bg-surface-sunk"
+                            className="btn-press inline-flex min-h-11 items-center justify-center rounded-full border border-line-strong bg-surface px-5 text-[14px] font-medium text-ink hover:bg-surface-sunk"
                           >
                             Create account
                           </Link>
                           <Link
                             to="/forgot-password"
                             onClick={() => setMenuOpen(false)}
-                            className="btn-press inline-flex min-h-[44px] items-center justify-center rounded-full border border-line-strong bg-surface px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
+                            className="btn-press inline-flex min-h-11 items-center justify-center rounded-full border border-line-strong bg-surface px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
                           >
                             Reset password
                           </Link>
@@ -823,7 +925,7 @@ export function Header() {
                       <Link
                         to="/policies"
                         onClick={() => setMenuOpen(false)}
-                        className="btn-press inline-flex min-h-[44px] items-center rounded-full border border-line-strong bg-surface px-4 text-[13px] font-medium text-ink hover:bg-surface-sunk"
+                        className="btn-press inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-4 text-[13px] font-medium text-ink hover:bg-surface-sunk"
                       >
                         Policies &amp; returns
                       </Link>
@@ -839,320 +941,140 @@ export function Header() {
         )}
       </AnimatePresence>
 
-      {/* Single Persistent Floating Two-Pill Header (Menu/× and desktop Search/× NEVER jump position!) */}
-      <header className="no-print pointer-events-none fixed inset-x-0 top-0 z-[150]">
-        <nav
-          aria-label="Main navigation"
-          className="wrap flex items-center justify-between gap-3 pt-3.5 sm:pt-4"
+      {/* Desktop (>=640px) Floating Two-Pill Header — hidden on mobile in favor of Liquid Glass bottom dock */}
+      {isDesktop && (
+        <header
+          data-surface-sample-ignore
+          className="no-print pointer-events-none fixed inset-x-0 top-0 z-150"
         >
-          {/* Left Separate Pill — Logo (adaptive transparent Liquid Glass over light & dark) */}
-          <Link
-            ref={leftPillRef}
-            to="/"
-            onClick={() => {
-              setMenuOpen(false);
-              setSearchOpen(false);
-            }}
-            tabIndex={!isDesktop && searchOpen ? -1 : 0}
-            className={`${
-              leftPillDark ? 'liquid-pill-dark text-white' : 'liquid-pill text-ink'
-            } btn-press pointer-events-auto flex h-[52px] shrink-0 items-center gap-2.5 rounded-full px-4 transition-[background-color,color,border-color,box-shadow,opacity,transform] duration-250 ease-[var(--ease-out)] sm:px-5 ${
-              !isDesktop && searchOpen ? 'pointer-events-none scale-95 opacity-0' : 'opacity-100'
-            }`}
+          <nav
+            ref={navRef}
+            aria-label="Main navigation"
+            className="wrap flex items-center justify-between gap-3 pt-4"
           >
-            <BrandMark className="h-[20px] w-[20px]" />
-            <span className="font-display text-[15px] font-semibold tracking-[-0.025em] whitespace-nowrap">
-              The Mobile Store
-            </span>
-          </Link>
-
-          {/* Right Separate Pill — Search, Bag, Menu (outer glass shell is a sibling so blur never traps panels!) */}
-          <div
-            ref={rightPillRef}
-            className="pointer-events-auto relative flex h-[52px] shrink-0 items-center gap-1 rounded-full p-1"
-          >
-            {/* Dissolves gracefully into Menu circle when menuOpen OR adapts cleanly over dark sections */}
-            <motion.div
-              aria-hidden="true"
-              animate={{
-                opacity: menuOpen || (!isDesktop && searchOpen) ? 0 : 1,
-                scale: menuOpen || (!isDesktop && searchOpen) ? 0.92 : 1,
-              }}
-              transition={reduceMotion ? { duration: 0.12 } : SPRING_LIQUID_CLOSE}
-              className={`${
-                rightPillDark ? 'liquid-pill-dark' : 'liquid-pill'
-              } pointer-events-none absolute inset-0 rounded-full transition-[background-color,border-color,box-shadow] duration-250 ease-[var(--ease-out)]`}
-            />
-
-            {/* Slot 1: Search Trigger ↔ Expanding Desktop Liquid Glass Search Capsule (EXACT same cx, cy!) */}
-            <div
-              ref={isDesktop ? searchSlotRef : undefined}
-              role={isDesktop && searchOpen ? 'dialog' : undefined}
-              aria-modal={isDesktop && searchOpen ? true : undefined}
-              aria-label={isDesktop && searchOpen ? 'Search catalog' : undefined}
-              className="relative z-10 flex h-11 w-11 items-center justify-center"
-            >
-              {/* Desktop Expanding Liquid Glass Capsule pouring leftward from exact Search button slot */}
-              <AnimatePresence>
-                {isDesktop && searchOpen && (
-                  <motion.div
-                    key="desktop-search-shell"
-                    initial={
-                      instantSearch
-                        ? {
-                            opacity: 1,
-                            scale: 1,
-                            clipPath: 'inset(0% 0% 0% 0% round 9999px)',
-                          }
-                        : {
-                            opacity: 0.4,
-                            scale: 0.94,
-                            clipPath: 'inset(0% 0% 0% calc(100% - 44px) round 9999px)',
-                          }
-                    }
-                    animate={{
-                      opacity: 1,
-                      scale: 1,
-                      clipPath: 'inset(0% 0% 0% 0% round 9999px)',
-                    }}
-                    exit={
-                      reduceMotion
-                        ? { opacity: 0, transition: { duration: 0.12 } }
-                        : {
-                            opacity: 0,
-                            scale: 0.95,
-                            clipPath: 'inset(0% 0% 0% calc(100% - 44px) round 9999px)',
-                            transition: SPRING_LIQUID_CLOSE,
-                          }
-                    }
-                    transition={instantSearch ? { duration: 0 } : SPRING_LIQUID}
-                    className="liquid-glass-panel origin-right absolute -right-1 -top-1 flex h-[52px] w-[min(520px,calc(100vw-380px))] items-center gap-2 rounded-full pl-4 pr-[52px]"
-                  >
-                    <form
-                      onSubmit={handleSearchSubmit}
-                      role="search"
-                      className="flex h-full min-w-0 flex-1 items-center gap-2.5"
-                    >
-                      <Search className="h-[17px] w-[17px] shrink-0 text-ink-muted" strokeWidth={1.85} />
-                      <input
-                        ref={searchInputRef}
-                        type="search"
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        placeholder="Search phones, watches, or brands..."
-                        aria-label="Search catalog"
-                        className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-ink placeholder:text-ink-subtle focus:outline-none [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
-                      />
-                      <AnimatePresence>
-                        {query.trim().length > 0 && (
-                          <motion.button
-                            key="desktop-clear"
-                            type="button"
-                            initial={{ opacity: 0, scale: 0.8 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.8 }}
-                            transition={SPRING_ICON_MORPH}
-                            onClick={() => {
-                              setQuery('');
-                              searchInputRef.current?.focus();
-                            }}
-                            className="btn-press inline-flex min-h-[32px] shrink-0 items-center rounded-full bg-black/[0.06] px-2.5 text-[12px] font-medium text-ink-muted hover:bg-black/[0.1] hover:text-ink"
-                          >
-                            Clear
-                          </motion.button>
-                        )}
-                      </AnimatePresence>
-                    </form>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              {/* Desktop Detached Liquid Glass Results Sheet */}
-              <AnimatePresence>
-                {isDesktop && searchOpen && query.trim().length > 0 && (
-                  <motion.div
-                    key="desktop-search-results"
-                    initial={
-                      reduceMotion ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.96 }
-                    }
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={
-                      reduceMotion
-                        ? { opacity: 0, transition: { duration: 0.12 } }
-                        : {
-                            opacity: 0,
-                            y: -8,
-                            scale: 0.97,
-                            transition: { duration: 0.18, ease: EASE_OUT },
-                          }
-                    }
-                    transition={reduceMotion ? { duration: 0.14 } : SPRING_LIQUID_POP}
-                    data-lenis-prevent
-                    className="liquid-glass-panel origin-top-right absolute -right-1 top-[58px] max-h-[calc(100dvh-96px)] w-[min(520px,calc(100vw-380px))] overflow-y-auto rounded-[24px] p-3"
-                  >
-                    {renderSearchResults()}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              {/* Pinned Search ↔ × Morphing Button (EXACT same cx, cy on desktop!) */}
-              <button
-                ref={searchTriggerRef}
-                type="button"
-                onClick={toggleSearch}
-                tabIndex={menuOpen || (!isDesktop && searchOpen) ? -1 : 0}
-                aria-hidden={menuOpen || (!isDesktop && searchOpen) ? true : undefined}
-                aria-label={searchOpen ? 'Close search' : 'Search catalog'}
-                aria-expanded={searchOpen}
-                className={`btn-press relative z-20 flex h-11 w-11 items-center justify-center rounded-full transition-[opacity,transform,background-color,color] duration-200 ${
-                  searchIconDark
-                    ? 'text-white hover:bg-white/[0.14]'
-                    : 'text-ink hover:bg-black/[0.06]'
-                } ${
-                  menuOpen || (!isDesktop && searchOpen)
-                    ? 'pointer-events-none scale-75 opacity-0'
-                    : 'opacity-100'
-                }`}
-              >
-                <MorphingSearchIcon open={isDesktop && searchOpen} reduceMotion={reduceMotion} />
-              </button>
-            </div>
-
-            {/* Slot 2: Bag Trigger */}
-            <button
-              type="button"
+            {/* Left Separate Pill — Silo Logo (compact capsule proportioned to 4-letter mark) */}
+            <Link
+              ref={leftPillRef}
+              to="/"
               onClick={() => {
-                setSearchOpen(false);
                 setMenuOpen(false);
-                openCart();
+                setSearchOpen(false);
               }}
-              tabIndex={menuOpen || (!isDesktop && searchOpen) ? -1 : 0}
-              aria-hidden={menuOpen || (!isDesktop && searchOpen) ? true : undefined}
-              aria-label={`Open bag${cartCount > 0 ? `, ${cartCount} items` : ''}`}
-              className={`btn-press relative z-10 flex h-11 w-11 items-center justify-center rounded-full transition-[opacity,transform,background-color,color] duration-200 ${
-                rightPillDark
-                  ? 'text-white hover:bg-white/[0.14]'
-                  : 'text-ink hover:bg-black/[0.06]'
-              } ${
-                menuOpen || (!isDesktop && searchOpen)
-                  ? 'pointer-events-none scale-75 opacity-0'
-                  : 'opacity-100'
-              }`}
+              className={`${
+                leftPillDark ? 'liquid-pill-dark text-white' : 'liquid-pill text-ink'
+              } brand-mark-trigger btn-press pointer-events-auto flex h-13 shrink-0 items-center gap-2 rounded-full px-4.5 transition-[background-color,color,border-color,box-shadow,opacity,transform] duration-250 ease-out`}
             >
-              <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.85} />
-              {cartCount > 0 && (
-                <span className="tabular-nums absolute right-1 top-1 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-brand px-1 text-[10px] font-semibold leading-none text-white">
-                  {cartCount > 99 ? '99+' : cartCount}
-                </span>
-              )}
-            </button>
+              <BrandMark className="h-5 w-5" />
+              <span className="font-display text-[15.5px] font-semibold tracking-[-0.03em] whitespace-nowrap">
+                Silo
+              </span>
+            </Link>
 
-            {/* Slot 3: Pinned Menu = ↔ × Morphing Circle (EXACT same px coordinate on ALL viewports!) */}
-            <button
-              ref={menuBtnRef}
-              type="button"
-              onClick={toggleMenu}
-              tabIndex={!isDesktop && searchOpen ? -1 : 0}
-              aria-hidden={!isDesktop && searchOpen ? true : undefined}
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              aria-expanded={menuOpen}
-              className={`btn-press relative z-20 flex h-11 w-11 items-center justify-center rounded-full transition-[opacity,transform,background-color,color] duration-200 ${
-                rightPillDark
-                  ? 'bg-white text-ink hover:bg-canvas'
-                  : 'bg-ink text-white hover:bg-ink-hover'
-              } ${
-                !isDesktop && searchOpen ? 'pointer-events-none scale-75 opacity-0' : 'opacity-100'
-              }`}
+            {/* Right Separate Pill — Search, Bag, Menu (outer glass shell is a sibling so blur never traps panels!) */}
+            <div
+              ref={rightPillRef}
+              className="pointer-events-auto relative flex h-13 shrink-0 items-center gap-1 rounded-full p-1"
             >
-              <MorphingMenuBars open={menuOpen} reduceMotion={reduceMotion} />
-            </button>
-          </div>
-        </nav>
-      </header>
+              <motion.div
+                aria-hidden="true"
+                animate={{
+                  opacity: menuOpen ? 0 : 1,
+                  scale: menuOpen ? 0.92 : 1,
+                }}
+                transition={reduceMotion ? { duration: 0.12 } : SPRING_LIQUID_CLOSE}
+                className={`${
+                  rightPillDark ? 'liquid-pill-dark' : 'liquid-pill'
+                } pointer-events-none absolute inset-0 rounded-full transition-[background-color,border-color,box-shadow] duration-250 ease-out`}
+              />
 
-      {/* Mobile (<640px) Full-Width Bouncy Liquid Glass Search Overlay (outside header to prevent any clipping) */}
-      <AnimatePresence>
-        {!isDesktop && searchOpen && (
-          <div className="no-print pointer-events-none fixed inset-x-0 top-0 z-[160]">
-            <div className="wrap flex justify-end pt-3.5">
+              {/* Slot 1: Search Trigger ↔ Expanding Desktop Liquid Glass Search Capsule */}
               <div
-                ref={mobileSearchPanelRef}
-                role="dialog"
-                aria-modal="true"
-                aria-label="Search catalog"
-                tabIndex={-1}
-                data-lenis-prevent
-                className="pointer-events-auto flex max-h-[calc(100dvh-28px)] w-full flex-col outline-none"
+                ref={searchSlotRef}
+                role={searchOpen ? 'dialog' : undefined}
+                aria-modal={searchOpen ? true : undefined}
+                aria-label={searchOpen ? 'Search catalog' : undefined}
+                className="relative z-10 flex h-11 w-11 items-center justify-center"
               >
-                <motion.form
-                  key="mobile-search-capsule"
-                  onSubmit={handleSearchSubmit}
-                  role="search"
-                  initial={
-                    instantSearch
-                      ? { opacity: 1, scale: 1, clipPath: 'inset(0% 0% 0% 0% round 9999px)' }
-                      : {
-                          opacity: 0.5,
-                          scale: 0.92,
-                          clipPath: 'inset(0% 0% 0% calc(100% - 52px) round 9999px)',
-                        }
-                  }
-                  animate={{
-                    opacity: 1,
-                    scale: 1,
-                    clipPath: 'inset(0% 0% 0% 0% round 9999px)',
-                  }}
-                  exit={
-                    reduceMotion
-                      ? { opacity: 0, transition: { duration: 0.12 } }
-                      : {
-                          opacity: 0,
-                          scale: 0.94,
-                          clipPath: 'inset(0% 0% 0% calc(100% - 52px) round 9999px)',
-                          transition: SPRING_LIQUID_CLOSE,
-                        }
-                  }
-                  transition={instantSearch ? { duration: 0 } : SPRING_LIQUID}
-                  className="liquid-glass-panel origin-right flex h-[52px] shrink-0 items-center gap-2 rounded-full pl-4 pr-1"
-                >
-                  <Search className="h-[18px] w-[18px] shrink-0 text-ink-muted" strokeWidth={1.85} />
-                  <input
-                    ref={mobileSearchInputRef}
-                    type="search"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search phones, watches, brands..."
-                    aria-label="Search catalog"
-                    className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-ink placeholder:text-ink-subtle focus:outline-none [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
-                  />
-                  {query.trim().length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setQuery('');
-                        mobileSearchInputRef.current?.focus();
+                <AnimatePresence>
+                  {searchOpen && (
+                    <motion.div
+                      key="desktop-search-shell"
+                      initial={
+                        instantSearch
+                          ? {
+                              opacity: 1,
+                              scale: 1,
+                              clipPath: 'inset(0% 0% 0% 0% round 9999px)',
+                            }
+                          : {
+                              opacity: 0.4,
+                              scale: 0.94,
+                              clipPath: 'inset(0% 0% 0% calc(100% - 44px) round 9999px)',
+                            }
+                      }
+                      animate={{
+                        opacity: 1,
+                        scale: 1,
+                        clipPath: 'inset(0% 0% 0% 0% round 9999px)',
                       }}
-                      className="btn-press inline-flex min-h-[36px] shrink-0 items-center rounded-full bg-black/[0.06] px-2.5 text-[12px] font-medium text-ink-muted"
+                      exit={
+                        reduceMotion
+                          ? { opacity: 0, transition: { duration: 0.12 } }
+                          : {
+                              opacity: 0,
+                              scale: 0.95,
+                              clipPath: 'inset(0% 0% 0% calc(100% - 44px) round 9999px)',
+                              transition: SPRING_LIQUID_CLOSE,
+                            }
+                      }
+                      transition={instantSearch ? { duration: 0 } : SPRING_LIQUID}
+                      className="liquid-glass-panel origin-right absolute -right-1 -top-1 flex h-13 w-[min(520px,calc(100vw-380px))] items-center gap-2 rounded-full pl-4 pr-13"
                     >
-                      Clear
-                    </button>
+                      <form
+                        onSubmit={handleSearchSubmit}
+                        role="search"
+                        className="flex h-full min-w-0 flex-1 items-center gap-2.5"
+                      >
+                        <Search className="h-4.25 w-4.25 shrink-0 text-ink-muted" strokeWidth={1.85} />
+                        <input
+                          ref={searchInputRef}
+                          type="search"
+                          value={query}
+                          onChange={(e) => setQuery(e.target.value)}
+                          placeholder="Search phones, watches, or brands..."
+                          aria-label="Search catalog"
+                          className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-ink placeholder:text-ink-subtle focus:outline-none [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
+                        />
+                        <AnimatePresence>
+                          {query.trim().length > 0 && (
+                            <motion.button
+                              key="desktop-clear"
+                              type="button"
+                              initial={{ opacity: 0, scale: 0.8 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              exit={{ opacity: 0, scale: 0.8 }}
+                              transition={SPRING_ICON_MORPH}
+                              onClick={() => {
+                                setQuery('');
+                                searchInputRef.current?.focus();
+                              }}
+                              className="btn-press inline-flex min-h-8 shrink-0 items-center rounded-full bg-black/[0.06] px-2.5 text-[12px] font-medium text-ink-muted hover:bg-black/[0.1] hover:text-ink"
+                            >
+                              Clear
+                            </motion.button>
+                          )}
+                        </AnimatePresence>
+                      </form>
+                    </motion.div>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => closeSearch(true)}
-                    aria-label="Close search"
-                    className="btn-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-black/[0.07]"
-                  >
-                    <MorphingSearchIcon open reduceMotion={reduceMotion} />
-                  </button>
-                </motion.form>
+                </AnimatePresence>
 
                 <AnimatePresence>
-                  {query.trim().length > 0 && (
+                  {searchOpen && query.trim().length > 0 && (
                     <motion.div
-                      key="mobile-search-results"
+                      key="desktop-search-results"
                       initial={
-                        reduceMotion ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.96 }
+                        reduceMotion ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.96 }
                       }
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={
@@ -1162,22 +1084,110 @@ export function Header() {
                               opacity: 0,
                               y: -8,
                               scale: 0.97,
-                              transition: { duration: 0.16, ease: EASE_OUT },
+                              transition: { duration: 0.18, ease: EASE_OUT },
                             }
                       }
                       transition={reduceMotion ? { duration: 0.14 } : SPRING_LIQUID_POP}
                       data-lenis-prevent
-                      className="liquid-glass-panel origin-top mt-2.5 overflow-y-auto rounded-[24px] p-3"
+                      className="liquid-glass-panel origin-top-right absolute -right-1 top-14.5 max-h-[calc(100dvh-96px)] w-[min(520px,calc(100vw-380px))] overflow-y-auto rounded-3xl p-3"
                     >
                       {renderSearchResults()}
                     </motion.div>
                   )}
                 </AnimatePresence>
+
+                <button
+                  ref={(node) => {
+                    desktopSearchBtnRef.current = node;
+                    searchTriggerRef.current = node;
+                  }}
+                  type="button"
+                  onClick={toggleSearch}
+                  tabIndex={menuOpen ? -1 : 0}
+                  aria-hidden={menuOpen ? true : undefined}
+                  aria-label={searchOpen ? 'Close search' : 'Search catalog'}
+                  aria-expanded={searchOpen}
+                  className={`btn-press relative z-20 flex h-11 w-11 items-center justify-center rounded-full transition-[opacity,transform,background-color,color] duration-200 ${
+                    searchIconDark
+                      ? 'text-white hover:bg-white/[0.14]'
+                      : 'text-ink hover:bg-black/[0.06]'
+                  } ${menuOpen ? 'pointer-events-none scale-75 opacity-0' : 'opacity-100'}`}
+                >
+                  <MorphingSearchIcon open={searchOpen} reduceMotion={reduceMotion} />
+                </button>
               </div>
+
+              {/* Slot 2: Bag Trigger */}
+              <button
+                ref={desktopBagBtnRef}
+                type="button"
+                onClick={() => {
+                  setSearchOpen(false);
+                  setMenuOpen(false);
+                  openCart();
+                }}
+                tabIndex={menuOpen ? -1 : 0}
+                aria-hidden={menuOpen ? true : undefined}
+                aria-label={`Open bag${cartCount > 0 ? `, ${cartCount} items` : ''}`}
+                className={`btn-press relative z-10 flex h-11 w-11 items-center justify-center rounded-full transition-[opacity,transform,background-color,color] duration-200 ${
+                  bagIconDark
+                    ? 'text-white hover:bg-white/[0.14]'
+                    : 'text-ink hover:bg-black/[0.06]'
+                } ${menuOpen ? 'pointer-events-none scale-75 opacity-0' : 'opacity-100'}`}
+              >
+                <ShoppingBag className="h-4.5 w-4.5" strokeWidth={1.85} />
+                {cartCount > 0 && (
+                  <span className="tabular-nums absolute right-1 top-1 flex h-4.25 min-w-4.25 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-semibold leading-none text-white">
+                    {cartCount > 99 ? '99+' : cartCount}
+                  </span>
+                )}
+              </button>
+
+              {/* Slot 3: Pinned Menu = ↔ × Morphing Circle */}
+              <button
+                ref={menuBtnRef}
+                type="button"
+                onClick={toggleMenu}
+                aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+                aria-expanded={menuOpen}
+                className={`btn-press relative z-20 flex h-11 w-11 items-center justify-center rounded-full transition-[opacity,transform,background-color,color] duration-200 ${
+                  menuCircleDark
+                    ? 'bg-white text-ink hover:bg-canvas'
+                    : 'bg-ink text-white hover:bg-ink-hover'
+                }`}
+              >
+                <MorphingMenuBars open={menuOpen} reduceMotion={reduceMotion} />
+              </button>
             </div>
-          </div>
-        )}
-      </AnimatePresence>
+          </nav>
+        </header>
+      )}
+
+      {/* Mobile (<640px) Apple Liquid Glass Bottom Dock + Separate Bouncy Search Orb */}
+      {!isDesktop && (
+        <MobileDock
+          pathname={location.pathname}
+          cartCount={cartCount}
+          openCart={openCart}
+          menuOpen={menuOpen}
+          toggleMenu={toggleMenu}
+          menuBtnRef={menuBtnRef}
+          searchOpen={searchOpen}
+          searchInstant={searchInstant}
+          toggleSearch={toggleSearch}
+          closeSearch={closeSearch}
+          searchTriggerRef={searchTriggerRef}
+          mobileSearchPanelRef={mobileSearchPanelRef}
+          mobileSearchInputRef={mobileSearchInputRef}
+          query={query}
+          setQuery={setQuery}
+          handleSearchSubmit={handleSearchSubmit}
+          renderSearchResults={renderSearchResults}
+          reduceMotion={reduceMotion}
+          dockTone={dockTone}
+          onRegisterToneRefs={registerDockRefs}
+        />
+      )}
     </>
   );
 }

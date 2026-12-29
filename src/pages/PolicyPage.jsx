@@ -5,7 +5,7 @@ export function PolicyPage() {
     <div className="bg-canvas py-16 lg:py-24">
       <div className="wrap">
         <div className="max-w-3xl">
-          <Link to="/" className="inline-flex min-h-[44px] items-center text-[13px] font-medium text-ink-muted hover:text-ink">
+          <Link to="/" className="inline-flex min-h-11 items-center text-[13px] font-medium text-ink-muted hover:text-ink">
             Back to showroom
           </Link>
           <h1 className="mt-4 text-[clamp(2rem,3.6vw,3rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-ink">
@@ -28,7 +28,7 @@ export function PolicyPage() {
               <a
                 key={item.href}
                 href={item.href}
-                className="btn-press inline-flex min-h-[44px] items-center rounded-full border border-line-strong bg-surface px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
+                className="btn-press inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
               >
                 {item.label}
               </a>

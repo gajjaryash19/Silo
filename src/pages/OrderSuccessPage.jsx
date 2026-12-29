@@ -77,7 +77,7 @@ export function OrderSuccessPage() {
     <div ref={scopeRef} className="bg-canvas px-5 py-16 lg:py-24">
       <div
         data-success-card
-        className="mx-auto max-w-xl rounded-[24px] bg-surface p-8 text-center sm:p-10"
+        className="mx-auto max-w-xl rounded-3xl bg-surface p-8 text-center sm:p-10"
       >
         <div
           data-success-badge
@@ -97,7 +97,7 @@ export function OrderSuccessPage() {
           </svg>
         </div>
 
-        <h1 className="mt-5 text-[clamp(1.75rem,3vw,2.25rem)] font-semibold tracking-[-0.025em] text-ink">
+        <h1 className="mt-5 text-[clamp(1.75rem,3vw,2.25rem)] font-semibold tracking-tight text-ink">
           Order confirmed
         </h1>
         <p className="mt-2 text-[15px] text-ink-muted">
@@ -135,7 +135,7 @@ export function OrderSuccessPage() {
           {order && (
             <Link
               to={`/orders/${order.order_id}/invoice`}
-              className="btn-press inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-line-strong bg-surface px-6 text-[14px] font-medium text-ink hover:bg-surface-sunk"
+              className="btn-press inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line-strong bg-surface px-6 text-[14px] font-medium text-ink hover:bg-surface-sunk"
             >
               <FileText className="h-4 w-4" />
               View invoice
@@ -143,7 +143,7 @@ export function OrderSuccessPage() {
           )}
           <Link
             to="/profile?tab=orders"
-            className="btn-press inline-flex min-h-[44px] items-center justify-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white hover:bg-brand-hover"
+            className="btn-press inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white hover:bg-brand-hover"
           >
             Track in orders
           </Link>

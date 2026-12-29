@@ -45,11 +45,11 @@ export function ResetPasswordPage() {
 
   return (
     <AuthShell headline="Set a fresh password for your account.">
-      <h1 className="text-[28px] font-semibold tracking-[-0.025em] text-ink">Set a new password</h1>
+      <h1 className="text-[28px] font-semibold tracking-tight text-ink">Set a new password</h1>
       <p className="mt-1.5 text-[14px] text-ink-muted">Choose at least 8 characters.</p>
 
       {(!selector || !validator) && (
-        <div role="alert" className="mt-5 rounded-[10px] bg-warn-soft px-3.5 py-3 text-[13px] font-medium text-warn">
+        <div role="alert" className="mt-5 rounded-control bg-warn-soft px-3.5 py-3 text-[13px] font-medium text-warn">
           Missing or invalid reset token.{' '}
           <Link to="/forgot-password" className="font-semibold underline">
             Request a new link
@@ -58,7 +58,7 @@ export function ResetPasswordPage() {
       )}
 
       {error && (
-        <div role="alert" className="mt-5 rounded-[10px] bg-danger-soft px-3.5 py-3 text-[13px] font-medium text-danger">
+        <div role="alert" className="mt-5 rounded-control bg-danger-soft px-3.5 py-3 text-[13px] font-medium text-danger">
           {error}
         </div>
       )}
@@ -85,7 +85,7 @@ export function ResetPasswordPage() {
               aria-label={showPw ? 'Hide password' : 'Show password'}
               className="btn-press absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-r-[4px] text-ink-muted hover:text-ink"
             >
-              {showPw ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
+              {showPw ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
             </button>
           </div>
         </div>
@@ -109,7 +109,7 @@ export function ResetPasswordPage() {
         <button
           type="submit"
           disabled={submitting || !selector || !validator}
-          className="btn-press flex min-h-[48px] w-full items-center justify-center rounded-full bg-brand text-[15px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
+          className="btn-press flex min-h-12 w-full items-center justify-center rounded-full bg-brand text-[15px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
         >
           {submitting ? 'Updating...' : 'Reset password'}
         </button>

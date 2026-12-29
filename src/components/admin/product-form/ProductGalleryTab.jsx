@@ -69,7 +69,7 @@ export function ProductGalleryTab({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-[10px] bg-canvas p-4 sm:p-5">
+      <div className="rounded-control bg-canvas p-4 sm:p-5">
         <p className="text-[14px] font-semibold text-ink">Upload variant images</p>
         <p className="mt-1 text-[12px] text-ink-muted">
           Select a target variant color to attach images (JPG, PNG, or WEBP, max 5 MB each).
@@ -95,7 +95,7 @@ export function ProductGalleryTab({
                 ))}
               </select>
 
-              <label className="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-[4px] border border-dashed border-line-strong bg-surface px-4 text-[13px] font-medium text-ink-muted hover:text-ink">
+              <label className="flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[4px] border border-dashed border-line-strong bg-surface px-4 text-[13px] font-medium text-ink-muted hover:text-ink">
                 <Upload className="h-4 w-4" />
                 {selectedFiles.length
                   ? `${selectedFiles.length} image(s) ready`
@@ -113,7 +113,7 @@ export function ProductGalleryTab({
                 type="button"
                 disabled={uploading || selectedFiles.length === 0}
                 onClick={handleUpload}
-                className="btn-press inline-flex min-h-[44px] items-center justify-center rounded-[10px] bg-brand px-5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
+                className="btn-press inline-flex min-h-11 items-center justify-center rounded-control bg-brand px-5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
               >
                 {uploading ? 'Uploading...' : 'Upload'}
               </button>
@@ -124,7 +124,7 @@ export function ProductGalleryTab({
                 {previews.map((p, idx) => (
                   <div
                     key={idx}
-                    className="h-16 w-16 overflow-hidden rounded-[8px] border border-line bg-surface p-1"
+                    className="h-16 w-16 overflow-hidden rounded-lg border border-line bg-surface p-1"
                   >
                     <img src={p.url} alt="" className="h-full w-full object-contain" />
                   </div>
@@ -140,7 +140,7 @@ export function ProductGalleryTab({
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
           {images.map((img) => (
-            <div key={img.image_id} className="overflow-hidden rounded-[10px] border border-line bg-surface">
+            <div key={img.image_id} className="overflow-hidden rounded-control border border-line bg-surface">
               <div className="relative aspect-square overflow-hidden bg-surface">
                 <SmartProductImage src={img.image_src} alt={img.color} paddingClass="p-3" />
               </div>

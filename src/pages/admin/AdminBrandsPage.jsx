@@ -95,19 +95,19 @@ export function AdminBrandsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-ink">Brands</h1>
+          <h1 className="text-[24px] font-semibold tracking-tight text-ink">Brands</h1>
           <p className="text-[14px] text-ink-muted">Manage device manufacturers and logos.</p>
         </div>
         <button
           type="button"
           onClick={() => openModal('add')}
-          className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-full bg-brand px-5 text-[14px] font-semibold text-white hover:bg-brand-hover"
+          className="btn-press inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 text-[14px] font-semibold text-white hover:bg-brand-hover"
         >
           <Plus className="h-4 w-4" /> Add brand
         </button>
       </div>
 
-      <div className="rounded-[10px] border border-line bg-surface p-5">
+      <div className="rounded-control border border-line bg-surface p-5">
         {loading ? (
           <LoadingState label="Loading brands..." />
         ) : brands.length === 0 ? (
@@ -117,10 +117,10 @@ export function AdminBrandsPage() {
             {brands.map((b) => (
               <div
                 key={b.brand_id}
-                className="flex items-center justify-between gap-3 rounded-[10px] border border-line p-4"
+                className="flex items-center justify-between gap-3 rounded-control border border-line p-4"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[8px] bg-surface-sunk p-1.5">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-surface-sunk p-1.5">
                     {b.logo_src ? (
                       <img src={b.logo_src} alt={b.brand_name} className="h-full w-full object-contain" />
                     ) : (
@@ -181,8 +181,8 @@ export function AdminBrandsPage() {
           </div>
 
           {currentLogoSrc && (
-            <div className="flex items-center gap-3 rounded-[8px] bg-canvas p-3">
-              <div className="flex h-14 w-14 items-center justify-center rounded-[8px] bg-surface p-2">
+            <div className="flex items-center gap-3 rounded-lg bg-canvas p-3">
+              <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-surface p-2">
                 <img src={currentLogoSrc} alt="Logo preview" className="h-full w-full object-contain" />
               </div>
               <p className="text-[12px] text-ink-muted">
@@ -191,7 +191,7 @@ export function AdminBrandsPage() {
             </div>
           )}
 
-          <label className="flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-[4px] border border-dashed border-line-strong bg-canvas px-3 text-[13px] font-medium text-ink-muted hover:text-ink">
+          <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[4px] border border-dashed border-line-strong bg-canvas px-3 text-[13px] font-medium text-ink-muted hover:text-ink">
             <Upload className="h-4 w-4" />
             {logoFile ? 'Replace selected logo' : 'Upload logo (JPG, PNG, WEBP, SVG, GIF, AVIF)'}
             <input
@@ -205,14 +205,14 @@ export function AdminBrandsPage() {
             <button
               type="button"
               onClick={() => setModal(null)}
-              className="btn-press min-h-[44px] rounded-[10px] border border-line-strong px-4 text-[14px] font-medium text-ink"
+              className="btn-press min-h-11 rounded-control border border-line-strong px-4 text-[14px] font-medium text-ink"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="btn-press min-h-[44px] rounded-[10px] bg-brand px-5 text-[14px] font-semibold text-white"
+              className="btn-press min-h-11 rounded-control bg-brand px-5 text-[14px] font-semibold text-white"
             >
               {saving ? 'Saving...' : 'Save changes'}
             </button>

@@ -207,16 +207,36 @@
       0 12px 30px -12px rgba(0, 0, 0, 0.65);
   }
 
+  /* Subtle dark-polarity liquid glass surface for expanded search/results over dark backgrounds */
+  .liquid-glass-panel-dark {
+    background-color: rgba(20, 20, 22, 0.78);
+    backdrop-filter: blur(32px) saturate(200%);
+    -webkit-backdrop-filter: blur(32px) saturate(200%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow:
+      inset 0 1px 0.5px rgba(255, 255, 255, 0.28),
+      0 26px 60px -18px rgba(0, 0, 0, 0.65);
+  }
+
+  /* Specular liquid pulse highlight driven by GSAP on tap */
+  .liquid-orb-sheen {
+    background: radial-gradient(
+      circle at 30% 25%,
+      rgba(255, 255, 255, 0.65) 0%,
+      rgba(255, 255, 255, 0) 65%
+    );
+  }
+
   /* Liquid Glass elevated surface for expanding search & results */
   .liquid-glass-panel {
-    background-color: rgba(255, 255, 255, 0.86);
+    background-color: rgba(255, 255, 255, 0.91);
     backdrop-filter: blur(32px) saturate(205%);
     -webkit-backdrop-filter: blur(32px) saturate(205%);
-    border: 1px solid rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.85);
     box-shadow:
       inset 0 1px 0.5px rgba(255, 255, 255, 0.96),
       0 0 0 0.5px rgba(0, 0, 0, 0.09),
-      0 26px 60px -18px rgba(0, 0, 0, 0.26);
+      0 26px 60px -18px rgba(0, 0, 0, 0.24);
   }
 
   /* Full-screen menu translucent frosted mist (lets white profile card pop cleanly) */
@@ -261,6 +281,297 @@
     --hairline-mid: #52525B;
     --hairline-lo: #27272A;
     --hairline-stroke: 1;
+  }
+
+  /* Live geometric Silo capsule hairline BrandMark */
+  .brand-mark-base {
+    stroke-opacity: 0.32;
+    transition: stroke-opacity 260ms var(--ease-out);
+  }
+
+  .brand-mark[data-animate="false"] .brand-mark-base {
+    stroke-opacity: 0.92;
+  }
+
+  .silo-trace {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: silo-trace 6.2s linear infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      opacity: 0;
+    }
+  }
+
+  .silo-trace-tail {
+    stroke-dasharray: 34 66;
+    stroke-opacity: 0.28;
+    animation-delay: 0s;
+  }
+
+  .silo-trace-mid {
+    stroke-dasharray: 20 80;
+    stroke-opacity: 0.56;
+    animation-delay: -0.868s;
+  }
+
+  .silo-trace-head {
+    stroke-dasharray: 8 92;
+    stroke-opacity: 1;
+    animation-delay: -1.612s;
+  }
+
+  .silo-chamber {
+    stroke-opacity: 0.92;
+    transform-origin: 12px 10.25px;
+    transition:
+      transform 320ms var(--ease-out),
+      stroke-opacity 220ms var(--ease-out);
+  }
+
+  .silo-datum {
+    stroke-opacity: 0.86;
+    transform-origin: 12px 17.5px;
+    transition:
+      transform 300ms var(--ease-out),
+      stroke-opacity 220ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .brand-mark-trigger:hover .brand-mark-base,
+    .brand-mark:hover .brand-mark-base {
+      stroke-opacity: 0.56;
+    }
+    .brand-mark-trigger:hover .silo-chamber,
+    .brand-mark:hover .silo-chamber {
+      transform: translateY(1.35px);
+      stroke-opacity: 1;
+    }
+    .brand-mark-trigger:hover .silo-datum,
+    .brand-mark:hover .silo-datum {
+      transform: scaleX(1.16);
+      stroke-opacity: 1;
+    }
+  }
+
+  /* Custom Hero hairline & constellation ambient motion (opted in via no-preference) */
+  .watch-hand-sweep {
+    transform-origin: 0px 0px;
+    @media (prefers-reduced-motion: no-preference) {
+      animation: silo-spin 32s linear infinite;
+    }
+  }
+
+  .hero-compass-spin {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: silo-spin 96s linear infinite;
+    }
+  }
+
+  .hero-compass-bead {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: silo-spin-rev 28s linear infinite;
+    }
+  }
+
+  .hero-earbud-float {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: hero-bob-sm 4.6s ease-in-out infinite;
+    }
+  }
+
+  .hero-float-a {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: hero-bob-md 6.6s ease-in-out infinite;
+    }
+  }
+
+  .hero-float-b {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: hero-bob-lg 7.9s ease-in-out -1.8s infinite;
+    }
+  }
+
+  .hero-float-c {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: hero-bob-sm 5.8s ease-in-out -3.1s infinite;
+    }
+  }
+
+  .hero-float-d {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: hero-bob-md 8.4s ease-in-out -4.2s infinite;
+    }
+  }
+
+  .scroll-cue-bob {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: hero-cue 2.8s ease-in-out infinite;
+    }
+  }
+
+  /* Custom hero hairline hover & active kinematics (triggered by :hover OR data-active="true" from paired pill!) */
+  .hero-node-pill-active {
+    background-color: rgba(255, 255, 255, 0.88);
+    border-color: rgba(0, 102, 204, 0.35);
+    color: var(--color-ink);
+    transform: translateY(-1px);
+  }
+
+  .hero-hairline-custom .hl-shadow,
+  .hero-hairline-custom .hl-stroke-edge,
+  .hero-hairline-custom .hl-stroke-mid,
+  .hero-hairline-custom .hl-watch-body,
+  .hero-hairline-custom .hl-watch-crown,
+  .hero-hairline-custom .hl-watch-dial,
+  .hero-hairline-custom .hl-watch-hour,
+  .hero-hairline-custom .hl-watch-second,
+  .hero-hairline-custom .hl-earbuds-lid,
+  .hero-hairline-custom .hl-earbud-left,
+  .hero-hairline-custom .hl-earbud-right,
+  .hero-hairline-custom .hl-earbuds-led,
+  .hero-hairline-custom .hl-hp-arch,
+  .hero-hairline-custom .hl-hp-cup-left,
+  .hero-hairline-custom .hl-hp-cup-right,
+  .hero-hairline-custom .hl-wave,
+  .hero-hairline-custom .hl-tablet-base,
+  .hero-hairline-custom .hl-tablet-glass,
+  .hero-hairline-custom .hl-tablet-stylus,
+  .hero-hairline-custom .hl-case-inner,
+  .hero-hairline-custom .hl-case-shell,
+  .hero-hairline-custom .hl-magsafe-ring,
+  .hero-hairline-custom .hl-tag-disc,
+  .hero-hairline-custom .hl-tag-ring,
+  .hero-hairline-custom .hl-tag-wave {
+    transition:
+      transform 340ms var(--ease-out),
+      opacity 260ms var(--ease-out),
+      stroke 240ms var(--ease-out),
+      fill 240ms var(--ease-out);
+  }
+
+  .hero-hairline-custom .hl-shadow {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .hero-hairline-custom .hl-watch-crown { transform-origin: 126px 62px; }
+  .hero-hairline-custom .hl-watch-hour,
+  .hero-hairline-custom .hl-watch-second { transform-origin: 0px 0px; }
+  .hero-hairline-custom .hl-earbuds-lid { transform-origin: 90px 64px; }
+  .hero-hairline-custom .hl-hp-cup-left { transform-origin: 54px 72px; }
+  .hero-hairline-custom .hl-hp-cup-right { transform-origin: 126px 72px; }
+  .hero-hairline-custom .hl-wave-left { transform-origin: 36px 89px; opacity: 0.2; }
+  .hero-hairline-custom .hl-wave-right { transform-origin: 144px 89px; opacity: 0.2; }
+  .hero-hairline-custom .hl-tablet-stylus { transform-origin: 126px 34px; }
+  .hero-hairline-custom .hl-tag-ring { transform-origin: 116px 64px; }
+  .hero-hairline-custom .hl-tag-wave {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0.28;
+  }
+
+  .hl-watch:hover .hl-watch-body,
+  .hl-watch[data-active="true"] .hl-watch-body { transform: translateY(-4px); }
+  .hl-watch:hover .hl-watch-crown,
+  .hl-watch[data-active="true"] .hl-watch-crown { transform: translateX(-2px); }
+  .hl-watch:hover .hl-watch-hour,
+  .hl-watch[data-active="true"] .hl-watch-hour { transform: rotate(24deg); }
+  .hl-watch:hover .hl-watch-second,
+  .hl-watch[data-active="true"] .hl-watch-second { transform: rotate(108deg); }
+  .hl-watch:hover .hl-watch-dial,
+  .hl-watch[data-active="true"] .hl-watch-dial { stroke: var(--hairline-hi); }
+
+  .hl-earbuds:hover .hl-earbuds-lid,
+  .hl-earbuds[data-active="true"] .hl-earbuds-lid { transform: rotate(-10deg) translateY(-2px); }
+  .hl-earbuds:hover .hl-earbud-left,
+  .hl-earbuds[data-active="true"] .hl-earbud-left { transform: translate(-4px, -11px); }
+  .hl-earbuds:hover .hl-earbud-right,
+  .hl-earbuds[data-active="true"] .hl-earbud-right { transform: translate(4px, -11px); }
+  .hl-earbuds:hover .hl-earbuds-led,
+  .hl-earbuds[data-active="true"] .hl-earbuds-led { fill: var(--hairline-hi); }
+
+  .hl-headphones:hover .hl-hp-arch,
+  .hl-headphones[data-active="true"] .hl-hp-arch { transform: translateY(-4px); }
+  .hl-headphones:hover .hl-hp-cup-left,
+  .hl-headphones[data-active="true"] .hl-hp-cup-left { transform: translate(-5px, 2px) rotate(6deg); }
+  .hl-headphones:hover .hl-hp-cup-right,
+  .hl-headphones[data-active="true"] .hl-hp-cup-right { transform: translate(5px, 2px) rotate(-6deg); }
+  .hl-headphones:hover .hl-wave-left,
+  .hl-headphones[data-active="true"] .hl-wave-left { opacity: 0.95; transform: translateX(-4px) scale(1.12); stroke: var(--hairline-hi); }
+  .hl-headphones:hover .hl-wave-right,
+  .hl-headphones[data-active="true"] .hl-wave-right { opacity: 0.95; transform: translateX(4px) scale(1.12); stroke: var(--hairline-hi); }
+
+  .hl-tablet:hover .hl-tablet-glass,
+  .hl-tablet[data-active="true"] .hl-tablet-glass { transform: translate(-2px, -8px); }
+  .hl-tablet:hover .hl-tablet-stylus,
+  .hl-tablet[data-active="true"] .hl-tablet-stylus { transform: translate(-12px, 10px) rotate(-13deg); }
+  .hl-tablet:hover .hl-tablet-base,
+  .hl-tablet[data-active="true"] .hl-tablet-base { transform: translateY(2px); }
+
+  .hl-case:hover .hl-case-shell,
+  .hl-case[data-active="true"] .hl-case-shell { transform: translate(7px, -9px); }
+  .hl-case:hover .hl-case-inner,
+  .hl-case[data-active="true"] .hl-case-inner { transform: translate(-4px, 4px); }
+  .hl-case:hover .hl-magsafe-ring,
+  .hl-case[data-active="true"] .hl-magsafe-ring { stroke: var(--hairline-hi); }
+
+  .hl-tag:hover .hl-tag-disc,
+  .hl-tag[data-active="true"] .hl-tag-disc { transform: translateY(-6px); }
+  .hl-tag:hover .hl-tag-ring,
+  .hl-tag[data-active="true"] .hl-tag-ring { transform: rotate(22deg) translateY(-4px); }
+  .hl-tag:hover .hl-tag-wave-1,
+  .hl-tag[data-active="true"] .hl-tag-wave-1 { opacity: 0.95; transform: scale(1.12); stroke: var(--hairline-hi); }
+  .hl-tag:hover .hl-tag-wave-2,
+  .hl-tag[data-active="true"] .hl-tag-wave-2 { opacity: 0.85; transform: scale(1.2); stroke: var(--hairline-edge); }
+
+  .hero-hairline-custom:hover .hl-shadow,
+  .hero-hairline-custom[data-active="true"] .hl-shadow {
+    transform: scale(0.92);
+    opacity: 0.65;
+  }
+  .hero-hairline-custom:hover .hl-stroke-edge,
+  .hero-hairline-custom[data-active="true"] .hl-stroke-edge { stroke: var(--hairline-hi); }
+  .hero-hairline-custom:hover .hl-stroke-mid,
+  .hero-hairline-custom[data-active="true"] .hl-stroke-mid { stroke: var(--hairline-edge); }
+
+  /* Footer full-page isometric cart tokens & box lift transitions */
+  .fc-root {
+    --fc-hi: #FFFFFF;
+    --fc-edge: #B5B5BA;
+    --fc-mid: #636369;
+    --fc-lo: #2C2C30;
+  }
+
+  .fc-box {
+    --fc-box-stroke: #8E8E93;
+    --fc-box-edge: #B5B5BA;
+    --fc-box-top: #E5E5EA;
+    --fc-box-seam: #52525B;
+    transition:
+      transform 280ms var(--ease-out) var(--fc-lift-delay, 0ms),
+      opacity 220ms var(--ease-out);
+  }
+
+  .fc-box polygon,
+  .fc-box path,
+  .fc-box line {
+    transition: stroke 220ms var(--ease-out);
+  }
+
+  .fc-box[data-highlighted="true"] {
+    --fc-box-stroke: #FFFFFF;
+    --fc-box-edge: #FFFFFF;
+    --fc-box-top: #FFFFFF;
+    --fc-box-seam: #B5B5BA;
+    transform: translateY(-9px);
+  }
+
+  .fc-box[data-dimmed="true"] {
+    opacity: 0.34;
+  }
+
+  .fc-box:focus-visible polygon {
+    stroke: var(--color-brand);
+    stroke-width: 1.8;
   }
 
   /* transitions-dev 09-icon-swap (stacked cross-blur icon morph) */
@@ -310,12 +621,67 @@
     }
   }
 
-  .plinth-card {
-    transition: transform var(--dur-ui) var(--ease-out);
+  /* Spotlight Liquid Glass specular hover cards (React-Bits-inspired, CSS-var driven, zero React re-renders) */
+  .spotlight-card {
+    --mx: 50%;
+    --my: 50%;
+  }
+
+  .spotlight-sheen {
+    opacity: 0;
+    transition: opacity 260ms var(--ease-out);
+  }
+
+  .spotlight-card-light .spotlight-sheen {
+    background: radial-gradient(
+      320px circle at var(--mx) var(--my),
+      rgba(0, 102, 204, 0.09) 0%,
+      rgba(255, 255, 255, 0.25) 42%,
+      transparent 72%
+    );
+  }
+
+  .spotlight-card-dark .spotlight-sheen {
+    background: radial-gradient(
+      380px circle at var(--mx) var(--my),
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.04) 40%,
+      transparent 72%
+    );
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .spotlight-card:hover .spotlight-sheen {
+      opacity: 1;
+    }
+  }
+
+  /* Native scroll-driven top progress hairline (JS fallback only when unsupported) */
+  .scroll-progress-bar {
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      @keyframes grow-scroll-rail {
+        from {
+          transform: scaleX(0);
+        }
+        to {
+          transform: scaleX(1);
+        }
+      }
+
+      .scroll-progress-bar {
+        animation: grow-scroll-rail auto linear both;
+        animation-timeline: scroll(root block);
+      }
+    }
   }
 
   .plinth-media {
-    transition: transform 360ms var(--ease-out);
+    transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .link-underline {
@@ -354,11 +720,8 @@
 
   /* Pointer-gated hover motion (prevents sticky hover on touch devices) */
   @media (hover: hover) and (pointer: fine) {
-    .plinth-card:hover {
-      transform: translateY(-2px);
-    }
     .plinth-card:hover .plinth-media {
-      transform: scale(1.025);
+      transform: scale(1.03);
     }
     .plinth-card:hover .plinth-title {
       color: var(--color-brand);
@@ -428,10 +791,39 @@
     .t-icon-swap .t-icon,
     .menu-primary-row,
     .menu-primary-title,
-    .menu-primary-circle {
+    .menu-primary-circle,
+    .silo-chamber,
+    .silo-datum {
       transition-property: opacity, color, background-color, border-color !important;
       transform: none !important;
       filter: none !important;
+    }
+    .hero-hairline-custom .hl-watch-body,
+    .hero-hairline-custom .hl-watch-crown,
+    .hero-hairline-custom .hl-watch-hour,
+    .hero-hairline-custom .hl-watch-second,
+    .hero-hairline-custom .hl-earbuds-lid,
+    .hero-hairline-custom .hl-earbud-left,
+    .hero-hairline-custom .hl-earbud-right,
+    .hero-hairline-custom .hl-hp-arch,
+    .hero-hairline-custom .hl-hp-cup-left,
+    .hero-hairline-custom .hl-hp-cup-right,
+    .hero-hairline-custom .hl-wave,
+    .hero-hairline-custom .hl-tablet-base,
+    .hero-hairline-custom .hl-tablet-glass,
+    .hero-hairline-custom .hl-tablet-stylus,
+    .hero-hairline-custom .hl-case-inner,
+    .hero-hairline-custom .hl-case-shell,
+    .hero-hairline-custom .hl-tag-disc,
+    .hero-hairline-custom .hl-tag-ring,
+    .hero-hairline-custom .hl-tag-wave,
+    .hero-hairline-custom .hl-shadow,
+    .fc-box {
+      transform: none !important;
+      transition-property: opacity, stroke, fill !important;
+    }
+    .brand-mark-base {
+      stroke-opacity: 0.92 !important;
     }
     .link-underline::after {
       transition-duration: 0ms !important;
@@ -459,7 +851,8 @@
       -webkit-backdrop-filter: none !important;
       border-color: var(--color-line-strong) !important;
     }
-    .liquid-pill-dark {
+    .liquid-pill-dark,
+    .liquid-glass-panel-dark {
       background-color: #000000 !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
@@ -482,7 +875,8 @@
       -webkit-backdrop-filter: none !important;
       border: 1.5px solid #000000 !important;
     }
-    .liquid-pill-dark {
+    .liquid-pill-dark,
+    .liquid-glass-panel-dark {
       background-color: #000000 !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
@@ -491,7 +885,19 @@
   }
 }
 
-@media (max-width: 1023px) {
+/* Mobile (<640px) has floating bottom dock — keep BackToTop above dock / sticky buy bar */
+@media (max-width: 639px) {
+  .back-to-top {
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 68px);
+    right: 0.75rem;
+  }
+  body[data-sticky-buy="true"] .back-to-top {
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 156px);
+    right: 0.75rem;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
   body[data-sticky-buy="true"] .back-to-top {
     bottom: 6rem;
     right: 1rem;
@@ -513,5 +919,78 @@
   .print-avoid-break {
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+  .silo-trace {
+    display: none !important;
+  }
+  .brand-mark-base {
+    stroke-opacity: 0.92 !important;
+  }
+  .silo-chamber,
+  .silo-datum {
+    transform: none !important;
+  }
+}
+
+@keyframes silo-trace {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes silo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes silo-spin-rev {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes hero-bob-sm {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes hero-bob-md {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes hero-bob-lg {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes hero-cue {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(3px);
   }
 }

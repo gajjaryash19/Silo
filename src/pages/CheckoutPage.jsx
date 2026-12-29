@@ -188,9 +188,9 @@ export function CheckoutPage() {
   const minimalHeader = (
     <header className="glass-chrome sticky top-0 z-40 border-b border-line">
       <div className="wrap flex h-16 items-center justify-between gap-4">
-        <Link to="/" className="flex min-h-[44px] items-center gap-2.5 text-ink">
+        <Link to="/" className="brand-mark-trigger flex min-h-11 items-center gap-2.5 text-ink">
           <BrandMark className="h-5 w-5" />
-          <span className="font-display text-[15px] font-semibold tracking-[-0.025em]">The Mobile Store</span>
+          <span className="font-display text-[15px] font-semibold tracking-tight">Silo</span>
         </Link>
         <div className="flex items-center gap-4">
           <span className="hidden items-center gap-1.5 text-[13px] font-medium text-ink-muted sm:inline-flex">
@@ -198,7 +198,7 @@ export function CheckoutPage() {
           </span>
           <Link
             to="/cart"
-            className="inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-medium text-ink hover:text-brand"
+            className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-ink hover:text-brand"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Back to bag</span>
@@ -226,7 +226,7 @@ export function CheckoutPage() {
           <p className="mt-2 text-[14px] text-ink-muted">Add a device before checking out.</p>
           <Link
             to="/products"
-            className="btn-press mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white"
+            className="btn-press mt-6 inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white"
           >
             Browse catalog
           </Link>
@@ -240,7 +240,7 @@ export function CheckoutPage() {
       {minimalHeader}
 
       <main id="main-content" className="wrap py-8 lg:py-12">
-        <h1 className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1.08] tracking-[-0.025em] text-ink">
+        <h1 className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1.08] tracking-tight text-ink">
           Checkout
         </h1>
 
@@ -250,7 +250,7 @@ export function CheckoutPage() {
             type="button"
             onClick={() => setMobileSummaryOpen((o) => !o)}
             aria-expanded={mobileSummaryOpen}
-            className="flex min-h-[56px] w-full items-center justify-between px-4 text-[14px] font-medium text-ink"
+            className="flex min-h-14 w-full items-center justify-between px-4 text-[14px] font-medium text-ink"
           >
             <span className="flex items-center gap-2">
               <span>{mobileSummaryOpen ? 'Hide order summary' : 'Show order summary'}</span>
@@ -288,7 +288,7 @@ export function CheckoutPage() {
 
         <form onSubmit={handlePlaceOrder} noValidate className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
           <div className="space-y-6 lg:col-span-7">
-            <section className="rounded-[18px] bg-surface p-6 sm:p-7">
+            <section className="rounded-plinth bg-surface p-6 sm:p-7">
               <h2 className="text-[18px] font-semibold text-ink">1. Delivery address</h2>
               <label htmlFor="checkout-address" className="mt-3 block text-[13px] text-ink-muted">
                 Street, flat or building, landmark, city, state, and PIN code
@@ -316,7 +316,7 @@ export function CheckoutPage() {
               )}
             </section>
 
-            <section className="rounded-[18px] bg-surface p-6 sm:p-7">
+            <section className="rounded-plinth bg-surface p-6 sm:p-7">
               <h2 className="text-[18px] font-semibold text-ink">2. Payment method</h2>
 
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -330,7 +330,7 @@ export function CheckoutPage() {
                         setPaymentMethod(id);
                         setErrors((prev) => ({ shippingAddress: prev.shippingAddress }));
                       }}
-                      className={`btn-press relative flex min-h-[76px] flex-col items-center justify-center gap-2 rounded-[12px] border p-4 text-[14px] font-medium transition-colors ${
+                      className={`btn-press relative flex min-h-19 flex-col items-center justify-center gap-2 rounded-xl border p-4 text-[14px] font-medium transition-colors ${
                         active ? 'border-transparent text-brand' : 'border-line-strong text-ink-muted hover:text-ink'
                       }`}
                     >
@@ -339,7 +339,7 @@ export function CheckoutPage() {
                           layoutId="payment-active-ring"
                           transition={SPRING_TAB}
                           aria-hidden="true"
-                          className="absolute inset-0 rounded-[12px] border-2 border-brand bg-brand-soft"
+                          className="absolute inset-0 rounded-xl border-2 border-brand bg-brand-soft"
                         />
                       )}
                       <Icon className="relative z-10 h-5 w-5" />
@@ -357,7 +357,7 @@ export function CheckoutPage() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
                     transition={{ duration: 0.16, ease: EASE_OUT }}
-                    className="mt-5 space-y-4 rounded-[12px] bg-canvas p-5"
+                    className="mt-5 space-y-4 rounded-xl bg-canvas p-5"
                   >
                     <p className="flex items-start gap-2 text-[13px] text-ink-muted">
                       <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
@@ -448,7 +448,7 @@ export function CheckoutPage() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
                     transition={{ duration: 0.16, ease: EASE_OUT }}
-                    className="mt-5 space-y-3 rounded-[12px] bg-canvas p-5"
+                    className="mt-5 space-y-3 rounded-xl bg-canvas p-5"
                   >
                     <p className="flex items-start gap-2 text-[13px] text-ink-muted">
                       <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
@@ -486,7 +486,7 @@ export function CheckoutPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="btn-press mt-6 flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-full bg-brand px-6 text-[15px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60 lg:hidden"
+                className="btn-press mt-6 flex min-h-12 w-full items-center justify-center gap-1.5 rounded-full bg-brand px-6 text-[15px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60 lg:hidden"
               >
                 <span>{submitting ? 'Placing order...' : 'Place order'}</span>
                 {!submitting && (
@@ -496,7 +496,7 @@ export function CheckoutPage() {
             </section>
           </div>
 
-          <aside className="hidden h-fit rounded-[18px] bg-surface p-7 lg:sticky lg:top-24 lg:col-span-5 lg:block">
+          <aside className="hidden h-fit rounded-plinth bg-surface p-7 lg:sticky lg:top-24 lg:col-span-5 lg:block">
             <h2 className="text-[18px] font-semibold text-ink">Order summary</h2>
             <ul className="mt-5 max-h-72 space-y-3.5 overflow-y-auto border-b border-line pb-5">
               {cart.items.map((item) => (
@@ -536,7 +536,7 @@ export function CheckoutPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="btn-press mt-6 flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-full bg-brand px-6 text-[15px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
+              className="btn-press mt-6 flex min-h-12 w-full items-center justify-center gap-1.5 rounded-full bg-brand px-6 text-[15px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
             >
               <span>{submitting ? 'Placing order...' : 'Place order'}</span>
               {!submitting && (

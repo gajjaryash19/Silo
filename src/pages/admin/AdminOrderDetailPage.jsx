@@ -78,7 +78,7 @@ export function AdminOrderDetailPage() {
   if (loading) return <LoadingState label="Loading order details..." />;
   if (!order) {
     return (
-      <div className="rounded-[10px] border border-line bg-surface p-10 text-center">
+      <div className="rounded-control border border-line bg-surface p-10 text-center">
         <p className="text-ink-muted">Order not found.</p>
         <Link to="/admin/orders" className="mt-4 inline-flex text-[14px] font-semibold text-brand">
           Back to orders
@@ -102,12 +102,12 @@ export function AdminOrderDetailPage() {
         <div>
           <Link
             to="/admin/orders"
-            className="inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-medium text-ink-muted hover:text-ink"
+            className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-ink-muted hover:text-ink"
           >
             <ArrowLeft className="h-4 w-4" /> Back to orders
           </Link>
           <div className="mt-1 flex flex-wrap items-center gap-3">
-            <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-ink tabular-nums">
+            <h1 className="text-[24px] font-semibold tracking-tight text-ink tabular-nums">
               Order #{order.order_id}
             </h1>
             <StatusBadge status={order.status} />
@@ -120,7 +120,7 @@ export function AdminOrderDetailPage() {
         <Link
           to={`/orders/${order.order_id}/invoice`}
           target="_blank"
-          className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-[10px] border border-line-strong bg-surface px-4 text-[13px] font-medium text-ink hover:bg-surface-sunk"
+          className="btn-press inline-flex min-h-11 items-center gap-2 rounded-control border border-line-strong bg-surface px-4 text-[13px] font-medium text-ink hover:bg-surface-sunk"
         >
           <FileText className="h-4 w-4" /> Open invoice
         </Link>
@@ -128,7 +128,7 @@ export function AdminOrderDetailPage() {
 
       {/* Horizontal Order State Rail */}
       {railIdx >= 0 && (
-        <div className="rounded-[10px] border border-line bg-surface p-5">
+        <div className="rounded-control border border-line bg-surface p-5">
           <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
             {LINEAR_RAIL.map((step, idx) => (
               <div key={step}>
@@ -143,7 +143,7 @@ export function AdminOrderDetailPage() {
       )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="rounded-[10px] border border-line bg-surface lg:col-span-2">
+        <div className="rounded-control border border-line bg-surface lg:col-span-2">
           <h2 className="border-b border-line px-5 py-4 text-[16px] font-semibold text-ink">
             Line items
           </h2>
@@ -197,10 +197,10 @@ export function AdminOrderDetailPage() {
         </div>
 
         <div className="space-y-6">
-          <div className="rounded-[10px] border border-line bg-surface p-5">
+          <div className="rounded-control border border-line bg-surface p-5">
             <h2 className="mb-3 text-[16px] font-semibold text-ink">Update status</h2>
             {isLocked ? (
-              <div className="flex items-start gap-2.5 rounded-[8px] bg-warn-soft p-3.5 text-[13px] text-warn">
+              <div className="flex items-start gap-2.5 rounded-lg bg-warn-soft p-3.5 text-[13px] text-warn">
                 <Lock className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>Status changes are locked due to an active return or cancellation.</span>
               </div>
@@ -221,7 +221,7 @@ export function AdminOrderDetailPage() {
                 <button
                   type="submit"
                   disabled={updating || selectedStatus === order.status}
-                  className="btn-press inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-brand text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
+                  className="btn-press inline-flex min-h-11 w-full items-center justify-center rounded-full bg-brand text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
                 >
                   {updating ? 'Saving...' : 'Save status'}
                 </button>
@@ -229,12 +229,12 @@ export function AdminOrderDetailPage() {
             )}
           </div>
 
-          <div className="rounded-[10px] border border-line bg-surface p-5 text-[14px]">
+          <div className="rounded-control border border-line bg-surface p-5 text-[14px]">
             <h2 className="mb-3 text-[16px] font-semibold text-ink">Customer &amp; shipping</h2>
             <p className="font-semibold text-ink">{order.full_name}</p>
             <p className="text-ink-muted">{order.email}</p>
             {order.phone_number && <p className="text-ink-muted tabular-nums">{order.phone_number}</p>}
-            <p className="mt-3 whitespace-pre-line rounded-[8px] bg-canvas p-3 text-[13px] text-ink-muted">
+            <p className="mt-3 whitespace-pre-line rounded-lg bg-canvas p-3 text-[13px] text-ink-muted">
               {order.shipping_address}
             </p>
             <div className="mt-3 space-y-1 border-t border-line pt-3 text-[13px] text-ink-muted">

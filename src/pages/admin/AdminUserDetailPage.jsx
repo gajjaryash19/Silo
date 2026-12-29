@@ -57,7 +57,7 @@ export function AdminUserDetailPage() {
   if (loading) return <LoadingState label="Loading user profile..." />;
   if (!data?.user) {
     return (
-      <div className="rounded-[10px] border border-line bg-surface p-10 text-center">
+      <div className="rounded-control border border-line bg-surface p-10 text-center">
         <p className="text-ink-muted">User not found.</p>
         <Link to="/admin/users" className="mt-4 inline-flex text-[14px] font-semibold text-brand">
           Back to users
@@ -75,12 +75,12 @@ export function AdminUserDetailPage() {
         <div>
           <Link
             to="/admin/users"
-            className="inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-medium text-ink-muted hover:text-ink"
+            className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-ink-muted hover:text-ink"
           >
             <ArrowLeft className="h-4 w-4" /> Back to users
           </Link>
           <div className="mt-1 flex flex-wrap items-center gap-3">
-            <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-ink">{user.full_name}</h1>
+            <h1 className="text-[24px] font-semibold tracking-tight text-ink">{user.full_name}</h1>
             <StatusBadge status={user.is_admin ? 'Admin' : 'Customer'} />
           </div>
           <p className="mt-0.5 text-[13px] text-ink-muted tabular-nums">
@@ -93,14 +93,14 @@ export function AdminUserDetailPage() {
           disabled={toggling || isSelf}
           onClick={() => setConfirmOpen(true)}
           title={isSelf ? 'Cannot modify your own admin role' : ''}
-          className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-[10px] border border-line-strong bg-surface px-4 text-[13px] font-medium text-ink hover:bg-surface-sunk disabled:cursor-not-allowed disabled:opacity-50"
+          className="btn-press inline-flex min-h-11 items-center gap-2 rounded-control border border-line-strong bg-surface px-4 text-[13px] font-medium text-ink hover:bg-surface-sunk disabled:cursor-not-allowed disabled:opacity-50"
         >
           <ShieldCheck className="h-4 w-4 text-brand" />
           {user.is_admin ? 'Revoke admin' : 'Make admin'}
         </button>
       </div>
 
-      <dl className="grid grid-cols-2 divide-y divide-line rounded-[10px] border border-line bg-surface sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+      <dl className="grid grid-cols-2 divide-y divide-line rounded-control border border-line bg-surface sm:grid-cols-4 sm:divide-x sm:divide-y-0">
         {[
           { label: 'Total orders', value: stats.total_orders },
           { label: 'Total spent', value: formatINR(stats.total_spent) },
@@ -115,7 +115,7 @@ export function AdminUserDetailPage() {
       </dl>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="h-fit rounded-[10px] border border-line bg-surface p-5 text-[14px]">
+        <div className="h-fit rounded-control border border-line bg-surface p-5 text-[14px]">
           <h2 className="mb-3 text-[16px] font-semibold text-ink">Contact details</h2>
           <p className="text-ink-muted">
             <strong className="text-ink">Email:</strong> {user.email}
@@ -124,13 +124,13 @@ export function AdminUserDetailPage() {
             <strong className="text-ink">Phone:</strong> {user.phone_number || 'Not provided'}
           </p>
           <p className="mt-4 text-[12px] font-medium text-ink-muted">Default address</p>
-          <p className="mt-1 whitespace-pre-line rounded-[8px] bg-canvas p-3 text-[13px] text-ink-muted">
+          <p className="mt-1 whitespace-pre-line rounded-lg bg-canvas p-3 text-[13px] text-ink-muted">
             {user.address || 'No shipping address saved.'}
           </p>
         </div>
 
         <div className="space-y-6 lg:col-span-2">
-          <div className="rounded-[10px] border border-line bg-surface">
+          <div className="rounded-control border border-line bg-surface">
             <h2 className="border-b border-line px-5 py-4 text-[16px] font-semibold text-ink">
               Order history
             </h2>
@@ -167,7 +167,7 @@ export function AdminUserDetailPage() {
             )}
           </div>
 
-          <div className="rounded-[10px] border border-line bg-surface p-5">
+          <div className="rounded-control border border-line bg-surface p-5">
             <h2 className="mb-3 text-[16px] font-semibold text-ink">Reviews</h2>
             {reviews.length === 0 ? (
               <p className="text-[14px] text-ink-muted">No reviews written yet.</p>
@@ -188,7 +188,7 @@ export function AdminUserDetailPage() {
             )}
           </div>
 
-          <div className="rounded-[10px] border border-line bg-surface p-5">
+          <div className="rounded-control border border-line bg-surface p-5">
             <h2 className="mb-3 text-[16px] font-semibold text-ink">Wishlist</h2>
             {wishlist.length === 0 ? (
               <p className="text-[14px] text-ink-muted">Wishlist is empty.</p>

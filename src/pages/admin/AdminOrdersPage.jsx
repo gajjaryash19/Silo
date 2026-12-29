@@ -53,11 +53,11 @@ export function AdminOrdersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-ink">Orders</h1>
+        <h1 className="text-[24px] font-semibold tracking-tight text-ink">Orders</h1>
         <p className="text-[14px] text-ink-muted">Review customer purchases and update fulfillment.</p>
       </div>
 
-      <div className="rounded-[10px] border border-line bg-surface">
+      <div className="rounded-control border border-line bg-surface">
         <div className="space-y-3 border-b border-line p-4">
           <div className="relative max-w-sm">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
@@ -77,7 +77,7 @@ export function AdminOrdersPage() {
                 key={st}
                 type="button"
                 onClick={() => setStatus(st)}
-                className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors ${
+                className={`min-h-11 shrink-0 whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors ${
                   status === st ? 'bg-ink text-white' : 'bg-canvas text-ink-muted hover:text-ink'
                 }`}
               >

@@ -28,7 +28,7 @@ export function InvoicePage() {
         <p className="mt-2 text-[14px] text-ink-muted">{error || 'Unauthorized or not found.'}</p>
         <Link
           to="/profile?tab=orders"
-          className="btn-press mt-6 inline-flex min-h-[44px] items-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white"
+          className="btn-press mt-6 inline-flex min-h-11 items-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white"
         >
           Back to orders
         </Link>
@@ -41,14 +41,14 @@ export function InvoicePage() {
       <div className="no-print mx-auto mb-5 flex max-w-3xl items-center justify-between gap-3">
         <Link
           to="/profile?tab=orders"
-          className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-full border border-line-strong bg-surface px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
+          className="btn-press inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong bg-surface px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
         >
           <ArrowLeft className="h-4 w-4" /> Back to orders
         </Link>
         <button
           type="button"
           onClick={() => window.print()}
-          className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-full bg-ink px-5 text-[14px] font-semibold text-white hover:bg-ink-hover"
+          className="btn-press inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 text-[14px] font-semibold text-white hover:bg-ink-hover"
         >
           <Printer className="h-4 w-4" /> Print / Save PDF
         </button>
@@ -58,9 +58,9 @@ export function InvoicePage() {
         <header className="flex flex-col justify-between gap-6 border-b border-black pb-6 sm:flex-row sm:items-start">
           <div>
             <div className="flex items-center gap-2.5 text-ink">
-              <BrandMark className="h-5 w-5" />
-              <span className="text-[18px] font-semibold tracking-[-0.025em]">
-                The Mobile Store
+              <BrandMark className="h-5 w-5" animate={false} />
+              <span className="text-[18px] font-semibold tracking-tight">
+                Silo
               </span>
             </div>
             <p className="mt-1.5 text-[12px] text-ink-muted">Tax Invoice / Purchase Receipt</p>

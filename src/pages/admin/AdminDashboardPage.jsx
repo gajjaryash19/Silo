@@ -22,7 +22,7 @@ export function AdminDashboardPage() {
   if (loading) return <LoadingState label="Loading overview..." />;
   if (error) {
     return (
-      <div role="alert" className="rounded-[10px] bg-danger-soft p-5 text-[14px] text-danger">
+      <div role="alert" className="rounded-control bg-danger-soft p-5 text-[14px] text-danger">
         {error}
       </div>
     );
@@ -36,13 +36,13 @@ export function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-ink">Overview</h1>
+        <h1 className="text-[24px] font-semibold tracking-tight text-ink">Overview</h1>
         <p className="mt-0.5 text-[14px] text-ink-muted">Live catalog, order, and moderation counts.</p>
       </div>
 
       {/* Primary KPI Row */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="rounded-[10px] border border-line bg-surface p-6 lg:col-span-6">
+        <div className="rounded-control border border-line bg-surface p-6 lg:col-span-6">
           <p className="text-[13px] font-medium text-ink-muted">Net revenue</p>
           <p className="mt-2 text-[clamp(1.85rem,3vw,2.5rem)] font-semibold leading-none tracking-[-0.03em] text-ink tabular-nums">
             {formatINR(stats.revenue)}
@@ -54,7 +54,7 @@ export function AdminDashboardPage() {
 
         <Link
           to="/admin/returns"
-          className={`flex flex-col justify-between rounded-[10px] border p-6 transition-colors lg:col-span-3 ${
+          className={`flex flex-col justify-between rounded-control border p-6 transition-colors lg:col-span-3 ${
             pendingReturns > 0
               ? 'border-warn/35 bg-warn-soft hover:border-warn'
               : 'border-line bg-surface hover:border-line-strong'
@@ -71,7 +71,7 @@ export function AdminDashboardPage() {
 
         <Link
           to="/admin/reviews"
-          className={`flex flex-col justify-between rounded-[10px] border p-6 transition-colors lg:col-span-3 ${
+          className={`flex flex-col justify-between rounded-control border p-6 transition-colors lg:col-span-3 ${
             pendingReviews > 0
               ? 'border-brand/35 bg-brand-soft hover:border-brand'
               : 'border-line bg-surface hover:border-line-strong'
@@ -88,7 +88,7 @@ export function AdminDashboardPage() {
       </div>
 
       {/* Inline Secondary Metric Bar */}
-      <div className="grid grid-cols-2 divide-y divide-line overflow-hidden rounded-[10px] border border-line bg-surface sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+      <div className="grid grid-cols-2 divide-y divide-line overflow-hidden rounded-control border border-line bg-surface sm:grid-cols-4 sm:divide-x sm:divide-y-0">
         {[
           { label: 'Products', value: stats.products ?? 0, to: '/admin/products' },
           { label: 'Orders', value: stats.orders ?? 0, to: '/admin/orders' },
@@ -98,7 +98,7 @@ export function AdminDashboardPage() {
           <Link
             key={item.label}
             to={item.to}
-            className="block min-h-[44px] px-5 py-4 transition-colors hover:bg-canvas/70"
+            className="block min-h-11 px-5 py-4 transition-colors hover:bg-canvas/70"
           >
             <span className="block text-[12px] font-medium text-ink-muted">{item.label}</span>
             <span className="mt-1 block text-[20px] font-semibold text-ink tabular-nums">
@@ -109,12 +109,12 @@ export function AdminDashboardPage() {
       </div>
 
       {/* Recent Orders */}
-      <section className="rounded-[10px] border border-line bg-surface">
+      <section className="rounded-control border border-line bg-surface">
         <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
           <h2 className="text-[16px] font-semibold text-ink">Recent orders</h2>
           <Link
             to="/admin/orders"
-            className="inline-flex min-h-[44px] items-center gap-1 text-[13px] font-medium text-brand hover:underline"
+            className="inline-flex min-h-11 items-center gap-1 text-[13px] font-medium text-brand hover:underline"
           >
             View all <ArrowRight className="h-3.5 w-3.5" />
           </Link>

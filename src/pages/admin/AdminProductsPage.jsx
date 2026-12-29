@@ -71,18 +71,18 @@ export function AdminProductsPage() {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-ink">Products</h1>
+          <h1 className="text-[24px] font-semibold tracking-tight text-ink">Products</h1>
           <p className="text-[14px] text-ink-muted">Manage devices, variants, pricing, and stock.</p>
         </div>
         <Link
           to="/admin/products/new"
-          className="btn-press inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-brand px-5 text-[14px] font-semibold text-white hover:bg-brand-hover"
+          className="btn-press inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand px-5 text-[14px] font-semibold text-white hover:bg-brand-hover"
         >
           <Plus className="h-4 w-4" /> Add product
         </Link>
       </div>
 
-      <div className="rounded-[10px] border border-line bg-surface">
+      <div className="rounded-control border border-line bg-surface">
         <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
             {STATUS_FILTERS.map((st) => (
@@ -90,7 +90,7 @@ export function AdminProductsPage() {
                 key={st}
                 type="button"
                 onClick={() => setStatusFilter(st)}
-                className={`min-h-[44px] shrink-0 rounded-full px-4 text-[13px] font-medium transition-colors ${
+                className={`min-h-11 shrink-0 rounded-full px-4 text-[13px] font-medium transition-colors ${
                   statusFilter === st
                     ? 'bg-ink text-white'
                     : 'bg-canvas text-ink-muted hover:text-ink'
@@ -143,7 +143,7 @@ export function AdminProductsPage() {
                     <tr key={p.product_id} className="hover:bg-canvas/70">
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-3">
-                          <div className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[8px] bg-surface ring-1 ring-black/[0.06]">
+                          <div className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface ring-1 ring-black/[0.06]">
                             {p.image_src ? (
                               <SmartProductImage src={p.image_src} alt="" paddingClass="p-1" />
                             ) : (

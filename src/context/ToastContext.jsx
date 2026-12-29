@@ -115,7 +115,7 @@ export function ToastProvider({ children }) {
     <ToastContext.Provider value={value}>
       {children}
       <div
-        className="no-print pointer-events-none fixed inset-x-4 top-[76px] z-[1000] flex flex-col gap-2 sm:left-auto sm:right-5 sm:top-[80px] sm:w-full sm:max-w-[380px]"
+        className="no-print pointer-events-none fixed inset-x-4 top-[max(1rem,env(safe-area-inset-top))] z-1000 flex flex-col gap-2 sm:left-auto sm:right-5 sm:top-20 sm:w-full sm:max-w-95"
         aria-live="polite"
       >
         <AnimatePresence initial={false}>
@@ -137,9 +137,9 @@ export function ToastProvider({ children }) {
                     resumeToast(toast.id, 'focused');
                   }
                 }}
-                className="pointer-events-auto flex items-center gap-2.5 rounded-[14px] border border-line bg-surface pl-3.5 pr-1 py-1.5 text-[14px] font-medium text-ink shadow-[var(--shadow-float)]"
+                className="pointer-events-auto flex items-center gap-2.5 rounded-[14px] border border-line bg-surface pl-3.5 pr-1 py-1.5 text-[14px] font-medium text-ink shadow-(--shadow-float)"
               >
-                <Icon className={`h-[18px] w-[18px] shrink-0 ${TONES[toast.type] || TONES.info}`} />
+                <Icon className={`h-4.5 w-4.5 shrink-0 ${TONES[toast.type] || TONES.info}`} />
                 <span className="min-w-0 flex-1 py-1.5 leading-snug">{toast.message}</span>
                 {toast.action && (
                   <button
@@ -149,7 +149,7 @@ export function ToastProvider({ children }) {
                       removeToast(toast.id);
                       fn?.();
                     }}
-                    className="btn-press inline-flex min-h-[44px] shrink-0 items-center rounded-[8px] px-3 text-[13px] font-semibold text-brand hover:bg-brand-soft"
+                    className="btn-press inline-flex min-h-11 shrink-0 items-center rounded-lg px-3 text-[13px] font-semibold text-brand hover:bg-brand-soft"
                   >
                     {toast.action.label}
                   </button>

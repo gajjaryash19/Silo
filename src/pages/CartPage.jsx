@@ -133,7 +133,7 @@ export function CartPage() {
     <div className="bg-canvas py-10 lg:py-14">
       <div className="wrap">
         <div className="border-b border-line pb-6">
-          <h1 className="text-[clamp(1.75rem,3vw,2.75rem)] font-semibold leading-[1.06] tracking-[-0.025em] text-ink">
+          <h1 className="text-[clamp(1.75rem,3vw,2.75rem)] font-semibold leading-[1.06] tracking-tight text-ink">
             Your bag
           </h1>
           <p className="mt-1.5 text-[14px] text-ink-muted tabular-nums">
@@ -142,7 +142,7 @@ export function CartPage() {
         </div>
 
         {cart.items.length === 0 ? (
-          <div className="mt-10 flex flex-col items-center justify-center rounded-[18px] bg-surface-sunk px-6 py-16 text-center">
+          <div className="mt-10 flex flex-col items-center justify-center rounded-plinth bg-surface-sunk px-6 py-16 text-center">
             <Basket className="hairline-on-sunk w-44 max-w-full" intensity={0.6} label="Empty shopping basket" />
             <h2 className="mt-2 text-[20px] font-semibold text-ink">Your bag is empty</h2>
             <p className="mt-1.5 text-[14px] text-ink-muted">
@@ -150,7 +150,7 @@ export function CartPage() {
             </p>
             <Link
               to="/products"
-              className="btn-press mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white hover:bg-brand-hover"
+              className="btn-press mt-6 inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white hover:bg-brand-hover"
             >
               Browse catalog
             </Link>
@@ -174,7 +174,7 @@ export function CartPage() {
                 </div>
                 <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-surface-sunk">
                   <div
-                    className="h-full w-full origin-left rounded-full bg-brand transition-transform duration-300 ease-[var(--ease-out)]"
+                    className="h-full w-full origin-left rounded-full bg-brand transition-transform duration-300 ease-out"
                     style={{ transform: `scaleX(${progressRatio})` }}
                   />
                 </div>
@@ -243,7 +243,7 @@ export function CartPage() {
                               >
                                 <Minus className="h-4 w-4" />
                               </button>
-                              <span className="min-w-[28px] text-center text-[14px] font-semibold tabular-nums">
+                              <span className="min-w-7 text-center text-[14px] font-semibold tabular-nums">
                                 {item.quantity}
                               </span>
                               <button
@@ -270,7 +270,7 @@ export function CartPage() {
                               aria-label={`Remove ${item.product_name}`}
                               className="btn-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-danger-soft hover:text-danger disabled:opacity-50"
                             >
-                              <Trash2 className="h-[18px] w-[18px]" />
+                              <Trash2 className="h-4.5 w-4.5" />
                             </button>
                           </div>
                         </div>
@@ -281,7 +281,7 @@ export function CartPage() {
               </ul>
             </div>
 
-            <aside className="h-fit rounded-[18px] bg-surface p-6 sm:p-7 lg:sticky lg:top-24 lg:col-span-4">
+            <aside className="h-fit rounded-plinth bg-surface p-6 sm:p-7 lg:sticky lg:top-24 lg:col-span-4">
               <h2 className="text-[18px] font-semibold text-ink">Order summary</h2>
               <div className="mt-5 space-y-3 border-b border-line pb-4 text-[14px]">
                 <div className="flex justify-between text-ink-muted">
@@ -303,13 +303,13 @@ export function CartPage() {
               </div>
               <Link
                 to="/checkout"
-                className="btn-press mt-6 flex min-h-[48px] w-full items-center justify-center rounded-full bg-brand px-6 text-[15px] font-semibold text-white hover:bg-brand-hover"
+                className="btn-press mt-6 flex min-h-12 w-full items-center justify-center rounded-full bg-brand px-6 text-[15px] font-semibold text-white hover:bg-brand-hover"
               >
                 Proceed to checkout
               </Link>
               <Link
                 to="/products"
-                className="mt-3 flex min-h-[44px] items-center justify-center text-[14px] font-medium text-ink-muted hover:text-ink"
+                className="mt-3 flex min-h-11 items-center justify-center text-[14px] font-medium text-ink-muted hover:text-ink"
               >
                 Continue shopping
               </Link>

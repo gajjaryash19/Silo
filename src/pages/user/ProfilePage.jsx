@@ -282,7 +282,7 @@ export function ProfilePage() {
     <div className="bg-canvas py-8 lg:py-14">
       <div className="wrap">
         <div className="border-b border-line pb-5">
-          <h1 className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1.06] tracking-[-0.025em] text-ink">
+          <h1 className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1.06] tracking-tight text-ink">
             Account
           </h1>
           <p className="mt-1 text-[14px] text-ink-muted">
@@ -293,7 +293,7 @@ export function ProfilePage() {
         {/* Mobile sticky horizontal segmented tabs */}
         <nav
           aria-label="Account sections"
-          className="glass-chrome no-scrollbar sticky top-[76px] z-30 -mx-5 flex justify-between gap-0.5 overflow-x-auto border-b border-line px-4 py-2 sm:-mx-8 sm:justify-start sm:gap-1 sm:px-8 lg:hidden"
+          className="glass-chrome no-scrollbar sticky top-0 z-30 -mx-5 flex justify-between gap-0.5 overflow-x-auto border-b border-line px-4 py-2 sm:top-19 sm:-mx-8 sm:justify-start sm:gap-1 sm:px-8 lg:hidden"
         >
           {TABS.map(({ id, label }) => {
             const active = normalizedTab === id;
@@ -302,7 +302,7 @@ export function ProfilePage() {
                 key={id}
                 type="button"
                 onClick={() => setTab(id)}
-                className={`relative min-h-[44px] shrink-0 whitespace-nowrap rounded-full px-3 text-[13px] font-medium transition-colors sm:px-4 sm:text-[14px] ${
+                className={`relative min-h-11 shrink-0 whitespace-nowrap rounded-full px-3 text-[13px] font-medium transition-colors sm:px-4 sm:text-[14px] ${
                   active ? 'text-brand' : 'text-ink-muted hover:text-ink'
                 }`}
               >
@@ -331,7 +331,7 @@ export function ProfilePage() {
                     key={id}
                     type="button"
                     onClick={() => setTab(id)}
-                    className={`relative flex min-h-[44px] w-full items-center gap-3 rounded-[10px] px-3.5 text-[14px] font-medium transition-colors ${
+                    className={`relative flex min-h-11 w-full items-center gap-3 rounded-control px-3.5 text-[14px] font-medium transition-colors ${
                       active ? 'text-brand' : 'text-ink-muted hover:bg-surface-sunk hover:text-ink'
                     }`}
                   >
@@ -340,7 +340,7 @@ export function ProfilePage() {
                         layoutId="profile-tab-desktop"
                         transition={SPRING_TAB}
                         aria-hidden="true"
-                        className="absolute inset-0 rounded-[10px] bg-brand-soft"
+                        className="absolute inset-0 rounded-control bg-brand-soft"
                       />
                     )}
                     <Icon className="relative z-10 h-4 w-4" />
@@ -352,7 +352,7 @@ export function ProfilePage() {
           </aside>
 
           {/* Main Tab Panel */}
-          <section className="rounded-[18px] bg-surface p-6 sm:p-8">
+          <section className="rounded-plinth bg-surface p-6 sm:p-8">
             {normalizedTab === 'profile' && (
               <form onSubmit={handleSaveProfile} className="max-w-xl space-y-5">
                 <div>
@@ -416,7 +416,7 @@ export function ProfilePage() {
                 <button
                   type="submit"
                   disabled={savingProfile || !isProfileDirty}
-                  className="btn-press inline-flex min-h-[44px] items-center justify-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
+                  className="btn-press inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {savingProfile ? 'Saving...' : 'Save changes'}
                 </button>
@@ -471,7 +471,7 @@ export function ProfilePage() {
                             <div className="flex flex-wrap gap-2">
                               <Link
                                 to={`/orders/${ord.order_id}/invoice`}
-                                className="btn-press inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-line-strong bg-surface px-4 text-[13px] font-medium text-ink hover:bg-surface-sunk"
+                                className="btn-press inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line-strong bg-surface px-4 text-[13px] font-medium text-ink hover:bg-surface-sunk"
                               >
                                 <FileText className="h-4 w-4" /> Invoice
                               </Link>
@@ -479,7 +479,7 @@ export function ProfilePage() {
                                 <button
                                   type="button"
                                   onClick={() => setReturnModalOrder(ord)}
-                                  className="btn-press inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-warn/30 bg-warn-soft px-4 text-[13px] font-medium text-warn hover:bg-warn/15"
+                                  className="btn-press inline-flex min-h-11 items-center gap-1.5 rounded-full border border-warn/30 bg-warn-soft px-4 text-[13px] font-medium text-warn hover:bg-warn/15"
                                 >
                                   <RotateCcw className="h-4 w-4" /> Request return
                                 </button>
@@ -487,7 +487,7 @@ export function ProfilePage() {
                               {hasActiveReturn && (
                                 <Link
                                   to="/profile?tab=returns"
-                                  className="inline-flex min-h-[44px] items-center rounded-full bg-surface-sunk px-4 text-[13px] font-medium text-ink-muted hover:text-ink"
+                                  className="inline-flex min-h-11 items-center rounded-full bg-surface-sunk px-4 text-[13px] font-medium text-ink-muted hover:text-ink"
                                 >
                                   View return
                                 </Link>
@@ -496,7 +496,7 @@ export function ProfilePage() {
                           </div>
 
                           {nonLinear ? (
-                            <p className="mt-4 rounded-[8px] bg-canvas px-3.5 py-2.5 text-[13px] text-ink-muted">
+                            <p className="mt-4 rounded-lg bg-canvas px-3.5 py-2.5 text-[13px] text-ink-muted">
                               Status: <strong className="text-ink">{ord.status}</strong>. See the
                               invoice or Returns tab for full details.
                             </p>
@@ -562,7 +562,7 @@ export function ProfilePage() {
                           <p className="text-[14px] font-medium text-ink">{ret.reason}</p>
                           {ret.comments && <p className="text-[13px] text-ink-muted">{ret.comments}</p>}
                           {ret.admin_notes && (
-                            <p className="mt-1 rounded-[8px] bg-canvas px-3 py-2 text-[13px] text-ink-muted">
+                            <p className="mt-1 rounded-lg bg-canvas px-3 py-2 text-[13px] text-ink-muted">
                               <strong className="text-ink">Store note:</strong> {ret.admin_notes}
                             </p>
                           )}
@@ -574,7 +574,7 @@ export function ProfilePage() {
                           <button
                             type="button"
                             onClick={() => setCancelReturnTarget(ret)}
-                            className="btn-press inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full border border-danger/30 px-4 text-[13px] font-medium text-danger hover:bg-danger-soft"
+                            className="btn-press inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-danger/30 px-4 text-[13px] font-medium text-danger hover:bg-danger-soft"
                           >
                             Cancel request
                           </button>
@@ -633,7 +633,7 @@ export function ProfilePage() {
                         <div className="flex items-center gap-2">
                           <Link
                             to={`/products/${item.product_id}`}
-                            className="btn-press hidden min-h-[44px] items-center rounded-full border border-line-strong px-4 text-[13px] font-medium text-ink hover:bg-surface-sunk sm:inline-flex"
+                            className="btn-press hidden min-h-11 items-center rounded-full border border-line-strong px-4 text-[13px] font-medium text-ink hover:bg-surface-sunk sm:inline-flex"
                           >
                             View device
                           </Link>
@@ -643,7 +643,7 @@ export function ProfilePage() {
                             aria-label={`Remove ${item.product_name} from wishlist`}
                             className="btn-press flex h-11 w-11 items-center justify-center rounded-full text-ink-muted hover:bg-danger-soft hover:text-danger"
                           >
-                            <Trash2 className="h-[18px] w-[18px]" />
+                            <Trash2 className="h-4.5 w-4.5" />
                           </button>
                         </div>
                       </li>
@@ -663,7 +663,7 @@ export function ProfilePage() {
                 </div>
 
                 {pwError && (
-                  <p role="alert" className="rounded-[10px] bg-danger-soft px-3.5 py-2.5 text-[13px] font-medium text-danger">
+                  <p role="alert" className="rounded-control bg-danger-soft px-3.5 py-2.5 text-[13px] font-medium text-danger">
                     {pwError}
                   </p>
                 )}
@@ -687,7 +687,7 @@ export function ProfilePage() {
                       aria-label={showCurrentPw ? 'Hide current password' : 'Show current password'}
                       className="btn-press absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-ink-muted hover:text-ink"
                     >
-                      {showCurrentPw ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
+                      {showCurrentPw ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
                     </button>
                   </div>
                 </div>
@@ -712,7 +712,7 @@ export function ProfilePage() {
                       aria-label={showNewPw ? 'Hide new password' : 'Show new password'}
                       className="btn-press absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-ink-muted hover:text-ink"
                     >
-                      {showNewPw ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
+                      {showNewPw ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
                     </button>
                   </div>
                 </div>
@@ -735,7 +735,7 @@ export function ProfilePage() {
                 <button
                   type="submit"
                   disabled={savingPw}
-                  className="btn-press inline-flex min-h-[44px] items-center justify-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
+                  className="btn-press inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
                 >
                   {savingPw ? 'Updating...' : 'Update password'}
                 </button>
@@ -785,14 +785,14 @@ export function ProfilePage() {
             <button
               type="button"
               onClick={() => setReturnModalOrder(null)}
-              className="btn-press inline-flex min-h-[44px] items-center rounded-[10px] border border-line-strong px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
+              className="btn-press inline-flex min-h-11 items-center rounded-control border border-line-strong px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submittingReturn}
-              className="btn-press inline-flex min-h-[44px] items-center rounded-[10px] bg-brand px-5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
+              className="btn-press inline-flex min-h-11 items-center rounded-control bg-brand px-5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
             >
               {submittingReturn ? 'Submitting...' : 'Submit request'}
             </button>

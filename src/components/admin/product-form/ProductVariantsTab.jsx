@@ -11,18 +11,18 @@ export function ProductVariantsTab({ variants, onAdd, onEdit, onDelete }) {
         <button
           type="button"
           onClick={onAdd}
-          className="btn-press inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-brand px-4 text-[13px] font-semibold text-white hover:bg-brand-hover"
+          className="btn-press inline-flex min-h-11 items-center gap-1.5 rounded-full bg-brand px-4 text-[13px] font-semibold text-white hover:bg-brand-hover"
         >
           <Plus className="h-4 w-4" /> Add variant
         </button>
       </div>
 
       {variants.length === 0 ? (
-        <p className="rounded-[10px] bg-canvas py-10 text-center text-[14px] text-ink-muted">
+        <p className="rounded-control bg-canvas py-10 text-center text-[14px] text-ink-muted">
           No variants yet. Add at least one SKU so this product appears in the catalog.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-[10px] border border-line">
+        <div className="overflow-x-auto rounded-control border border-line">
           <table className="w-full text-left text-[14px]">
             <thead className="bg-surface-sunk text-[12px] font-medium text-ink-muted">
               <tr>
@@ -57,14 +57,14 @@ export function ProductVariantsTab({ variants, onAdd, onEdit, onDelete }) {
                         <button
                           type="button"
                           onClick={() => onEdit(v)}
-                          className="inline-flex min-h-[44px] items-center rounded-[8px] px-2.5 text-[13px] font-semibold text-brand hover:bg-brand-soft"
+                          className="inline-flex min-h-11 items-center rounded-lg px-2.5 text-[13px] font-semibold text-brand hover:bg-brand-soft"
                         >
                           Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => onDelete(v)}
-                          className="inline-flex min-h-[44px] items-center rounded-[8px] px-2.5 text-[13px] font-semibold text-danger hover:bg-danger-soft"
+                          className="inline-flex min-h-11 items-center rounded-lg px-2.5 text-[13px] font-semibold text-danger hover:bg-danger-soft"
                         >
                           Delete
                         </button>

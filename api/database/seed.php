@@ -77,7 +77,7 @@ function writeSeedSql(array $data, string $path): void
 {
     $lines = [];
     $lines[] = '-- ============================================================';
-    $lines[] = '-- The Mobile Store - Real 2026 Official Catalog Seed (PostgreSQL)';
+    $lines[] = '-- Silo - Real 2026 Official Catalog Seed (PostgreSQL)';
     $lines[] = '-- Generated from api/database/seed_data.php';
     $lines[] = '-- Idempotent: safe to re-run without duplicating products.';
     $lines[] = '-- Requires downloaded assets under api/uploads/products/ (run seed.php --download-only).';

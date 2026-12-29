@@ -81,7 +81,7 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-lg', h
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[200] flex items-center justify-center bg-obsidian/50 p-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-200 flex items-center justify-center bg-obsidian/50 p-4 backdrop-blur-[2px]"
           variants={modalBackdropVariants}
           initial="hidden"
           animate="visible"
@@ -100,7 +100,7 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-lg', h
             animate="visible"
             exit="exit"
             onClick={(e) => e.stopPropagation()}
-            className={`plinth-surface relative max-h-[90vh] w-full overflow-y-auto rounded-[18px] bg-surface p-6 text-ink shadow-[var(--shadow-float)] outline-none ${maxWidth}`}
+            className={`plinth-surface relative max-h-[90vh] w-full overflow-y-auto rounded-plinth bg-surface p-6 text-ink shadow-(--shadow-float) outline-none ${maxWidth}`}
           >
             <div className="mb-5 flex items-center justify-between gap-4 border-b border-line pb-3.5">
               <h3 id={titleId} className="text-[18px] font-semibold tracking-[-0.015em] text-ink">
@@ -113,7 +113,7 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-lg', h
                   aria-label="Close modal"
                   className="btn-press -mr-2 flex h-11 w-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface-sunk hover:text-ink"
                 >
-                  <X className="h-[18px] w-[18px]" />
+                  <X className="h-4.5 w-4.5" />
                 </button>
               )}
             </div>

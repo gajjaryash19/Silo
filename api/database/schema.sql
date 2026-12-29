@@ -1,5 +1,5 @@
 -- ============================================================
--- The Mobile Store - PostgreSQL Schema
+-- Silo - PostgreSQL Schema
 -- Compatible with PostgreSQL 14+ (tested syntax for PG 19)
 -- ============================================================
 

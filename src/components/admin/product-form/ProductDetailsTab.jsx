@@ -176,7 +176,7 @@ export function ProductDetailsTab({
               placeholder="Stock"
               className="tabular-nums h-11 rounded-[4px] border border-line-strong bg-surface px-3 text-[14px]"
             />
-            <label className="flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-[4px] border border-dashed border-line-strong bg-canvas px-3 text-[13px] text-ink-muted hover:text-ink sm:col-span-2 lg:col-span-4">
+            <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[4px] border border-dashed border-line-strong bg-canvas px-3 text-[13px] text-ink-muted hover:text-ink sm:col-span-2 lg:col-span-4">
               <Upload className="h-4 w-4" />
               {initVariant.files.length
                 ? `${initVariant.files.length} file(s) selected`

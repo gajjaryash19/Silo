@@ -319,11 +319,11 @@ export function AdminProductFormPage() {
         <div>
           <Link
             to="/admin/products"
-            className="inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-medium text-ink-muted hover:text-ink"
+            className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-ink-muted hover:text-ink"
           >
             <ArrowLeft className="h-4 w-4" /> Back to products
           </Link>
-          <h1 className="mt-1 text-[24px] font-semibold tracking-[-0.025em] text-ink">
+          <h1 className="mt-1 text-[24px] font-semibold tracking-tight text-ink">
             {isEdit ? productName || `Edit #${id}` : 'New product'}
           </h1>
           {dirty && (
@@ -341,7 +341,7 @@ export function AdminProductFormPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`min-h-[44px] shrink-0 border-b-2 px-4 text-[14px] font-medium transition-colors ${
+                className={`min-h-11 shrink-0 border-b-2 px-4 text-[14px] font-medium transition-colors ${
                   activeTab === tab.id
                     ? 'border-brand text-brand'
                     : 'border-transparent text-ink-muted hover:text-ink'
@@ -352,7 +352,7 @@ export function AdminProductFormPage() {
             ))}
           </div>
 
-          <div className="rounded-[10px] border border-line bg-surface p-6">
+          <div className="rounded-control border border-line bg-surface p-6">
             {(activeTab === 'details' || activeTab === 'specs') && (
               <form onSubmit={handleSaveProduct} className="space-y-6">
                 {activeTab === 'details' && (
@@ -384,7 +384,7 @@ export function AdminProductFormPage() {
                   <button
                     type="submit"
                     disabled={saving}
-                    className="btn-press inline-flex min-h-[44px] items-center justify-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
+                    className="btn-press inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
                   >
                     {saving ? 'Saving...' : isEdit ? 'Save changes' : 'Publish product'}
                   </button>
@@ -416,7 +416,7 @@ export function AdminProductFormPage() {
 
         {/* Sticky Live Storefront Preview */}
         <aside className="hidden h-fit xl:sticky xl:top-24 xl:block">
-          <div className="rounded-[10px] border border-line bg-surface p-5">
+          <div className="rounded-control border border-line bg-surface p-5">
             <p className="mb-4 text-[13px] font-semibold text-ink">Storefront preview</p>
             <ProductCard product={previewProduct} preview />
           </div>
@@ -482,7 +482,7 @@ export function AdminProductFormPage() {
             </div>
           </div>
 
-          <label className="flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-[4px] border border-dashed border-line-strong bg-canvas px-3 text-[13px] font-medium text-ink-muted hover:text-ink">
+          <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[4px] border border-dashed border-line-strong bg-canvas px-3 text-[13px] font-medium text-ink-muted hover:text-ink">
             <Upload className="h-4 w-4" />
             {vFiles.length ? `${vFiles.length} image(s) selected` : 'Upload JPG / PNG / WEBP for this color'}
             <input
@@ -498,14 +498,14 @@ export function AdminProductFormPage() {
             <button
               type="button"
               onClick={() => setVariantModal(null)}
-              className="btn-press min-h-[44px] rounded-[10px] border border-line-strong px-4 text-[14px] font-medium text-ink"
+              className="btn-press min-h-11 rounded-control border border-line-strong px-4 text-[14px] font-medium text-ink"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={savingVariant}
-              className="btn-press min-h-[44px] rounded-[10px] bg-brand px-5 text-[14px] font-semibold text-white disabled:opacity-60"
+              className="btn-press min-h-11 rounded-control bg-brand px-5 text-[14px] font-semibold text-white disabled:opacity-60"
             >
               {savingVariant ? 'Saving...' : 'Save variant'}
             </button>

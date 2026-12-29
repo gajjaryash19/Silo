@@ -156,7 +156,7 @@ export function AdminLayout() {
             end={end}
             onClick={onClick}
             className={({ isActive }) =>
-              `flex min-h-[44px] items-center justify-between gap-2 rounded-[10px] px-3 text-[14px] font-medium transition-colors ${
+              `flex min-h-11 items-center justify-between gap-2 rounded-control px-3 text-[14px] font-medium transition-colors ${
                 isActive
                   ? 'bg-brand-soft text-brand'
                   : 'text-ink-muted hover:bg-surface-sunk hover:text-ink'
@@ -164,7 +164,7 @@ export function AdminLayout() {
             }
           >
             <span className="flex items-center gap-3">
-              <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} />
+              <Icon className="h-4.5 w-4.5" strokeWidth={1.75} />
               {label}
             </span>
             {count > 0 && (
@@ -180,9 +180,9 @@ export function AdminLayout() {
 
   return (
     <div className="flex min-h-screen bg-canvas text-ink">
-      <aside className="hidden w-[240px] shrink-0 flex-col border-r border-line bg-surface lg:flex">
+      <aside className="hidden w-60 shrink-0 flex-col border-r border-line bg-surface lg:flex">
         <div className="flex h-16 items-center gap-2.5 border-b border-line px-5">
-          <Link to="/admin" className="flex min-h-[44px] items-center gap-2.5 text-ink">
+          <Link to="/admin" className="brand-mark-trigger flex min-h-11 items-center gap-2.5 text-ink">
             <BrandMark className="h-5 w-5" />
             <span className="text-[15px] font-semibold tracking-[-0.02em]">Admin</span>
           </Link>
@@ -191,7 +191,7 @@ export function AdminLayout() {
         <div className="space-y-0.5 border-t border-line p-3">
           <Link
             to="/"
-            className="flex min-h-[44px] items-center justify-between rounded-[10px] px-3 text-[14px] font-medium text-ink-muted hover:bg-surface-sunk hover:text-ink"
+            className="flex min-h-11 items-center justify-between rounded-control px-3 text-[14px] font-medium text-ink-muted hover:bg-surface-sunk hover:text-ink"
           >
             <span>View storefront</span>
             <ArrowUpRight className="h-4 w-4" />
@@ -199,9 +199,9 @@ export function AdminLayout() {
           <button
             type="button"
             onClick={handleLogout}
-            className="flex min-h-[44px] w-full items-center gap-3 rounded-[10px] px-3 text-[14px] font-medium text-danger hover:bg-danger-soft"
+            className="flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-[14px] font-medium text-danger hover:bg-danger-soft"
           >
-            <LogOut className="h-[18px] w-[18px]" />
+            <LogOut className="h-4.5 w-4.5" />
             Sign out
           </button>
         </div>
@@ -228,7 +228,7 @@ export function AdminLayout() {
               animate={{ x: 0 }}
               exit={{ x: '-100%', transition: { duration: 0.2, ease: EASE_OUT } }}
               transition={{ duration: 0.26, ease: EASE_DRAWER }}
-              className="fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col bg-surface shadow-[var(--shadow-float)] lg:hidden"
+              className="fixed inset-y-0 left-0 z-50 flex w-65 flex-col bg-surface shadow-(--shadow-float) lg:hidden"
             >
               <div className="flex h-16 items-center justify-between border-b border-line px-5">
                 <div className="flex items-center gap-2 text-ink">
@@ -241,7 +241,7 @@ export function AdminLayout() {
                   aria-label="Close admin menu"
                   className="btn-press -mr-2 flex h-11 w-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface-sunk hover:text-ink"
                 >
-                  <X className="h-[18px] w-[18px]" />
+                  <X className="h-4.5 w-4.5" />
                 </button>
               </div>
               {renderNav(() => setSidebarOpen(false))}
@@ -249,7 +249,7 @@ export function AdminLayout() {
                 <Link
                   to="/"
                   onClick={() => setSidebarOpen(false)}
-                  className="flex min-h-[44px] items-center justify-between rounded-[10px] px-3 text-[14px] font-medium text-ink-muted hover:bg-surface-sunk"
+                  className="flex min-h-11 items-center justify-between rounded-control px-3 text-[14px] font-medium text-ink-muted hover:bg-surface-sunk"
                 >
                   <span>View storefront</span>
                   <ArrowUpRight className="h-4 w-4" />
@@ -257,9 +257,9 @@ export function AdminLayout() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="flex min-h-[44px] w-full items-center gap-3 rounded-[10px] px-3 text-[14px] font-medium text-danger hover:bg-danger-soft"
+                  className="flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-[14px] font-medium text-danger hover:bg-danger-soft"
                 >
-                  <LogOut className="h-[18px] w-[18px]" />
+                  <LogOut className="h-4.5 w-4.5" />
                   Sign out
                 </button>
               </div>
@@ -275,7 +275,7 @@ export function AdminLayout() {
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open admin menu"
-              className="btn-press flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] text-ink hover:bg-surface-sunk lg:hidden"
+              className="btn-press flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-ink hover:bg-surface-sunk lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -301,7 +301,7 @@ export function AdminLayout() {
           <div className="flex shrink-0 items-center gap-3">
             <Link
               to="/"
-              className="hidden min-h-[44px] items-center gap-1 rounded-[10px] px-3 text-[13px] font-medium text-ink-muted hover:bg-surface-sunk hover:text-ink sm:inline-flex"
+              className="hidden min-h-11 items-center gap-1 rounded-control px-3 text-[13px] font-medium text-ink-muted hover:bg-surface-sunk hover:text-ink sm:inline-flex"
             >
               Storefront <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>

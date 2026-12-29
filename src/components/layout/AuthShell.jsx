@@ -3,7 +3,7 @@ import { Padlock } from '@lucasmarkes/hairline/react';
 export function AuthShell({ children, headline = 'Authorized hardware, built to last.' }) {
   return (
     <div className="bg-surface">
-      <div className="grid min-h-[100svh] grid-cols-1 lg:grid-cols-2">
+      <div className="grid min-h-svh grid-cols-1 lg:grid-cols-2">
         <div data-header-dark className="hidden flex-col justify-between bg-obsidian px-12 pb-12 pt-28 text-white lg:flex xl:px-16 xl:pb-16">
           <div aria-hidden="true" />
 
@@ -33,8 +33,8 @@ export function AuthShell({ children, headline = 'Authorized hardware, built to 
           </div>
         </div>
 
-        <div className="flex items-center justify-center bg-surface px-5 pb-12 pt-24 sm:px-10 lg:px-16 lg:pt-28">
-          <div className="w-full max-w-[400px]">{children}</div>
+        <div className="flex items-center justify-center bg-surface px-5 pb-28 pt-10 sm:px-10 sm:pb-12 sm:pt-24 lg:px-16 lg:pt-28">
+          <div className="w-full max-w-100">{children}</div>
         </div>
       </div>
     </div>
