@@ -22,13 +22,13 @@ import {
   Warehouse,
   X,
 } from 'lucide-react';
-import { api } from '../../lib/api';
-import { EASE_DRAWER, EASE_OUT, SPRING_PAGE } from '../../lib/animations';
-import { useAuth } from '../../context/AuthContext';
-import { useLenisContext } from '../../context/LenisContext';
-import { useTransitionNavigate } from '../../context/RouteTransitionContext';
-import { useToast } from '../../context/ToastContext';
-import { BrandMark } from '../ui/BrandMark';
+import { api } from '@/services/apiClient';
+import { EASE_DRAWER, EASE_OUT, SPRING_PAGE } from '@/utils/animations';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLenisContext } from '@/contexts/SmoothScrollContext';
+import { useTransitionNavigate } from '@/contexts/RouteTransitionContext';
+import { useToast } from '@/contexts/ToastContext';
+import { BrandMark } from '@/components/ui/BrandMark';
 
 const NAV_ITEMS = [
   { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true, permission: 'dashboard.view' },

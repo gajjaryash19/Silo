@@ -1,4 +1,4 @@
 Options -Indexes
 
 # Block direct HTTP access to internal PHP directories
-RedirectMatch 403 ^.*/api/(config|helpers|middleware|models|controllers|database|logs)(/.*)?$
+RedirectMatch 403 ^.*/api/(config|core|helpers|middleware|models|controllers|database|logs)(/.*)?$

@@ -1,4 +1,4 @@
-import { getStatusTone } from '../../lib/format';
+import { getStatusTone } from '@/utils/format';
 
 const TONE_CLASSES = {
   success: 'bg-ok-soft text-ok',

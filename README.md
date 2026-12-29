@@ -1,114 +1,88 @@
-# The Mobile Store
+# Silo — Consumer Electronics E-Commerce Platform
 
-A full-stack e-commerce platform for smartphones, smartwatches, and mobile accessories built with **React + Vite + Tailwind CSS v4**, **Lucide React Icons**, **GSAP (`@gsap/react` + ScrollTrigger)**, **Lenis** smooth scrolling, **Motion (`motion/react`)**, **Core PHP (OOP & PDO)**, and **PostgreSQL**.
+A full-stack, multi-category consumer electronics storefront built with **React 19 + Vite 8 + Tailwind CSS v4**, **GSAP + Lenis + Motion**, **Core PHP 8.5 (OOP & PDO)**, and **PostgreSQL (42 tables)**.
 
-## Stack
+Categories: **Smartphones**, **Smartwatches**, **Tablets**, **Laptops**, **Smart Tags and Trackers**, and **Earbuds and Headphones**.
 
-- **Frontend:** React 19, Vite, React Router, Tailwind CSS v4, `lucide-react`
-- **Motion & Scroll:** `gsap` + `@gsap/react` (timelines & ScrollTrigger), `lenis` (smooth scroll synced to ScrollTrigger), `motion` (modals, drawers, accordions, micro-interactions)
-- **Backend:** Core PHP 8+ REST JSON API with native PDO prepared statements (`PDO::ATTR_EMULATE_PREPARES => false`), CSRF protection, session auth, and `remember_me` token rotation
-- **Database:** PostgreSQL (`pdo_pgsql`) with `IDENTITY` keys, `JSONB` product specs, `BOOLEAN` flags, `TIMESTAMPTZ`, and automatic `updated_at` triggers
-
-## Directory Structure
+## Project Structure
 
 ```text
 mobile-store/
-├── api/                         # Core PHP REST API (served by Apache / XAMPP)
-│   ├── admin/                   # Protected admin endpoints (dashboard, products, orders, returns, users, brands, categories, reviews)
-│   ├── auth/                    # Auth endpoints (me, login, register, logout, forgot-password, reset-password)
-│   ├── config/database.php      # .env loader + PostgreSQL PDO connection
-│   ├── controllers/             # AuthController.php
-│   ├── database/schema.sql      # PostgreSQL schema + seed data
-│   ├── helpers/utils.php        # Sessions, CSRF, JSON responses, URL helpers
-│   ├── logs/                    # Mail/error logs
-│   ├── middleware/              # AuthMiddleware.php (method, auth, admin, CSRF guards)
-│   ├── models/                  # Brand, Category, Order, Product, Return, Review, User models
-│   ├── uploads/                 # Runtime uploads (products/, brands/)
-│   ├── user/                    # Profile & wishlist endpoints
-│   ├── brands.php
-│   ├── cart.php
-│   ├── categories.php
-│   ├── checkout.php
-│   ├── home.php
-│   ├── orders.php
-│   ├── products.php
-│   ├── returns.php
-│   └── reviews.php
-├── public/
-│   ├── .htaccess                # SPA fallback for Apache production builds
-│   └── media/                   # Static logos, favicon, and SVG illustrations
+├── api/                          # Core PHP 8+ REST API (served via Apache / XAMPP)
+│   ├── .htaccess                 # Blocks HTTP access to internal directories
+│   ├── admin/                    # RBAC-protected operations endpoints
+│   ├── auth/                     # Authentication & OTP verification endpoints
+│   ├── config/database.php       # .env loader & PostgreSQL PDO connection
+│   ├── controllers/              # AuthController
+│   ├── core/                     # Modular core runtime (Http, Security, Media, Domain, bootstrap)
+│   ├── database/
+│   │   ├── schema.sql            # Full PostgreSQL schema (42 tables)
+│   │   ├── seed.php              # Seed runner
+│   │   ├── seed_data.php         # Base catalog seed definitions
+│   │   └── migrations/           # Idempotent SQL migrations (001–005)
+│   ├── middleware/               # AuthMiddleware (RBAC permissions, CSRF, HTTP method guards)
+│   ├── models/                   # 12 domain models (Product, Order, Inventory, Commerce, DeviceWarranty, Role, ...)
+│   ├── user/                     # Customer profile & wishlist endpoints
+│   ├── logs/                     # Sandbox mail & OTP logs (gitignored)
+│   ├── uploads/                  # Runtime product & brand uploads
+│   └── *.php                     # Public & customer REST endpoints (stable URLs)
+├── archive/
+│   └── legacy-components/        # Preserved unused legacy UI components (outside src/)
+├── docs/
+│   └── plans/                    # Design & architecture planning documents
+├── public/                       # Static assets, .htaccess, robots.txt, brand logos
 ├── src/
+│   ├── app/
+│   │   ├── App.jsx               # Lazy-loaded routes & RBAC route guards
+│   │   ├── main.jsx              # React entry point
+│   │   ├── RouteGuards.jsx       # ProtectedRoute & permission-aware AdminRoute
+│   │   └── styles/global.css     # Tailwind v4 tokens & global styles
 │   ├── components/
-│   │   ├── auth/RouteGuards.jsx # ProtectedRoute & AdminRoute
-│   │   ├── layout/              # Header, Footer, StoreLayout, AdminLayout
-│   │   └── ui/                  # ProductCard, Modal, StatusBadge, SpecIcon, BackToTop, LoadingState
-│   ├── context/                 # AuthContext & ToastContext
-│   ├── hooks/useLenis.js        # Lenis + GSAP ScrollTrigger sync hook
-│   ├── lib/                     # api.js, animations.js, format.js
-│   ├── pages/
-│   │   ├── admin/               # Dashboard, Products (+Form/Variants), Orders (+Detail), Returns, Users (+Detail), Brands, Categories, Reviews
-│   │   ├── auth/                # Login, Register, ForgotPassword, ResetPassword
-│   │   ├── user/ProfilePage.jsx # Profile, Order History, Returns, Wishlist, Change Password
-│   │   ├── CartPage.jsx
-│   │   ├── CheckoutPage.jsx
-│   │   ├── HomePage.jsx
-│   │   ├── InvoicePage.jsx
-│   │   ├── OrderSuccessPage.jsx
-│   │   ├── ProductDetailPage.jsx
-│   │   └── ProductsPage.jsx
-│   ├── App.jsx
-│   ├── index.css                # Tailwind v4 + @theme tokens
-│   └── main.jsx
-├── .env.example
-├── index.html
-├── package.json
-└── vite.config.js               # Proxies /api -> http://localhost/mobile-store/api
+│   │   ├── layout/               # StoreLayout, AdminLayout, SiteHeader, SiteFooter, MiniCartDrawer, MobileBottomDock
+│   │   └── ui/                   # Reusable UI primitives (ProductCard, ProductImage, Modal, ConfirmDialog, StatusBadge, ...)
+│   ├── contexts/                 # AuthContext, SmoothScrollContext, MiniCartContext, RouteTransitionContext, ToastContext
+│   ├── features/
+│   │   ├── account/              # AccountProfilePage + SavedAddresses, GstInvoices, Notifications, WarrantySupport panels
+│   │   ├── admin/                # 18 RBAC-gated operations pages + product-editor/ tabs
+│   │   ├── auth/                 # Login, Register, ForgotPassword, ResetPassword
+│   │   ├── catalog/              # CatalogPage, ProductDetailPage, ProductComparisonPage, CatalogFilterSheet
+│   │   ├── checkout/             # CartPage, CheckoutPage, OrderConfirmationPage, TaxInvoicePage
+│   │   ├── home/                 # HomePage + HeroConstellation, HeroVectorArt, HomeShowcaseSections
+│   │   ├── info/                 # AboutPage, ContactPage, FaqPage, PoliciesPage
+│   │   └── services/             # EmiPlannerPage, DeviceWarrantyCheckerPage, OrderTrackingPage
+│   ├── services/
+│   │   ├── apiClient.js          # Fetch wrapper with CSRF, GET deduplication, TTL cache & AbortSignal
+│   │   └── storage.js            # Versioned safe localStorage helper
+│   └── utils/
+│       ├── animations.js         # GSAP & Motion presets
+│       └── format.js             # Currency, date, payment & status helpers
+├── index.html                    # Loads /src/app/main.jsx
+├── jsconfig.json                 # `@/*` -> `src/*` editor path mapping
+└── vite.config.js                # `@` alias, vendor chunking & `/api` proxy
 ```
 
 ## Setup
 
-### 1. Configure PostgreSQL
-
-Ensure PostgreSQL is running and PHP has `pdo_pgsql` enabled (verified in `C:\xampp\php\php.ini`).
-
-Create the database and load the schema:
+### 1. Database & Migrations
 
 ```bash
 psql -U postgres -c "CREATE DATABASE mobile_store;"
 psql -U postgres -d mobile_store -f api/database/schema.sql
 ```
 
-### 2. Configure Environment
+For existing databases, run the idempotent migrations in `api/database/migrations/` in numeric order (`001`–`005`).
 
-Copy `.env.example` to `.env` and fill in your PostgreSQL password:
+### 2. Environment
 
-```env
-DB_CONNECTION=pgsql
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=mobile_store
-DB_USER=postgres
-DB_PASSWORD=your_postgres_password
-
-APP_BASE_URL=http://localhost:5173
-API_BASE_URL=http://localhost/mobile-store/api
-```
+Copy `.env.example` to `.env` and fill in your PostgreSQL credentials (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`).
 
 ### 3. Run Locally
 
-Start **Apache** in XAMPP (serves `http://localhost/mobile-store/api/*`), then start Vite:
+Start **Apache** in XAMPP (serves `http://localhost/mobile-store/api/*`), then run Vite:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open `http://localhost:5173` (API requests to `/api/*` are proxied automatically by `vite.config.js`).
-
-### 4. Production Build
-
-```bash
-npm run build
-```
-
-Static SPA assets are written to `dist/`.
+Open `http://localhost:5173`. Production assets build to `dist/` via `npm run build`.

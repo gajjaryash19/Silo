@@ -1,5 +1,5 @@
 <?php
-require_once dirname(__DIR__) . '/helpers/utils.php';
+require_once dirname(__DIR__) . '/core/bootstrap.php';
 require_once dirname(__DIR__) . '/models/RoleModel.php';
 
 class AuthMiddleware

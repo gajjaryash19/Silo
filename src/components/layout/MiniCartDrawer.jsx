@@ -3,24 +3,24 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence, animate, motion, useMotionValue } from 'motion/react';
 import { Loader2, Minus, Plus, Smartphone, Trash2, Truck, X } from 'lucide-react';
 import { Basket } from '@lucasmarkes/hairline/react';
-import { api } from '../../lib/api';
+import { api } from '@/services/apiClient';
 import {
   EASE_DRAWER,
   EASE_OUT,
   SPRING_SHEET,
   projectMomentum,
   rubberband,
-} from '../../lib/animations';
+} from '@/utils/animations';
 import {
   FREE_SHIPPING_THRESHOLD,
   formatINR,
   formatVariantLabel,
-} from '../../lib/format';
-import { useAuth } from '../../context/AuthContext';
-import { useLenisContext } from '../../context/LenisContext';
-import { useMiniCart } from '../../context/MiniCartContext';
-import { useToast } from '../../context/ToastContext';
-import { SmartProductImage } from '../ui/SmartProductImage';
+} from '@/utils/format';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLenisContext } from '@/contexts/SmoothScrollContext';
+import { useMiniCart } from '@/contexts/MiniCartContext';
+import { useToast } from '@/contexts/ToastContext';
+import { SmartProductImage } from '@/components/ui/ProductImage';
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',

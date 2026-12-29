@@ -50,10 +50,10 @@ return [
                 ['color' => 'Black', 'storage_gb' => 1024, 'ram_gb' => 12, 'price' => 239900, 'stock_quantity' => 8],
             ],
             'images' => [
-                ['color' => 'Burgundy', 'file' => 'Apple/iPhone18Pro_Burgundy.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-18-pro-finish-select-burgundy-202609?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => true],
-                ['color' => 'Glacier', 'file' => 'Apple/iPhone18Pro_Glacier.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-18-pro-finish-select-glacier-202609?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
-                ['color' => 'Silver', 'file' => 'Apple/iPhone18Pro_Silver.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-18-pro-finish-select-silver-202609?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
-                ['color' => 'Black', 'file' => 'Apple/iPhone18Pro_Black.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-18-pro-finish-select-black-202609?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
+                ['color' => 'Burgundy', 'file' => 'Apple/iPhone18Pro_Burgundy.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-18-pro-finish-select-burgundy-202609?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => true],
+                ['color' => 'Glacier', 'file' => 'Apple/iPhone18Pro_Glacier.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-18-pro-finish-select-glacier-202609?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
+                ['color' => 'Silver', 'file' => 'Apple/iPhone18Pro_Silver.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-18-pro-finish-select-silver-202609?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
+                ['color' => 'Black', 'file' => 'Apple/iPhone18Pro_Black.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-18-pro-finish-select-black-202609?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
             ],
         ],
         [
@@ -80,10 +80,10 @@ return [
                 ['color' => 'Silver', 'storage_gb' => 1024, 'ram_gb' => 12, 'price' => 254900, 'stock_quantity' => 6],
             ],
             'images' => [
-                ['color' => 'Black', 'file' => 'Apple/iPhone18ProMax_Black.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-18-pro-max-finish-select-black-202609?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => true],
-                ['color' => 'Burgundy', 'file' => 'Apple/iPhone18ProMax_Burgundy.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-18-pro-max-finish-select-burgundy-202609?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
-                ['color' => 'Glacier', 'file' => 'Apple/iPhone18ProMax_Glacier.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-18-pro-max-finish-select-glacier-202609?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
-                ['color' => 'Silver', 'file' => 'Apple/iPhone18ProMax_Silver.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-18-pro-max-finish-select-silver-202609?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
+                ['color' => 'Black', 'file' => 'Apple/iPhone18ProMax_Black.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-18-pro-max-finish-select-black-202609?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => true],
+                ['color' => 'Burgundy', 'file' => 'Apple/iPhone18ProMax_Burgundy.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-18-pro-max-finish-select-burgundy-202609?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
+                ['color' => 'Glacier', 'file' => 'Apple/iPhone18ProMax_Glacier.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-18-pro-max-finish-select-glacier-202609?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
+                ['color' => 'Silver', 'file' => 'Apple/iPhone18ProMax_Silver.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-18-pro-max-finish-select-silver-202609?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
             ],
         ],
         [
@@ -109,10 +109,10 @@ return [
                 ['color' => 'Space Black', 'storage_gb' => 512, 'ram_gb' => 0, 'price' => 169900, 'stock_quantity' => 14],
             ],
             'images' => [
-                ['color' => 'Sky Blue', 'file' => 'Apple/iPhoneAir_SkyBlue.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-air-finish-select-skyblue-202509?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => true],
-                ['color' => 'Light Gold', 'file' => 'Apple/iPhoneAir_LightGold.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-air-finish-select-lightgold-202509?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
-                ['color' => 'Cloud White', 'file' => 'Apple/iPhoneAir_CloudWhite.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-air-finish-select-cloudwhite-202509?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
-                ['color' => 'Space Black', 'file' => 'Apple/iPhoneAir_SpaceBlack.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-air-finish-select-spaceblack-202509?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
+                ['color' => 'Sky Blue', 'file' => 'Apple/iPhoneAir_SkyBlue.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-air-finish-select-skyblue-202509?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => true],
+                ['color' => 'Light Gold', 'file' => 'Apple/iPhoneAir_LightGold.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-air-finish-select-lightgold-202509?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
+                ['color' => 'Cloud White', 'file' => 'Apple/iPhoneAir_CloudWhite.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-air-finish-select-cloudwhite-202509?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
+                ['color' => 'Space Black', 'file' => 'Apple/iPhoneAir_SpaceBlack.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-air-finish-select-spaceblack-202509?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
             ],
         ],
         [
@@ -137,11 +137,11 @@ return [
                 ['color' => 'Black', 'storage_gb' => 512, 'ram_gb' => 0, 'price' => 119900, 'stock_quantity' => 22],
             ],
             'images' => [
-                ['color' => 'Lavender', 'file' => 'Apple/iPhone17_Lavender.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-17-finish-select-lavender-202509?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => true],
-                ['color' => 'Mist Blue', 'file' => 'Apple/iPhone17_MistBlue.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-17-finish-select-mistblue-202509?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
-                ['color' => 'Sage', 'file' => 'Apple/iPhone17_Sage.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-17-finish-select-sage-202509?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
-                ['color' => 'White', 'file' => 'Apple/iPhone17_White.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-17-finish-select-white-202509?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
-                ['color' => 'Black', 'file' => 'Apple/iPhone17_Black.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-17-finish-select-black-202509?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
+                ['color' => 'Lavender', 'file' => 'Apple/iPhone17_Lavender.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-17-finish-select-lavender-202509?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => true],
+                ['color' => 'Mist Blue', 'file' => 'Apple/iPhone17_MistBlue.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-17-finish-select-mistblue-202509?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
+                ['color' => 'Sage', 'file' => 'Apple/iPhone17_Sage.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-17-finish-select-sage-202509?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
+                ['color' => 'White', 'file' => 'Apple/iPhone17_White.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-17-finish-select-white-202509?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
+                ['color' => 'Black', 'file' => 'Apple/iPhone17_Black.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-17-finish-select-black-202509?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
             ],
         ],
         [
@@ -162,7 +162,7 @@ return [
                 ['color' => 'White', 'storage_gb' => 0, 'ram_gb' => 0, 'price' => 25900, 'stock_quantity' => 40],
             ],
             'images' => [
-                ['color' => 'White', 'file' => 'Apple/AirPodsPro3_White.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airpods-pro-3-hero-select-202509?wid=1200&hei=1126&fmt=png-alpha', 'is_thumbnail' => true],
+                ['color' => 'White', 'file' => 'Apple/AirPodsPro3_White.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airpods-pro-3-hero-select-202509?wid=1200&hei=1126&fmt=png-alpha', 'is_thumbnail' => true],
             ],
         ],
         [
@@ -183,7 +183,7 @@ return [
                 ['color' => 'White (Wireless Case)', 'storage_gb' => 0, 'ram_gb' => 0, 'price' => 17900, 'stock_quantity' => 35],
             ],
             'images' => [
-                ['color' => 'White', 'file' => 'Apple/AirPods5_White.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airpods-5-hero-select-202609?wid=1200&hei=1126&fmt=png-alpha', 'is_thumbnail' => true],
+                ['color' => 'White', 'file' => 'Apple/AirPods5_White.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airpods-5-hero-select-202609?wid=1200&hei=1126&fmt=png-alpha', 'is_thumbnail' => true],
             ],
         ],
         [
@@ -207,11 +207,11 @@ return [
                 ['color' => 'Orange', 'storage_gb' => 0, 'ram_gb' => 0, 'price' => 74900, 'stock_quantity' => 8],
             ],
             'images' => [
-                ['color' => 'Midnight', 'file' => 'Apple/AirPodsMax_Midnight.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airpods-max-select-202409-midnight_FV1?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => true],
-                ['color' => 'Starlight', 'file' => 'Apple/AirPodsMax_Starlight.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airpods-max-select-202409-starlight_FV1?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
-                ['color' => 'Blue', 'file' => 'Apple/AirPodsMax_Blue.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airpods-max-select-202409-blue_FV1?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
-                ['color' => 'Purple', 'file' => 'Apple/AirPodsMax_Purple.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airpods-max-select-202409-purple_FV1?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
-                ['color' => 'Orange', 'file' => 'Apple/AirPodsMax_Orange.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airpods-max-select-202409-orange_FV1?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
+                ['color' => 'Midnight', 'file' => 'Apple/AirPodsMax_Midnight.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airpods-max-select-202409-midnight_FV1?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => true],
+                ['color' => 'Starlight', 'file' => 'Apple/AirPodsMax_Starlight.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airpods-max-select-202409-starlight_FV1?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
+                ['color' => 'Blue', 'file' => 'Apple/AirPodsMax_Blue.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airpods-max-select-202409-blue_FV1?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
+                ['color' => 'Purple', 'file' => 'Apple/AirPodsMax_Purple.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airpods-max-select-202409-purple_FV1?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
+                ['color' => 'Orange', 'file' => 'Apple/AirPodsMax_Orange.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airpods-max-select-202409-orange_FV1?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
             ],
         ],
         [
@@ -236,10 +236,10 @@ return [
                 ['color' => 'Silver', 'storage_gb' => 1024, 'ram_gb' => 24, 'price' => 159900, 'stock_quantity' => 10],
             ],
             'images' => [
-                ['color' => 'Sky Blue', 'file' => 'Apple/MacBookAir_M5_SkyBlue.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/mba13-skyblue-select-202503?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => true],
-                ['color' => 'Midnight', 'file' => 'Apple/MacBookAir_M5_Midnight.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/mba13-midnight-select-202503?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
-                ['color' => 'Starlight', 'file' => 'Apple/MacBookAir_M5_Starlight.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/mba13-starlight-select-202503?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
-                ['color' => 'Silver', 'file' => 'Apple/MacBookAir_M5_Silver.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/mba13-silver-select-202503?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
+                ['color' => 'Sky Blue', 'file' => 'Apple/MacBookAir_M5_SkyBlue.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/mba13-skyblue-select-202503?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => true],
+                ['color' => 'Midnight', 'file' => 'Apple/MacBookAir_M5_Midnight.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/mba13-midnight-select-202503?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
+                ['color' => 'Starlight', 'file' => 'Apple/MacBookAir_M5_Starlight.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/mba13-starlight-select-202503?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
+                ['color' => 'Silver', 'file' => 'Apple/MacBookAir_M5_Silver.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/mba13-silver-select-202503?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
             ],
         ],
         [
@@ -263,7 +263,7 @@ return [
                 ['color' => 'Silver', 'storage_gb' => 512, 'ram_gb' => 24, 'price' => 199900, 'stock_quantity' => 8],
             ],
             'images' => [
-                ['color' => 'Space Black', 'file' => 'Apple/MacBookPro14_M5Pro.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/mac-card-40-macbook-pro-202610?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => true],
+                ['color' => 'Space Black', 'file' => 'Apple/MacBookPro14_M5Pro.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/mac-card-40-macbook-pro-202610?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => true],
             ],
         ],
         [
@@ -286,7 +286,7 @@ return [
                 ['color' => 'Titanium (46mm Cellular)', 'storage_gb' => 64, 'ram_gb' => 0, 'price' => 99900, 'stock_quantity' => 8],
             ],
             'images' => [
-                ['color' => 'Aluminium (42mm GPS)', 'file' => 'Apple/AppleWatchSeries12.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/watch-compare-series-12-202609_GEO_IN?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => true],
+                ['color' => 'Aluminium (42mm GPS)', 'file' => 'Apple/AppleWatchSeries12.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/watch-compare-series-12-202609_GEO_IN?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => true],
             ],
         ],
         [
@@ -310,7 +310,7 @@ return [
                 ['color' => 'Natural Titanium (Milanese)', 'storage_gb' => 64, 'ram_gb' => 0, 'price' => 124900, 'stock_quantity' => 6],
             ],
             'images' => [
-                ['color' => 'Natural Titanium', 'file' => 'Apple/AppleWatchUltra4.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/watch-compare-ultra-4-202609_GEO_IN?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => true],
+                ['color' => 'Natural Titanium', 'file' => 'Apple/AppleWatchUltra4.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/watch-compare-ultra-4-202609_GEO_IN?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => true],
             ],
         ],
         [
@@ -333,7 +333,7 @@ return [
                 ['color' => 'Silver', 'storage_gb' => 256, 'ram_gb' => 0, 'price' => 129900, 'stock_quantity' => 10],
             ],
             'images' => [
-                ['color' => 'Space Black', 'file' => 'Apple/iPadPro13_M5.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/ipad-card-40-pro-202405?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => true],
+                ['color' => 'Space Black', 'file' => 'Apple/iPadPro13_M5.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/ipad-card-40-pro-202405?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => true],
             ],
         ],
         [
@@ -354,8 +354,8 @@ return [
                 ['color' => 'White (4-Pack)', 'storage_gb' => 0, 'ram_gb' => 0, 'price' => 12900, 'stock_quantity' => 45],
             ],
             'images' => [
-                ['color' => 'White (1-Pack)', 'file' => 'Apple/AirTag2_1Pack.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airtag-1pack-select-202601?wid=1200&hei=900&fmt=png-alpha', 'is_thumbnail' => true],
-                ['color' => 'White (4-Pack)', 'file' => 'Apple/AirTag2_4Pack.png', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airtag-4pack-select-202601?wid=1200&hei=900&fmt=png-alpha', 'is_thumbnail' => false],
+                ['color' => 'White (1-Pack)', 'file' => 'Apple/AirTag2_1Pack.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airtag-1pack-select-202601?wid=1200&hei=900&fmt=png-alpha', 'is_thumbnail' => true],
+                ['color' => 'White (4-Pack)', 'file' => 'Apple/AirTag2_4Pack.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airtag-4pack-select-202601?wid=1200&hei=900&fmt=png-alpha', 'is_thumbnail' => false],
             ],
         ],
 
@@ -384,7 +384,7 @@ return [
                 ['color' => 'White', 'storage_gb' => 1024, 'ram_gb' => 16, 'price' => 189999, 'stock_quantity' => 8],
             ],
             'images' => [
-                ['color' => 'Cobalt Violet', 'file' => 'Samsung/GalaxyS26Ultra_CobaltViolet.png', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/s2602/gallery/in-galaxy-s26-ultra-s948-sm-s948bzvbins-550793678?$1164_776_PNG$', 'is_thumbnail' => true],
+                ['color' => 'Cobalt Violet', 'file' => 'Samsung/GalaxyS26Ultra_CobaltViolet.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/s2602/gallery/in-galaxy-s26-ultra-s948-sm-s948bzvbins-550793678?$1164_776_PNG$', 'is_thumbnail' => true],
             ],
         ],
         [
@@ -409,7 +409,7 @@ return [
                 ['color' => 'Sky Blue', 'storage_gb' => 512, 'ram_gb' => 12, 'price' => 107999, 'stock_quantity' => 12],
             ],
             'images' => [
-                ['color' => 'White', 'file' => 'Samsung/GalaxyS26_White.png', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/s2602/gallery/in-galaxy-s26-s942-sm-s942bzwcins-550883891?$1164_776_PNG$', 'is_thumbnail' => true],
+                ['color' => 'White', 'file' => 'Samsung/GalaxyS26_White.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/s2602/gallery/in-galaxy-s26-s942-sm-s942bzwcins-550883891?$1164_776_PNG$', 'is_thumbnail' => true],
             ],
         ],
         [
@@ -434,7 +434,7 @@ return [
                 ['color' => 'Cream', 'storage_gb' => 1024, 'ram_gb' => 16, 'price' => 239999, 'stock_quantity' => 5],
             ],
             'images' => [
-                ['color' => 'Lavender', 'file' => 'Samsung/GalaxyZFold8_Lavender.png', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/f2607/gallery/in-galaxy-z-fold8-f971-sm-f971blvdins-553724010?$1164_776_PNG$', 'is_thumbnail' => true],
+                ['color' => 'Lavender', 'file' => 'Samsung/GalaxyZFold8_Lavender.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/f2607/gallery/in-galaxy-z-fold8-f971-sm-f971blvdins-553724010?$1164_776_PNG$', 'is_thumbnail' => true],
             ],
         ],
         [
@@ -459,8 +459,8 @@ return [
                 ['color' => 'Cream', 'storage_gb' => 512, 'ram_gb' => 12, 'price' => 144999, 'stock_quantity' => 10],
             ],
             'images' => [
-                ['color' => 'Cream', 'file' => 'Samsung/GalaxyZFlip8_Cream.png', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/f2607/gallery/in-galaxy-zflip8-f776-sm-f776bzwains-553729194?$1164_776_PNG$', 'is_thumbnail' => true],
-                ['color' => 'Pink', 'file' => 'Samsung/GalaxyZFlip8_Pink.png', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/f2607/gallery/in-galaxy-zflip8-f776-sm-f776bliains-553729110?$1164_776_PNG$', 'is_thumbnail' => false],
+                ['color' => 'Cream', 'file' => 'Samsung/GalaxyZFlip8_Cream.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/f2607/gallery/in-galaxy-zflip8-f776-sm-f776bzwains-553729194?$1164_776_PNG$', 'is_thumbnail' => true],
+                ['color' => 'Pink', 'file' => 'Samsung/GalaxyZFlip8_Pink.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/f2607/gallery/in-galaxy-zflip8-f776-sm-f776bliains-553729110?$1164_776_PNG$', 'is_thumbnail' => false],
             ],
         ],
         [
@@ -482,7 +482,7 @@ return [
                 ['color' => 'Pink Gold', 'storage_gb' => 0, 'ram_gb' => 0, 'price' => 22999, 'stock_quantity' => 15],
             ],
             'images' => [
-                ['color' => 'Black', 'file' => 'Samsung/GalaxyBuds4Pro_Black.png', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/s2602/gallery/in-galaxy-buds4-r640-sm-r640nzkainu-550974206?$1164_776_PNG$', 'is_thumbnail' => true],
+                ['color' => 'Black', 'file' => 'Samsung/GalaxyBuds4Pro_Black.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/s2602/gallery/in-galaxy-buds4-r640-sm-r640nzkainu-550974206?$1164_776_PNG$', 'is_thumbnail' => true],
             ],
         ],
         [
@@ -503,7 +503,7 @@ return [
                 ['color' => 'Gray', 'storage_gb' => 512, 'ram_gb' => 16, 'price' => 119990, 'stock_quantity' => 12],
             ],
             'images' => [
-                ['color' => 'Gray', 'file' => 'Samsung/GalaxyBook6_Gray.png', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/np760vjg-kg1in/gallery/in-galaxy-book-np760vjg-kg1in-galaxy-book---------cm--ultra-------gb--copilot--pc-gray-551797451?$1164_776_PNG$', 'is_thumbnail' => true],
+                ['color' => 'Gray', 'file' => 'Samsung/GalaxyBook6_Gray.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/np760vjg-kg1in/gallery/in-galaxy-book-np760vjg-kg1in-galaxy-book---------cm--ultra-------gb--copilot--pc-gray-551797451?$1164_776_PNG$', 'is_thumbnail' => true],
             ],
         ],
         [
@@ -529,7 +529,7 @@ return [
                 ['color' => 'Cream (40mm LTE)', 'storage_gb' => 32, 'ram_gb' => 2, 'price' => 41999, 'stock_quantity' => 14],
             ],
             'images' => [
-                ['color' => 'Graphite (40mm BT)', 'file' => 'Samsung/GalaxyWatch9_Graphite.png', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/f2607/gallery/in-galaxy-watch9-l350-sm-l350nzkains-553764007?$1164_776_PNG$', 'is_thumbnail' => true],
+                ['color' => 'Graphite (40mm BT)', 'file' => 'Samsung/GalaxyWatch9_Graphite.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/f2607/gallery/in-galaxy-watch9-l350-sm-l350nzkains-553764007?$1164_776_PNG$', 'is_thumbnail' => true],
             ],
         ],
         [
@@ -552,7 +552,7 @@ return [
                 ['color' => 'Titanium Gray (47mm LTE)', 'storage_gb' => 64, 'ram_gb' => 2, 'price' => 64999, 'stock_quantity' => 10],
             ],
             'images' => [
-                ['color' => 'Titanium Silver (47mm LTE)', 'file' => 'Samsung/GalaxyWatchUltra2_Silver.png', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/f2607/gallery/in-galaxy-watch-ultra2-l710-sm-l715fzsains-553717152?$1164_776_PNG$', 'is_thumbnail' => true],
+                ['color' => 'Titanium Silver (47mm LTE)', 'file' => 'Samsung/GalaxyWatchUltra2_Silver.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/f2607/gallery/in-galaxy-watch-ultra2-l710-sm-l715fzsains-553717152?$1164_776_PNG$', 'is_thumbnail' => true],
             ],
         ],
         [
@@ -576,7 +576,7 @@ return [
                 ['color' => 'Silver', 'storage_gb' => 256, 'ram_gb' => 12, 'price' => 110999, 'stock_quantity' => 9],
             ],
             'images' => [
-                ['color' => 'Gray', 'file' => 'Samsung/GalaxyTabS11Ultra_Gray.png', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/sm-x930nzaainu/gallery/in-galaxy-tab-s11-ultra-sm-x930-sm-x930nzaainu-549643508?$1164_776_PNG$', 'is_thumbnail' => true],
+                ['color' => 'Gray', 'file' => 'Samsung/GalaxyTabS11Ultra_Gray.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/sm-x930nzaainu/gallery/in-galaxy-tab-s11-ultra-sm-x930-sm-x930nzaainu-549643508?$1164_776_PNG$', 'is_thumbnail' => true],
             ],
         ],
 
@@ -604,7 +604,7 @@ return [
                 ['color' => 'Obsidian', 'storage_gb' => 512, 'ram_gb' => 12, 'price' => 104999, 'stock_quantity' => 14],
             ],
             'images' => [
-                ['color' => 'Frost', 'file' => 'Google/Pixel11_Frost.png', 'source_url' => 'https://lh3.googleusercontent.com/TYusFWeLQ-TXCavM5MVDorMVhVt6-prfle5WdHE44DewmtbCmFbdhK7v5lUnvK3Ta7khXLAb8VmWRbez-YEj7k7BZGAHWaooaw=s0-rp', 'is_thumbnail' => true],
+                ['color' => 'Frost', 'file' => 'Google/Pixel11_Frost.webp', 'source_url' => 'https://lh3.googleusercontent.com/TYusFWeLQ-TXCavM5MVDorMVhVt6-prfle5WdHE44DewmtbCmFbdhK7v5lUnvK3Ta7khXLAb8VmWRbez-YEj7k7BZGAHWaooaw=s0-rp', 'is_thumbnail' => true],
             ],
         ],
         [
@@ -631,7 +631,7 @@ return [
                 ['color' => 'Obsidian', 'storage_gb' => 512, 'ram_gb' => 16, 'price' => 134999, 'stock_quantity' => 15],
             ],
             'images' => [
-                ['color' => 'Canyon', 'file' => 'Google/Pixel11Pro_Canyon.png', 'source_url' => 'https://lh3.googleusercontent.com/Mmz4unPZjO1LzNBtLRrP-hcPgBteLcQUCgd7Oriemq958XJPsQIk1BbqYp-IBURzJjxpGCD-UIlgNhYhVg41JcNwSk6LP9PfJgU=s0-rp', 'is_thumbnail' => true],
+                ['color' => 'Canyon', 'file' => 'Google/Pixel11Pro_Canyon.webp', 'source_url' => 'https://lh3.googleusercontent.com/Mmz4unPZjO1LzNBtLRrP-hcPgBteLcQUCgd7Oriemq958XJPsQIk1BbqYp-IBURzJjxpGCD-UIlgNhYhVg41JcNwSk6LP9PfJgU=s0-rp', 'is_thumbnail' => true],
             ],
         ],
         [
@@ -655,7 +655,7 @@ return [
                 ['color' => 'Olive', 'storage_gb' => 512, 'ram_gb' => 16, 'price' => 186999, 'stock_quantity' => 8],
             ],
             'images' => [
-                ['color' => 'Olive', 'file' => 'Google/Pixel11ProFold_Olive.png', 'source_url' => 'https://lh3.googleusercontent.com/RD5fcR_WNLWSx14UoBdOdovGo_6AAcd8kfZ6UvFLmCHFXUyDXsZjQGswogXzZ_Lbz_HMC4oKOMU07uWxEfUWkX_cKUNSNOo3lY_h=s0-rp', 'is_thumbnail' => true],
+                ['color' => 'Olive', 'file' => 'Google/Pixel11ProFold_Olive.webp', 'source_url' => 'https://lh3.googleusercontent.com/RD5fcR_WNLWSx14UoBdOdovGo_6AAcd8kfZ6UvFLmCHFXUyDXsZjQGswogXzZ_Lbz_HMC4oKOMU07uWxEfUWkX_cKUNSNOo3lY_h=s0-rp', 'is_thumbnail' => true],
             ],
         ],
         [
@@ -679,7 +679,7 @@ return [
                 ['color' => 'Peony', 'storage_gb' => 0, 'ram_gb' => 0, 'price' => 22900, 'stock_quantity' => 14],
             ],
             'images' => [
-                ['color' => 'Porcelain', 'file' => 'Google/PixelBudsPro2_Porcelain.png', 'source_url' => 'https://lh3.googleusercontent.com/AKMF7ag_Y9z9bGNp8YYu7fLInQ5lowboqZbPrTnJoUzH2_rXLPbLcP1gypy8dTkXL8Z9S24uR2C9RozTrUazIrhwyMb4Aw7cUF4=s0-rp', 'is_thumbnail' => true],
+                ['color' => 'Porcelain', 'file' => 'Google/PixelBudsPro2_Porcelain.webp', 'source_url' => 'https://lh3.googleusercontent.com/AKMF7ag_Y9z9bGNp8YYu7fLInQ5lowboqZbPrTnJoUzH2_rXLPbLcP1gypy8dTkXL8Z9S24uR2C9RozTrUazIrhwyMb4Aw7cUF4=s0-rp', 'is_thumbnail' => true],
             ],
         ],
         [
@@ -704,7 +704,7 @@ return [
                 ['color' => 'Champagne Gold / Canyon (45mm)', 'storage_gb' => 64, 'ram_gb' => 0, 'price' => 45900, 'stock_quantity' => 10],
             ],
             'images' => [
-                ['color' => 'Polished Silver / Fog (41mm)', 'file' => 'Google/PixelWatch5_Fog.png', 'source_url' => 'https://lh3.googleusercontent.com/LwVaS_loZegQvF_g1e0hLANzjPsbuuF9AwXw2h-YCWYYbcoNmnp5PW5Ssll1XPy7SChtywxlKVetop5rbvgHE7tDjxshwC5PWw=s0-rp', 'is_thumbnail' => true],
+                ['color' => 'Polished Silver / Fog (41mm)', 'file' => 'Google/PixelWatch5_Fog.webp', 'source_url' => 'https://lh3.googleusercontent.com/LwVaS_loZegQvF_g1e0hLANzjPsbuuF9AwXw2h-YCWYYbcoNmnp5PW5Ssll1XPy7SChtywxlKVetop5rbvgHE7tDjxshwC5PWw=s0-rp', 'is_thumbnail' => true],
             ],
         ],
         [
@@ -727,7 +727,7 @@ return [
                 ['color' => 'Hazel', 'storage_gb' => 256, 'ram_gb' => 8, 'price' => 64999, 'stock_quantity' => 8],
             ],
             'images' => [
-                ['color' => 'Porcelain', 'file' => 'Google/PixelTablet_Porcelain.png', 'source_url' => 'https://lh3.googleusercontent.com/HbQ7Agfrd8jkguZ-ullHqVm5Ez_m-QaTDkRoKENxrWvvUhjNZkRmb4BEkmkGFZi-ngTDdAvpne3jJIl1M3OFivGoc-i3JnlCdgY=s1200-rp', 'is_thumbnail' => true],
+                ['color' => 'Porcelain', 'file' => 'Google/PixelTablet_Porcelain.webp', 'source_url' => 'https://lh3.googleusercontent.com/HbQ7Agfrd8jkguZ-ullHqVm5Ez_m-QaTDkRoKENxrWvvUhjNZkRmb4BEkmkGFZi-ngTDdAvpne3jJIl1M3OFivGoc-i3JnlCdgY=s1200-rp', 'is_thumbnail' => true],
             ],
         ],
         [
@@ -748,7 +748,7 @@ return [
                 ['color' => 'Charcoal', 'storage_gb' => 0, 'ram_gb' => 0, 'price' => 7999, 'stock_quantity' => 20],
             ],
             'images' => [
-                ['color' => 'Chalk', 'file' => 'Google/NestAudio_Chalk.png', 'source_url' => 'https://lh3.googleusercontent.com/JB4AqJ7DojvThh35uAFMqmBfEW3Pl1TUHe1o9JPJ-NyyjOr2SjEFkQ5QNANV1znf6Do=s1200-rp', 'is_thumbnail' => true],
+                ['color' => 'Chalk', 'file' => 'Google/NestAudio_Chalk.webp', 'source_url' => 'https://lh3.googleusercontent.com/JB4AqJ7DojvThh35uAFMqmBfEW3Pl1TUHe1o9JPJ-NyyjOr2SjEFkQ5QNANV1znf6Do=s1200-rp', 'is_thumbnail' => true],
             ],
         ],
     ],

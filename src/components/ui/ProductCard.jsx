@@ -2,32 +2,24 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import { Heart, Smartphone, Star } from 'lucide-react';
-import { api } from '../../lib/api';
-import { SPRING_GLASS_BOUNCE } from '../../lib/animations';
-import { formatINRCompact } from '../../lib/format';
-import { useAuth } from '../../context/AuthContext';
-import { useTransitionNavigate } from '../../context/RouteTransitionContext';
-import { useToast } from '../../context/ToastContext';
-import { SmartProductImage } from './SmartProductImage';
+import { api } from '@/services/apiClient';
+import { SPRING_GLASS_BOUNCE } from '@/utils/animations';
+import { formatINRCompact } from '@/utils/format';
+import { useAuth } from '@/contexts/AuthContext';
+import { useTransitionNavigate } from '@/contexts/RouteTransitionContext';
+import { useToast } from '@/contexts/ToastContext';
+import { SmartProductImage } from '@/components/ui/ProductImage';
 
 export function ProductCard({ product, isWishlisted = false, onWishlistChange, preview = false }) {
   const { isAuthenticated } = useAuth();
   const { showToast } = useToast();
   const navigate = useTransitionNavigate();
-  const cardRef = useRef(null);
   const reduceMotion = useReducedMotion();
   const [busy, setBusy] = useState(false);
   const [optimistic, setOptimistic] = useState(null);
   const [heartPulse, setHeartPulse] = useState(0);
   const wishlistedRef = useRef(isWishlisted);
   wishlistedRef.current = optimistic !== null ? optimistic : isWishlisted;
-
-  const handleCardMove = (e) => {
-    if (reduceMotion || e.pointerType !== 'mouse' || !cardRef.current) return;
-    const r = cardRef.current.getBoundingClientRect();
-    cardRef.current.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    cardRef.current.style.setProperty('--my', `${e.clientY - r.top}px`);
-  };
 
   const displayedWishlisted = optimistic !== null ? optimistic : isWishlisted;
   const outOfStock =
@@ -102,12 +94,7 @@ export function ProductCard({ product, isWishlisted = false, onWishlistChange, p
 
   const content = (
     <>
-      <div
-        ref={cardRef}
-        onPointerMove={handleCardMove}
-        className="spotlight-card spotlight-card-light relative aspect-4/5 w-full overflow-hidden rounded-plinth bg-surface ring-1 ring-black/[0.06]"
-      >
-        <div aria-hidden="true" className="spotlight-sheen pointer-events-none absolute inset-0" />
+      <div className="relative aspect-4/5 w-full overflow-hidden rounded-plinth bg-surface ring-1 ring-black/[0.06] transition-shadow duration-300 group-hover:shadow-[0_22px_42px_-24px_rgba(0,0,0,0.2)]">
         {product.image_src ? (
           <SmartProductImage
             src={product.image_src}
@@ -178,27 +165,32 @@ export function ProductCard({ product, isWishlisted = false, onWishlistChange, p
           type="button"
           disabled={busy}
           onClick={handleToggleWishlist}
+          aria-pressed={displayedWishlisted}
           aria-label={displayedWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-          whileTap={reduceMotion ? undefined : { scale: 0.86 }}
+          whileTap={reduceMotion ? undefined : { scale: 0.84 }}
           transition={SPRING_GLASS_BOUNCE}
-          className="btn-press absolute right-2 top-2 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-surface/90 text-ink-muted ring-1 ring-black/[0.06] backdrop-blur-sm hover:bg-surface hover:text-danger disabled:opacity-60"
+          className={`btn-press absolute right-2.5 top-2.5 z-20 flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md transition-colors disabled:opacity-60 ${
+            displayedWishlisted
+              ? 'bg-[#FEF3F2] text-[#D92D20] shadow-[0_6px_16px_-4px_rgba(217,45,32,0.28)] ring-1 ring-[#F5B5B0]'
+              : 'bg-white/80 text-ink-muted shadow-[0_4px_14px_-4px_rgba(0,0,0,0.16)] ring-1 ring-white/85 hover:bg-white hover:text-[#D92D20]'
+          }`}
         >
           <motion.span
-            key={heartPulse}
-            initial={heartPulse > 0 && !reduceMotion ? { scale: 0.7 } : false}
+            key={`${heartPulse}-${displayedWishlisted}`}
+            initial={heartPulse > 0 && !reduceMotion ? { scale: 0.68 } : false}
             animate={
               heartPulse > 0 && !reduceMotion
-                ? { scale: [0.7, 1.32, 0.95, 1] }
+                ? { scale: [0.68, 1.36, 0.92, 1] }
                 : { scale: 1 }
             }
-            transition={{ duration: 0.36, ease: [0.23, 1, 0.32, 1] }}
+            transition={{ duration: 0.38, ease: [0.23, 1, 0.32, 1] }}
             className="inline-flex"
           >
             <Heart
-              className={`h-4.5 w-4.5 transition-colors ${
-                displayedWishlisted ? 'fill-danger text-danger' : ''
-              }`}
-              strokeWidth={1.75}
+              fill={displayedWishlisted ? '#D92D20' : 'none'}
+              stroke={displayedWishlisted ? '#D92D20' : 'currentColor'}
+              className="h-4.5 w-4.5 transition-colors"
+              strokeWidth={1.85}
             />
           </motion.span>
         </motion.button>

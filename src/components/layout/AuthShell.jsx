@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { Padlock } from '@lucasmarkes/hairline/react';
-import { useTransitionNavigate } from '../../context/RouteTransitionContext';
-import { BrandMark } from '../ui/BrandMark';
+import { useTransitionNavigate } from '@/contexts/RouteTransitionContext';
+import { BrandMark } from '@/components/ui/BrandMark';
 
 export function AuthShell({ children, headline = 'Authorized hardware, built to last.' }) {
   const navigate = useTransitionNavigate();

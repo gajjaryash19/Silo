@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
-import { modalBackdropVariants, modalPanelVariants } from '../../lib/animations';
-import { useLenisContext } from '../../context/LenisContext';
+import { modalBackdropVariants, modalPanelVariants } from '@/utils/animations';
+import { useLenisContext } from '@/contexts/SmoothScrollContext';
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -100,7 +100,7 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-lg', h
             animate="visible"
             exit="exit"
             onClick={(e) => e.stopPropagation()}
-            className={`plinth-surface relative max-h-[90vh] w-full overflow-y-auto rounded-plinth bg-surface p-6 text-ink shadow-(--shadow-float) outline-none ${maxWidth}`}
+            className={`liquid-glass-panel plinth-surface relative max-h-[90vh] w-full overflow-y-auto rounded-[26px] bg-white/96 p-6 text-ink shadow-(--shadow-float) outline-none ${maxWidth}`}
           >
             <div className="mb-5 flex items-center justify-between gap-4 border-b border-line pb-3.5">
               <h3 id={titleId} className="text-[18px] font-semibold tracking-[-0.015em] text-ink">

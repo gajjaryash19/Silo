@@ -2,12 +2,13 @@ import { useEffect, useRef } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
-import { useTransitionNavigate } from '../../context/RouteTransitionContext';
-import { BrandMark } from '../ui/BrandMark';
-import { Header } from './Header';
-import { Footer } from './Footer';
-import { BackToTop } from '../ui/BackToTop';
-import { MiniCartDrawer } from './MiniCartDrawer';
+import { SPRING_GLASS_CARD } from '@/utils/animations';
+import { useTransitionNavigate } from '@/contexts/RouteTransitionContext';
+import { BrandMark } from '@/components/ui/BrandMark';
+import { Header } from '@/components/layout/SiteHeader';
+import { Footer } from '@/components/layout/SiteFooter';
+import { BackToTop } from '@/components/ui/BackToTopButton';
+import { SiteScrollChoreography } from '@/components/layout/SiteScrollChoreography';
 
 const FULL_BLEED_PATHS = new Set(['/', '/login', '/register', '/forgot-password', '/reset-password']);
 
@@ -121,7 +122,8 @@ export function StoreLayout({
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas">
-      {showHeader && <ScrollProgressRail />}
+      <ScrollProgressRail />
+      <SiteScrollChoreography />
       {showHeader && <Header />}
       {!showHeader && showBackBar && <BackBar fallback={backFallback} />}
       <main
@@ -136,7 +138,7 @@ export function StoreLayout({
           transition={
             reduceMotion
               ? { duration: 0.16 }
-              : { duration: 0.62, ease: [0.16, 1, 0.3, 1], delay: animateEnter ? 0.04 : 0 }
+              : { ...SPRING_GLASS_CARD, delay: animateEnter ? 0.03 : 0 }
           }
           className="h-full"
         >
@@ -148,7 +150,6 @@ export function StoreLayout({
           <Footer />
         </div>
       )}
-      {(showHeader || allowMiniCart) && <MiniCartDrawer />}
       {showFooter && <BackToTop />}
     </div>
   );
