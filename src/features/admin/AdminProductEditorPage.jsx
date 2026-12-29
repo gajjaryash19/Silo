@@ -1,10 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Upload } from 'lucide-react';
+import { useParams } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import {
+  ArrowLeft,
+  Eye,
+  FileText,
+  Images,
+  Layers,
+  ListChecks,
+  Upload,
+} from 'lucide-react';
 import { api } from '@/services/apiClient';
+import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD } from '@/utils/animations';
 import { useToast } from '@/contexts/ToastContext';
-import { useTransitionNavigate } from '@/contexts/RouteTransitionContext';
-import { LoadingState } from '@/components/ui/LoadingSpinner';
+import { useAdminWorkspace } from '@/features/admin/AdminWorkspaceContext';
 import { Modal } from '@/components/ui/Modal';
 import { ConfirmModal } from '@/components/ui/ConfirmDialog';
 import { ProductCard } from '@/components/ui/ProductCard';
@@ -13,18 +22,22 @@ import { ProductSpecsTab } from '@/features/admin/components/product-editor/Prod
 import { ProductVariantsTab } from '@/features/admin/components/product-editor/ProductVariantsTab';
 import { ProductGalleryTab } from '@/features/admin/components/product-editor/ProductGalleryTab';
 
+const SPRING_SETTLE = { type: 'spring', stiffness: 320, damping: 32, mass: 0.85 };
+
 const EDITOR_TABS = [
-  { id: 'details', label: 'Details' },
-  { id: 'specs', label: 'Specs' },
-  { id: 'variants', label: 'Variants', editOnly: true },
-  { id: 'gallery', label: 'Gallery', editOnly: true },
+  { id: 'details', label: 'Details', icon: FileText },
+  { id: 'specs', label: 'Specifications', icon: ListChecks },
+  { id: 'variants', label: 'Variants', icon: Layers, editOnly: true },
+  { id: 'gallery', label: 'Gallery', icon: Images, editOnly: true },
 ];
 
-export function AdminProductFormPage() {
-  const { id } = useParams();
+export function AdminProductFormPage({ productId }) {
+  const params = useParams();
+  const id = productId !== undefined ? productId : params.id;
   const isEdit = Boolean(id);
-  const navigate = useTransitionNavigate();
+  const ws = useAdminWorkspace();
   const { showToast } = useToast();
+  const reduceMotion = useReducedMotion();
 
   const [activeTab, setActiveTab] = useState('details');
   const [loading, setLoading] = useState(true);
@@ -68,6 +81,17 @@ export function AdminProductFormPage() {
   const [deleteVariantTarget, setDeleteVariantTarget] = useState(null);
   const [deleteImageTarget, setDeleteImageTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+
+  const initPreviewUrl = useMemo(() => {
+    if (!initVariant.files?.[0]) return '';
+    return URL.createObjectURL(initVariant.files[0]);
+  }, [initVariant.files]);
+
+  useEffect(() => {
+    return () => {
+      if (initPreviewUrl) URL.revokeObjectURL(initPreviewUrl);
+    };
+  }, [initPreviewUrl]);
 
   const loadData = async () => {
     setLoading(true);
@@ -163,8 +187,9 @@ export function AdminProductFormPage() {
       const res = await api.postForm('/api/admin/products.php', fd);
       setDirty(false);
       showToast(isEdit ? 'Changes saved' : 'Product published', 'success');
+      ws?.refreshBadges?.();
       if (!isEdit && res.product_id) {
-        navigate(`/admin/products/${res.product_id}/edit`, { replace: true });
+        ws?.openProductEditor(res.product_id);
       }
     } catch (err) {
       showToast(err.message, 'error');
@@ -216,6 +241,7 @@ export function AdminProductFormPage() {
       showToast(variantModal.mode === 'edit' ? 'Variant saved' : 'Variant added', 'success');
       setVariantModal(null);
       refreshProductAssets();
+      ws?.refreshBadges?.();
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
@@ -261,6 +287,7 @@ export function AdminProductFormPage() {
       showToast('Variant deleted', 'info');
       setDeleteVariantTarget(null);
       refreshProductAssets();
+      ws?.refreshBadges?.();
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
@@ -304,14 +331,16 @@ export function AdminProductFormPage() {
     const prices = isEdit
       ? variants.map((v) => Number(v.price) || 0).filter((p) => p > 0)
       : [Number(initVariant.price) || 0].filter((p) => p > 0);
-    const thumb = images.find((i) => i.is_thumbnail)?.image_src || images[0]?.image_src || '';
+    const thumb = isEdit
+      ? images.find((i) => i.is_thumbnail)?.image_src || images[0]?.image_src || ''
+      : initPreviewUrl;
     const totalStock = isEdit
       ? variants.reduce((sum, v) => sum + (Number(v.stock_quantity) || 0), 0)
       : Number(initVariant.stock) || 0;
     return {
       product_id: id || 0,
       product_name: productName || 'Device title',
-      brand_name: brandName,
+      brand_name: brandName || 'Brand',
       image_src: thumb,
       starting_price: prices.length ? Math.min(...prices) : 0,
       max_price: prices.length ? Math.max(...prices) : 0,
@@ -319,7 +348,7 @@ export function AdminProductFormPage() {
       review_count: 0,
       avg_rating: 0,
     };
-  }, [brands, brandId, isEdit, variants, initVariant.price, initVariant.stock, images, id, productName]);
+  }, [brands, brandId, isEdit, variants, initVariant.price, initVariant.stock, images, initPreviewUrl, id, productName]);
 
   const isLastVariantOfColor = useMemo(() => {
     if (!deleteVariantTarget) return false;
@@ -330,115 +359,249 @@ export function AdminProductFormPage() {
     );
   }, [deleteVariantTarget, variants]);
 
-  if (loading) return <LoadingState label="Loading product editor..." />;
+  const visibleTabs = useMemo(
+    () => EDITOR_TABS.filter((t) => !t.editOnly || isEdit),
+    [isEdit]
+  );
 
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <Link
-            to="/admin/products"
-            className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-ink-muted hover:text-ink"
-          >
-            <ArrowLeft className="h-4 w-4" /> Back to products
-          </Link>
-          <h1 className="mt-1 text-[24px] font-semibold tracking-tight text-ink">
-            {isEdit ? productName || `Edit #${id}` : 'New product'}
-          </h1>
-          {dirty && (
-            <p className="mt-0.5 text-[12px] font-medium text-warn">Unsaved changes</p>
-          )}
+  if (loading) {
+    return (
+      <div className="space-y-5" aria-busy="true" aria-label="Loading product editor">
+        <div className="h-9 w-36 animate-pulse rounded-full bg-black/[0.06]" />
+        <div className="h-8 w-56 animate-pulse rounded-xl bg-black/[0.06]" />
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_320px]">
+          <div className="h-96 animate-pulse rounded-[26px] bg-black/[0.05]" />
+          <div className="hidden h-80 animate-pulse rounded-[26px] bg-black/[0.04] xl:block" />
         </div>
       </div>
+    );
+  }
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_300px]">
-        <div className="space-y-5">
-          {/* Tabs */}
-          <div className="no-scrollbar flex gap-1 overflow-x-auto border-b border-line">
-            {EDITOR_TABS.filter((t) => !t.editOnly || isEdit).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`min-h-11 shrink-0 border-b-2 px-4 text-[14px] font-medium transition-colors ${
-                  activeTab === tab.id
-                    ? 'border-brand text-brand'
-                    : 'border-transparent text-ink-muted hover:text-ink'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+  return (
+    <div className="space-y-5">
+      {/* Studio Header */}
+      <motion.div
+        initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={SPRING_SETTLE}
+        className="flex flex-wrap items-end justify-between gap-4"
+      >
+        <div>
+          <motion.button
+            type="button"
+            onClick={() => ws?.openSection('products')}
+            whileTap={reduceMotion ? undefined : { scale: 0.94 }}
+            className="liquid-pill inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-medium text-ink transition-colors hover:bg-white"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.9} aria-hidden="true" />
+            <span>Back to products</span>
+          </motion.button>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <h1 className="font-display text-[32px] font-semibold leading-none tracking-[-0.038em] text-ink">
+              {isEdit ? productName || `Edit #${id}` : 'Add product'}
+            </h1>
+            <AnimatePresence>
+              {dirty && (
+                <motion.span
+                  initial={reduceMotion ? false : { opacity: 0, scale: 0.85 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={reduceMotion ? false : { opacity: 0, scale: 0.85 }}
+                  transition={SPRING_GLASS_BOUNCE}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-warn-soft px-3 py-1 text-[11.5px] font-semibold text-warn"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-warn" aria-hidden="true" />
+                  Unsaved changes
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </div>
+          <p className="mt-1.5 text-[14px] text-ink-muted">
+            {isEdit
+              ? 'Update device details, specifications, SKU pricing, and color gallery.'
+              : 'Create a catalog listing with its initial SKU and live showroom preview.'}
+          </p>
+        </div>
+      </motion.div>
+
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_320px]">
+        <div className="space-y-4">
+          {/* Segmented Liquid Glass Editor Tabs */}
+          <div
+            role="tablist"
+            aria-label="Product editor sections"
+            className="no-scrollbar inline-flex max-w-full gap-1 overflow-x-auto rounded-full border border-black/[0.06] bg-surface p-1 shadow-[0_10px_28px_-22px_rgba(0,0,0,0.2)]"
+          >
+            {visibleTabs.map((tab) => {
+              const active = activeTab === tab.id;
+              const Icon = tab.icon;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative flex min-h-9.5 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors ${
+                    active ? 'text-white' : 'text-ink-muted hover:text-ink'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="product-editor-tab"
+                      transition={reduceMotion ? { duration: 0.14 } : SPRING_GLASS_BOUNCE}
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-full bg-black shadow-sm"
+                    />
+                  )}
+                  <Icon className="relative z-10 h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
+                  <span className="relative z-10">{tab.label}</span>
+                  {tab.id === 'variants' && variants.length > 0 && (
+                    <span
+                      className={`relative z-10 rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums ${
+                        active ? 'bg-white/20 text-white' : 'bg-black/[0.06] text-ink-muted'
+                      }`}
+                    >
+                      {variants.length}
+                    </span>
+                  )}
+                  {tab.id === 'gallery' && images.length > 0 && (
+                    <span
+                      className={`relative z-10 rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums ${
+                        active ? 'bg-white/20 text-white' : 'bg-black/[0.06] text-ink-muted'
+                      }`}
+                    >
+                      {images.length}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
 
-          <div className="rounded-control border border-line bg-surface p-6">
-            {(activeTab === 'details' || activeTab === 'specs') && (
-              <form onSubmit={handleSaveProduct} className="space-y-6">
-                {activeTab === 'details' && (
-                  <ProductDetailsTab
-                    isEdit={isEdit}
-                    productName={productName}
-                    setProductName={setProductName}
-                    brandId={brandId}
-                    setBrandId={setBrandId}
-                    categoryId={categoryId}
-                    setCategoryId={setCategoryId}
-                    status={status}
-                    setStatus={setStatus}
-                    description={description}
-                    setDescription={setDescription}
-                    brands={brands}
-                    categories={categories}
-                    initVariant={initVariant}
-                    setInitVariant={setInitVariant}
-                    onDirty={() => setDirty(true)}
+          {/* Sculpted White Studio Form Card */}
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={SPRING_GLASS_CARD}
+            className="rounded-[26px] border border-black/[0.06] bg-surface p-5 shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)] sm:p-7"
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              {(activeTab === 'details' || activeTab === 'specs') && (
+                <motion.form
+                  key={activeTab}
+                  onSubmit={handleSaveProduct}
+                  initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduceMotion ? false : { opacity: 0, y: -6, transition: { duration: 0.1 } }}
+                  transition={SPRING_SETTLE}
+                  className="space-y-6"
+                >
+                  {activeTab === 'details' && (
+                    <ProductDetailsTab
+                      isEdit={isEdit}
+                      productName={productName}
+                      setProductName={setProductName}
+                      brandId={brandId}
+                      setBrandId={setBrandId}
+                      categoryId={categoryId}
+                      setCategoryId={setCategoryId}
+                      status={status}
+                      setStatus={setStatus}
+                      description={description}
+                      setDescription={setDescription}
+                      brands={brands}
+                      categories={categories}
+                      initVariant={initVariant}
+                      setInitVariant={setInitVariant}
+                      onDirty={() => setDirty(true)}
+                    />
+                  )}
+
+                  {activeTab === 'specs' && (
+                    <ProductSpecsTab specs={specs} setSpecs={setSpecs} onDirty={() => setDirty(true)} />
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.06] pt-5">
+                    <button
+                      type="button"
+                      onClick={() => ws?.openSection('products')}
+                      className="btn-press inline-flex min-h-10.5 cursor-pointer items-center rounded-full bg-canvas px-4 text-[13.5px] font-medium text-ink-muted hover:bg-surface-sunk hover:text-ink"
+                    >
+                      Cancel
+                    </button>
+                    <motion.button
+                      type="submit"
+                      disabled={saving}
+                      whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+                      className="btn-press inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-60"
+                    >
+                      {saving ? 'Saving...' : isEdit ? 'Save changes' : 'Publish product'}
+                    </motion.button>
+                  </div>
+                </motion.form>
+              )}
+
+              {isEdit && activeTab === 'variants' && (
+                <motion.div
+                  key="variants"
+                  initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduceMotion ? false : { opacity: 0, y: -6, transition: { duration: 0.1 } }}
+                  transition={SPRING_SETTLE}
+                >
+                  <ProductVariantsTab
+                    variants={variants}
+                    onAdd={() => openVariantModal('add')}
+                    onEdit={(v) => openVariantModal('edit', v)}
+                    onDelete={(v) => setDeleteVariantTarget(v)}
                   />
-                )}
+                </motion.div>
+              )}
 
-                {activeTab === 'specs' && (
-                  <ProductSpecsTab specs={specs} setSpecs={setSpecs} onDirty={() => setDirty(true)} />
-                )}
-
-                <div className="flex justify-end border-t border-line pt-5">
-                  <button
-                    type="submit"
-                    disabled={saving}
-                    className="btn-press inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
-                  >
-                    {saving ? 'Saving...' : isEdit ? 'Save changes' : 'Publish product'}
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {isEdit && activeTab === 'variants' && (
-              <ProductVariantsTab
-                variants={variants}
-                onAdd={() => openVariantModal('add')}
-                onEdit={(v) => openVariantModal('edit', v)}
-                onDelete={(v) => setDeleteVariantTarget(v)}
-              />
-            )}
-
-            {isEdit && activeTab === 'gallery' && (
-              <ProductGalleryTab
-                variants={variants}
-                images={images}
-                onUploadForVariant={handleUploadGalleryForVariant}
-                onSetThumbnail={handleSetThumbnail}
-                onDeleteImage={(img) => setDeleteImageTarget(img)}
-                uploading={uploadingGallery}
-              />
-            )}
-          </div>
+              {isEdit && activeTab === 'gallery' && (
+                <motion.div
+                  key="gallery"
+                  initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduceMotion ? false : { opacity: 0, y: -6, transition: { duration: 0.1 } }}
+                  transition={SPRING_SETTLE}
+                >
+                  <ProductGalleryTab
+                    variants={variants}
+                    images={images}
+                    onUploadForVariant={handleUploadGalleryForVariant}
+                    onSetThumbnail={handleSetThumbnail}
+                    onDeleteImage={(img) => setDeleteImageTarget(img)}
+                    uploading={uploadingGallery}
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
         </div>
 
         {/* Sticky Live Storefront Preview */}
-        <aside className="hidden h-fit xl:sticky xl:top-24 xl:block">
-          <div className="rounded-control border border-line bg-surface p-5">
-            <p className="mb-4 text-[13px] font-semibold text-ink">Storefront preview</p>
+        <aside className="h-fit xl:sticky xl:top-6">
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, x: 12 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ ...SPRING_SETTLE, delay: 0.1 }}
+            className="rounded-[26px] border border-black/[0.06] bg-surface p-5 shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)]"
+          >
+            <div className="mb-4 flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink">
+                <Eye className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+                Live preview
+              </span>
+              <span className="rounded-full bg-canvas px-2.5 py-0.5 text-[11px] font-medium text-ink-muted">
+                {status}
+              </span>
+            </div>
             <ProductCard product={previewProduct} preview />
-          </div>
+            <p className="mt-3 text-center text-[11.5px] text-ink-subtle">
+              Reflects title, brand, pricing, and image as you type.
+            </p>
+          </motion.div>
         </aside>
       </div>
 
@@ -451,90 +614,91 @@ export function AdminProductFormPage() {
         <form onSubmit={handleSaveVariant} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2">
-              <label className="mb-1 block text-[13px] font-medium text-ink">Color</label>
+              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">Color</label>
               <input
                 type="text"
                 required
                 value={vColor}
                 onChange={(e) => setVColor(e.target.value)}
-                className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px]"
+                placeholder="e.g. Titanium Black"
+                className="h-11 w-full rounded-2xl border border-black/10 bg-canvas px-3.5 text-[14px] focus:border-brand focus:bg-white focus:outline-none"
               />
             </div>
             <div>
-              <label className="mb-1 block text-[13px] font-medium text-ink">SKU (auto if blank)</label>
+              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">SKU (auto if blank)</label>
               <input
                 type="text"
                 value={vSku}
                 onChange={(e) => setVSku(e.target.value.toUpperCase())}
                 placeholder="SILO-SKU-001"
-                className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 font-mono text-[13.5px]"
+                className="h-11 w-full rounded-2xl border border-black/10 bg-canvas px-3.5 font-mono text-[13px] focus:border-brand focus:bg-white focus:outline-none"
               />
             </div>
             <div>
-              <label className="mb-1 block text-[13px] font-medium text-ink">Low-stock alert (&le;)</label>
+              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">Low-stock alert (&le;)</label>
               <input
                 type="number"
                 min={0}
                 value={vThreshold}
                 onChange={(e) => setVThreshold(e.target.value)}
-                className="tabular-nums h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px]"
+                className="h-11 w-full rounded-2xl border border-black/10 bg-canvas px-3.5 text-[14px] tabular-nums focus:border-brand focus:bg-white focus:outline-none"
               />
             </div>
             <div>
-              <label className="mb-1 block text-[13px] font-medium text-ink">RAM (GB)</label>
+              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">RAM (GB)</label>
               <input
                 type="number"
                 value={vRam}
                 onChange={(e) => setVRam(e.target.value)}
-                className="tabular-nums h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px]"
+                className="h-11 w-full rounded-2xl border border-black/10 bg-canvas px-3.5 text-[14px] tabular-nums focus:border-brand focus:bg-white focus:outline-none"
               />
             </div>
             <div>
-              <label className="mb-1 block text-[13px] font-medium text-ink">Storage (GB)</label>
+              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">Storage (GB)</label>
               <input
                 type="number"
                 value={vStorage}
                 onChange={(e) => setVStorage(e.target.value)}
-                className="tabular-nums h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px]"
+                className="h-11 w-full rounded-2xl border border-black/10 bg-canvas px-3.5 text-[14px] tabular-nums focus:border-brand focus:bg-white focus:outline-none"
               />
             </div>
             <div>
-              <label className="mb-1 block text-[13px] font-medium text-ink">Selling price (₹)</label>
+              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">Selling price (₹)</label>
               <input
                 type="number"
                 step="0.01"
                 required
                 value={vPrice}
                 onChange={(e) => setVPrice(e.target.value)}
-                className="tabular-nums h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px]"
+                className="h-11 w-full rounded-2xl border border-black/10 bg-canvas px-3.5 text-[14px] tabular-nums focus:border-brand focus:bg-white focus:outline-none"
               />
             </div>
             <div>
-              <label className="mb-1 block text-[13px] font-medium text-ink">MRP (₹, optional)</label>
+              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">MRP (₹, optional)</label>
               <input
                 type="number"
                 step="0.01"
                 value={vMrp}
                 onChange={(e) => setVMrp(e.target.value)}
                 placeholder=">= selling price"
-                className="tabular-nums h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px]"
+                className="h-11 w-full rounded-2xl border border-black/10 bg-canvas px-3.5 text-[14px] tabular-nums focus:border-brand focus:bg-white focus:outline-none"
               />
             </div>
             <div className="col-span-2">
-              <label className="mb-1 block text-[13px] font-medium text-ink">Physical stock</label>
+              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">Physical stock</label>
               <input
                 type="number"
                 min={0}
                 required
                 value={vStock}
                 onChange={(e) => setVStock(e.target.value)}
-                className="tabular-nums h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px]"
+                className="h-11 w-full rounded-2xl border border-black/10 bg-canvas px-3.5 text-[14px] tabular-nums focus:border-brand focus:bg-white focus:outline-none"
               />
             </div>
           </div>
 
-          <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[4px] border border-dashed border-line-strong bg-canvas px-3 text-[13px] font-medium text-ink-muted hover:text-ink">
-            <Upload className="h-4 w-4" />
+          <label className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-black/15 bg-canvas px-4 text-[13px] font-medium text-ink-muted transition-colors hover:border-brand/40 hover:text-ink">
+            <Upload className="h-4 w-4" aria-hidden="true" />
             {vFiles.length ? `${vFiles.length} image(s) selected` : 'Upload JPG / PNG / WEBP for this color'}
             <input
               type="file"
@@ -545,18 +709,18 @@ export function AdminProductFormPage() {
             />
           </label>
 
-          <div className="flex justify-end gap-2.5 pt-2">
+          <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => setVariantModal(null)}
-              className="btn-press min-h-11 rounded-control border border-line-strong px-4 text-[14px] font-medium text-ink"
+              className="btn-press min-h-10.5 cursor-pointer rounded-full bg-canvas px-4 text-[13.5px] font-medium text-ink hover:bg-surface-sunk"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={savingVariant}
-              className="btn-press min-h-11 rounded-control bg-brand px-5 text-[14px] font-semibold text-white disabled:opacity-60"
+              className="btn-press min-h-10.5 cursor-pointer rounded-full bg-brand px-5 text-[13.5px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
             >
               {savingVariant ? 'Saving...' : 'Save variant'}
             </button>

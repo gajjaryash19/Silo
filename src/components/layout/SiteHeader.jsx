@@ -20,8 +20,12 @@ import { api } from '@/services/apiClient';
 import {
   EASE_DRAWER,
   EASE_OUT,
+  SPRING_DOCK_CLOSE,
+  SPRING_DOCK_EXPAND,
+  SPRING_DOCK_ORB,
+  SPRING_GLASS_BOUNCE,
+  SPRING_GLASS_CARD,
   SPRING_ICON_MORPH,
-  SPRING_LIQUID,
   SPRING_LIQUID_CLOSE,
   SPRING_LIQUID_POP,
 } from '@/utils/animations';
@@ -221,6 +225,7 @@ export function Header() {
   const [menuOrigin, setMenuOrigin] = useState({ x: 'calc(100% - 74px)', y: '42px', r: 1800 });
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchInstant, setSearchInstant] = useState(false);
+  const [desktopOrbTravelPx, setDesktopOrbTravelPx] = useState(400);
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 640 : true
   );
@@ -231,6 +236,8 @@ export function Header() {
   const leftPillRef = useRef(null);
   const rightPillRef = useRef(null);
   const desktopSearchBtnRef = useRef(null);
+  const desktopSearchSheenRef = useRef(null);
+  const desktopMenuPulseRef = useRef(null);
   const desktopBagBtnRef = useRef(null);
   const dockRefsRef = useRef({});
   const searchSlotRef = useRef(null);
@@ -340,6 +347,51 @@ export function Header() {
     mq.addEventListener('change', sync);
     return () => mq.removeEventListener('change', sync);
   }, []);
+
+  // Measure desktop detached Search orb launch distance (mirrors mobile dock bounce)
+  useEffect(() => {
+    if (!isDesktop || typeof window === 'undefined') return undefined;
+    const measure = () => {
+      const capsuleW = Math.min(460, Math.max(220, window.innerWidth - 396));
+      setDesktopOrbTravelPx(capsuleW);
+    };
+    measure();
+    window.addEventListener('resize', measure, { passive: true });
+    return () => window.removeEventListener('resize', measure);
+  }, [isDesktop]);
+
+  // Tactile radial specular sheen burst on desktop search toggle
+  useEffect(() => {
+    if (!searchOpen || !isDesktop || reduceMotion || searchInstant) return;
+    const el = desktopSearchSheenRef.current;
+    if (!el || typeof el.animate !== 'function') return;
+    el.animate(
+      [
+        { opacity: 0.85, transform: 'scale(0.68)' },
+        { opacity: 0, transform: 'scale(1.65)' },
+      ],
+      { duration: 540, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+    );
+  }, [searchOpen, isDesktop, reduceMotion, searchInstant]);
+
+  // Subtle liquid ripple halo on desktop menu open/close trigger
+  const didMountMenuRef = useRef(false);
+  useEffect(() => {
+    if (!didMountMenuRef.current) {
+      didMountMenuRef.current = true;
+      return;
+    }
+    if (!isDesktop || reduceMotion) return;
+    const el = desktopMenuPulseRef.current;
+    if (!el || typeof el.animate !== 'function') return;
+    el.animate(
+      [
+        { opacity: 0.42, transform: 'scale(0.8)' },
+        { opacity: 0, transform: 'scale(1.95)' },
+      ],
+      { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+    );
+  }, [menuOpen, isDesktop, reduceMotion]);
 
   const restoreSearchFocus = useCallback(() => {
     const prev = searchPrevFocusRef.current;
@@ -689,7 +741,22 @@ export function Header() {
         )}
       </AnimatePresence>
 
-      {/* Fluid Full-Screen Liquid Glass Menu (iris expands directly from exact Menu button center!) */}
+      {/* Fluid Full-Screen Liquid Glass Menu — depth scrim + asymmetric iris expanding from exact Menu button center */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            key="fullscreen-menu-scrim"
+            data-surface-sample-ignore
+            aria-hidden="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: reduceMotion ? 0.14 : 0.28, ease: EASE_OUT } }}
+            transition={{ duration: reduceMotion ? 0.14 : 0.32, ease: EASE_OUT }}
+            className="no-print pointer-events-none fixed inset-0 z-125 bg-black/14"
+          />
+        )}
+      </AnimatePresence>
+
       <AnimatePresence>
         {menuOpen && (
           <motion.div
@@ -704,7 +771,7 @@ export function Header() {
             initial={
               reduceMotion
                 ? { opacity: 0 }
-                : { clipPath: `circle(22px at ${menuOrigin.x} ${menuOrigin.y})`, opacity: 0.9 }
+                : { clipPath: `circle(22px at ${menuOrigin.x} ${menuOrigin.y})`, opacity: 1 }
             }
             animate={
               reduceMotion
@@ -713,118 +780,184 @@ export function Header() {
             }
             exit={
               reduceMotion
-                ? { opacity: 0, transition: { duration: 0.16, ease: EASE_OUT } }
+                ? { opacity: 0, transition: { duration: 0.14, ease: EASE_OUT } }
                 : {
                     clipPath: `circle(22px at ${menuOrigin.x} ${menuOrigin.y})`,
                     opacity: [1, 1, 0],
                     transition: {
-                      clipPath: { duration: 0.44, ease: EASE_DRAWER },
-                      opacity: { duration: 0.44, times: [0, 0.78, 1], ease: 'linear' },
+                      clipPath: { duration: 0.38, ease: [0.52, 0.04, 0.78, 0.22] },
+                      opacity: { duration: 0.38, times: [0, 0.74, 1], ease: 'linear' },
                     },
                   }
             }
             transition={
               reduceMotion
-                ? { duration: 0.18, ease: EASE_OUT }
+                ? { duration: 0.16, ease: EASE_OUT }
                 : {
-                    clipPath: { duration: 0.62, ease: [0.22, 1, 0.36, 1] },
-                    opacity: { duration: 0.22, ease: EASE_OUT },
+                    clipPath: { duration: 0.56, ease: [0.32, 0.72, 0, 1] },
+                    opacity: { duration: 0.18, ease: EASE_OUT },
                   }
             }
             className="liquid-menu-surface no-print no-scrollbar fixed inset-0 z-130 flex flex-col overflow-hidden pb-20 pt-5 text-ink outline-none sm:pb-0 sm:pt-20"
           >
-            {/* Editorial Menu Body — Fits cleanly in 100dvh with zero scroll */}
-            <div className="wrap flex flex-1 flex-col justify-between py-3 sm:justify-center sm:py-6 lg:py-8">
+            {/* Inner stage gently scales & settles into focus on open, pulls gently back into iris on close */}
+            <motion.div
+              initial={reduceMotion ? false : { scale: 1.032 }}
+              animate={{ scale: 1 }}
+              exit={
+                reduceMotion
+                  ? undefined
+                  : { scale: 0.96, transition: { duration: 0.3, ease: [0.4, 0, 0.8, 0.2] } }
+              }
+              transition={reduceMotion ? { duration: 0 } : SPRING_GLASS_CARD}
+              className="wrap flex flex-1 flex-col justify-between py-3 sm:justify-center sm:py-6 lg:py-8"
+            >
               <div className="grid grid-cols-1 items-start gap-4 sm:gap-7 lg:grid-cols-12 lg:items-center lg:gap-12">
-                {/* Col 1–7: Structured Hairline Page Directory */}
+                {/* Col 1–7: Structured Hairline Page Directory with masked rise + animated divider rules */}
                 <div className="lg:col-span-7">
-                  <ul
-                    className="menu-primary-list divide-y divide-black/10 border-y border-black/10"
-                    onMouseLeave={() => setHoveredNav('home')}
-                  >
-                    {PRIMARY_NAV.map((item, idx) => {
-                      const active = isNavActive(item.match);
-                      const isCartRow = item.match === 'cart';
-                      return (
-                        <motion.li
-                          key={item.to}
-                          initial={
-                            reduceMotion
-                              ? { opacity: 0 }
-                              : { opacity: 0, y: 16 }
-                          }
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={
-                            reduceMotion
-                              ? { opacity: 0, transition: { duration: 0.1 } }
-                              : { opacity: 0, y: -8, transition: { duration: 0.16, ease: EASE_OUT } }
-                          }
-                          transition={{
-                            duration: reduceMotion ? 0.16 : 0.42,
-                            delay: reduceMotion ? 0 : 0.06 + idx * 0.04,
-                            ease: EASE_OUT,
-                          }}
-                        >
-                          <Link
-                            to={item.to}
-                            onClick={() => setMenuOpen(false)}
-                            onMouseEnter={() => setHoveredNav(item.match)}
-                            onFocus={() => setHoveredNav(item.match)}
-                            aria-current={active ? 'page' : undefined}
-                            className="menu-primary-row group flex min-h-14.5 items-center justify-between gap-4 py-2.5 transition-opacity duration-200 ease-out sm:min-h-19 sm:gap-5 sm:py-3.5 lg:min-h-21 lg:py-4"
+                  <div className="relative">
+                    <motion.span
+                      aria-hidden="true"
+                      initial={reduceMotion ? { scaleX: 1 } : { scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      exit={reduceMotion ? { opacity: 0 } : { scaleX: 0, transition: { duration: 0.18, ease: EASE_OUT } }}
+                      transition={{ duration: reduceMotion ? 0.1 : 0.42, delay: reduceMotion ? 0 : 0.04, ease: [0.22, 1, 0.36, 1] }}
+                      className="pointer-events-none absolute inset-x-0 top-0 h-px origin-left bg-black/10"
+                    />
+                    <ul
+                      className="menu-primary-list"
+                      onMouseLeave={() => setHoveredNav('home')}
+                    >
+                      {PRIMARY_NAV.map((item, idx) => {
+                        const active = isNavActive(item.match);
+                        const isCartRow = item.match === 'cart';
+                        const reverseDelay = (PRIMARY_NAV.length - 1 - idx) * 0.022;
+                        return (
+                          <motion.li
+                            key={item.to}
+                            className="relative"
+                            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={
+                              reduceMotion
+                                ? { opacity: 0, transition: { duration: 0.1 } }
+                                : {
+                                    opacity: 0,
+                                    y: -10,
+                                    transition: { duration: 0.18, delay: reverseDelay, ease: EASE_OUT },
+                                  }
+                            }
+                            transition={
+                              reduceMotion
+                                ? { duration: 0.14 }
+                                : {
+                                    y: { ...SPRING_GLASS_CARD, delay: 0.06 + idx * 0.045 },
+                                    opacity: { duration: 0.28, delay: 0.06 + idx * 0.045, ease: EASE_OUT },
+                                  }
+                            }
                           >
-                            <div className="min-w-0">
-                              <span
-                                className={`menu-primary-title font-display inline-flex items-center gap-2.5 text-[clamp(1.35rem,3.4vw,3.05rem)] font-semibold leading-[1.06] tracking-[-0.03em] transition-[color,transform] duration-200 ease-out sm:gap-3 ${
-                                  active ? 'text-brand' : 'text-ink'
-                                }`}
-                              >
-                                {item.label}
-                                {active && (
-                                  <span
-                                    aria-hidden="true"
-                                    className="h-2 w-2 shrink-0 rounded-full bg-brand sm:h-2.5 sm:w-2.5"
-                                  />
-                                )}
-                              </span>
-                              <p className="mt-0.5 text-[12px] font-medium text-ink-muted sm:mt-1 sm:text-[14px]">
-                                {item.desc}
-                              </p>
-                            </div>
-
-                            <div className="flex shrink-0 items-center gap-3">
-                              {isCartRow && cartCount > 0 && (
-                                <span className="tabular-nums rounded-full bg-brand px-2.5 py-1 text-[12px] font-semibold leading-none text-white">
-                                  {cartCount}
+                            <Link
+                              to={item.to}
+                              onClick={() => setMenuOpen(false)}
+                              onMouseEnter={() => setHoveredNav(item.match)}
+                              onFocus={() => setHoveredNav(item.match)}
+                              aria-current={active ? 'page' : undefined}
+                              className="menu-primary-row group flex min-h-14.5 items-center justify-between gap-4 py-2.5 transition-opacity duration-200 ease-out sm:min-h-19 sm:gap-5 sm:py-3.5 lg:min-h-21 lg:py-4"
+                            >
+                              <div className="min-w-0">
+                                <span
+                                  className={`menu-primary-title font-display inline-flex items-center gap-2.5 text-[clamp(1.35rem,3.4vw,3.05rem)] font-semibold leading-[1.06] tracking-[-0.03em] transition-[color,transform] duration-200 ease-out sm:gap-3 ${
+                                    active ? 'text-brand' : 'text-ink'
+                                  }`}
+                                >
+                                  {item.label}
+                                  {active && (
+                                    <span
+                                      aria-hidden="true"
+                                      className="h-2 w-2 shrink-0 rounded-full bg-brand sm:h-2.5 sm:w-2.5"
+                                    />
+                                  )}
                                 </span>
-                              )}
-                              <span className="menu-primary-circle flex h-11 w-11 items-center justify-center rounded-full border border-black/10 bg-surface text-ink transition-[background-color,border-color,color,transform] duration-200 ease-out">
-                                <ArrowUpRight
-                                  className="h-4 w-4"
-                                  strokeWidth={1.9}
-                                  aria-hidden="true"
-                                />
-                              </span>
-                            </div>
-                          </Link>
-                        </motion.li>
-                      );
-                    })}
-                  </ul>
+                                <p className="mt-0.5 text-[12px] font-medium text-ink-muted sm:mt-1 sm:text-[14px]">
+                                  {item.desc}
+                                </p>
+                              </div>
+
+                              <div className="flex shrink-0 items-center gap-3">
+                                {isCartRow && cartCount > 0 && (
+                                  <span className="tabular-nums rounded-full bg-brand px-2.5 py-1 text-[12px] font-semibold leading-none text-white">
+                                    {cartCount}
+                                  </span>
+                                )}
+                                <motion.span
+                                  initial={reduceMotion ? false : { scale: 0.72, opacity: 0 }}
+                                  animate={{ scale: 1, opacity: 1 }}
+                                  exit={
+                                    reduceMotion
+                                      ? undefined
+                                      : { scale: 0.76, opacity: 0, transition: { duration: 0.14, ease: EASE_OUT } }
+                                  }
+                                  transition={
+                                    reduceMotion
+                                      ? { duration: 0 }
+                                      : { ...SPRING_GLASS_BOUNCE, delay: 0.12 + idx * 0.045 }
+                                  }
+                                  className="menu-primary-circle flex h-11 w-11 items-center justify-center rounded-full border border-black/10 bg-surface text-ink transition-[background-color,border-color,color,transform] duration-200 ease-out"
+                                >
+                                  <ArrowUpRight
+                                    className="h-4 w-4"
+                                    strokeWidth={1.9}
+                                    aria-hidden="true"
+                                  />
+                                </motion.span>
+                              </div>
+                            </Link>
+                            <motion.span
+                              aria-hidden="true"
+                              initial={reduceMotion ? { scaleX: 1 } : { scaleX: 0 }}
+                              animate={{ scaleX: 1 }}
+                              exit={
+                                reduceMotion
+                                  ? { opacity: 0 }
+                                  : { scaleX: 0, transition: { duration: 0.18, delay: reverseDelay, ease: EASE_OUT } }
+                              }
+                              transition={{
+                                duration: reduceMotion ? 0.1 : 0.44,
+                                delay: reduceMotion ? 0 : 0.1 + idx * 0.045,
+                                ease: [0.22, 1, 0.36, 1],
+                              }}
+                              className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-black/10"
+                            />
+                          </motion.li>
+                        );
+                      })}
+                    </ul>
+                  </div>
                 </div>
 
                 {/* Col 8–12: Open Profile Column (no card box) — Animated Hairline Figure + Pill-Shaped Options */}
                 <motion.aside
-                  initial={
-                    reduceMotion ? { opacity: 0 } : { opacity: 0, y: 14 }
+                  initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.94 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={
+                    reduceMotion
+                      ? { opacity: 0, transition: { duration: 0.12 } }
+                      : {
+                          opacity: 0,
+                          y: -8,
+                          scale: 0.94,
+                          transition: { duration: 0.2, ease: EASE_DRAWER },
+                        }
                   }
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, transition: { duration: 0.14, ease: EASE_OUT } }}
-                  transition={{
-                    duration: reduceMotion ? 0.16 : 0.42,
-                    delay: reduceMotion ? 0 : 0.18,
-                    ease: EASE_OUT,
-                  }}
+                  transition={
+                    reduceMotion
+                      ? { duration: 0.14 }
+                      : {
+                          scale: { ...SPRING_GLASS_BOUNCE, delay: 0.14 },
+                          y: { ...SPRING_GLASS_CARD, delay: 0.14 },
+                          opacity: { duration: 0.28, delay: 0.14, ease: EASE_OUT },
+                        }
+                  }
                   className="lg:col-span-5"
                 >
                   {/* Open Animated Hairline Stage reacting to hovered nav row */}
@@ -964,7 +1097,7 @@ export function Header() {
                   </div>
                 </motion.aside>
               </div>
-            </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -1015,7 +1148,7 @@ export function Header() {
                 } pointer-events-none absolute inset-0 rounded-full transition-[background-color,border-color,box-shadow] duration-250 ease-out`}
               />
 
-              {/* Slot 1: Search Trigger ↔ Expanding Desktop Liquid Glass Search Capsule */}
+              {/* Slot 1: Search Trigger ↔ Bouncy Desktop Liquid Glass Search (detached orb + unrolling capsule, matching mobile dock) */}
               <div
                 ref={searchSlotRef}
                 role={searchOpen ? 'dialog' : undefined}
@@ -1025,75 +1158,109 @@ export function Header() {
               >
                 <AnimatePresence>
                   {searchOpen && (
-                    <motion.div
-                      key="desktop-search-shell"
-                      initial={
-                        instantSearch
-                          ? {
-                              opacity: 1,
-                              scale: 1,
-                              clipPath: 'inset(0% 0% 0% 0% round 9999px)',
-                            }
-                          : {
-                              opacity: 0.4,
-                              scale: 0.94,
-                              clipPath: 'inset(0% 0% 0% calc(100% - 44px) round 9999px)',
-                            }
-                      }
-                      animate={{
-                        opacity: 1,
-                        scale: 1,
-                        clipPath: 'inset(0% 0% 0% 0% round 9999px)',
-                      }}
-                      exit={
-                        reduceMotion
-                          ? { opacity: 0, transition: { duration: 0.12 } }
-                          : {
-                              opacity: 0,
-                              scale: 0.95,
-                              clipPath: 'inset(0% 0% 0% calc(100% - 44px) round 9999px)',
-                              transition: SPRING_LIQUID_CLOSE,
-                            }
-                      }
-                      transition={instantSearch ? { duration: 0 } : SPRING_LIQUID}
-                      className="liquid-glass-panel origin-right absolute -right-1 -top-1 flex h-13 w-[min(520px,calc(100vw-380px))] items-center gap-2 rounded-full pl-4 pr-13"
+                    <div
+                      key="desktop-search-row"
+                      className="pointer-events-none absolute -right-1 -top-1 flex h-13 items-center gap-2"
                     >
-                      <form
-                        onSubmit={handleSearchSubmit}
-                        role="search"
-                        className="flex h-full min-w-0 flex-1 items-center gap-2.5"
+                      {/* Detached Bouncy Circular Search Orb (rockets out from the Search trigger center!) */}
+                      <motion.button
+                        key="desktop-detached-search-orb"
+                        type="button"
+                        onClick={handleSearchSubmit}
+                        aria-label="Submit search"
+                        whileTap={reduceMotion ? undefined : { scale: 0.9 }}
+                        initial={
+                          instantSearch
+                            ? { opacity: 1, scale: 1, x: 0 }
+                            : { opacity: 0.72, scale: 0.78, x: desktopOrbTravelPx * 0.72 }
+                        }
+                        animate={{ opacity: 1, scale: 1, x: 0 }}
+                        exit={
+                          reduceMotion
+                            ? { opacity: 0, transition: { duration: 0.12 } }
+                            : {
+                                opacity: 0,
+                                scale: 0.78,
+                                x: desktopOrbTravelPx * 0.56,
+                                transition: SPRING_DOCK_CLOSE,
+                              }
+                        }
+                        transition={instantSearch ? { duration: 0 } : SPRING_DOCK_ORB}
+                        className="liquid-glass-panel btn-press pointer-events-auto flex h-13 w-13 shrink-0 items-center justify-center rounded-full text-ink"
                       >
-                        <Search className="h-4.25 w-4.25 shrink-0 text-ink-muted" strokeWidth={1.85} />
-                        <input
-                          ref={searchInputRef}
-                          type="search"
-                          value={query}
-                          onChange={(e) => setQuery(e.target.value)}
-                          placeholder="Search phones, watches, or brands..."
-                          aria-label="Search catalog"
-                          className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-ink placeholder:text-ink-subtle focus:outline-none [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
-                        />
-                        <AnimatePresence>
-                          {query.trim().length > 0 && (
-                            <motion.button
-                              key="desktop-clear"
-                              type="button"
-                              initial={{ opacity: 0, scale: 0.8 }}
-                              animate={{ opacity: 1, scale: 1 }}
-                              exit={{ opacity: 0, scale: 0.8 }}
-                              transition={SPRING_ICON_MORPH}
-                              onClick={() => {
-                                setQuery('');
-                                searchInputRef.current?.focus();
-                              }}
-                              className="btn-press inline-flex min-h-8 shrink-0 items-center rounded-full bg-black/[0.06] px-2.5 text-[12px] font-medium text-ink-muted hover:bg-black/[0.1] hover:text-ink"
-                            >
-                              Clear
-                            </motion.button>
-                          )}
-                        </AnimatePresence>
-                      </form>
-                    </motion.div>
+                        <Search className="h-4.5 w-4.5" strokeWidth={2} aria-hidden="true" />
+                      </motion.button>
+
+                      {/* Expanding Bouncy Liquid Glass Search Input Capsule */}
+                      <motion.div
+                        key="desktop-search-shell"
+                        initial={
+                          instantSearch
+                            ? {
+                                opacity: 1,
+                                scale: 1,
+                                clipPath: 'inset(0% 0% 0% 0% round 9999px)',
+                              }
+                            : {
+                                opacity: 0.45,
+                                scale: 0.9,
+                                clipPath: 'inset(0% 0% 0% 82% round 9999px)',
+                              }
+                        }
+                        animate={{
+                          opacity: 1,
+                          scale: 1,
+                          clipPath: 'inset(0% 0% 0% 0% round 9999px)',
+                        }}
+                        exit={
+                          reduceMotion
+                            ? { opacity: 0, transition: { duration: 0.12 } }
+                            : {
+                                opacity: 0,
+                                scale: 0.92,
+                                clipPath: 'inset(0% 0% 0% 82% round 9999px)',
+                                transition: SPRING_DOCK_CLOSE,
+                              }
+                        }
+                        transition={instantSearch ? { duration: 0 } : SPRING_DOCK_EXPAND}
+                        className="liquid-glass-panel origin-right pointer-events-auto flex h-13 w-[min(460px,calc(100vw-396px))] items-center gap-2 rounded-full pl-5 pr-13"
+                      >
+                        <form
+                          onSubmit={handleSearchSubmit}
+                          role="search"
+                          className="flex h-full min-w-0 flex-1 items-center gap-2"
+                        >
+                          <input
+                            ref={searchInputRef}
+                            type="search"
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                            placeholder="Search devices..."
+                            aria-label="Search catalog"
+                            className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-ink placeholder:text-ink-subtle focus:outline-none [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
+                          />
+                          <AnimatePresence>
+                            {query.trim().length > 0 && (
+                              <motion.button
+                                key="desktop-clear"
+                                type="button"
+                                initial={{ opacity: 0, scale: 0.8 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.8 }}
+                                transition={SPRING_ICON_MORPH}
+                                onClick={() => {
+                                  setQuery('');
+                                  searchInputRef.current?.focus();
+                                }}
+                                className="btn-press inline-flex min-h-8 shrink-0 items-center rounded-full bg-black/[0.06] px-2.5 text-[12px] font-medium text-ink-muted hover:bg-black/[0.1] hover:text-ink"
+                              >
+                                Clear
+                              </motion.button>
+                            )}
+                          </AnimatePresence>
+                        </form>
+                      </motion.div>
+                    </div>
                   )}
                 </AnimatePresence>
 
@@ -1102,7 +1269,7 @@ export function Header() {
                     <motion.div
                       key="desktop-search-results"
                       initial={
-                        reduceMotion ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.96 }
+                        reduceMotion ? { opacity: 0 } : { opacity: 0, y: -14, scale: 0.93 }
                       }
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={
@@ -1111,38 +1278,45 @@ export function Header() {
                           : {
                               opacity: 0,
                               y: -8,
-                              scale: 0.97,
+                              scale: 0.96,
                               transition: { duration: 0.18, ease: EASE_OUT },
                             }
                       }
                       transition={reduceMotion ? { duration: 0.14 } : SPRING_LIQUID_POP}
                       data-lenis-prevent
-                      className="liquid-glass-panel origin-top-right absolute -right-1 top-14.5 max-h-[calc(100dvh-96px)] w-[min(520px,calc(100vw-380px))] overflow-y-auto rounded-3xl p-3"
+                      className="liquid-glass-panel origin-top-right absolute -right-1 top-14.5 max-h-[calc(100dvh-96px)] w-[min(460px,calc(100vw-396px))] overflow-y-auto rounded-3xl p-3"
                     >
                       {renderSearchResults()}
                     </motion.div>
                   )}
                 </AnimatePresence>
 
-                <button
+                <motion.button
                   ref={(node) => {
                     desktopSearchBtnRef.current = node;
                     searchTriggerRef.current = node;
                   }}
                   type="button"
                   onClick={toggleSearch}
+                  whileTap={reduceMotion ? undefined : { scale: 0.88 }}
+                  transition={SPRING_DOCK_ORB}
                   tabIndex={menuOpen ? -1 : 0}
                   aria-hidden={menuOpen ? true : undefined}
                   aria-label={searchOpen ? 'Close search' : 'Search catalog'}
                   aria-expanded={searchOpen}
-                  className={`btn-press relative z-20 flex h-11 w-11 items-center justify-center rounded-full transition-[opacity,transform,background-color,color] duration-200 ${
+                  className={`relative z-20 flex h-11 w-11 items-center justify-center overflow-hidden rounded-full transition-[opacity,background-color,color] duration-200 ${
                     searchIconDark
                       ? 'text-white hover:bg-white/[0.14]'
                       : 'text-ink hover:bg-black/[0.06]'
                   } ${menuOpen ? 'pointer-events-none scale-75 opacity-0' : 'opacity-100'}`}
                 >
+                  <span
+                    ref={desktopSearchSheenRef}
+                    aria-hidden="true"
+                    className="liquid-orb-sheen pointer-events-none absolute inset-0 rounded-full opacity-0"
+                  />
                   <MorphingSearchIcon open={searchOpen} reduceMotion={reduceMotion} />
-                </button>
+                </motion.button>
               </div>
 
               {/* Slot 2: Bag Trigger (navigates to full-page /cart with animated shutter) */}
@@ -1172,21 +1346,32 @@ export function Header() {
                 )}
               </button>
 
-              {/* Slot 3: Pinned Menu = ↔ × Morphing Circle */}
-              <button
-                ref={menuBtnRef}
-                type="button"
-                onClick={toggleMenu}
-                aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-                aria-expanded={menuOpen}
-                className={`btn-press relative z-20 flex h-11 w-11 items-center justify-center rounded-full transition-[opacity,transform,background-color,color] duration-200 ${
-                  menuCircleDark
-                    ? 'bg-white text-ink hover:bg-canvas'
-                    : 'bg-ink text-white hover:bg-ink-hover'
-                }`}
-              >
-                <MorphingMenuBars open={menuOpen} reduceMotion={reduceMotion} />
-              </button>
+              {/* Slot 3: Pinned Menu = ↔ × Morphing Circle with subtle liquid pulse halo */}
+              <div className="relative z-20 flex h-11 w-11 items-center justify-center">
+                <span
+                  ref={desktopMenuPulseRef}
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-0 rounded-full opacity-0 ${
+                    menuCircleDark ? 'bg-white' : 'bg-ink'
+                  }`}
+                />
+                <motion.button
+                  ref={menuBtnRef}
+                  type="button"
+                  onClick={toggleMenu}
+                  whileTap={reduceMotion ? undefined : { scale: 0.88 }}
+                  transition={SPRING_DOCK_ORB}
+                  aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+                  aria-expanded={menuOpen}
+                  className={`relative z-10 flex h-11 w-11 items-center justify-center rounded-full transition-[opacity,background-color,color] duration-200 ${
+                    menuCircleDark
+                      ? 'bg-white text-ink hover:bg-canvas'
+                      : 'bg-ink text-white hover:bg-ink-hover'
+                  }`}
+                >
+                  <MorphingMenuBars open={menuOpen} reduceMotion={reduceMotion} />
+                </motion.button>
+              </div>
             </div>
           </nav>
         </header>

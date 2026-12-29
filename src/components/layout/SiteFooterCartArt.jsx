@@ -633,7 +633,7 @@ export function FooterCart({ activeGroup: controlledGroup, onActiveGroupChange }
                 className="fc-slip-contour fc-slip-contour-a"
               />
               <path
-                d="M 484 148 C 454 130 430 100 386 87 C 344 74 294 60 232 58"
+                d="M 476 118 C 454 96 426 78 386 68 C 344 58 294 50 238 50"
                 fill="none"
                 stroke="#FFFFFF"
                 strokeOpacity="0.22"
@@ -848,9 +848,8 @@ export function FooterCart({ activeGroup: controlledGroup, onActiveGroupChange }
                     strokeOpacity="0.4"
                     fill="none"
                   />
-                  {/* Rear angled support strut + secondary mid-brace connecting lower frame to handle */}
+                  {/* Rear angled support strut connecting lower frame to handle */}
                   <line x1="210" y1="194" x2="188" y2="66" stroke="var(--fc-edge)" strokeWidth="1.85" />
-                  <line x1="196" y1="112" x2="198" y2="112" stroke="var(--fc-hi)" strokeWidth="2" />
                   {/* End-on cylindrical rubber push grip bar */}
                   <circle
                     cx="154"

@@ -1,20 +1,62 @@
 import { useEffect, useState } from 'react';
-import { Check, Shield, Save } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import {
+  Activity,
+  Building2,
+  Check,
+  ReceiptIndianRupee,
+  Save,
+  Shield,
+  Store,
+  Truck,
+} from 'lucide-react';
 import { api } from '@/services/apiClient';
-import { formatDate } from '@/utils/format';
+import { formatDate, formatINR } from '@/utils/format';
+import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD } from '@/utils/animations';
 import { useToast } from '@/contexts/ToastContext';
-import { LoadingState } from '@/components/ui/LoadingSpinner';
+
+const SPRING_SETTLE = { type: 'spring', stiffness: 320, damping: 32, mass: 0.85 };
 
 const TABS = [
-  { id: 'gst', label: 'GST & Billing' },
-  { id: 'store', label: 'Store Identity' },
-  { id: 'shipping', label: 'Shipping & Returns' },
-  { id: 'roles', label: 'Roles & Permissions' },
-  { id: 'logs', label: 'Activity Log' },
+  { id: 'gst', label: 'GST & Billing', icon: ReceiptIndianRupee },
+  { id: 'store', label: 'Store Identity', icon: Store },
+  { id: 'shipping', label: 'Shipping & Returns', icon: Truck },
+  { id: 'roles', label: 'Roles & Permissions', icon: Shield },
+  { id: 'logs', label: 'Activity Log', icon: Activity },
 ];
+
+function Toggle({ checked, onChange, label, desc }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl bg-canvas/80 px-4 py-3 text-left transition-colors hover:bg-canvas"
+    >
+      <div className="min-w-0">
+        <p className="text-[13.5px] font-medium text-ink">{label}</p>
+        {desc && <p className="text-[11.5px] text-ink-muted">{desc}</p>}
+      </div>
+      <span
+        className={`relative inline-flex h-6 w-11 shrink-0 rounded-full p-0.5 transition-colors ${
+          checked ? 'bg-black' : 'bg-black/15'
+        }`}
+      >
+        <motion.span
+          layout
+          transition={SPRING_GLASS_BOUNCE}
+          className={`h-5 w-5 rounded-full bg-white shadow-sm ${checked ? 'ml-auto' : ''}`}
+        />
+      </span>
+    </button>
+  );
+}
 
 export function AdminSettingsPage() {
   const { showToast } = useToast();
+  const reduceMotion = useReducedMotion();
+
   const [tab, setTab] = useState('gst');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -96,345 +138,530 @@ export function AdminSettingsPage() {
     }
   };
 
-  if (loading) return <LoadingState label="Loading settings..." />;
+  const inputCls =
+    'h-11 w-full rounded-xl border border-black/[0.1] bg-canvas px-3.5 text-[14px] text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12';
+
+  const gstConfigured = Boolean(gstForm.seller_gstin?.trim() && gstForm.registered_state?.trim());
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-[24px] font-semibold tracking-tight text-ink">Settings &amp; RBAC</h1>
-        <p className="text-[14px] text-ink-muted">
-          Configure store identity, GST billing defaults, shipping thresholds, and inspect role permissions.
-        </p>
-      </div>
+    <div className="space-y-5">
+      {/* Executive Header */}
+      <motion.div
+        initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={SPRING_SETTLE}
+        className="flex flex-wrap items-end justify-between gap-4"
+      >
+        <div>
+          <h1 className="font-display text-[32px] font-semibold leading-none tracking-[-0.038em] text-ink">
+            Settings &amp; RBAC
+          </h1>
+          <p className="mt-1.5 text-[14px] text-ink-muted">
+            Store identity, GST billing defaults, shipping thresholds, and access controls.
+          </p>
+        </div>
 
-      <div className="flex flex-wrap gap-1.5 border-b border-line pb-3">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => setTab(t.id)}
-            className={`min-h-10 rounded-full px-4 text-[13px] font-medium transition-colors ${
-              tab === t.id ? 'bg-ink text-white' : 'bg-surface text-ink-muted hover:text-ink'
+        {!loading && (
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold ${
+              gstConfigured ? 'bg-ok-soft text-ok' : 'bg-warn-soft text-warn'
             }`}
           >
-            {t.label}
-          </button>
-        ))}
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${gstConfigured ? 'bg-ok' : 'bg-warn'}`}
+              aria-hidden="true"
+            />
+            {gstConfigured ? 'GST configured' : 'GSTIN incomplete'}
+          </span>
+        )}
+      </motion.div>
+
+      {/* Segmented Tab Rail */}
+      <div className="no-scrollbar flex gap-1.5 overflow-x-auto rounded-[22px] border border-black/[0.06] bg-surface p-2 shadow-[0_14px_34px_-28px_rgba(0,0,0,0.16)]">
+        {TABS.map((t) => {
+          const Icon = t.icon;
+          const active = tab === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setTab(t.id)}
+              className={`relative flex min-h-9.5 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[12.5px] font-medium transition-colors ${
+                active ? 'text-white' : 'text-ink-muted hover:bg-canvas hover:text-ink'
+              }`}
+            >
+              {active && (
+                <motion.span
+                  layoutId="settings-tab-pill"
+                  transition={reduceMotion ? { duration: 0.14 } : SPRING_GLASS_BOUNCE}
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-full bg-black shadow-sm"
+                />
+              )}
+              <Icon className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
+              <span className="relative z-10">{t.label}</span>
+            </button>
+          );
+        })}
       </div>
 
-      {tab === 'gst' && (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            saveSetting('gst_config', gstForm);
-          }}
-          className="max-w-2xl space-y-5 rounded-control border border-line bg-surface p-6"
-        >
-          <div>
-            <h2 className="text-[17px] font-semibold text-ink">Seller GST configuration</h2>
-            <p className="mt-1 text-[13px] text-ink-muted">
-              Used for CGST/SGST (intra-state) vs. IGST (inter-state) invoice generation. Leave legal entity
-              fields blank until finalized.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2">
-              <label htmlFor="gst-legal" className="mb-1.5 block text-[13px] font-medium text-ink">
-                Legal entity name
-              </label>
-              <input
-                id="gst-legal"
-                placeholder="Leave blank until finalized"
-                value={gstForm.legal_entity_name}
-                onChange={(e) => setGstForm((s) => ({ ...s, legal_entity_name: e.target.value }))}
-                className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px] focus:border-brand focus:outline-none"
-              />
-            </div>
-
+      {loading ? (
+        <div className="h-80 animate-pulse rounded-[26px] bg-black/[0.04]" aria-busy="true" />
+      ) : tab === 'gst' ? (
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1fr_320px]">
+          <motion.form
+            key="settings-gst"
+            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={SPRING_GLASS_CARD}
+            onSubmit={(e) => {
+              e.preventDefault();
+              saveSetting('gst_config', gstForm);
+            }}
+            className="space-y-5 rounded-[26px] border border-black/[0.06] bg-surface p-5 shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)] sm:p-6"
+          >
             <div>
-              <label htmlFor="gst-gstin" className="mb-1.5 block text-[13px] font-medium text-ink">
-                Seller GSTIN (15 characters)
-              </label>
-              <input
-                id="gst-gstin"
-                placeholder="e.g. 24ABCDE1234F1Z5"
-                value={gstForm.seller_gstin}
-                onChange={(e) => setGstForm((s) => ({ ...s, seller_gstin: e.target.value.toUpperCase() }))}
-                className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 font-mono text-[13.5px] focus:border-brand focus:outline-none"
-              />
+              <h2 className="font-display text-[17px] font-semibold tracking-[-0.02em] text-ink">
+                Seller GST configuration
+              </h2>
+              <p className="mt-1 text-[13px] text-ink-muted">
+                Drives CGST/SGST (intra-state) vs. IGST (inter-state) invoice splits. Leave legal
+                entity fields blank until finalized.
+              </p>
             </div>
 
-            <div>
-              <label htmlFor="gst-prefix" className="mb-1.5 block text-[13px] font-medium text-ink">
-                Invoice prefix
-              </label>
-              <input
-                id="gst-prefix"
-                value={gstForm.invoice_prefix}
-                onChange={(e) => setGstForm((s) => ({ ...s, invoice_prefix: e.target.value.toUpperCase() }))}
-                className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 font-mono text-[13.5px] focus:border-brand focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="gst-state" className="mb-1.5 block text-[13px] font-medium text-ink">
-                Registered state
-              </label>
-              <input
-                id="gst-state"
-                placeholder="e.g. Gujarat"
-                value={gstForm.registered_state}
-                onChange={(e) => setGstForm((s) => ({ ...s, registered_state: e.target.value }))}
-                className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px] focus:border-brand focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="gst-code" className="mb-1.5 block text-[13px] font-medium text-ink">
-                GST state code (2 digits)
-              </label>
-              <input
-                id="gst-code"
-                maxLength={2}
-                placeholder="e.g. 24"
-                value={gstForm.registered_state_code}
-                onChange={(e) => setGstForm((s) => ({ ...s, registered_state_code: e.target.value }))}
-                className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px] tabular-nums focus:border-brand focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="gst-rate" className="mb-1.5 block text-[13px] font-medium text-ink">
-                Default GST rate (%)
-              </label>
-              <input
-                id="gst-rate"
-                type="number"
-                min={0}
-                max={28}
-                step="0.5"
-                value={gstForm.default_gst_rate}
-                onChange={(e) => setGstForm((s) => ({ ...s, default_gst_rate: Number(e.target.value) }))}
-                className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px] tabular-nums focus:border-brand focus:outline-none"
-              />
-            </div>
-
-            <div className="flex flex-col justify-center gap-2 pt-2">
-              <label className="inline-flex items-center gap-2 text-[14px] text-ink">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <label htmlFor="gst-legal" className="mb-1.5 block text-[13px] font-medium text-ink">
+                  Legal entity name
+                </label>
                 <input
-                  type="checkbox"
+                  id="gst-legal"
+                  placeholder="Leave blank until finalized"
+                  value={gstForm.legal_entity_name}
+                  onChange={(e) => setGstForm((s) => ({ ...s, legal_entity_name: e.target.value }))}
+                  className={inputCls}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="gst-gstin" className="mb-1.5 block text-[13px] font-medium text-ink">
+                  Seller GSTIN (15 characters)
+                </label>
+                <input
+                  id="gst-gstin"
+                  placeholder="e.g. 24ABCDE1234F1Z5"
+                  value={gstForm.seller_gstin}
+                  onChange={(e) =>
+                    setGstForm((s) => ({ ...s, seller_gstin: e.target.value.toUpperCase() }))
+                  }
+                  className={`${inputCls} font-mono`}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="gst-prefix" className="mb-1.5 block text-[13px] font-medium text-ink">
+                  Invoice prefix
+                </label>
+                <input
+                  id="gst-prefix"
+                  value={gstForm.invoice_prefix}
+                  onChange={(e) =>
+                    setGstForm((s) => ({ ...s, invoice_prefix: e.target.value.toUpperCase() }))
+                  }
+                  className={`${inputCls} font-mono`}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="gst-state" className="mb-1.5 block text-[13px] font-medium text-ink">
+                  Registered state
+                </label>
+                <input
+                  id="gst-state"
+                  placeholder="e.g. Gujarat"
+                  value={gstForm.registered_state}
+                  onChange={(e) => setGstForm((s) => ({ ...s, registered_state: e.target.value }))}
+                  className={inputCls}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="gst-code" className="mb-1.5 block text-[13px] font-medium text-ink">
+                  GST state code (2 digits)
+                </label>
+                <input
+                  id="gst-code"
+                  maxLength={2}
+                  placeholder="e.g. 24"
+                  value={gstForm.registered_state_code}
+                  onChange={(e) =>
+                    setGstForm((s) => ({ ...s, registered_state_code: e.target.value }))
+                  }
+                  className={`${inputCls} tabular-nums`}
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label htmlFor="gst-rate" className="mb-1.5 block text-[13px] font-medium text-ink">
+                  Default GST rate (%)
+                </label>
+                <input
+                  id="gst-rate"
+                  type="number"
+                  min={0}
+                  max={28}
+                  step="0.5"
+                  value={gstForm.default_gst_rate}
+                  onChange={(e) =>
+                    setGstForm((s) => ({ ...s, default_gst_rate: Number(e.target.value) }))
+                  }
+                  className={`${inputCls} max-w-40 tabular-nums`}
+                />
+              </div>
+
+              <div className="space-y-2.5 sm:col-span-2">
+                <Toggle
                   checked={Boolean(gstForm.gst_enabled)}
-                  onChange={(e) => setGstForm((s) => ({ ...s, gst_enabled: e.target.checked }))}
-                  className="h-4 w-4 accent-brand"
+                  onChange={(val) => setGstForm((s) => ({ ...s, gst_enabled: val }))}
+                  label="Enable GST invoicing"
+                  desc="Automatically issue tax invoice numbers for fulfilled orders."
                 />
-                Enable GST invoicing
-              </label>
-              <label className="inline-flex items-center gap-2 text-[14px] text-ink">
-                <input
-                  type="checkbox"
+                <Toggle
                   checked={Boolean(gstForm.prices_include_gst)}
-                  onChange={(e) => setGstForm((s) => ({ ...s, prices_include_gst: e.target.checked }))}
-                  className="h-4 w-4 accent-brand"
+                  onChange={(val) => setGstForm((s) => ({ ...s, prices_include_gst: val }))}
+                  label="Catalog prices include GST"
+                  desc="Back-calculates taxable value from listed MRP/selling price."
                 />
-                Catalog prices include GST
-              </label>
+              </div>
             </div>
-          </div>
 
-          <button
-            type="submit"
-            disabled={saving}
-            className="btn-press inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 text-[14px] font-semibold text-white hover:bg-ink-hover disabled:opacity-50"
+            <button
+              type="submit"
+              disabled={saving}
+              className="btn-press inline-flex min-h-10.5 cursor-pointer items-center gap-2 rounded-full bg-black px-5 text-[13.5px] font-semibold text-white hover:bg-ink-hover disabled:opacity-50"
+            >
+              <Save className="h-4 w-4" aria-hidden="true" />
+              {saving ? 'Saving...' : 'Save GST settings'}
+            </button>
+          </motion.form>
+
+          {/* Live Black Invoice Preview */}
+          <motion.aside
+            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ ...SPRING_SETTLE, delay: 0.08 }}
+            className="rounded-[26px] bg-black p-5 text-white shadow-[0_24px_56px_-30px_rgba(0,0,0,0.6)] lg:sticky lg:top-6"
           >
-            <Save className="h-4 w-4" />
-            {saving ? 'Saving...' : 'Save GST settings'}
-          </button>
-        </form>
-      )}
+            <p className="text-[11px] font-medium uppercase tracking-wider text-white/45">
+              Invoice header preview
+            </p>
+            <p className="mt-3 font-display text-[20px] font-semibold tracking-[-0.025em]">
+              {gstForm.legal_entity_name || storeForm.store_name || 'Silo'}
+            </p>
+            <p className="mt-1 font-mono text-[12px] text-white/65">
+              {gstForm.seller_gstin || 'GSTIN NOT SET'}
+            </p>
+            <div className="mt-5 space-y-2.5 border-t border-white/10 pt-4 text-[12.5px]">
+              <div className="flex justify-between gap-2">
+                <span className="text-white/45">Sample #</span>
+                <span className="font-mono font-semibold">
+                  {(gstForm.invoice_prefix || 'SILO')}/26-27/0001
+                </span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-white/45">Origin</span>
+                <span className="tabular-nums">
+                  {gstForm.registered_state || '—'}
+                  {gstForm.registered_state_code ? ` (${gstForm.registered_state_code})` : ''}
+                </span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-white/45">Tax rate</span>
+                <span className="tabular-nums">
+                  {gstForm.default_gst_rate}% {gstForm.prices_include_gst ? '(incl.)' : '(excl.)'}
+                </span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-white/45">Status</span>
+                <span>{gstForm.gst_enabled ? 'Enabled' : 'Disabled'}</span>
+              </div>
+            </div>
+          </motion.aside>
+        </div>
+      ) : tab === 'store' ? (
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1fr_320px]">
+          <motion.form
+            key="settings-store"
+            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={SPRING_GLASS_CARD}
+            onSubmit={(e) => {
+              e.preventDefault();
+              saveSetting('store_identity', storeForm);
+            }}
+            className="space-y-4 rounded-[26px] border border-black/[0.06] bg-surface p-5 shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)] sm:p-6"
+          >
+            <h2 className="font-display text-[17px] font-semibold tracking-[-0.02em] text-ink">
+              Store identity
+            </h2>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="store-name" className="mb-1.5 block text-[13px] font-medium text-ink">
+                  Store name
+                </label>
+                <input
+                  id="store-name"
+                  value={storeForm.store_name}
+                  onChange={(e) => setStoreForm((s) => ({ ...s, store_name: e.target.value }))}
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label htmlFor="store-phone" className="mb-1.5 block text-[13px] font-medium text-ink">
+                  Support phone
+                </label>
+                <input
+                  id="store-phone"
+                  value={storeForm.support_phone}
+                  onChange={(e) => setStoreForm((s) => ({ ...s, support_phone: e.target.value }))}
+                  className={inputCls}
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="store-email" className="mb-1.5 block text-[13px] font-medium text-ink">
+                  Support email
+                </label>
+                <input
+                  id="store-email"
+                  type="email"
+                  value={storeForm.support_email}
+                  onChange={(e) => setStoreForm((s) => ({ ...s, support_email: e.target.value }))}
+                  className={inputCls}
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="store-tagline" className="mb-1.5 block text-[13px] font-medium text-ink">
+                  Tagline
+                </label>
+                <input
+                  id="store-tagline"
+                  value={storeForm.tagline}
+                  onChange={(e) => setStoreForm((s) => ({ ...s, tagline: e.target.value }))}
+                  className={inputCls}
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="store-addr" className="mb-1.5 block text-[13px] font-medium text-ink">
+                  Registered business address
+                </label>
+                <textarea
+                  id="store-addr"
+                  rows={3}
+                  value={storeForm.registered_address}
+                  onChange={(e) =>
+                    setStoreForm((s) => ({ ...s, registered_address: e.target.value }))
+                  }
+                  className="w-full rounded-xl border border-black/[0.1] bg-canvas p-3.5 text-[14px] text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
+                />
+              </div>
+            </div>
+            <button
+              type="submit"
+              disabled={saving}
+              className="btn-press inline-flex min-h-10.5 cursor-pointer items-center gap-2 rounded-full bg-black px-5 text-[13.5px] font-semibold text-white hover:bg-ink-hover disabled:opacity-50"
+            >
+              <Save className="h-4 w-4" aria-hidden="true" />
+              {saving ? 'Saving...' : 'Save store identity'}
+            </button>
+          </motion.form>
 
-      {tab === 'store' && (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            saveSetting('store_identity', storeForm);
-          }}
-          className="max-w-2xl space-y-4 rounded-control border border-line bg-surface p-6"
+          <motion.aside
+            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ ...SPRING_SETTLE, delay: 0.08 }}
+            className="rounded-[26px] bg-black p-5 text-white shadow-[0_24px_56px_-30px_rgba(0,0,0,0.6)]"
+          >
+            <Building2 className="h-5 w-5 text-white/45" aria-hidden="true" />
+            <p className="mt-4 font-display text-[22px] font-semibold tracking-[-0.03em]">
+              {storeForm.store_name || 'Silo'}
+            </p>
+            <p className="mt-1 text-[12.5px] text-white/55">
+              {storeForm.tagline || 'Store tagline appears on headers and invoices.'}
+            </p>
+            <div className="mt-5 space-y-1.5 border-t border-white/10 pt-4 text-[12px] text-white/65">
+              <p>{storeForm.support_email || 'No support email set'}</p>
+              <p className="tabular-nums">{storeForm.support_phone || 'No support phone set'}</p>
+              {storeForm.registered_address && (
+                <p className="whitespace-pre-line pt-1 text-white/45">
+                  {storeForm.registered_address}
+                </p>
+              )}
+            </div>
+          </motion.aside>
+        </div>
+      ) : tab === 'shipping' ? (
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1fr_320px]">
+          <motion.form
+            key="settings-shipping"
+            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={SPRING_GLASS_CARD}
+            onSubmit={(e) => {
+              e.preventDefault();
+              saveSetting('shipping_config', shippingForm);
+            }}
+            className="space-y-5 rounded-[26px] border border-black/[0.06] bg-surface p-5 shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)] sm:p-6"
+          >
+            <h2 className="font-display text-[17px] font-semibold tracking-[-0.02em] text-ink">
+              Shipping &amp; returns
+            </h2>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div>
+                <label htmlFor="ship-free" className="mb-1.5 block text-[13px] font-medium text-ink">
+                  Free shipping (INR)
+                </label>
+                <input
+                  id="ship-free"
+                  type="number"
+                  min={0}
+                  value={shippingForm.free_shipping_threshold}
+                  onChange={(e) =>
+                    setShippingForm((s) => ({
+                      ...s,
+                      free_shipping_threshold: Number(e.target.value),
+                    }))
+                  }
+                  className={`${inputCls} tabular-nums`}
+                />
+              </div>
+              <div>
+                <label htmlFor="ship-fee" className="mb-1.5 block text-[13px] font-medium text-ink">
+                  Flat fee (INR)
+                </label>
+                <input
+                  id="ship-fee"
+                  type="number"
+                  min={0}
+                  value={shippingForm.flat_shipping_fee}
+                  onChange={(e) =>
+                    setShippingForm((s) => ({
+                      ...s,
+                      flat_shipping_fee: Number(e.target.value),
+                    }))
+                  }
+                  className={`${inputCls} tabular-nums`}
+                />
+              </div>
+              <div>
+                <label htmlFor="ship-return" className="mb-1.5 block text-[13px] font-medium text-ink">
+                  Return window (days)
+                </label>
+                <input
+                  id="ship-return"
+                  type="number"
+                  min={0}
+                  max={90}
+                  value={shippingForm.return_window_days}
+                  onChange={(e) =>
+                    setShippingForm((s) => ({
+                      ...s,
+                      return_window_days: Number(e.target.value),
+                    }))
+                  }
+                  className={`${inputCls} tabular-nums`}
+                />
+              </div>
+            </div>
+            <button
+              type="submit"
+              disabled={saving}
+              className="btn-press inline-flex min-h-10.5 cursor-pointer items-center gap-2 rounded-full bg-black px-5 text-[13.5px] font-semibold text-white hover:bg-ink-hover disabled:opacity-50"
+            >
+              <Save className="h-4 w-4" aria-hidden="true" />
+              {saving ? 'Saving...' : 'Save shipping config'}
+            </button>
+          </motion.form>
+
+          <motion.aside
+            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ ...SPRING_SETTLE, delay: 0.08 }}
+            className="rounded-[26px] bg-black p-5 text-white shadow-[0_24px_56px_-30px_rgba(0,0,0,0.6)]"
+          >
+            <p className="text-[11px] font-medium uppercase tracking-wider text-white/45">
+              Policy summary
+            </p>
+            <p className="mt-3 font-display text-[20px] font-semibold tabular-nums">
+              Free over {formatINR(shippingForm.free_shipping_threshold)}
+            </p>
+            <div className="mt-4 space-y-2 border-t border-white/10 pt-4 text-[12.5px] text-white/65 tabular-nums">
+              <div className="flex justify-between">
+                <span className="text-white/45">Below threshold</span>
+                <span>{formatINR(shippingForm.flat_shipping_fee)} flat</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-white/45">Returns / replace</span>
+                <span>{shippingForm.return_window_days} days</span>
+              </div>
+            </div>
+          </motion.aside>
+        </div>
+      ) : tab === 'roles' ? (
+        <motion.section
+          key="settings-roles"
+          initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={SPRING_GLASS_CARD}
+          className="overflow-hidden rounded-[26px] border border-black/[0.06] bg-surface shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)]"
         >
-          <h2 className="text-[17px] font-semibold text-ink">Store identity</h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="store-name" className="mb-1.5 block text-[13px] font-medium text-ink">
-                Store name
-              </label>
-              <input
-                id="store-name"
-                value={storeForm.store_name}
-                onChange={(e) => setStoreForm((s) => ({ ...s, store_name: e.target.value }))}
-                className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px] focus:border-brand focus:outline-none"
-              />
+          <div className="flex items-center justify-between border-b border-black/[0.06] px-5 py-4 sm:px-6">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-black text-white">
+                <Shield className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="font-display text-[16px] font-semibold tracking-[-0.02em] text-ink">
+                  Role-Based Access Control matrix
+                </h2>
+                <p className="text-[12px] text-ink-muted">
+                  Read-only permission map across active store roles
+                </p>
+              </div>
             </div>
-            <div>
-              <label htmlFor="store-phone" className="mb-1.5 block text-[13px] font-medium text-ink">
-                Support phone
-              </label>
-              <input
-                id="store-phone"
-                value={storeForm.support_phone}
-                onChange={(e) => setStoreForm((s) => ({ ...s, support_phone: e.target.value }))}
-                className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px] focus:border-brand focus:outline-none"
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <label htmlFor="store-email" className="mb-1.5 block text-[13px] font-medium text-ink">
-                Support email
-              </label>
-              <input
-                id="store-email"
-                type="email"
-                value={storeForm.support_email}
-                onChange={(e) => setStoreForm((s) => ({ ...s, support_email: e.target.value }))}
-                className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px] focus:border-brand focus:outline-none"
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <label htmlFor="store-tagline" className="mb-1.5 block text-[13px] font-medium text-ink">
-                Tagline
-              </label>
-              <input
-                id="store-tagline"
-                value={storeForm.tagline}
-                onChange={(e) => setStoreForm((s) => ({ ...s, tagline: e.target.value }))}
-                className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px] focus:border-brand focus:outline-none"
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <label htmlFor="store-addr" className="mb-1.5 block text-[13px] font-medium text-ink">
-                Registered business address
-              </label>
-              <textarea
-                id="store-addr"
-                rows={3}
-                value={storeForm.registered_address}
-                onChange={(e) => setStoreForm((s) => ({ ...s, registered_address: e.target.value }))}
-                className="w-full rounded-[4px] border border-line-strong bg-surface p-3 text-[14px] focus:border-brand focus:outline-none"
-              />
-            </div>
-          </div>
-          <button
-            type="submit"
-            disabled={saving}
-            className="btn-press inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 text-[14px] font-semibold text-white hover:bg-ink-hover disabled:opacity-50"
-          >
-            <Save className="h-4 w-4" />
-            {saving ? 'Saving...' : 'Save store identity'}
-          </button>
-        </form>
-      )}
-
-      {tab === 'shipping' && (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            saveSetting('shipping_config', shippingForm);
-          }}
-          className="max-w-xl space-y-4 rounded-control border border-line bg-surface p-6"
-        >
-          <h2 className="text-[17px] font-semibold text-ink">Shipping &amp; returns</h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div>
-              <label htmlFor="ship-free" className="mb-1.5 block text-[13px] font-medium text-ink">
-                Free shipping (INR)
-              </label>
-              <input
-                id="ship-free"
-                type="number"
-                min={0}
-                value={shippingForm.free_shipping_threshold}
-                onChange={(e) =>
-                  setShippingForm((s) => ({ ...s, free_shipping_threshold: Number(e.target.value) }))
-                }
-                className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px] tabular-nums focus:border-brand focus:outline-none"
-              />
-            </div>
-            <div>
-              <label htmlFor="ship-fee" className="mb-1.5 block text-[13px] font-medium text-ink">
-                Flat fee (INR)
-              </label>
-              <input
-                id="ship-fee"
-                type="number"
-                min={0}
-                value={shippingForm.flat_shipping_fee}
-                onChange={(e) =>
-                  setShippingForm((s) => ({ ...s, flat_shipping_fee: Number(e.target.value) }))
-                }
-                className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px] tabular-nums focus:border-brand focus:outline-none"
-              />
-            </div>
-            <div>
-              <label htmlFor="ship-return" className="mb-1.5 block text-[13px] font-medium text-ink">
-                Return window (days)
-              </label>
-              <input
-                id="ship-return"
-                type="number"
-                min={0}
-                max={90}
-                value={shippingForm.return_window_days}
-                onChange={(e) =>
-                  setShippingForm((s) => ({ ...s, return_window_days: Number(e.target.value) }))
-                }
-                className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px] tabular-nums focus:border-brand focus:outline-none"
-              />
-            </div>
-          </div>
-          <button
-            type="submit"
-            disabled={saving}
-            className="btn-press inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 text-[14px] font-semibold text-white hover:bg-ink-hover disabled:opacity-50"
-          >
-            <Save className="h-4 w-4" />
-            {saving ? 'Saving...' : 'Save shipping config'}
-          </button>
-        </form>
-      )}
-
-      {tab === 'roles' && (
-        <div className="rounded-control border border-line bg-surface">
-          <div className="flex items-center gap-2 border-b border-line px-5 py-4">
-            <Shield className="h-4.5 w-4.5 text-brand" aria-hidden="true" />
-            <h2 className="text-[16px] font-semibold text-ink">Role-Based Access Control matrix</h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[13.5px]">
-              <thead className="bg-surface-sunk text-[12px] font-medium text-ink-muted">
+              <thead className="bg-canvas/75 text-[12px] font-medium text-ink-muted">
                 <tr>
-                  <th className="px-5 py-3">Permission</th>
+                  <th className="px-6 py-3">Permission</th>
                   {roles.map((r) => (
-                    <th key={r.role_key} className="px-3 py-3 text-center">
-                      <div>{r.role_name}</div>
-                      <div className="text-[11px] font-normal text-ink-subtle tabular-nums">
-                        {r.user_count} users
+                    <th key={r.role_key} className="px-4 py-3 text-center">
+                      <div className="text-ink">{r.role_name}</div>
+                      <div className="mt-0.5 text-[11px] font-normal text-ink-subtle tabular-nums">
+                        {r.user_count} {r.user_count === 1 ? 'user' : 'users'}
                       </div>
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line">
+              <tbody className="divide-y divide-black/[0.05]">
                 {permissions.map((p) => (
-                  <tr key={p.permission_key}>
-                    <td className="px-5 py-3">
-                      <p className="font-mono text-[12.5px] font-medium text-ink">{p.permission_key}</p>
-                      <p className="text-[12px] text-ink-muted">{p.description}</p>
+                  <tr key={p.permission_key} className="transition-colors hover:bg-canvas/55">
+                    <td className="px-6 py-3">
+                      <span className="inline-flex rounded-full bg-canvas px-2.5 py-0.5 font-mono text-[12px] font-medium text-ink">
+                        {p.permission_key}
+                      </span>
+                      <p className="mt-1 text-[12px] text-ink-muted">{p.description}</p>
                     </td>
                     {roles.map((r) => {
-                      const has = r.role_key === 'admin' || r.permissions.includes(p.permission_key);
+                      const has =
+                        r.role_key === 'admin' || (r.permissions || []).includes(p.permission_key);
                       return (
-                        <td key={r.role_key} className="px-3 py-3 text-center">
+                        <td key={r.role_key} className="px-4 py-3 text-center">
                           {has ? (
                             <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-ok-soft text-ok">
-                              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                              <Check className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
                             </span>
                           ) : (
                             <span className="text-ink-subtle">—</span>
@@ -447,53 +674,96 @@ export function AdminSettingsPage() {
               </tbody>
             </table>
           </div>
-        </div>
-      )}
-
-      {tab === 'logs' && (
-        <div className="rounded-control border border-line bg-surface">
-          <div className="border-b border-line px-5 py-4">
-            <h2 className="text-[16px] font-semibold text-ink">Recent staff &amp; admin activity</h2>
+        </motion.section>
+      ) : (
+        <motion.section
+          key="settings-logs"
+          initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={SPRING_GLASS_CARD}
+          className="overflow-hidden rounded-[26px] border border-black/[0.06] bg-surface shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)]"
+        >
+          <div className="flex items-center justify-between border-b border-black/[0.06] px-5 py-4 sm:px-6">
+            <h2 className="font-display text-[16px] font-semibold tracking-[-0.02em] text-ink">
+              Recent staff &amp; admin activity
+            </h2>
+            <span className="rounded-full bg-canvas px-2.5 py-0.5 text-[11.5px] font-semibold text-ink-muted tabular-nums">
+              {logs.length} events
+            </span>
           </div>
           {logs.length === 0 ? (
-            <p className="p-8 text-center text-[14px] text-ink-muted">No activity recorded yet.</p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-[13.5px]">
-                <thead className="bg-surface-sunk text-[12px] font-medium text-ink-muted">
-                  <tr>
-                    <th className="px-5 py-3">Time</th>
-                    <th className="px-4 py-3">Actor</th>
-                    <th className="px-4 py-3">Action</th>
-                    <th className="px-4 py-3">Entity</th>
-                    <th className="px-5 py-3">Details</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {logs.map((l) => (
-                    <tr key={l.log_id}>
-                      <td className="px-5 py-3 text-ink-muted tabular-nums">
-                        {formatDate(l.created_at, true)}
-                      </td>
-                      <td className="px-4 py-3">
-                        <p className="font-medium text-ink">{l.actor_name}</p>
-                        {l.actor_email && <p className="text-[12px] text-ink-muted">{l.actor_email}</p>}
-                      </td>
-                      <td className="px-4 py-3 font-mono text-[12.5px] text-ink">{l.action}</td>
-                      <td className="px-4 py-3 text-ink-muted">
-                        {l.entity_type}
-                        {l.entity_id ? ` #${l.entity_id}` : ''}
-                      </td>
-                      <td className="px-5 py-3 font-mono text-[12px] text-ink-muted">
-                        {Object.keys(l.metadata || {}).length ? JSON.stringify(l.metadata) : '—'}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="px-6 py-16 text-center text-[13.5px] text-ink-muted">
+              No activity recorded yet.
             </div>
+          ) : (
+            <>
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full text-left text-[13px]">
+                  <thead className="bg-canvas/75 text-[12px] font-medium text-ink-muted">
+                    <tr>
+                      <th className="px-6 py-3">Time</th>
+                      <th className="px-4 py-3">Actor</th>
+                      <th className="px-4 py-3">Action</th>
+                      <th className="px-4 py-3">Entity</th>
+                      <th className="px-6 py-3">Details</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-black/[0.05]">
+                    {logs.map((l) => (
+                      <tr key={l.log_id} className="transition-colors hover:bg-canvas/55">
+                        <td className="px-6 py-3 text-ink-muted tabular-nums">
+                          {formatDate(l.created_at, true)}
+                        </td>
+                        <td className="px-4 py-3">
+                          <p className="font-medium text-ink">{l.actor_name}</p>
+                          {l.actor_email && (
+                            <p className="text-[11.5px] text-ink-muted">{l.actor_email}</p>
+                          )}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className="inline-flex rounded-full bg-canvas px-2.5 py-0.5 font-mono text-[11.5px] font-medium text-ink">
+                            {l.action}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-ink-muted tabular-nums">
+                          {l.entity_type}
+                          {l.entity_id ? ` #${l.entity_id}` : ''}
+                        </td>
+                        <td className="px-6 py-3 font-mono text-[11.5px] text-ink-muted">
+                          {Object.keys(l.metadata || {}).length
+                            ? JSON.stringify(l.metadata)
+                            : '—'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="divide-y divide-black/[0.06] md:hidden">
+                {logs.map((l) => (
+                  <div key={l.log_id} className="space-y-1.5 p-4 text-[12.5px]">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded-full bg-canvas px-2 py-0.5 font-mono text-[11px] font-medium text-ink">
+                        {l.action}
+                      </span>
+                      <span className="text-[11px] text-ink-muted tabular-nums">
+                        {formatDate(l.created_at, true)}
+                      </span>
+                    </div>
+                    <p className="font-medium text-ink">
+                      {l.actor_name}{' '}
+                      <span className="font-normal text-ink-muted">
+                        · {l.entity_type}
+                        {l.entity_id ? ` #${l.entity_id}` : ''}
+                      </span>
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </>
           )}
-        </div>
+        </motion.section>
       )}
     </div>
   );

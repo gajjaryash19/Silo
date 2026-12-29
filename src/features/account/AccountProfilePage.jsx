@@ -48,7 +48,7 @@ const WORKSPACE_PILLS = [
   { id: 'wishlist', label: 'Wishlist', icon: Heart },
   { id: 'addresses', label: 'Addresses', icon: MapPin },
   { id: 'warranty', label: 'Warranty', icon: ShieldCheck },
-  { id: 'gst', label: 'GST & Invoices', icon: FileText },
+  { id: 'gst', label: 'GST', title: 'GST & Invoices', icon: FileText },
   { id: 'notifications', label: 'Alerts', icon: Bell },
   { id: 'security', label: 'Password', icon: Lock },
 ];
@@ -575,7 +575,7 @@ export function ProfilePage() {
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[420px_1fr] lg:gap-8 xl:grid-cols-[460px_1fr]">
           {/* LEFT COLUMN — Monolithic Obsidian Identity Card */}
-          <aside className="lg:sticky lg:top-22">
+          <aside className="lg:sticky lg:top-6">
             <div
               className={`overflow-hidden rounded-[26px] bg-obsidian text-white shadow-[0_24px_60px_-28px_rgba(0,0,0,0.45)] transition-shadow duration-300 ${
                 editing ? 'ring-1 ring-white/30' : 'ring-1 ring-white/10'
@@ -947,14 +947,14 @@ export function ProfilePage() {
 
           {/* RIGHT COLUMN — Segmented Pill Switcher + Rich Panels */}
           <div className="min-w-0 space-y-5">
-            {/* Pill Bar: Orders, Returns, Wishlist, Password */}
-            <div className="no-scrollbar overflow-x-auto pb-1">
+            {/* Pill Bar — 1 crisp edge-to-edge row on >=1380px, balanced 4+4 grid on tablet/laptop, swipeable on mobile */}
+            <div className="overflow-hidden rounded-[24px] bg-surface p-1.5 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.1)] ring-1 ring-black/[0.06] min-[1380px]:rounded-full">
               <div
                 role="tablist"
                 aria-label="Account sections"
-                className="inline-flex min-w-full items-center gap-1 rounded-full bg-surface p-1.5 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.1)] ring-1 ring-black/[0.06] sm:min-w-0"
+                className="no-scrollbar flex w-full items-center gap-1 overflow-x-auto sm:max-[1379px]:grid sm:max-[1379px]:grid-cols-4 sm:overflow-visible min-[1380px]:flex-nowrap min-[1380px]:justify-between min-[1380px]:gap-0.5"
               >
-                {WORKSPACE_PILLS.map(({ id, label, icon: Icon }) => {
+                {WORKSPACE_PILLS.map(({ id, label, title, icon: Icon }) => {
                   const active = normalizedTab === id;
                   const count = pillCounts[id];
                   return (
@@ -962,9 +962,10 @@ export function ProfilePage() {
                       key={id}
                       type="button"
                       role="tab"
+                      title={title || label}
                       aria-selected={active}
                       onClick={() => setTab(id)}
-                      className={`btn-press relative inline-flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-[13.5px] font-medium transition-colors sm:min-h-10 sm:flex-none sm:px-5 ${
+                      className={`btn-press relative inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12.5px] font-medium transition-colors 2xl:px-3.5 2xl:text-[13px] ${
                         active ? 'text-white' : 'text-ink-muted hover:text-ink'
                       }`}
                     >
@@ -976,11 +977,11 @@ export function ProfilePage() {
                           className="absolute inset-0 rounded-full bg-obsidian"
                         />
                       )}
-                      <Icon className="relative z-10 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <Icon className="relative z-10 h-3.5 w-3.5 shrink-0" strokeWidth={1.8} aria-hidden="true" />
                       <span className="relative z-10">{label}</span>
                       {count !== undefined && count > 0 && (
                         <span
-                          className={`relative z-10 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums ${
+                          className={`relative z-10 inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 text-[10.5px] font-semibold tabular-nums ${
                             active ? 'bg-white/18 text-white' : 'bg-surface-sunk text-ink-muted'
                           }`}
                         >

@@ -241,11 +241,11 @@
       0 26px 60px -18px rgba(0, 0, 0, 0.24);
   }
 
-  /* Full-screen menu translucent frosted mist (lets white profile card pop cleanly) */
+  /* Full-screen menu translucent frosted mist (high opacity keeps nav typography crisp over hero headlines) */
   .liquid-menu-surface {
-    background-color: rgba(245, 245, 247, 0.94);
-    backdrop-filter: blur(20px) saturate(175%);
-    -webkit-backdrop-filter: blur(20px) saturate(175%);
+    background-color: rgba(245, 245, 247, 0.965);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
   }
 
   /* @lucasmarkes/hairline presets matched to Pure Monochrome surfaces */
@@ -1392,3 +1392,81 @@
     opacity: 0;
   }
 }
+
+/* Unified Admin Console V2 — sculpted Apple monochrome aesthetic applied to every modular panel */
+.admin-workspace h1 {
+  font-family: var(--font-display);
+  font-size: 1.95rem;
+  line-height: 1.1;
+  letter-spacing: -0.036em;
+}
+
+.admin-workspace .rounded-control.border.border-line.bg-surface,
+.admin-workspace .rounded-control.border.border-line.bg-surface.overflow-hidden {
+  border-radius: 24px;
+  border-color: rgba(0, 0, 0, 0.06);
+  box-shadow: 0 20px 50px -36px rgba(0, 0, 0, 0.18);
+}
+
+.admin-workspace input.rounded-\[4px\],
+.admin-workspace select.rounded-\[4px\],
+.admin-workspace textarea.rounded-\[4px\] {
+  border-radius: 14px;
+  border-color: rgba(0, 0, 0, 0.1);
+  background-color: #f5f5f7;
+  transition:
+    background-color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
+}
+
+.admin-workspace input.rounded-\[4px\]:focus,
+.admin-workspace select.rounded-\[4px\]:focus,
+.admin-workspace textarea.rounded-\[4px\]:focus {
+  background-color: #ffffff;
+  border-color: #0066cc;
+  box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12);
+}
+
+.admin-workspace select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236E6E73' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 0.85rem center;
+  background-repeat: no-repeat;
+  background-size: 14px 14px;
+  padding-right: 2.35rem;
+}
+
+.admin-workspace table thead {
+  background-color: rgba(245, 245, 247, 0.8);
+}
+
+.admin-workspace table tbody tr {
+  transition: background-color 180ms var(--ease-out);
+}
+
+.admin-workspace button.rounded-full {
+  transition:
+    transform 180ms var(--ease-out),
+    background-color 180ms var(--ease-out),
+    color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
+}
+
+.admin-workspace main::-webkit-scrollbar {
+  width: 8px;
+}
+
+.admin-workspace main::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.admin-workspace main::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background-color: rgba(0, 0, 0, 0.14);
+}
+
+.admin-workspace main::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(0, 0, 0, 0.24);
+}
+

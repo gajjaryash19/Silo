@@ -4,6 +4,7 @@ import { ArrowLeft, FileText, Lock } from 'lucide-react';
 import { api } from '@/services/apiClient';
 import { formatDate, formatINR, formatPaymentMethod, formatVariantLabel } from '@/utils/format';
 import { useToast } from '@/contexts/ToastContext';
+import { useAdminWorkspace } from '@/features/admin/AdminWorkspaceContext';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { LoadingState } from '@/components/ui/LoadingSpinner';
 import { ConfirmModal } from '@/components/ui/ConfirmDialog';
@@ -22,8 +23,10 @@ const ORDER_STATUSES = [
 const LINEAR_RAIL = ['Pending', 'Processing', 'Accepted', 'Shipping', 'Out for Delivery', 'Delivered'];
 const IRREVERSIBLE_STATUSES = ['Cancelled', 'Rejected'];
 
-export function AdminOrderDetailPage() {
-  const { id } = useParams();
+export function AdminOrderDetailPage({ orderIdProp }) {
+  const params = useParams();
+  const id = orderIdProp ?? params.id;
+  const ws = useAdminWorkspace();
   const { showToast } = useToast();
   const [order, setOrder] = useState(null);
   const [selectedStatus, setSelectedStatus] = useState('');
@@ -115,9 +118,13 @@ export function AdminOrderDetailPage() {
     return (
       <div className="rounded-control border border-line bg-surface p-10 text-center">
         <p className="text-ink-muted">Order not found.</p>
-        <Link to="/admin/orders" className="mt-4 inline-flex text-[14px] font-semibold text-brand">
+        <button
+          type="button"
+          onClick={() => ws?.openSection('orders')}
+          className="mt-4 inline-flex cursor-pointer text-[14px] font-semibold text-brand"
+        >
           Back to orders
-        </Link>
+        </button>
       </div>
     );
   }
@@ -135,12 +142,13 @@ export function AdminOrderDetailPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <Link
-            to="/admin/orders"
-            className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-ink-muted hover:text-ink"
+          <button
+            type="button"
+            onClick={() => ws?.openSection('orders')}
+            className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-[13px] font-medium text-ink-muted hover:text-ink"
           >
             <ArrowLeft className="h-4 w-4" /> Back to orders
-          </Link>
+          </button>
           <div className="mt-1 flex flex-wrap items-center gap-3">
             <h1 className="text-[24px] font-semibold tracking-tight text-ink tabular-nums">
               Order #{order.order_id}
