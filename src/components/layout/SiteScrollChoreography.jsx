@@ -16,7 +16,7 @@ const PARALLAX_SELECTOR = 'main [data-scroll-parallax]';
  * - Fully gated by prefers-reduced-motion: reduce.
  */
 export function SiteScrollChoreography() {
-  const { pathname, search } = useLocation();
+  const { pathname } = useLocation();
 
   useEffect(() => {
     if (typeof window === 'undefined' || prefersReducedMotion()) return undefined;
@@ -113,7 +113,7 @@ export function SiteScrollChoreography() {
       mo?.disconnect();
       cleanups.forEach((fn) => fn?.());
     };
-  }, [pathname, search]);
+  }, [pathname]);
 
   return null;
 }

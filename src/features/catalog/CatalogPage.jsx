@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
@@ -30,6 +30,7 @@ import {
   MobileFilterSheet,
   formatCategoryLabel,
   isCategoryMatch,
+  sortCategories,
 } from '@/features/catalog/components/CatalogFilterSheet';
 
 const SORT_OPTIONS = [
@@ -40,17 +41,62 @@ const SORT_OPTIONS = [
   { value: 'name', label: 'Name (A–Z)' },
 ];
 
+// Lightweight ordered subsequence check for minor typos (e.g. "ipne 18" -> "iphone 18")
+function isSubsequence(needle, haystack) {
+  let i = 0;
+  for (let j = 0; j < haystack.length && i < needle.length; j += 1) {
+    if (haystack[j] === needle[i]) i += 1;
+  }
+  return i === needle.length;
+}
+
+// Instant ranked search across name, brand, category label, and description
+function scoreProduct(product, tokens, rawQuery) {
+  const name = String(product.product_name || '').toLowerCase();
+  const brand = String(product.brand_name || '').toLowerCase();
+  const catRaw = String(product.category_name || '').toLowerCase();
+  const catLabel = formatCategoryLabel(product.category_name, product.category_slug).toLowerCase();
+  const desc = String(product.description || '').toLowerCase();
+  const nameWords = name.split(/[\s\-()]+/).filter(Boolean);
+
+  let score = 0;
+  if (name.startsWith(rawQuery)) score += 120;
+  else if (name.includes(rawQuery)) score += 90;
+  else if (`${brand} ${name}`.includes(rawQuery)) score += 85;
+
+  for (const tok of tokens) {
+    if (name.startsWith(tok)) score += 60;
+    else if (nameWords.some((w) => w.startsWith(tok))) score += 48;
+    else if (brand.startsWith(tok)) score += 42;
+    else if (name.includes(tok)) score += 34;
+    else if (brand.includes(tok)) score += 30;
+    else if (catLabel.includes(tok) || catRaw.includes(tok)) score += 22;
+    else if (desc.includes(tok)) score += 10;
+    else if (tok.length >= 3 && (isSubsequence(tok, name) || isSubsequence(tok, brand))) score += 6;
+    else return 0; // All query tokens must match
+  }
+  return score;
+}
+
+function replaceSearchQueryInUrl(trimmed) {
+  if (typeof window === 'undefined') return;
+  const url = new URL(window.location.href);
+  if (trimmed) url.searchParams.set('search', trimmed);
+  else url.searchParams.delete('search');
+  window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+}
+
 export function ProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useTransitionNavigate();
   const reduceMotion = useReducedMotion();
   const { cartCount } = useAuth();
 
-  const [products, setProducts] = useState([]);
+  const [allProducts, setAllProducts] = useState([]);
   const [brands, setBrands] = useState([]);
   const [categories, setCategories] = useState([]);
   const [wishlistIds, setWishlistIds] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [initialLoading, setInitialLoading] = useState(true);
   const [error, setError] = useState('');
   const [sheetOpen, setSheetOpen] = useState(false);
 
@@ -67,20 +113,23 @@ export function ProductsPage() {
   const categoryNavRef = useRef(null);
   const [searchFocused, setSearchFocused] = useState(false);
 
-  const search = searchParams.get('search') || '';
+  const urlSearch = searchParams.get('search') || '';
   const brand = searchParams.get('brand') || '';
   const category = searchParams.get('category') || '';
   const minPrice = searchParams.get('min_price') || '';
   const maxPrice = searchParams.get('max_price') || '';
   const sort = searchParams.get('sort') || 'newest';
 
-  const [searchDraft, setSearchDraft] = useState(search);
+  const [searchDraft, setSearchDraft] = useState(urlSearch);
+  const deferredSearch = useDeferredValue(searchDraft);
+  const search = deferredSearch.trim();
   const [minPriceDraft, setMinPriceDraft] = useState(minPrice);
   const [maxPriceDraft, setMaxPriceDraft] = useState(maxPrice);
 
+  // Sync only when URL search param changes externally (e.g., Header search or Back/Forward)
   useEffect(() => {
-    setSearchDraft(search);
-  }, [search]);
+    setSearchDraft(urlSearch);
+  }, [urlSearch]);
 
   useEffect(() => {
     setMinPriceDraft(minPrice);
@@ -134,43 +183,28 @@ export function ProductsPage() {
     };
   }, [openMenu]);
 
-  // Debounce search typing -> URL (replace history, functional update avoids clobbering other filters)
+  // Quietly mirror the search query into browser history after idle pause without remounting or refetching
   useEffect(() => {
     const trimmed = searchDraft.trim();
-    if (trimmed === search) return undefined;
-    const timer = setTimeout(() => {
-      setSearchParams(
-        (prev) => {
-          const next = new URLSearchParams(prev);
-          if (trimmed) next.set('search', trimmed);
-          else next.delete('search');
-          return next;
-        },
-        { replace: true }
-      );
-    }, 320);
-    return () => clearTimeout(timer);
-  }, [searchDraft, search, setSearchParams]);
+    const timer = window.setTimeout(() => {
+      replaceSearchQueryInUrl(trimmed);
+    }, 360);
+    return () => window.clearTimeout(timer);
+  }, [searchDraft]);
 
-  const fetchProducts = useCallback(() => {
+  // Fetch full catalog once on mount -> every search, filter, and sort is instant (0ms, zero flicker)
+  const fetchCatalog = useCallback(() => {
     const controller = new AbortController();
-    setLoading(true);
+    setInitialLoading(true);
     setError('');
-    const qs = new URLSearchParams();
-    if (search) qs.set('search', search);
-    if (brand) qs.set('brand', brand);
-    if (category) qs.set('category', category);
-    if (minPrice) qs.set('min_price', minPrice);
-    if (maxPrice) qs.set('max_price', maxPrice);
-    if (sort) qs.set('sort', sort);
 
     api
-      .get(`/api/products.php?${qs.toString()}`, { signal: controller.signal })
+      .get('/api/products.php', { signal: controller.signal })
       .then((res) => {
         if (controller.signal.aborted) return;
-        setProducts(res.products || []);
+        setAllProducts(res.products || []);
         setBrands(res.brands || []);
-        setCategories(res.categories || []);
+        setCategories(sortCategories(res.categories || []));
         setWishlistIds(res.wishlist_ids || []);
       })
       .catch((err) => {
@@ -178,14 +212,71 @@ export function ProductsPage() {
         setError(err.message || 'Unable to load products.');
       })
       .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
+        if (!controller.signal.aborted) setInitialLoading(false);
       });
     return () => {
       controller.abort();
     };
-  }, [search, brand, category, minPrice, maxPrice, sort]);
+  }, []);
 
-  useEffect(() => fetchProducts(), [fetchProducts]);
+  useEffect(() => fetchCatalog(), [fetchCatalog]);
+
+  // Instant in-memory search + category + brand + price + sort pipeline
+  const products = useMemo(() => {
+    const rawQuery = search.toLowerCase();
+    const tokens = rawQuery ? rawQuery.split(/\s+/).filter(Boolean) : [];
+    const minVal = minPrice !== '' ? Number(minPrice) : null;
+    const maxVal = maxPrice !== '' ? Number(maxPrice) : null;
+    const brandLower = brand.toLowerCase();
+
+    const matched = [];
+    for (const prod of allProducts) {
+      if (category) {
+        const catObj = {
+          category_name: prod.category_name,
+          slug: prod.category_slug,
+        };
+        if (!isCategoryMatch(category, catObj)) continue;
+      }
+      if (brandLower) {
+        const pb = String(prod.brand_name || '').toLowerCase();
+        const pbs = String(prod.brand_slug || '').toLowerCase();
+        if (pb !== brandLower && pbs !== brandLower) continue;
+      }
+      const pMin = Number(prod.starting_price) || 0;
+      const pMax = prod.max_price !== undefined ? Number(prod.max_price) : pMin;
+      if (minVal !== null && pMax < minVal) continue;
+      if (maxVal !== null && pMin > maxVal) continue;
+
+      let relevance = 0;
+      if (tokens.length > 0) {
+        relevance = scoreProduct(prod, tokens, rawQuery);
+        if (relevance === 0) continue;
+      }
+      matched.push({ prod, relevance });
+    }
+
+    matched.sort((a, b) => {
+      if (tokens.length > 0 && sort === 'newest' && b.relevance !== a.relevance) {
+        return b.relevance - a.relevance;
+      }
+      if (sort === 'price_asc') return (Number(a.prod.starting_price) || 0) - (Number(b.prod.starting_price) || 0);
+      if (sort === 'price_desc') return (Number(b.prod.starting_price) || 0) - (Number(a.prod.starting_price) || 0);
+      if (sort === 'rating') {
+        const dr = (Number(b.prod.avg_rating) || 0) - (Number(a.prod.avg_rating) || 0);
+        if (dr !== 0) return dr;
+        return (Number(b.prod.review_count) || 0) - (Number(a.prod.review_count) || 0);
+      }
+      if (sort === 'name') {
+        return String(a.prod.product_name || '').localeCompare(String(b.prod.product_name || ''));
+      }
+      const ta = a.prod.created_at ? new Date(a.prod.created_at).getTime() : 0;
+      const tb = b.prod.created_at ? new Date(b.prod.created_at).getTime() : 0;
+      return tb - ta;
+    });
+
+    return matched.map((m) => m.prod);
+  }, [allProducts, search, category, brand, minPrice, maxPrice, sort]);
 
   const wishlistSet = useMemo(() => new Set(wishlistIds), [wishlistIds]);
 
@@ -225,13 +316,15 @@ export function ProductsPage() {
     setSearchDraft('');
     setMinPriceDraft('');
     setMaxPriceDraft('');
+    replaceSearchQueryInUrl('');
     setSearchParams({});
     setOpenMenu(null);
   };
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    updateParam('search', searchDraft.trim());
+    replaceSearchQueryInUrl(searchDraft.trim());
+    searchInputRef.current?.blur();
   };
 
   const handleBack = () => {
@@ -251,7 +344,10 @@ export function ProductsPage() {
       accessories: 'Accessories',
       'smart-tags-and-trackers': 'Accessories',
       'smart tags and trackers': 'Accessories',
-      'audio & earbuds': 'Earbuds and Headphones',
+      audio: 'Audio',
+      'audio & earbuds': 'Audio',
+      'earbuds-and-headphones': 'Audio',
+      'earbuds and headphones': 'Audio',
     };
     const found = categories.find((c) => isCategoryMatch(category, c));
     return found
@@ -273,7 +369,16 @@ export function ProductsPage() {
 
   const activeChips = useMemo(() => {
     const chips = [];
-    if (search) chips.push({ key: 'search', label: `“${search}”`, remove: () => updateParam('search', '') });
+    if (search) {
+      chips.push({
+        key: 'search',
+        label: `“${search}”`,
+        remove: () => {
+          setSearchDraft('');
+          replaceSearchQueryInUrl('');
+        },
+      });
+    }
     if (category) chips.push({ key: 'category', label: categoryLabel, remove: () => updateParam('category', '') });
     if (brand) chips.push({ key: 'brand', label: brand, remove: () => updateParam('brand', '') });
     if (minPrice || maxPrice) {
@@ -286,9 +391,7 @@ export function ProductsPage() {
   const hasFilters = activeChips.length > 0;
   const pageTitle = brand
     ? `${brand} devices`
-    : search
-      ? `Results for “${search}”`
-      : categoryLabel || 'Catalog';
+    : categoryLabel || 'Catalog';
 
   const filterProps = {
     searchDraft,
@@ -321,8 +424,6 @@ export function ProductsPage() {
         animate: { opacity: 1, y: 0, scale: 1, transition: SPRING_DOCK_EXPAND },
         exit: { opacity: 0, y: -6, scale: 0.96, transition: SPRING_DOCK_CLOSE },
       };
-
-  const catalogKey = `${category}|${brand}|${minPrice}|${maxPrice}|${sort}|${search}`;
 
   return (
     <div className="min-h-svh bg-canvas pb-20">
@@ -389,8 +490,8 @@ export function ProductsPage() {
 
           <div className="flex items-center gap-4 pb-1">
             <p className="text-[14px] font-medium text-ink-muted tabular-nums">
-              {loading
-                ? 'Updating...'
+              {initialLoading
+                ? 'Loading devices...'
                 : `${products.length} device${products.length === 1 ? '' : 's'}`}
             </p>
           </div>
@@ -406,22 +507,22 @@ export function ProductsPage() {
               reduceMotion
                 ? undefined
                 : {
-                    scale: isStuck ? 0.996 : 1,
+                    scale: isStuck ? 0.994 : 1,
                     y: isStuck ? 2 : 0,
                   }
             }
             transition={SPRING_GLASS_BOUNCE}
-            className={`liquid-glass-panel relative flex items-center gap-2 rounded-full p-1.5 backdrop-blur-[20px] transition-[box-shadow,background-color,border-color] duration-250 ${
+            className={`liquid-glass-panel relative flex items-center justify-between gap-2.5 rounded-full p-1.5 backdrop-blur-[20px] transition-[box-shadow,background-color,border-color] duration-250 lg:gap-3 ${
               isStuck
-                ? 'bg-white/76 shadow-[0_22px_48px_-18px_rgba(0,0,0,0.24),inset_0_1px_0.5px_rgba(255,255,255,0.98),0_0_0_0.5px_rgba(0,0,0,0.1)]'
-                : 'bg-white/58 shadow-[0_10px_28px_-16px_rgba(0,0,0,0.14),inset_0_1px_0.5px_rgba(255,255,255,0.95),0_0_0_0.5px_rgba(0,0,0,0.07)]'
+                ? 'bg-white/88 shadow-[0_22px_50px_-18px_rgba(0,0,0,0.22),inset_0_1px_0.5px_rgba(255,255,255,0.98),0_0_0_0.5px_rgba(0,0,0,0.1)]'
+                : 'bg-white/70 shadow-[0_12px_32px_-18px_rgba(0,0,0,0.14),inset_0_1px_0.5px_rgba(255,255,255,0.96),0_0_0_0.5px_rgba(0,0,0,0.07)]'
             }`}
           >
-            {/* Search Input Well */}
+            {/* Left: Search Input Well */}
             <form
               onSubmit={handleSearchSubmit}
               role="search"
-              className="relative flex min-w-0 flex-1 lg:w-52 lg:flex-none xl:w-60"
+              className="relative flex min-w-0 flex-1 lg:w-52 lg:flex-none xl:w-64"
             >
               <label htmlFor="catalog-search-bar" className="sr-only">
                 Search catalog
@@ -457,7 +558,7 @@ export function ProductsPage() {
                     aria-label="Clear search"
                     onClick={() => {
                       setSearchDraft('');
-                      updateParam('search', '');
+                      replaceSearchQueryInUrl('');
                       searchInputRef.current?.focus();
                     }}
                     initial={reduceMotion ? { opacity: 0 } : { scale: 0.6, opacity: 0 }}
@@ -472,69 +573,67 @@ export function ProductsPage() {
               </AnimatePresence>
             </form>
 
-            {/* Desktop Divider + Bouncy Category Pill Strip */}
-            <div aria-hidden="true" className="hidden h-6 w-px shrink-0 bg-black/[0.08] lg:block" />
-
-            <nav
-              ref={categoryNavRef}
-              aria-label="Categories"
-              className="no-scrollbar hidden min-w-0 flex-1 items-center gap-0.5 overflow-x-auto py-0.5 lg:flex xl:gap-1"
-            >
-              <motion.button
-                type="button"
-                aria-pressed={!category}
-                onClick={() => updateParam('category', '')}
-                whileTap={reduceMotion ? undefined : { scale: 0.94 }}
-                transition={SPRING_GLASS_BOUNCE}
-                className={`relative inline-flex h-9.5 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition-colors ${
-                  !category ? 'text-white' : 'text-ink-muted hover:text-ink'
-                }`}
+            {/* Center: Recessed Liquid Glass Segmented Category Track */}
+            <div className="hidden min-w-0 flex-1 justify-center lg:flex">
+              <nav
+                ref={categoryNavRef}
+                aria-label="Categories"
+                className="no-scrollbar inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-black/[0.04] p-1 ring-1 ring-black/[0.04]"
               >
-                {!category && (
-                  <motion.span
-                    layoutId="catalog-cat-pill"
-                    transition={reduceMotion ? { duration: 0.12 } : SPRING_GLASS_BOUNCE}
-                    aria-hidden="true"
-                    className="absolute inset-0 rounded-full bg-obsidian shadow-[0_6px_16px_-6px_rgba(0,0,0,0.45)]"
-                  />
-                )}
-                <span className="relative z-10">All</span>
-              </motion.button>
+                <motion.button
+                  type="button"
+                  aria-pressed={!category}
+                  onClick={() => updateParam('category', '')}
+                  whileTap={reduceMotion ? undefined : { scale: 0.94 }}
+                  transition={SPRING_GLASS_BOUNCE}
+                  className={`relative inline-flex h-8.5 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition-colors xl:px-4 ${
+                    !category ? 'text-white' : 'text-ink-muted hover:text-ink'
+                  }`}
+                >
+                  {!category && (
+                    <motion.span
+                      layoutId="catalog-cat-pill"
+                      transition={reduceMotion ? { duration: 0.12 } : SPRING_GLASS_BOUNCE}
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-full bg-obsidian shadow-[0_5px_14px_-5px_rgba(0,0,0,0.48)]"
+                    />
+                  )}
+                  <span className="relative z-10">All</span>
+                </motion.button>
 
-              {categories.map((cat) => {
-                const key = cat.slug || cat.category_name;
-                const active = isCategoryMatch(category, cat);
-                const label = formatCategoryLabel(cat.category_name, cat.slug);
-                return (
-                  <motion.button
-                    key={cat.category_id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => updateParam('category', active ? '' : key)}
-                    whileTap={reduceMotion ? undefined : { scale: 0.94 }}
-                    transition={SPRING_GLASS_BOUNCE}
-                    className={`relative inline-flex h-9.5 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition-colors ${
-                      active ? 'text-white' : 'text-ink-muted hover:text-ink'
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="catalog-cat-pill"
-                        transition={reduceMotion ? { duration: 0.12 } : SPRING_GLASS_BOUNCE}
-                        aria-hidden="true"
-                        className="absolute inset-0 rounded-full bg-obsidian shadow-[0_6px_16px_-6px_rgba(0,0,0,0.45)]"
-                      />
-                    )}
-                    <span className="relative z-10">{label}</span>
-                  </motion.button>
-                );
-              })}
-            </nav>
+                {categories.map((cat) => {
+                  const key = cat.slug || cat.category_name;
+                  const active = isCategoryMatch(category, cat);
+                  const label = formatCategoryLabel(cat.category_name, cat.slug);
+                  return (
+                    <motion.button
+                      key={cat.category_id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => updateParam('category', active ? '' : key)}
+                      whileTap={reduceMotion ? undefined : { scale: 0.94 }}
+                      transition={SPRING_GLASS_BOUNCE}
+                      className={`relative inline-flex h-8.5 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition-colors xl:px-4 ${
+                        active ? 'text-white' : 'text-ink-muted hover:text-ink'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="catalog-cat-pill"
+                          transition={reduceMotion ? { duration: 0.12 } : SPRING_GLASS_BOUNCE}
+                          aria-hidden="true"
+                          className="absolute inset-0 rounded-full bg-obsidian shadow-[0_5px_14px_-5px_rgba(0,0,0,0.48)]"
+                        />
+                      )}
+                      <span className="relative z-10">{label}</span>
+                    </motion.button>
+                  );
+                })}
+              </nav>
+            </div>
 
-            {/* Desktop Divider + Brand / Sort Popovers */}
-            <div aria-hidden="true" className="hidden h-6 w-px shrink-0 bg-black/[0.08] lg:block" />
-
-            <div className="hidden shrink-0 items-center gap-1 lg:flex">
+            {/* Right: Unified Brand & Sort Controls */}
+            <div className="hidden shrink-0 items-center gap-1.5 lg:flex">
               {/* Brand Popover */}
               <div className="relative">
                 <motion.button
@@ -545,10 +644,10 @@ export function ProductsPage() {
                   onClick={() => setOpenMenu((m) => (m === 'brand' ? null : 'brand'))}
                   whileTap={reduceMotion ? undefined : { scale: 0.94 }}
                   transition={SPRING_GLASS_BOUNCE}
-                  className={`inline-flex h-9.5 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition-colors ${
+                  className={`inline-flex h-10.5 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors ${
                     brand || openMenu === 'brand'
-                      ? 'bg-obsidian text-white shadow-[0_4px_12px_-4px_rgba(0,0,0,0.38)]'
-                      : 'text-ink-muted hover:bg-black/[0.05] hover:text-ink'
+                      ? 'bg-obsidian text-white shadow-[0_5px_14px_-5px_rgba(0,0,0,0.42)]'
+                      : 'bg-black/[0.045] text-ink hover:bg-black/[0.08]'
                   }`}
                 >
                   <span>{brand || 'Brand'}</span>
@@ -627,9 +726,9 @@ export function ProductsPage() {
                   onClick={() => setOpenMenu((m) => (m === 'sort' ? null : 'sort'))}
                   whileTap={reduceMotion ? undefined : { scale: 0.94 }}
                   transition={SPRING_GLASS_BOUNCE}
-                  className={`inline-flex h-9.5 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition-colors ${
+                  className={`inline-flex h-10.5 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors ${
                     openMenu === 'sort'
-                      ? 'bg-obsidian text-white shadow-[0_4px_12px_-4px_rgba(0,0,0,0.38)]'
+                      ? 'bg-obsidian text-white shadow-[0_5px_14px_-5px_rgba(0,0,0,0.42)]'
                       : 'bg-black/[0.045] text-ink hover:bg-black/[0.08]'
                   }`}
                 >
@@ -802,7 +901,7 @@ export function ProductsPage() {
               <span>{error}</span>
               <button
                 type="button"
-                onClick={fetchProducts}
+                onClick={fetchCatalog}
                 className="btn-press inline-flex min-h-10 items-center rounded-full bg-surface px-4 text-[13px] font-semibold text-ink hover:bg-surface-sunk"
               >
                 Retry
@@ -810,7 +909,7 @@ export function ProductsPage() {
             </div>
           )}
 
-          {loading ? (
+          {initialLoading ? (
             <div className="grid grid-cols-2 gap-x-3.5 gap-y-7 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-3 xl:grid-cols-4 lg:gap-x-6 lg:gap-y-12">
               {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
                 <SkeletonCard key={n} />
@@ -847,36 +946,37 @@ export function ProductsPage() {
               )}
             </motion.div>
           ) : (
-            <div
-              key={catalogKey}
+            <motion.div
+              layout={false}
               className="grid grid-cols-2 gap-x-3.5 gap-y-7 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-3 xl:grid-cols-4 lg:gap-x-6 lg:gap-y-12"
             >
-              {products.map((prod, idx) => (
-                <motion.div
-                  key={prod.product_id}
-                  initial={reduceMotion ? false : { opacity: 0, y: 14, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={
-                    reduceMotion
-                      ? { duration: 0.12 }
-                      : {
-                          ...SPRING_GLASS_CARD,
-                          delay: Math.min(idx, 8) * 0.032,
-                        }
-                  }
-                >
-                  <ProductCard
-                    product={prod}
-                    isWishlisted={wishlistSet.has(prod.product_id)}
-                    onWishlistChange={(id, added) =>
-                      setWishlistIds((prev) =>
-                        added ? [...new Set([...prev, id])] : prev.filter((item) => item !== id)
-                      )
+              <AnimatePresence mode="popLayout" initial={false}>
+                {products.map((prod) => (
+                  <motion.div
+                    key={prod.product_id}
+                    layout={reduceMotion ? false : 'position'}
+                    initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 8 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={
+                      reduceMotion
+                        ? { opacity: 0, transition: { duration: 0.1 } }
+                        : { opacity: 0, scale: 0.92, transition: { duration: 0.16 } }
                     }
-                  />
-                </motion.div>
-              ))}
-            </div>
+                    transition={reduceMotion ? { duration: 0.12 } : SPRING_GLASS_CARD}
+                  >
+                    <ProductCard
+                      product={prod}
+                      isWishlisted={wishlistSet.has(prod.product_id)}
+                      onWishlistChange={(id, added) =>
+                        setWishlistIds((prev) =>
+                          added ? [...new Set([...prev, id])] : prev.filter((item) => item !== id)
+                        )
+                      }
+                    />
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </motion.div>
           )}
         </section>
       </div>

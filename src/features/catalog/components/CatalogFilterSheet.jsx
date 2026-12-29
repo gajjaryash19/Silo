@@ -17,11 +17,50 @@ export const PRICE_PRESETS = [
   { label: '₹1L+', min: '100000', max: '' },
 ];
 
+const CATEGORY_ORDER = [
+  'smartphones',
+  'laptops',
+  'tablets',
+  'smartwatches',
+  'earbuds-and-headphones',
+  'smart-tags-and-trackers',
+];
+
+function getCategoryOrderKey(cat) {
+  const slug = String(cat?.slug || '').toLowerCase();
+  const name = String(cat?.category_name || '').toLowerCase();
+  if (slug === 'smartphones' || name === 'phones' || name === 'smartphones') return 'smartphones';
+  if (slug === 'laptops' || name.includes('laptop')) return 'laptops';
+  if (slug === 'tablets' || name.includes('tablet')) return 'tablets';
+  if (slug === 'smartwatches' || name.includes('watch')) return 'smartwatches';
+  if (slug === 'earbuds-and-headphones' || name.includes('earbud') || name.includes('headphone') || name === 'audio') {
+    return 'earbuds-and-headphones';
+  }
+  if (slug === 'smart-tags-and-trackers' || name.includes('smart tag') || name.includes('tracker') || name === 'accessories') {
+    return 'smart-tags-and-trackers';
+  }
+  return slug || name;
+}
+
+export function sortCategories(categories = []) {
+  return [...categories].sort((a, b) => {
+    const ai = CATEGORY_ORDER.indexOf(getCategoryOrderKey(a));
+    const bi = CATEGORY_ORDER.indexOf(getCategoryOrderKey(b));
+    if (ai !== -1 && bi !== -1) return ai - bi;
+    if (ai !== -1) return -1;
+    if (bi !== -1) return 1;
+    return String(a?.category_name || '').localeCompare(String(b?.category_name || ''));
+  });
+}
+
 export function formatCategoryLabel(name = '', slug = '') {
   const s = String(slug || '').toLowerCase();
   const n = String(name || '').toLowerCase();
   if (s === 'smart-tags-and-trackers' || n.includes('smart tag') || n.includes('smart tracker')) {
     return 'Accessories';
+  }
+  if (s === 'earbuds-and-headphones' || (n.includes('earbud') && n.includes('headphone')) || n === 'audio & earbuds') {
+    return 'Audio';
   }
   return name;
 }

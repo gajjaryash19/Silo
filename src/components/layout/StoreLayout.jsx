@@ -49,57 +49,6 @@ function BackBar({ fallback = '/' }) {
   );
 }
 
-function ScrollProgressRail() {
-  const barRef = useRef(null);
-
-  useEffect(() => {
-    if (
-      typeof window === 'undefined' ||
-      (window.CSS && typeof CSS.supports === 'function' && CSS.supports('animation-timeline', 'scroll()')) ||
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return undefined;
-    }
-
-    let maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-
-    const update = () => {
-      if (!barRef.current) return;
-      const pct = maxScroll > 0 ? Math.max(0, Math.min(1, window.scrollY / maxScroll)) : 0;
-      barRef.current.style.transform = `scaleX(${pct})`;
-    };
-
-    const measure = () => {
-      maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      update();
-    };
-
-    measure();
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
-    ro?.observe(document.documentElement);
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', measure, { passive: true });
-    return () => {
-      ro?.disconnect();
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', measure);
-    };
-  }, []);
-
-  return (
-    <div
-      aria-hidden="true"
-      data-surface-sample-ignore
-      className="no-print pointer-events-none fixed inset-x-0 top-0 z-145 h-[2px] bg-transparent"
-    >
-      <div
-        ref={barRef}
-        className="scroll-progress-bar h-full w-full origin-left bg-brand/75"
-      />
-    </div>
-  );
-}
-
 export function StoreLayout({
   showHeader = true,
   showBackBar = false,
@@ -122,7 +71,6 @@ export function StoreLayout({
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas">
-      <ScrollProgressRail />
       <SiteScrollChoreography />
       {showHeader && <Header />}
       {!showHeader && showBackBar && <BackBar fallback={backFallback} />}

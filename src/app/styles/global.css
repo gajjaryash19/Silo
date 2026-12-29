@@ -590,7 +590,8 @@
     stroke-width: 1.8;
   }
 
-  .fc-wheel-spin {
+  .fc-wheel-spin,
+  .fc-wheel-blur-ring {
     transform-box: fill-box;
     transform-origin: 50% 50%;
   }
@@ -598,6 +599,16 @@
   .fc-cart-ride {
     transform-box: view-box;
     transform-origin: 320px 236px;
+  }
+
+  .fc-chassis-spring {
+    transform-box: view-box;
+    transform-origin: 320px 194px;
+  }
+
+  .fc-cargo-sway {
+    transform-box: view-box;
+    transform-origin: 315px 172px;
   }
 
   .fc-ground-shadow {
@@ -610,27 +621,58 @@
     transform-origin: right center;
   }
 
+  .fc-bow-wave {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     /* Exact rolling match: 120px road period / 0.9s == 2*pi*19 wheel circumference / 0.9s */
     .fc-wheel-spin {
       animation: fc-wheel-cw 0.9s linear infinite;
     }
 
+    .fc-wheel-blur-ring {
+      animation: fc-wheel-cw 0.45s linear infinite;
+    }
+
     .fc-road-scroll {
       animation: fc-road-move 0.9s linear infinite;
     }
 
-    /* Subtle rightward propulsion surge + road micro-suspension bounce */
+    .fc-road-scroll-fast {
+      animation: fc-road-move 0.74s linear infinite;
+    }
+
+    /* Ground-locked horizontal cruise surge (wheels stay strictly tangent to y = 236!) */
     .fc-cart-ride {
-      animation: fc-cart-bounce 1.8s ease-in-out infinite;
+      animation: fc-cart-cruise 2.4s ease-in-out infinite;
+    }
+
+    /* Independent sprung upper chassis heave & subtle forward pitch (real suspension weight) */
+    .fc-chassis-spring {
+      animation: fc-chassis-bounce 1.2s ease-in-out infinite;
+    }
+
+    /* Subtle inertial lag on stacked cargo boxes inside the basket */
+    .fc-cargo-sway {
+      animation: fc-cargo-lag 1.2s ease-in-out -0.14s infinite;
     }
 
     .fc-ground-shadow {
-      animation: fc-shadow-pulse 1.8s ease-in-out infinite;
+      animation: fc-shadow-pulse 2.4s ease-in-out infinite;
     }
 
     .fc-wheel-trail {
       animation: fc-trail-pulse 0.45s ease-in-out infinite alternate;
+    }
+
+    .fc-wheel-trail-front {
+      animation-delay: -0.22s;
+    }
+
+    .fc-bow-wave {
+      animation: fc-bow-pulse 0.95s ease-in-out infinite;
     }
 
     /* Layered aerodynamic airflow streaming right -> left past the cart */
@@ -658,25 +700,34 @@
       animation: fc-contour-flow 1.5s ease-in-out -0.55s infinite;
     }
 
+    .fc-slip-contour-c {
+      animation: fc-contour-flow 2.1s ease-in-out -1.0s infinite;
+    }
+
     .fc-wake-curl-a {
-      animation: fc-wake-curl 1.35s ease-out infinite;
+      animation: fc-wake-curl 1.3s ease-out infinite;
     }
 
     .fc-wake-curl-b {
-      animation: fc-wake-curl 1.15s ease-out -0.45s infinite;
+      animation: fc-wake-curl 1.1s ease-out -0.45s infinite;
     }
 
     .fc-wake-curl-c {
-      animation: fc-wake-curl-low 0.92s ease-out -0.25s infinite;
+      animation: fc-wake-curl-low 0.88s ease-out -0.25s infinite;
     }
   }
 
   /* Freeze footer cart GPU loops while scrolled away from the footer */
   .fc-root[data-in-view="false"] .fc-wheel-spin,
+  .fc-root[data-in-view="false"] .fc-wheel-blur-ring,
   .fc-root[data-in-view="false"] .fc-road-scroll,
+  .fc-root[data-in-view="false"] .fc-road-scroll-fast,
   .fc-root[data-in-view="false"] .fc-cart-ride,
+  .fc-root[data-in-view="false"] .fc-chassis-spring,
+  .fc-root[data-in-view="false"] .fc-cargo-sway,
   .fc-root[data-in-view="false"] .fc-ground-shadow,
   .fc-root[data-in-view="false"] .fc-wheel-trail,
+  .fc-root[data-in-view="false"] .fc-bow-wave,
   .fc-root[data-in-view="false"] .fc-air,
   .fc-root[data-in-view="false"] .fc-slip-contour,
   .fc-root[data-in-view="false"] .fc-wake-curl {
@@ -759,30 +810,6 @@
   @media (hover: hover) and (pointer: fine) {
     .spotlight-card:hover .spotlight-sheen {
       opacity: 1;
-    }
-  }
-
-  /* Native scroll-driven top progress hairline (JS fallback only when unsupported) */
-  .scroll-progress-bar {
-    transform: scaleX(0);
-    transform-origin: 0 50%;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: scroll()) {
-      @keyframes grow-scroll-rail {
-        from {
-          transform: scaleX(0);
-        }
-        to {
-          transform: scaleX(1);
-        }
-      }
-
-      .scroll-progress-bar {
-        animation: grow-scroll-rail auto linear both;
-        animation-timeline: scroll(root block);
-      }
     }
   }
 
@@ -1198,37 +1225,61 @@
   }
 }
 
-@keyframes fc-cart-bounce {
+@keyframes fc-cart-cruise {
   0%, 100% {
-    transform: translate3d(-4px, 0px, 0px) rotate(0.2deg);
-  }
-  25% {
-    transform: translate3d(2px, -1.25px, 0px) rotate(0.5deg);
+    transform: translate3d(-4px, 0px, 0px);
   }
   50% {
-    transform: translate3d(6px, 0px, 0px) rotate(0.15deg);
+    transform: translate3d(5px, 0px, 0px);
   }
-  75% {
-    transform: translate3d(0px, -1px, 0px) rotate(0.4deg);
+}
+
+@keyframes fc-chassis-bounce {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0px) rotate(0.14deg);
+  }
+  30% {
+    transform: translate3d(0.4px, -1.25px, 0px) rotate(0.38deg);
+  }
+  58% {
+    transform: translate3d(-0.2px, 0.25px, 0px) rotate(-0.08deg);
+  }
+  82% {
+    transform: translate3d(0.3px, -0.95px, 0px) rotate(0.28deg);
+  }
+}
+
+@keyframes fc-cargo-lag {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0px) rotate(0deg);
+  }
+  38% {
+    transform: translate3d(-0.45px, -0.55px, 0px) rotate(-0.18deg);
+  }
+  72% {
+    transform: translate3d(0.25px, 0.15px, 0px) rotate(0.12deg);
+  }
+}
+
+@keyframes fc-bow-pulse {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0px);
+    opacity: 0.16;
+  }
+  50% {
+    transform: translate3d(-2.5px, 0px, 0px);
+    opacity: 0.56;
   }
 }
 
 @keyframes fc-shadow-pulse {
   0%, 100% {
-    transform: translateX(-4px) scaleX(1);
-    opacity: 0.9;
-  }
-  25% {
-    transform: translateX(2px) scaleX(0.95);
-    opacity: 0.72;
+    transform: translateX(-4px) scaleX(0.98);
+    opacity: 0.85;
   }
   50% {
-    transform: translateX(6px) scaleX(1.02);
-    opacity: 0.92;
-  }
-  75% {
-    transform: translateX(0px) scaleX(0.96);
-    opacity: 0.75;
+    transform: translateX(5px) scaleX(1.03);
+    opacity: 0.98;
   }
 }
 
