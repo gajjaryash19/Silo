@@ -63,6 +63,44 @@
     font-family: var(--font-sans);
     color: var(--color-ink);
     background-color: var(--color-canvas);
+    scrollbar-gutter: stable;
+  }
+
+  /* Minimalist Apple-style floating hairline scrollbar (zero arrows, transparent track) */
+  ::-webkit-scrollbar {
+    width: 0px;
+    height: 0px;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: rgba(110, 110, 115, 0.36);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(110, 110, 115, 0.62);
+  }
+
+  ::-webkit-scrollbar-thumb:active {
+    background-color: rgba(0, 0, 0, 0.68);
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(110, 110, 115, 0.42) transparent;
+    }
   }
 
   html.lenis,
@@ -142,38 +180,87 @@
     -webkit-backdrop-filter: blur(14px) saturate(155%);
     -webkit-mask-image: linear-gradient(to bottom, #000000 0%, #000000 38%, transparent 100%);
     mask-image: linear-gradient(to bottom, #000000 0%, #000000 38%, transparent 100%);
+    transition: opacity 220ms var(--ease-out);
   }
 
-  /* Apple Liquid Glass pills (6.9:1 black-ink contrast even over pure #000000) */
+  /* Apple Liquid Glass — adaptive crystal polarity (ultra-transparent, zero gray mud!) */
   .liquid-pill {
-    background-color: rgba(255, 255, 255, 0.58);
-    backdrop-filter: blur(24px) saturate(190%);
-    -webkit-backdrop-filter: blur(24px) saturate(190%);
-    border: 1px solid rgba(255, 255, 255, 0.65);
+    background-color: rgba(255, 255, 255, 0.34);
+    backdrop-filter: blur(24px) saturate(200%);
+    -webkit-backdrop-filter: blur(24px) saturate(200%);
+    border: 1px solid rgba(255, 255, 255, 0.72);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.9),
-      inset 0 -0.5px 0 rgba(0, 0, 0, 0.08),
-      0 0 0 0.5px rgba(0, 0, 0, 0.1),
-      0 10px 28px -12px rgba(0, 0, 0, 0.22);
+      inset 0 1px 0.5px rgba(255, 255, 255, 0.92),
+      inset 0 -0.5px 0 rgba(0, 0, 0, 0.06),
+      0 0 0 0.5px rgba(0, 0, 0, 0.08),
+      0 10px 26px -14px rgba(0, 0, 0, 0.18);
+  }
+
+  .liquid-pill-dark {
+    background-color: rgba(255, 255, 255, 0.09);
+    backdrop-filter: blur(26px) saturate(190%);
+    -webkit-backdrop-filter: blur(26px) saturate(190%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow:
+      inset 0 1px 0.5px rgba(255, 255, 255, 0.32),
+      inset 0 -0.5px 0 rgba(255, 255, 255, 0.06),
+      0 12px 30px -12px rgba(0, 0, 0, 0.65);
   }
 
   /* Liquid Glass elevated surface for expanding search & results */
   .liquid-glass-panel {
-    background-color: rgba(255, 255, 255, 0.82);
-    backdrop-filter: blur(30px) saturate(200%);
-    -webkit-backdrop-filter: blur(30px) saturate(200%);
-    border: 1px solid rgba(255, 255, 255, 0.78);
+    background-color: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(32px) saturate(205%);
+    -webkit-backdrop-filter: blur(32px) saturate(205%);
+    border: 1px solid rgba(255, 255, 255, 0.82);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.95),
-      0 0 0 0.5px rgba(0, 0, 0, 0.1),
-      0 24px 56px -18px rgba(0, 0, 0, 0.24);
+      inset 0 1px 0.5px rgba(255, 255, 255, 0.96),
+      0 0 0 0.5px rgba(0, 0, 0, 0.09),
+      0 26px 60px -18px rgba(0, 0, 0, 0.26);
   }
 
-  /* Full-screen menu translucent frosted glass */
+  /* Full-screen menu translucent frosted mist (lets white profile card pop cleanly) */
   .liquid-menu-surface {
-    background-color: rgba(255, 255, 255, 0.88);
-    backdrop-filter: blur(36px) saturate(185%);
-    -webkit-backdrop-filter: blur(36px) saturate(185%);
+    background-color: rgba(245, 245, 247, 0.93);
+    backdrop-filter: blur(34px) saturate(180%);
+    -webkit-backdrop-filter: blur(34px) saturate(180%);
+  }
+
+  /* @lucasmarkes/hairline presets matched to Pure Monochrome surfaces */
+  .hairline-on-canvas {
+    --hairline-plate: #F5F5F7;
+    --hairline-hi: #000000;
+    --hairline-edge: #424245;
+    --hairline-mid: #9CA3AF;
+    --hairline-lo: #D4D4D8;
+    --hairline-stroke: 1;
+  }
+
+  .hairline-on-surface {
+    --hairline-plate: #FFFFFF;
+    --hairline-hi: #000000;
+    --hairline-edge: #424245;
+    --hairline-mid: #9CA3AF;
+    --hairline-lo: #E4E4E7;
+    --hairline-stroke: 1;
+  }
+
+  .hairline-on-sunk {
+    --hairline-plate: #EBEBF0;
+    --hairline-hi: #000000;
+    --hairline-edge: #424245;
+    --hairline-mid: #8E8E93;
+    --hairline-lo: #D1D1D6;
+    --hairline-stroke: 1;
+  }
+
+  .hairline-on-black {
+    --hairline-plate: #000000;
+    --hairline-hi: #FFFFFF;
+    --hairline-edge: #A1A1A6;
+    --hairline-mid: #52525B;
+    --hairline-lo: #27272A;
+    --hairline-stroke: 1;
   }
 
   /* transitions-dev 09-icon-swap (stacked cross-blur icon morph) */
@@ -208,12 +295,18 @@
 
   /* Pointer-gated sibling dim on full-screen menu */
   @media (hover: hover) and (pointer: fine) {
-    .menu-primary-list:hover .menu-primary-link:not(:hover) {
-      opacity: 0.36;
+    .menu-primary-list:hover .menu-primary-row:not(:hover) {
+      opacity: 0.42;
     }
-    .menu-primary-link:hover {
+    .menu-primary-row:hover .menu-primary-title {
       color: var(--color-brand);
-      transform: translateX(8px);
+      transform: translateX(6px);
+    }
+    .menu-primary-row:hover .menu-primary-circle {
+      background-color: var(--color-brand);
+      border-color: var(--color-brand);
+      color: #FFFFFF;
+      transform: scale(1.06);
     }
   }
 
@@ -333,7 +426,9 @@
     .btn-press,
     .accordion-body,
     .t-icon-swap .t-icon,
-    .menu-primary-link {
+    .menu-primary-row,
+    .menu-primary-title,
+    .menu-primary-circle {
       transition-property: opacity, color, background-color, border-color !important;
       transform: none !important;
       filter: none !important;
@@ -364,6 +459,12 @@
       -webkit-backdrop-filter: none !important;
       border-color: var(--color-line-strong) !important;
     }
+    .liquid-pill-dark {
+      background-color: #000000 !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border-color: rgba(255, 255, 255, 0.32) !important;
+    }
   }
 
   /* High contrast */
@@ -380,6 +481,12 @@
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
       border: 1.5px solid #000000 !important;
+    }
+    .liquid-pill-dark {
+      background-color: #000000 !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: 1.5px solid #FFFFFF !important;
     }
   }
 }

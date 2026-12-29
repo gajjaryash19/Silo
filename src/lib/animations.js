@@ -21,8 +21,10 @@ export const EASE_DRAWER = [0.32, 0.72, 0, 1];
 export const SPRING_UI = { type: 'spring', duration: 0.36, bounce: 0 };
 export const SPRING_SHEET = { type: 'spring', duration: 0.34, bounce: 0.15 };
 export const SPRING_TAB = { type: 'spring', duration: 0.32, bounce: 0 };
-export const SPRING_LIQUID = { type: 'spring', duration: 0.52, bounce: 0.28 };
-export const SPRING_LIQUID_POP = { type: 'spring', duration: 0.38, bounce: 0.2 };
+export const SPRING_LIQUID = { type: 'spring', stiffness: 300, damping: 23, mass: 0.9 };
+export const SPRING_LIQUID_CLOSE = { type: 'spring', stiffness: 390, damping: 34, mass: 0.85 };
+export const SPRING_LIQUID_POP = { type: 'spring', stiffness: 350, damping: 26, mass: 0.88 };
+export const SPRING_ICON_MORPH = { type: 'spring', stiffness: 420, damping: 28, mass: 0.75 };
 
 // Fluid Interfaces helpers for drag sheets/drawers
 export function projectMomentum(velocityPxPerSec, decelerationRate = 0.99) {

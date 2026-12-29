@@ -15,7 +15,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="no-print bg-obsidian text-white">
+    <footer data-header-dark className="no-print bg-obsidian text-white">
       <div className="wrap py-16 lg:py-20">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-5">

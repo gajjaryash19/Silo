@@ -200,6 +200,7 @@ export function FlagshipShowcase({ featured = [], excludeHeroIds = [] }) {
   return (
     <section
       ref={sectionRef}
+      data-header-dark
       className="relative w-full overflow-clip bg-obsidian text-white"
     >
       {/* Subtle architectural monochrome rim sheen */}

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, animate, motion, useMotionValue } from 'motion/react';
-import { Loader2, Minus, Plus, ShoppingBag, Smartphone, Trash2, Truck, X } from 'lucide-react';
+import { Loader2, Minus, Plus, Smartphone, Trash2, Truck, X } from 'lucide-react';
+import { Basket } from '@lucasmarkes/hairline/react';
 import { api } from '../../lib/api';
 import {
   EASE_DRAWER,
@@ -380,8 +381,8 @@ export function MiniCartDrawer() {
               </div>
             ) : cart.items.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
-                <ShoppingBag className="h-10 w-10 text-ink-muted/60" strokeWidth={1.5} />
-                <p className="mt-4 text-[16px] font-semibold text-ink">Your bag is empty</p>
+                <Basket className="hairline-on-surface w-36 max-w-full" intensity={0.6} label="Empty shopping basket" />
+                <p className="mt-2 text-[16px] font-semibold text-ink">Your bag is empty</p>
                 <p className="mt-1.5 max-w-[26ch] text-[14px] text-ink-muted">
                   Explore flagship phones, watches, and essentials.
                 </p>

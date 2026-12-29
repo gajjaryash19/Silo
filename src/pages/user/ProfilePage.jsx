@@ -21,6 +21,7 @@ import { useToast } from '../../context/ToastContext';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { Modal } from '../../components/ui/Modal';
 import { ConfirmModal } from '../../components/ui/ConfirmModal';
+import { Drawer, Phone } from '@lucasmarkes/hairline/react';
 import { SmartProductImage } from '../../components/ui/SmartProductImage';
 
 const TABS = [
@@ -432,11 +433,14 @@ export function ProfilePage() {
                 {loadingTab ? (
                   <p className="py-10 text-[14px] text-ink-muted">Loading orders...</p>
                 ) : orders.length === 0 ? (
-                  <div className="mt-6 rounded-[14px] bg-canvas py-14 text-center text-[14px] text-ink-muted">
-                    No orders yet.{' '}
-                    <Link to="/products" className="font-semibold text-brand hover:underline">
-                      Browse catalog
-                    </Link>
+                  <div className="mt-6 flex flex-col items-center rounded-[14px] bg-canvas py-12 text-center text-[14px] text-ink-muted">
+                    <Drawer className="hairline-on-canvas w-36" intensity={0.55} label="Empty orders drawer" />
+                    <p className="mt-2">
+                      No orders yet.{' '}
+                      <Link to="/products" className="font-semibold text-brand hover:underline">
+                        Browse catalog
+                      </Link>
+                    </p>
                   </div>
                 ) : (
                   <div className="mt-6 divide-y divide-line border-t border-line">
@@ -537,8 +541,9 @@ export function ProfilePage() {
                 {loadingTab ? (
                   <p className="py-10 text-[14px] text-ink-muted">Loading returns...</p>
                 ) : returns.length === 0 ? (
-                  <div className="mt-6 rounded-[14px] bg-canvas py-14 text-center text-[14px] text-ink-muted">
-                    No return requests submitted.
+                  <div className="mt-6 flex flex-col items-center rounded-[14px] bg-canvas py-12 text-center text-[14px] text-ink-muted">
+                    <Drawer className="hairline-on-canvas w-36" intensity={0.55} label="Empty returns drawer" />
+                    <p className="mt-2">No return requests submitted.</p>
                   </div>
                 ) : (
                   <div className="mt-6 divide-y divide-line border-t border-line">
@@ -589,8 +594,9 @@ export function ProfilePage() {
                 {loadingTab ? (
                   <p className="py-10 text-[14px] text-ink-muted">Loading wishlist...</p>
                 ) : wishlist.length === 0 ? (
-                  <div className="mt-6 rounded-[14px] bg-canvas py-14 text-center text-[14px] text-ink-muted">
-                    Your wishlist is empty.
+                  <div className="mt-6 flex flex-col items-center rounded-[14px] bg-canvas py-12 text-center text-[14px] text-ink-muted">
+                    <Phone className="hairline-on-canvas w-36" intensity={0.55} label="Saved devices placeholder" />
+                    <p className="mt-2">Your wishlist is empty.</p>
                   </div>
                 ) : (
                   <ul className="mt-6 divide-y divide-line border-t border-line">

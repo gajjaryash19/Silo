@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ChevronDown, PackageOpen, SlidersHorizontal, X } from 'lucide-react';
+import { ChevronDown, SlidersHorizontal, X } from 'lucide-react';
+import { Loupe } from '@lucasmarkes/hairline/react';
 import { api } from '../lib/api';
 import { formatINRCompact } from '../lib/format';
 import { ProductCard } from '../components/ui/ProductCard';
@@ -306,9 +307,9 @@ export function ProductsPage() {
                 ))}
               </div>
             ) : products.length === 0 ? (
-              <div className="flex flex-col items-center justify-center rounded-[18px] bg-surface-sunk px-6 py-20 text-center">
-                <PackageOpen className="h-10 w-10 text-ink-muted/60" strokeWidth={1.5} />
-                <h2 className="mt-4 text-[18px] font-semibold text-ink">
+              <div className="flex flex-col items-center justify-center rounded-[18px] bg-surface-sunk px-6 py-16 text-center">
+                <Loupe className="hairline-on-sunk w-44 max-w-full" intensity={0.6} label="Magnifying loupe over empty search grid" />
+                <h2 className="mt-2 text-[18px] font-semibold text-ink">
                   No devices match these filters.
                 </h2>
                 <p className="mt-1.5 max-w-[36ch] text-[14px] text-ink-muted">

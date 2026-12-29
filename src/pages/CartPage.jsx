@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { Minus, Plus, ShoppingBag, Smartphone, Trash2, Truck } from 'lucide-react';
+import { Minus, Plus, Smartphone, Trash2, Truck } from 'lucide-react';
+import { Basket } from '@lucasmarkes/hairline/react';
 import { api } from '../lib/api';
 import { EASE_OUT } from '../lib/animations';
 import {
@@ -141,9 +142,9 @@ export function CartPage() {
         </div>
 
         {cart.items.length === 0 ? (
-          <div className="mt-10 flex flex-col items-center justify-center rounded-[18px] bg-surface-sunk px-6 py-20 text-center">
-            <ShoppingBag className="h-12 w-12 text-ink-muted/50" strokeWidth={1.5} />
-            <h2 className="mt-4 text-[20px] font-semibold text-ink">Your bag is empty</h2>
+          <div className="mt-10 flex flex-col items-center justify-center rounded-[18px] bg-surface-sunk px-6 py-16 text-center">
+            <Basket className="hairline-on-sunk w-44 max-w-full" intensity={0.6} label="Empty shopping basket" />
+            <h2 className="mt-2 text-[20px] font-semibold text-ink">Your bag is empty</h2>
             <p className="mt-1.5 text-[14px] text-ink-muted">
               Explore flagship smartphones, watches, and essentials.
             </p>

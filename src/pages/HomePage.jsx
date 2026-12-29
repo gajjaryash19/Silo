@@ -5,13 +5,12 @@ import {
   ArrowRight,
   ChevronDown,
   CreditCard,
-  PackageOpen,
   RefreshCw,
   ShieldCheck,
-  Smartphone,
   Star,
   Truck,
 } from 'lucide-react';
+import { Phone, Query } from '@lucasmarkes/hairline/react';
 import { api } from '../lib/api';
 import { EASE_OUT, SPRING_TAB, ScrollTrigger, gsap, useGSAP } from '../lib/animations';
 import { formatINRCompact } from '../lib/format';
@@ -315,9 +314,9 @@ export function HomePage() {
                     </Link>
                   </>
                 ) : (
-                  <div className="flex h-full w-full flex-col items-center justify-center text-center">
-                    <Smartphone className="h-24 w-24 text-ink-muted/35" strokeWidth={1} />
-                    <p className="mt-5 text-[15px] font-medium text-ink-muted">
+                  <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center">
+                    <Phone className="hairline-on-surface w-52 max-w-full" intensity={0.6} label="Exploded smartphone layers" />
+                    <p className="mt-2 text-[15px] font-medium text-ink-muted">
                       Authorized flagship hardware showroom
                     </p>
                   </div>
@@ -428,9 +427,9 @@ export function HomePage() {
               ))}
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center rounded-[18px] bg-surface-sunk px-6 py-16 text-center">
-              <PackageOpen className="h-10 w-10 text-ink-muted/60" strokeWidth={1.5} />
-              <p className="mt-3 text-[15px] font-medium text-ink-muted">
+            <div className="flex flex-col items-center justify-center rounded-[18px] bg-surface-sunk px-6 py-14 text-center">
+              <Phone className="hairline-on-sunk w-40 max-w-full" intensity={0.5} label="Smartphone hardware layers" />
+              <p className="mt-2 text-[15px] font-medium text-ink-muted">
                 No active devices yet. Add products and variants in the admin panel.
               </p>
             </div>
@@ -441,7 +440,7 @@ export function HomePage() {
       {/* Screen 4 — Trade-In & Brand Authority Split */}
       <section className="bg-surface py-16 md:py-24 lg:py-28">
         <div className="wrap grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
-          <div className="relative flex flex-col justify-between overflow-hidden rounded-[28px] bg-obsidian p-8 text-white sm:p-12 lg:col-span-7">
+          <div data-header-dark className="relative flex flex-col justify-between overflow-hidden rounded-[28px] bg-obsidian p-8 text-white sm:p-12 lg:col-span-7">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full opacity-25"
@@ -450,17 +449,27 @@ export function HomePage() {
                   'radial-gradient(circle, rgba(255,255,255,0.24) 0%, rgba(0,0,0,0) 70%)',
               }}
             />
-            <div className="relative">
-              <p className="font-display text-[clamp(3rem,6vw,5.25rem)] font-semibold leading-none tracking-[-0.04em] text-white tabular-nums">
-                ₹15,000
-              </p>
-              <h2 className="mt-4 max-w-[18ch] text-[clamp(1.6rem,2.6vw,2.25rem)] font-semibold leading-[1.12] tracking-[-0.025em] text-white">
-                Save up to ₹15,000 when you trade in your current phone
-              </h2>
-              <p className="mt-4 max-w-[46ch] text-[15px] leading-relaxed text-white/75">
-                Instant exchange valuation plus bank cashback and up to 12 months no-cost EMI on
-                eligible flagship devices.
-              </p>
+            <div className="relative flex flex-col justify-between gap-8 md:flex-row md:items-center">
+              <div className="max-w-[34rem]">
+                <p className="font-display text-[clamp(3rem,6vw,5.25rem)] font-semibold leading-none tracking-[-0.04em] text-white tabular-nums">
+                  ₹15,000
+                </p>
+                <h2 className="mt-4 max-w-[18ch] text-[clamp(1.6rem,2.6vw,2.25rem)] font-semibold leading-[1.12] tracking-[-0.025em] text-white">
+                  Save up to ₹15,000 when you trade in your current phone
+                </h2>
+                <p className="mt-4 max-w-[46ch] text-[15px] leading-relaxed text-white/75">
+                  Instant exchange valuation plus bank cashback and up to 12 months no-cost EMI on
+                  eligible flagship devices.
+                </p>
+              </div>
+              <div className="hidden shrink-0 md:block md:w-44 lg:w-48">
+                <Phone
+                  theme="dark"
+                  className="hairline-on-black w-full"
+                  intensity={0.65}
+                  label="Smartphone internal layers diagram"
+                />
+              </div>
             </div>
 
             <div className="relative mt-10 flex flex-wrap items-center gap-4">
@@ -606,7 +615,15 @@ export function HomePage() {
                 Warranty, delivery timelines, replacement coverage, and EMI terms.
               </p>
 
-              <div className="mt-10 border-t border-line pt-6">
+              <div className="mt-6 hidden w-36 lg:block">
+                <Query
+                  className={hasReviews ? 'hairline-on-canvas w-full' : 'hairline-on-surface w-full'}
+                  intensity={0.6}
+                  label="Interactive question mark figure"
+                />
+              </div>
+
+              <div className="mt-8 border-t border-line pt-6">
                 <p className="text-[14px] font-semibold text-ink">Restock email alerts</p>
                 <p className="mt-1 text-[13px] text-ink-muted">
                   Coming soon. Newsletter subscriptions are not active yet.
