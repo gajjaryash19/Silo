@@ -112,7 +112,7 @@ export function FilterControls({
             value={searchDraft}
             onChange={(e) => onSearchDraftChange(e.target.value)}
             placeholder="Model or brand..."
-            className="h-11 w-full rounded-[4px] border border-line-strong bg-surface pl-3.5 pr-11 text-[14px] text-ink placeholder:text-ink-subtle focus:border-brand focus:outline-none"
+            className="h-11 w-full rounded-[12px] border border-line-strong bg-surface pl-3.5 pr-11 text-[14px] text-ink placeholder:text-ink-subtle focus:border-brand focus:outline-none"
           />
           <button
             type="submit"
@@ -210,7 +210,7 @@ export function FilterControls({
                 value={minPriceDraft}
                 onChange={(e) => onMinPriceChange(e.target.value)}
                 placeholder="Min ₹"
-                className="tabular-nums h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px] text-ink placeholder:text-ink-subtle focus:border-brand focus:outline-none"
+                className="tabular-nums h-11 w-full rounded-[12px] border border-line-strong bg-surface px-3 text-[14px] text-ink placeholder:text-ink-subtle focus:border-brand focus:outline-none"
               />
             </div>
             <div>
@@ -226,7 +226,7 @@ export function FilterControls({
                 value={maxPriceDraft}
                 onChange={(e) => onMaxPriceChange(e.target.value)}
                 placeholder="Max ₹"
-                className="tabular-nums h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px] text-ink placeholder:text-ink-subtle focus:border-brand focus:outline-none"
+                className="tabular-nums h-11 w-full rounded-[12px] border border-line-strong bg-surface px-3 text-[14px] text-ink placeholder:text-ink-subtle focus:border-brand focus:outline-none"
               />
             </div>
           </div>

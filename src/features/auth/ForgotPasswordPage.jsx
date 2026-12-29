@@ -118,7 +118,7 @@ export function ForgotPasswordPage() {
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <div>
-          <label htmlFor="fp-email" className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">
+          <label htmlFor="fp-email" className="mb-1.5 block text-[13px] font-medium text-ink-muted">
             Email address
           </label>
           <input
@@ -129,7 +129,7 @@ export function ForgotPasswordPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="h-12 w-full rounded-2xl border border-black/10 bg-canvas px-4 text-[14.5px] text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:bg-surface focus:outline-none"
+            className="h-12 w-full rounded-2xl border border-black/10 bg-canvas px-4 text-[14px] text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:bg-surface focus:outline-none"
           />
         </div>
 

@@ -137,7 +137,7 @@ export function ToastProvider({ children }) {
                     resumeToast(toast.id, 'focused');
                   }
                 }}
-                className="pointer-events-auto flex items-center gap-2.5 rounded-[14px] border border-line bg-surface pl-3.5 pr-1 py-1.5 text-[14px] font-medium text-ink shadow-(--shadow-float)"
+                className="pointer-events-auto flex items-center gap-2.5 rounded-card border border-line bg-surface pl-3.5 pr-1 py-1.5 text-[14px] font-medium text-ink shadow-(--shadow-float)"
               >
                 <Icon className={`h-4.5 w-4.5 shrink-0 ${TONES[toast.type] || TONES.info}`} />
                 <span className="min-w-0 flex-1 py-1.5 leading-snug">{toast.message}</span>

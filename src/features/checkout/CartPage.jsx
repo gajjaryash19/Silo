@@ -160,7 +160,7 @@ export function CartPage() {
           {cart.items.length > 0 && (
             <Link
               to="/products"
-              className="btn-press inline-flex min-h-10 w-fit items-center gap-1.5 rounded-full bg-surface px-4 text-[13.5px] font-medium text-ink ring-1 ring-black/[0.08] hover:bg-surface-sunk"
+              className="btn-press inline-flex min-h-10 w-fit items-center gap-1.5 rounded-full bg-surface px-4 text-[14px] font-medium text-ink ring-1 ring-black/[0.08] hover:bg-surface-sunk"
             >
               <span>Continue shopping</span>
               <ArrowUpRight className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
@@ -183,12 +183,12 @@ export function CartPage() {
             <h2 className="font-display mt-4 text-[24px] font-semibold tracking-[-0.025em] text-ink">
               Your bag is empty
             </h2>
-            <p className="mt-2 max-w-[36ch] text-[14.5px] text-ink-muted">
+            <p className="mt-2 max-w-[36ch] text-[14px] text-ink-muted">
               Explore authorized smartphones, smartwatches, laptops, and accessories.
             </p>
             <Link
               to="/products"
-              className="btn-press mt-7 inline-flex min-h-12 items-center gap-2 rounded-full bg-obsidian px-7 text-[14.5px] font-semibold text-white hover:bg-ink-hover"
+              className="btn-press mt-7 inline-flex min-h-12 items-center gap-2 rounded-full bg-obsidian px-7 text-[14px] font-semibold text-white hover:bg-ink-hover"
             >
               <span>Explore catalog</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -199,8 +199,8 @@ export function CartPage() {
             {/* LEFT: Free Shipping Slab + Sculpted Device Cards */}
             <div className="space-y-4 lg:col-span-7 xl:col-span-8">
               {/* Free Insured Shipping Progress Card */}
-              <div className="rounded-[24px] bg-surface p-5 shadow-[0_10px_28px_-22px_rgba(0,0,0,0.14)] ring-1 ring-black/[0.06]">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[13.5px]">
+              <div className="rounded-plinth bg-surface p-5 shadow-[0_10px_28px_-22px_rgba(0,0,0,0.14)] ring-1 ring-black/[0.06]">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[14px]">
                   <div className="flex items-center gap-2.5 font-medium text-ink">
                     <Truck
                       className={`h-4 w-4 shrink-0 ${remaining === 0 ? 'text-ok' : 'text-brand'}`}
@@ -254,13 +254,13 @@ export function CartPage() {
                             ? { duration: 0.12 }
                             : { ...SPRING_GLASS_CARD, delay: Math.min(idx, 5) * 0.03 }
                         }
-                        className="rounded-[26px] bg-surface p-4 shadow-[0_12px_32px_-24px_rgba(0,0,0,0.14)] ring-1 ring-black/[0.06] sm:p-5"
+                        className="rounded-plinth bg-surface p-4 shadow-(--shadow-card) ring-1 ring-black/[0.06] sm:p-5"
                       >
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
                           {/* Studio Thumbnail Plinth */}
                           <Link
                             to={`/products/${item.product_id}`}
-                            className="relative flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-[20px] bg-canvas/65 ring-1 ring-black/[0.05] sm:h-30 sm:w-30"
+                            className="relative flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-plinth bg-canvas/65 ring-1 ring-black/[0.05] sm:h-30 sm:w-30"
                           >
                             {item.image_src ? (
                               <SmartProductImage
@@ -315,7 +315,7 @@ export function CartPage() {
                                   >
                                     <Minus className="h-3.5 w-3.5" />
                                   </motion.button>
-                                  <span className="min-w-7 text-center text-[13.5px] font-semibold tabular-nums text-ink">
+                                  <span className="min-w-7 text-center text-[14px] font-semibold tabular-nums text-ink">
                                     {item.quantity}
                                   </span>
                                   <motion.button
@@ -333,7 +333,7 @@ export function CartPage() {
                                   </motion.button>
                                 </div>
 
-                                <span className="text-[12.5px] text-ink-subtle tabular-nums">
+                                <span className="text-[13px] text-ink-subtle tabular-nums">
                                   {formatINR(item.price)} each
                                 </span>
                               </div>
@@ -345,7 +345,7 @@ export function CartPage() {
                                 whileTap={reduceMotion ? undefined : { scale: 0.9 }}
                                 transition={SPRING_GLASS_BOUNCE}
                                 aria-label={`Remove ${item.product_name}`}
-                                className="inline-flex min-h-9.5 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium text-ink-muted transition-colors hover:bg-danger-soft hover:text-danger disabled:opacity-45"
+                                className="inline-flex min-h-9.5 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-ink-muted transition-colors hover:bg-danger-soft hover:text-danger disabled:opacity-45"
                               >
                                 <Trash2 className="h-3.5 w-3.5" strokeWidth={1.85} />
                                 <span>Remove</span>
@@ -368,7 +368,7 @@ export function CartPage() {
 
             {/* RIGHT: Monolithic Obsidian Order Summary */}
             <aside className="lg:sticky lg:top-22 lg:col-span-5 xl:col-span-4">
-              <div className="overflow-hidden rounded-[28px] bg-obsidian p-6 text-white shadow-[0_24px_60px_-28px_rgba(0,0,0,0.48)] ring-1 ring-white/10 sm:p-7">
+              <div className="overflow-hidden rounded-stage bg-obsidian p-6 text-white shadow-[0_24px_60px_-28px_rgba(0,0,0,0.48)] ring-1 ring-white/10 sm:p-7">
                 <div className="flex items-center justify-between gap-3">
                   <h2 className="font-display text-[22px] font-semibold tracking-[-0.025em] text-white">
                     Order summary
@@ -424,13 +424,13 @@ export function CartPage() {
 
                   <Link
                     to="/products"
-                    className="btn-press flex min-h-11 w-full items-center justify-center rounded-full border border-white/15 text-[13.5px] font-medium text-white/80 transition-colors hover:border-white/30 hover:text-white"
+                    className="btn-press flex min-h-11 w-full items-center justify-center rounded-full border border-white/15 text-[14px] font-medium text-white/80 transition-colors hover:border-white/30 hover:text-white"
                   >
                     Continue shopping
                   </Link>
                 </div>
 
-                <ul className="mt-6 space-y-2.5 border-t border-white/12 pt-5 text-[12.5px] text-white/65">
+                <ul className="mt-6 space-y-2.5 border-t border-white/12 pt-5 text-[13px] text-white/65">
                   <li className="flex items-center gap-2.5">
                     <BadgeCheck className="h-4 w-4 shrink-0 text-[#5EE482]" aria-hidden="true" />
                     <span>Factory-sealed with official warranty</span>

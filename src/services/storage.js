@@ -18,11 +18,3 @@ export function writeStorage(key, value) {
     // Quota or private-browsing storage restrictions are non-fatal.
   }
 }
-
-export function removeStorage(key) {
-  try {
-    window.localStorage.removeItem(`${PREFIX}${key}`);
-  } catch {
-    // Non-fatal.
-  }
-}

@@ -21,7 +21,7 @@ export function ProductSpecsTab({ specs, setSpecs, onDirty }) {
           <h3 className="font-display text-[16px] font-semibold tracking-[-0.02em] text-ink">
             Technical specifications
           </h3>
-          <p className="mt-0.5 text-[12.5px] text-ink-muted">
+          <p className="mt-0.5 text-[13px] text-ink-muted">
             Insert common device attributes or add custom key/value rows.
           </p>
         </div>
@@ -31,7 +31,7 @@ export function ProductSpecsTab({ specs, setSpecs, onDirty }) {
             setSpecs((prev) => [...prev, { key: '', value: '' }]);
             onDirty();
           }}
-          className="btn-press inline-flex min-h-9.5 cursor-pointer items-center gap-1.5 rounded-full bg-black px-4 text-[12.5px] font-semibold text-white hover:bg-ink-hover"
+          className="btn-press inline-flex min-h-9.5 cursor-pointer items-center gap-1.5 rounded-full bg-black px-4 text-[13px] font-semibold text-white hover:bg-ink-hover"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           Add row

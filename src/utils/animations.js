@@ -126,26 +126,23 @@ export function safeScrollReveal(targets, fromVars, toVars, triggerOpts = {}) {
   };
 }
 
-// CSS-mirrored cubic-beziers (matches @theme in src/index.css)
-export const EASE_OUT = [0.23, 1, 0.32, 1];
-export const EASE_IN_OUT = [0.77, 0, 0.175, 1];
+// CSS-mirrored cubic-beziers (matches @theme in src/app/styles/global.css)
+export const EASE_OUT = [0.22, 1, 0.36, 1];
 export const EASE_DRAWER = [0.32, 0.72, 0, 1];
 
-// Apple Liquid Glass bouncy springs — site-wide default physics (gentle overshoot, instant interruption)
-export const SPRING_GLASS_BOUNCE = { type: 'spring', stiffness: 320, damping: 19, mass: 0.84 };
-export const SPRING_GLASS_CARD = { type: 'spring', stiffness: 280, damping: 21, mass: 0.9 };
-export const SPRING_GLASS_MAGNET = { stiffness: 260, damping: 17, mass: 0.6 };
-export const SPRING_DOCK_EXPAND = { type: 'spring', stiffness: 290, damping: 20, mass: 0.88 };
-export const SPRING_DOCK_ORB = { type: 'spring', stiffness: 320, damping: 19, mass: 0.82 };
-export const SPRING_DOCK_CLOSE = { type: 'spring', stiffness: 400, damping: 33, mass: 0.84 };
-export const SPRING_UI = SPRING_GLASS_BOUNCE;
-export const SPRING_SHEET = { type: 'spring', stiffness: 300, damping: 22, mass: 0.88 };
-export const SPRING_TAB = SPRING_GLASS_BOUNCE;
-export const SPRING_LIQUID = { type: 'spring', stiffness: 300, damping: 21, mass: 0.86 };
+// Apple critically damped calm-sharp springs (damping ~1.0, zero distracting overshoot by default)
+export const SPRING_SETTLE = { type: 'spring', bounce: 0, duration: 0.34 };
+export const SPRING_GLASS_BOUNCE = { type: 'spring', stiffness: 380, damping: 34, mass: 0.86 };
+export const SPRING_GLASS_CARD = { type: 'spring', stiffness: 340, damping: 32, mass: 0.9 };
+export const SPRING_DOCK_EXPAND = { type: 'spring', stiffness: 340, damping: 32, mass: 0.88 };
+export const SPRING_DOCK_ORB = { type: 'spring', stiffness: 360, damping: 32, mass: 0.84 };
+export const SPRING_DOCK_CLOSE = { type: 'spring', stiffness: 420, damping: 36, mass: 0.84 };
+export const SPRING_UI = SPRING_SETTLE;
+export const SPRING_SHEET = { type: 'spring', stiffness: 340, damping: 32, mass: 0.88 };
+export const SPRING_TAB = { type: 'spring', stiffness: 400, damping: 34, mass: 0.82 };
 export const SPRING_LIQUID_CLOSE = SPRING_DOCK_CLOSE;
-export const SPRING_LIQUID_POP = { type: 'spring', stiffness: 350, damping: 22, mass: 0.84 };
-export const SPRING_ICON_MORPH = { type: 'spring', stiffness: 420, damping: 24, mass: 0.72 };
-export const SPRING_PAGE = SPRING_GLASS_CARD;
+export const SPRING_LIQUID_POP = { type: 'spring', stiffness: 380, damping: 32, mass: 0.84 };
+export const SPRING_ICON_MORPH = { type: 'spring', stiffness: 420, damping: 30, mass: 0.74 };
 
 // Fluid Interfaces helpers for drag sheets/drawers
 export function projectMomentum(velocityPxPerSec, decelerationRate = 0.99) {
@@ -168,10 +165,4 @@ export const modalPanelVariants = {
   hidden: { opacity: 0, scale: 0.93, y: 12 },
   visible: { opacity: 1, scale: 1, y: 0, transition: SPRING_GLASS_BOUNCE },
   exit: { opacity: 0, scale: 0.96, y: 6, transition: { duration: 0.15, ease: EASE_OUT } },
-};
-
-export const popoverVariants = {
-  hidden: { opacity: 0, scale: 0.94, y: -6 },
-  visible: { opacity: 1, scale: 1, y: 0, transition: SPRING_DOCK_EXPAND },
-  exit: { opacity: 0, scale: 0.96, y: -4, transition: SPRING_DOCK_CLOSE },
 };

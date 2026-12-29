@@ -7,19 +7,20 @@ import {
   Package,
   Pencil,
   Plus,
-  Search,
   Tags,
   Trash2,
   Upload,
   X,
 } from 'lucide-react';
 import { api } from '@/services/apiClient';
-import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD } from '@/utils/animations';
+import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD, SPRING_SETTLE } from '@/utils/animations';
 import { useToast } from '@/contexts/ToastContext';
 import { useAdminWorkspace } from '@/features/admin/AdminWorkspaceContext';
 import { ConfirmModal } from '@/components/ui/ConfirmDialog';
+import { SearchField } from '@/components/ui/SearchField';
+import { FilterPills } from '@/components/ui/FilterPills';
+import { EmptyState } from '@/components/ui/EmptyState';
 
-const SPRING_SETTLE = { type: 'spring', stiffness: 320, damping: 32, mass: 0.85 };
 const FILTERS = [
   { key: 'all', label: 'All' },
   { key: 'with_logo', label: 'With logo' },
@@ -186,7 +187,7 @@ export function AdminBrandsPage() {
           whileHover={reduceMotion ? undefined : { y: -1, scale: 1.02 }}
           whileTap={reduceMotion ? undefined : { scale: 0.95 }}
           transition={SPRING_GLASS_BOUNCE}
-          className="inline-flex min-h-10.5 cursor-pointer items-center gap-1.5 rounded-full bg-black px-5 text-[13.5px] font-semibold text-white transition-colors hover:bg-ink-hover"
+          className="inline-flex min-h-10.5 cursor-pointer items-center gap-1.5 rounded-full bg-black px-5 text-[14px] font-semibold text-white transition-colors hover:bg-ink-hover"
         >
           <Plus className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
           New brand
@@ -199,7 +200,7 @@ export function AdminBrandsPage() {
           initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={SPRING_SETTLE}
-          className="rounded-[24px] bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)]"
+          className="rounded-plinth bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)]"
         >
           <span className="flex items-center justify-between text-[12px] font-medium text-white/55">
             <span>Total brands</span>
@@ -208,7 +209,7 @@ export function AdminBrandsPage() {
           <p className="mt-3 font-display text-[clamp(1.6rem,2.5vw,2rem)] font-semibold leading-none tracking-[-0.035em] text-white tabular-nums">
             {loading ? '—' : stats.total.toLocaleString('en-IN')}
           </p>
-          <p className="mt-2 text-[11.5px] text-white/42 tabular-nums">
+          <p className="mt-2 text-[12px] text-white/42 tabular-nums">
             {loading ? 'Loading...' : `${stats.totalProducts} products assigned`}
           </p>
         </motion.div>
@@ -254,7 +255,7 @@ export function AdminBrandsPage() {
                 y: { ...SPRING_SETTLE, delay: 0.05 + idx * 0.045 },
                 scale: SPRING_GLASS_BOUNCE,
               }}
-              className="flex cursor-pointer flex-col items-start justify-between rounded-[24px] border border-black/[0.06] bg-surface p-5 text-left shadow-[0_14px_34px_-28px_rgba(0,0,0,0.18)] transition-colors hover:border-black/[0.14]"
+              className="flex cursor-pointer flex-col items-start justify-between rounded-plinth border border-black/[0.06] bg-surface p-5 text-left shadow-(--shadow-card) transition-colors hover:border-black/[0.14]"
             >
               <span className="flex w-full items-center justify-between text-[12px] font-medium text-ink-muted">
                 <span>{item.label}</span>
@@ -263,7 +264,7 @@ export function AdminBrandsPage() {
               <p className={`mt-3 font-display text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums ${item.tone}`}>
                 {loading ? '—' : item.value.toLocaleString('en-IN')}
               </p>
-              <p className="mt-2 text-[11.5px] text-ink-subtle">{item.sub}</p>
+              <p className="mt-2 text-[12px] text-ink-subtle">{item.sub}</p>
             </motion.button>
           );
         })}
@@ -276,75 +277,27 @@ export function AdminBrandsPage() {
           initial={reduceMotion ? false : { opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ ...SPRING_GLASS_CARD, delay: 0.12 }}
-          className="overflow-hidden rounded-[26px] border border-black/[0.06] bg-surface shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)]"
+          className="overflow-hidden rounded-plinth border border-black/[0.06] bg-surface shadow-(--shadow-card)"
         >
           {/* Toolbar */}
           <div className="flex flex-col gap-3 border-b border-black/[0.06] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-            <div className="flex gap-1.5">
-              {FILTERS.map((f) => {
-                const active = filter === f.key;
-                const count =
-                  f.key === 'all' ? stats.total : f.key === 'with_logo' ? stats.withLogo : stats.noLogo;
-                return (
-                  <button
-                    key={f.key}
-                    type="button"
-                    onClick={() => setFilter(f.key)}
-                    className={`relative flex min-h-8.5 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12px] font-medium transition-colors ${
-                      active ? 'text-white' : 'bg-canvas/85 text-ink-muted hover:bg-canvas hover:text-ink'
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="brands-filter-pill"
-                        transition={reduceMotion ? { duration: 0.14 } : SPRING_GLASS_BOUNCE}
-                        aria-hidden="true"
-                        className="absolute inset-0 rounded-full bg-black shadow-sm"
-                      />
-                    )}
-                    <span className="relative z-10">{f.label}</span>
-                    <span
-                      className={`relative z-10 rounded-full px-1.5 py-0.5 text-[10.5px] font-semibold leading-none tabular-nums ${
-                        active ? 'bg-white/20 text-white' : 'bg-black/[0.06] text-ink-muted'
-                      }`}
-                    >
-                      {count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="relative w-full sm:w-56">
-              <Search
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search brands..."
-                aria-label="Search brands"
-                className="h-10 w-full rounded-full border border-black/[0.08] bg-canvas pl-10 pr-9 text-[13.5px] text-ink placeholder:text-ink-subtle transition-all focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
-              />
-              <AnimatePresence>
-                {search && (
-                  <motion.button
-                    type="button"
-                    onClick={() => setSearch('')}
-                    aria-label="Clear search"
-                    initial={reduceMotion ? false : { opacity: 0, scale: 0.7 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={reduceMotion ? false : { opacity: 0, scale: 0.7 }}
-                    transition={SPRING_GLASS_BOUNCE}
-                    className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/[0.08] text-ink-muted hover:bg-black hover:text-white"
-                  >
-                    <X className="h-3 w-3" aria-hidden="true" />
-                  </motion.button>
-                )}
-              </AnimatePresence>
-            </div>
+            <FilterPills
+              layoutId="brands-filter-pill"
+              activeKey={filter}
+              onChange={setFilter}
+              items={FILTERS.map((f) => ({
+                key: f.key,
+                label: f.label,
+                count: f.key === 'all' ? stats.total : f.key === 'with_logo' ? stats.withLogo : stats.noLogo,
+              }))}
+            />
+            <SearchField
+              value={search}
+              onChange={setSearch}
+              placeholder="Search brands..."
+              ariaLabel="Search brands"
+              className="w-full sm:w-56"
+            />
           </div>
 
           {/* Grid Body */}
@@ -354,7 +307,7 @@ export function AdminBrandsPage() {
                 {Array.from({ length: 6 }).map((_, i) => (
                   <div
                     key={i}
-                    className="flex items-center gap-3.5 rounded-[20px] border border-black/[0.05] p-4"
+                    className="flex items-center gap-3.5 rounded-plinth border border-black/[0.05] p-4"
                   >
                     <div className="h-12 w-12 animate-pulse rounded-2xl bg-black/[0.06]" />
                     <div className="space-y-1.5">
@@ -365,31 +318,29 @@ export function AdminBrandsPage() {
                 ))}
               </div>
             ) : filtered.length === 0 ? (
-              <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-canvas text-ink-subtle">
-                  <Tags className="h-5.5 w-5.5" strokeWidth={1.7} aria-hidden="true" />
-                </span>
-                <p className="mt-4 font-display text-[17px] font-semibold text-ink">
-                  {hasFilters ? 'No matching brands' : 'No brands yet'}
-                </p>
-                <p className="mt-1 text-[13.5px] text-ink-muted">
-                  {hasFilters
+              <EmptyState
+                icon={Tags}
+                title={hasFilters ? 'No matching brands' : 'No brands yet'}
+                description={
+                  hasFilters
                     ? 'Try clearing your search or selecting another filter.'
-                    : 'Use the form beside this panel to add your first manufacturer.'}
-                </p>
-                {hasFilters && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setFilter('all');
-                      setSearch('');
-                    }}
-                    className="btn-press mt-5 inline-flex min-h-10 cursor-pointer items-center rounded-full bg-black px-5 text-[13px] font-semibold text-white hover:bg-ink-hover"
-                  >
-                    Show all brands
-                  </button>
-                )}
-              </div>
+                    : 'Use the form beside this panel to add your first manufacturer.'
+                }
+                action={
+                  hasFilters && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFilter('all');
+                        setSearch('');
+                      }}
+                      className="btn-press inline-flex min-h-10 cursor-pointer items-center rounded-full bg-black px-5 text-[13px] font-semibold text-white hover:bg-ink-hover"
+                    >
+                      Show all brands
+                    </button>
+                  )
+                }
+              />
             ) : (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {filtered.map((b, idx) => {
@@ -405,7 +356,7 @@ export function AdminBrandsPage() {
                           : { ...SPRING_SETTLE, delay: Math.min(idx * 0.025, 0.2) }
                       }
                       onClick={() => startEdit(b)}
-                      className={`group flex cursor-pointer items-center justify-between gap-3 rounded-[20px] border p-3.5 transition-all ${
+                      className={`group flex cursor-pointer items-center justify-between gap-3 rounded-plinth border p-3.5 transition-[background-color,border-color,box-shadow,color,transform,opacity] ${
                         selected
                           ? 'border-black bg-canvas/85 shadow-sm'
                           : 'border-black/[0.06] bg-white hover:border-black/[0.15] hover:bg-canvas/45'
@@ -477,14 +428,14 @@ export function AdminBrandsPage() {
             initial={reduceMotion ? false : { opacity: 0, x: 12 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ ...SPRING_SETTLE, delay: 0.1 }}
-            className="space-y-5 rounded-[26px] border border-black/[0.06] bg-surface p-5 shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)] sm:p-6"
+            className="space-y-5 rounded-plinth border border-black/[0.06] bg-surface p-5 shadow-(--shadow-card) sm:p-6"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="font-display text-[19px] font-semibold tracking-[-0.025em] text-ink">
                   {isEdit ? 'Edit brand' : 'Add brand'}
                 </h2>
-                <p className="mt-0.5 text-[12.5px] text-ink-muted">
+                <p className="mt-0.5 text-[13px] text-ink-muted">
                   {isEdit
                     ? `Updating ${editingBrand.brand_name}`
                     : 'Register a manufacturer for the catalog.'}
@@ -503,7 +454,7 @@ export function AdminBrandsPage() {
             </div>
 
             {/* Live Card Preview */}
-            <div className="flex items-center gap-3.5 rounded-[20px] border border-black/[0.06] bg-canvas/65 p-3.5">
+            <div className="flex items-center gap-3.5 rounded-plinth border border-black/[0.06] bg-canvas/65 p-3.5">
               <div className="flex h-13 w-13 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-black/[0.06] bg-white p-2">
                 {currentLogoSrc ? (
                   <img
@@ -519,7 +470,7 @@ export function AdminBrandsPage() {
               </div>
               <div className="min-w-0">
                 <p className="truncate font-semibold text-ink">{name.trim() || 'Brand name'}</p>
-                <p className="mt-0.5 inline-flex items-center gap-1 text-[11.5px] text-ink-muted">
+                <p className="mt-0.5 inline-flex items-center gap-1 text-[12px] text-ink-muted">
                   {currentLogoSrc ? (
                     <>
                       <CheckCircle2 className="h-3 w-3 text-ok" aria-hidden="true" />
@@ -533,7 +484,7 @@ export function AdminBrandsPage() {
             </div>
 
             <div>
-              <label htmlFor="br-name" className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">
+              <label htmlFor="br-name" className="mb-1.5 block text-[13px] font-medium text-ink-muted">
                 Brand name
               </label>
               <input
@@ -544,12 +495,12 @@ export function AdminBrandsPage() {
                 placeholder="e.g. Apple, Samsung, Nothing"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="h-11 w-full rounded-2xl border border-black/10 bg-canvas px-4 text-[14px] text-ink placeholder:text-ink-subtle transition-all focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
+                className="h-11 w-full rounded-2xl border border-black/10 bg-canvas px-4 text-[14px] text-ink placeholder:text-ink-subtle transition-[background-color,border-color,box-shadow] focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
               />
             </div>
 
             <div>
-              <span className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">
+              <span className="mb-1.5 block text-[13px] font-medium text-ink-muted">
                 Brand logo <span className="font-normal text-ink-subtle">(optional)</span>
               </span>
               <label className="flex min-h-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-black/15 bg-canvas/70 px-4 py-3 text-center transition-colors hover:border-brand/50 hover:bg-brand-soft/20">
@@ -583,7 +534,7 @@ export function AdminBrandsPage() {
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="btn-press min-h-11 flex-1 cursor-pointer rounded-full bg-canvas px-4 text-[13.5px] font-medium text-ink hover:bg-surface-sunk"
+                  className="btn-press min-h-11 flex-1 cursor-pointer rounded-full bg-canvas px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
                 >
                   Cancel
                 </button>
@@ -592,7 +543,7 @@ export function AdminBrandsPage() {
                 type="submit"
                 disabled={saving || !name.trim()}
                 whileTap={reduceMotion ? undefined : { scale: 0.96 }}
-                className="btn-press min-h-11 flex-1 cursor-pointer rounded-full bg-brand px-5 text-[13.5px] font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-50"
+                className="btn-press min-h-11 flex-1 cursor-pointer rounded-full bg-brand px-5 text-[14px] font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-50"
               >
                 {saving ? 'Saving...' : isEdit ? 'Save changes' : 'Add brand'}
               </motion.button>

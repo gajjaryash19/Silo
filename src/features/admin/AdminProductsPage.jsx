@@ -14,14 +14,13 @@ import {
 } from 'lucide-react';
 import { api } from '@/services/apiClient';
 import { formatINR } from '@/utils/format';
-import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD } from '@/utils/animations';
+import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD, SPRING_SETTLE } from '@/utils/animations';
 import { useToast } from '@/contexts/ToastContext';
 import { useAdminWorkspace } from '@/features/admin/AdminWorkspaceContext';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ConfirmModal } from '@/components/ui/ConfirmDialog';
 import { SmartProductImage } from '@/components/ui/ProductImage';
 
-const SPRING_SETTLE = { type: 'spring', stiffness: 320, damping: 32, mass: 0.85 };
 const STATUS_FILTERS = ['All', 'Active', 'Low Stock', 'Inactive', 'Out of Stock'];
 
 function isLowStock(p) {
@@ -155,7 +154,7 @@ export function AdminProductsPage() {
           whileHover={reduceMotion ? undefined : { y: -1, scale: 1.02 }}
           whileTap={reduceMotion ? undefined : { scale: 0.95 }}
           transition={SPRING_GLASS_BOUNCE}
-          className="inline-flex min-h-10.5 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-brand px-5 text-[13.5px] font-semibold text-white transition-colors hover:bg-brand-hover"
+          className="inline-flex min-h-10.5 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-brand px-5 text-[14px] font-semibold text-white transition-colors hover:bg-brand-hover"
         >
           <Plus className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
           Add product
@@ -168,7 +167,7 @@ export function AdminProductsPage() {
           initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={SPRING_SETTLE}
-          className="rounded-[24px] bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)]"
+          className="rounded-plinth bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)]"
         >
           <span className="flex items-center justify-between text-[12px] font-medium text-white/55">
             <span>Catalog inventory</span>
@@ -177,7 +176,7 @@ export function AdminProductsPage() {
           <p className="mt-3 font-display text-[clamp(1.5rem,2.4vw,1.9rem)] font-semibold leading-none tracking-[-0.035em] text-white tabular-nums">
             {loading ? '—' : `${counts.totalStock.toLocaleString('en-IN')} units`}
           </p>
-          <p className="mt-2 text-[11.5px] text-white/42 tabular-nums">
+          <p className="mt-2 text-[12px] text-white/42 tabular-nums">
             {loading ? 'Loading...' : `${counts.All} products · ${counts.totalVariants} variants`}
           </p>
         </motion.div>
@@ -225,7 +224,7 @@ export function AdminProductsPage() {
                 y: { ...SPRING_SETTLE, delay: 0.05 + idx * 0.045 },
                 scale: SPRING_GLASS_BOUNCE,
               }}
-              className="flex cursor-pointer flex-col items-start justify-between rounded-[24px] border border-black/[0.06] bg-surface p-5 text-left shadow-[0_14px_34px_-28px_rgba(0,0,0,0.18)] transition-colors hover:border-black/[0.14]"
+              className="flex cursor-pointer flex-col items-start justify-between rounded-plinth border border-black/[0.06] bg-surface p-5 text-left shadow-(--shadow-card) transition-colors hover:border-black/[0.14]"
             >
               <span className="flex w-full items-center justify-between text-[12px] font-medium text-ink-muted">
                 <span>{item.label}</span>
@@ -234,7 +233,7 @@ export function AdminProductsPage() {
               <p className={`mt-3 font-display text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums ${item.tone}`}>
                 {loading ? '—' : item.value.toLocaleString('en-IN')}
               </p>
-              <p className="mt-2 text-[11.5px] text-ink-subtle">{item.sub}</p>
+              <p className="mt-2 text-[12px] text-ink-subtle">{item.sub}</p>
             </motion.button>
           );
         })}
@@ -245,7 +244,7 @@ export function AdminProductsPage() {
         initial={reduceMotion ? false : { opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ ...SPRING_GLASS_CARD, delay: 0.14 }}
-        className="overflow-hidden rounded-[26px] border border-black/[0.06] bg-surface shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)]"
+        className="overflow-hidden rounded-plinth border border-black/[0.06] bg-surface shadow-(--shadow-card)"
       >
         <div className="flex flex-col gap-3 border-b border-black/[0.06] p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
           <div
@@ -301,7 +300,7 @@ export function AdminProductsPage() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search device, brand, category..."
               aria-label="Search products"
-              className="h-10.5 w-full rounded-full border border-black/[0.08] bg-canvas pl-10 pr-10 text-[13.5px] text-ink placeholder:text-ink-subtle transition-all focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
+              className="h-10.5 w-full rounded-full border border-black/[0.08] bg-canvas pl-10 pr-10 text-[14px] text-ink placeholder:text-ink-subtle transition-[background-color,border-color,box-shadow] focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
             />
             <AnimatePresence>
               {search && (
@@ -350,7 +349,7 @@ export function AdminProductsPage() {
             <p className="mt-4 font-display text-[17px] font-semibold text-ink">
               No matching products
             </p>
-            <p className="mt-1 max-w-sm text-[13.5px] text-ink-muted">
+            <p className="mt-1 max-w-sm text-[14px] text-ink-muted">
               {hasFilters
                 ? 'Try clearing your search or selecting another status pill.'
                 : 'Publish your first device to populate the catalog.'}
@@ -437,7 +436,7 @@ export function AdminProductsPage() {
                               {stock} in stock
                             </span>
                           </span>
-                          <span className="block text-[11.5px] text-ink-muted">
+                          <span className="block text-[12px] text-ink-muted">
                             {p.variant_count} {Number(p.variant_count) === 1 ? 'variant' : 'variants'}
                           </span>
                         </td>
@@ -517,7 +516,7 @@ export function AdminProductsPage() {
                         {stock} in stock · {p.variant_count} var
                       </span>
                       <div className="flex items-center gap-2">
-                        <span className="font-display text-[14.5px] font-semibold text-ink tabular-nums">
+                        <span className="font-display text-[14px] font-semibold text-ink tabular-nums">
                           {p.min_price === null ? '—' : formatINR(p.min_price)}
                         </span>
                         <button

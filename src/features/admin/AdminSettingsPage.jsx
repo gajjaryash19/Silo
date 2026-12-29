@@ -12,10 +12,9 @@ import {
 } from 'lucide-react';
 import { api } from '@/services/apiClient';
 import { formatDate, formatINR } from '@/utils/format';
-import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD } from '@/utils/animations';
+import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD, SPRING_SETTLE } from '@/utils/animations';
 import { useToast } from '@/contexts/ToastContext';
 
-const SPRING_SETTLE = { type: 'spring', stiffness: 320, damping: 32, mass: 0.85 };
 
 const TABS = [
   { id: 'gst', label: 'GST & Billing', icon: ReceiptIndianRupee },
@@ -35,8 +34,8 @@ function Toggle({ checked, onChange, label, desc }) {
       className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl bg-canvas/80 px-4 py-3 text-left transition-colors hover:bg-canvas"
     >
       <div className="min-w-0">
-        <p className="text-[13.5px] font-medium text-ink">{label}</p>
-        {desc && <p className="text-[11.5px] text-ink-muted">{desc}</p>}
+        <p className="text-[14px] font-medium text-ink">{label}</p>
+        {desc && <p className="text-[12px] text-ink-muted">{desc}</p>}
       </div>
       <span
         className={`relative inline-flex h-6 w-11 shrink-0 rounded-full p-0.5 transition-colors ${
@@ -163,7 +162,7 @@ export function AdminSettingsPage() {
 
         {!loading && (
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold ${
               gstConfigured ? 'bg-ok-soft text-ok' : 'bg-warn-soft text-warn'
             }`}
           >
@@ -177,7 +176,7 @@ export function AdminSettingsPage() {
       </motion.div>
 
       {/* Segmented Tab Rail */}
-      <div className="no-scrollbar flex gap-1.5 overflow-x-auto rounded-[22px] border border-black/[0.06] bg-surface p-2 shadow-[0_14px_34px_-28px_rgba(0,0,0,0.16)]">
+      <div className="no-scrollbar flex gap-1.5 overflow-x-auto rounded-plinth border border-black/[0.06] bg-surface p-2 shadow-(--shadow-card)">
         {TABS.map((t) => {
           const Icon = t.icon;
           const active = tab === t.id;
@@ -186,7 +185,7 @@ export function AdminSettingsPage() {
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`relative flex min-h-9.5 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[12.5px] font-medium transition-colors ${
+              className={`relative flex min-h-9.5 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition-colors ${
                 active ? 'text-white' : 'text-ink-muted hover:bg-canvas hover:text-ink'
               }`}
             >
@@ -206,7 +205,7 @@ export function AdminSettingsPage() {
       </div>
 
       {loading ? (
-        <div className="h-80 animate-pulse rounded-[26px] bg-black/[0.04]" aria-busy="true" />
+        <div className="h-80 animate-pulse rounded-plinth bg-black/[0.04]" aria-busy="true" />
       ) : tab === 'gst' ? (
         <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1fr_320px]">
           <motion.form
@@ -218,7 +217,7 @@ export function AdminSettingsPage() {
               e.preventDefault();
               saveSetting('gst_config', gstForm);
             }}
-            className="space-y-5 rounded-[26px] border border-black/[0.06] bg-surface p-5 shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)] sm:p-6"
+            className="space-y-5 rounded-plinth border border-black/[0.06] bg-surface p-5 shadow-(--shadow-card) sm:p-6"
           >
             <div>
               <h2 className="font-display text-[17px] font-semibold tracking-[-0.02em] text-ink">
@@ -339,7 +338,7 @@ export function AdminSettingsPage() {
             <button
               type="submit"
               disabled={saving}
-              className="btn-press inline-flex min-h-10.5 cursor-pointer items-center gap-2 rounded-full bg-black px-5 text-[13.5px] font-semibold text-white hover:bg-ink-hover disabled:opacity-50"
+              className="btn-press inline-flex min-h-10.5 cursor-pointer items-center gap-2 rounded-full bg-black px-5 text-[14px] font-semibold text-white hover:bg-ink-hover disabled:opacity-50"
             >
               <Save className="h-4 w-4" aria-hidden="true" />
               {saving ? 'Saving...' : 'Save GST settings'}
@@ -351,9 +350,9 @@ export function AdminSettingsPage() {
             initial={reduceMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ ...SPRING_SETTLE, delay: 0.08 }}
-            className="rounded-[26px] bg-black p-5 text-white shadow-[0_24px_56px_-30px_rgba(0,0,0,0.6)] lg:sticky lg:top-6"
+            className="rounded-plinth bg-black p-5 text-white shadow-[0_24px_56px_-30px_rgba(0,0,0,0.6)] lg:sticky lg:top-6"
           >
-            <p className="text-[11px] font-medium uppercase tracking-wider text-white/45">
+            <p className="text-[11px] font-medium tracking-[0.01em] text-white/45">
               Invoice header preview
             </p>
             <p className="mt-3 font-display text-[20px] font-semibold tracking-[-0.025em]">
@@ -362,7 +361,7 @@ export function AdminSettingsPage() {
             <p className="mt-1 font-mono text-[12px] text-white/65">
               {gstForm.seller_gstin || 'GSTIN NOT SET'}
             </p>
-            <div className="mt-5 space-y-2.5 border-t border-white/10 pt-4 text-[12.5px]">
+            <div className="mt-5 space-y-2.5 border-t border-white/10 pt-4 text-[13px]">
               <div className="flex justify-between gap-2">
                 <span className="text-white/45">Sample #</span>
                 <span className="font-mono font-semibold">
@@ -400,7 +399,7 @@ export function AdminSettingsPage() {
               e.preventDefault();
               saveSetting('store_identity', storeForm);
             }}
-            className="space-y-4 rounded-[26px] border border-black/[0.06] bg-surface p-5 shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)] sm:p-6"
+            className="space-y-4 rounded-plinth border border-black/[0.06] bg-surface p-5 shadow-(--shadow-card) sm:p-6"
           >
             <h2 className="font-display text-[17px] font-semibold tracking-[-0.02em] text-ink">
               Store identity
@@ -469,7 +468,7 @@ export function AdminSettingsPage() {
             <button
               type="submit"
               disabled={saving}
-              className="btn-press inline-flex min-h-10.5 cursor-pointer items-center gap-2 rounded-full bg-black px-5 text-[13.5px] font-semibold text-white hover:bg-ink-hover disabled:opacity-50"
+              className="btn-press inline-flex min-h-10.5 cursor-pointer items-center gap-2 rounded-full bg-black px-5 text-[14px] font-semibold text-white hover:bg-ink-hover disabled:opacity-50"
             >
               <Save className="h-4 w-4" aria-hidden="true" />
               {saving ? 'Saving...' : 'Save store identity'}
@@ -480,13 +479,13 @@ export function AdminSettingsPage() {
             initial={reduceMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ ...SPRING_SETTLE, delay: 0.08 }}
-            className="rounded-[26px] bg-black p-5 text-white shadow-[0_24px_56px_-30px_rgba(0,0,0,0.6)]"
+            className="rounded-plinth bg-black p-5 text-white shadow-[0_24px_56px_-30px_rgba(0,0,0,0.6)]"
           >
             <Building2 className="h-5 w-5 text-white/45" aria-hidden="true" />
             <p className="mt-4 font-display text-[22px] font-semibold tracking-[-0.03em]">
               {storeForm.store_name || 'Silo'}
             </p>
-            <p className="mt-1 text-[12.5px] text-white/55">
+            <p className="mt-1 text-[13px] text-white/55">
               {storeForm.tagline || 'Store tagline appears on headers and invoices.'}
             </p>
             <div className="mt-5 space-y-1.5 border-t border-white/10 pt-4 text-[12px] text-white/65">
@@ -511,7 +510,7 @@ export function AdminSettingsPage() {
               e.preventDefault();
               saveSetting('shipping_config', shippingForm);
             }}
-            className="space-y-5 rounded-[26px] border border-black/[0.06] bg-surface p-5 shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)] sm:p-6"
+            className="space-y-5 rounded-plinth border border-black/[0.06] bg-surface p-5 shadow-(--shadow-card) sm:p-6"
           >
             <h2 className="font-display text-[17px] font-semibold tracking-[-0.02em] text-ink">
               Shipping &amp; returns
@@ -576,7 +575,7 @@ export function AdminSettingsPage() {
             <button
               type="submit"
               disabled={saving}
-              className="btn-press inline-flex min-h-10.5 cursor-pointer items-center gap-2 rounded-full bg-black px-5 text-[13.5px] font-semibold text-white hover:bg-ink-hover disabled:opacity-50"
+              className="btn-press inline-flex min-h-10.5 cursor-pointer items-center gap-2 rounded-full bg-black px-5 text-[14px] font-semibold text-white hover:bg-ink-hover disabled:opacity-50"
             >
               <Save className="h-4 w-4" aria-hidden="true" />
               {saving ? 'Saving...' : 'Save shipping config'}
@@ -587,15 +586,15 @@ export function AdminSettingsPage() {
             initial={reduceMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ ...SPRING_SETTLE, delay: 0.08 }}
-            className="rounded-[26px] bg-black p-5 text-white shadow-[0_24px_56px_-30px_rgba(0,0,0,0.6)]"
+            className="rounded-plinth bg-black p-5 text-white shadow-[0_24px_56px_-30px_rgba(0,0,0,0.6)]"
           >
-            <p className="text-[11px] font-medium uppercase tracking-wider text-white/45">
+            <p className="text-[11px] font-medium tracking-[0.01em] text-white/45">
               Policy summary
             </p>
             <p className="mt-3 font-display text-[20px] font-semibold tabular-nums">
               Free over {formatINR(shippingForm.free_shipping_threshold)}
             </p>
-            <div className="mt-4 space-y-2 border-t border-white/10 pt-4 text-[12.5px] text-white/65 tabular-nums">
+            <div className="mt-4 space-y-2 border-t border-white/10 pt-4 text-[13px] text-white/65 tabular-nums">
               <div className="flex justify-between">
                 <span className="text-white/45">Below threshold</span>
                 <span>{formatINR(shippingForm.flat_shipping_fee)} flat</span>
@@ -613,7 +612,7 @@ export function AdminSettingsPage() {
           initial={reduceMotion ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={SPRING_GLASS_CARD}
-          className="overflow-hidden rounded-[26px] border border-black/[0.06] bg-surface shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)]"
+          className="overflow-hidden rounded-plinth border border-black/[0.06] bg-surface shadow-(--shadow-card)"
         >
           <div className="flex items-center justify-between border-b border-black/[0.06] px-5 py-4 sm:px-6">
             <div className="flex items-center gap-2.5">
@@ -631,7 +630,7 @@ export function AdminSettingsPage() {
             </div>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-[13.5px]">
+            <table className="w-full text-left text-[14px]">
               <thead className="bg-canvas/75 text-[12px] font-medium text-ink-muted">
                 <tr>
                   <th className="px-6 py-3">Permission</th>
@@ -681,18 +680,18 @@ export function AdminSettingsPage() {
           initial={reduceMotion ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={SPRING_GLASS_CARD}
-          className="overflow-hidden rounded-[26px] border border-black/[0.06] bg-surface shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)]"
+          className="overflow-hidden rounded-plinth border border-black/[0.06] bg-surface shadow-(--shadow-card)"
         >
           <div className="flex items-center justify-between border-b border-black/[0.06] px-5 py-4 sm:px-6">
             <h2 className="font-display text-[16px] font-semibold tracking-[-0.02em] text-ink">
               Recent staff &amp; admin activity
             </h2>
-            <span className="rounded-full bg-canvas px-2.5 py-0.5 text-[11.5px] font-semibold text-ink-muted tabular-nums">
+            <span className="rounded-full bg-canvas px-2.5 py-0.5 text-[12px] font-semibold text-ink-muted tabular-nums">
               {logs.length} events
             </span>
           </div>
           {logs.length === 0 ? (
-            <div className="px-6 py-16 text-center text-[13.5px] text-ink-muted">
+            <div className="px-6 py-16 text-center text-[14px] text-ink-muted">
               No activity recorded yet.
             </div>
           ) : (
@@ -717,11 +716,11 @@ export function AdminSettingsPage() {
                         <td className="px-4 py-3">
                           <p className="font-medium text-ink">{l.actor_name}</p>
                           {l.actor_email && (
-                            <p className="text-[11.5px] text-ink-muted">{l.actor_email}</p>
+                            <p className="text-[12px] text-ink-muted">{l.actor_email}</p>
                           )}
                         </td>
                         <td className="px-4 py-3">
-                          <span className="inline-flex rounded-full bg-canvas px-2.5 py-0.5 font-mono text-[11.5px] font-medium text-ink">
+                          <span className="inline-flex rounded-full bg-canvas px-2.5 py-0.5 font-mono text-[12px] font-medium text-ink">
                             {l.action}
                           </span>
                         </td>
@@ -729,7 +728,7 @@ export function AdminSettingsPage() {
                           {l.entity_type}
                           {l.entity_id ? ` #${l.entity_id}` : ''}
                         </td>
-                        <td className="px-6 py-3 font-mono text-[11.5px] text-ink-muted">
+                        <td className="px-6 py-3 font-mono text-[12px] text-ink-muted">
                           {Object.keys(l.metadata || {}).length
                             ? JSON.stringify(l.metadata)
                             : '—'}
@@ -742,7 +741,7 @@ export function AdminSettingsPage() {
 
               <div className="divide-y divide-black/[0.06] md:hidden">
                 {logs.map((l) => (
-                  <div key={l.log_id} className="space-y-1.5 p-4 text-[12.5px]">
+                  <div key={l.log_id} className="space-y-1.5 p-4 text-[13px]">
                     <div className="flex items-center justify-between gap-2">
                       <span className="rounded-full bg-canvas px-2 py-0.5 font-mono text-[11px] font-medium text-ink">
                         {l.action}

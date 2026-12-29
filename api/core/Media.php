@@ -53,14 +53,20 @@ if (!function_exists('removeUploadedFile')) {
     }
 }
 
-if (!function_exists('sendMockResetEmail')) {
-    function sendMockResetEmail(string $email, string $resetLink): bool
+if (!function_exists('appendSandboxLog')) {
+    function appendSandboxLog(string $filename, string $content): void
     {
         $logDir = dirname(__DIR__) . '/logs';
         if (!is_dir($logDir)) {
             mkdir($logDir, 0755, true);
         }
-        $logFile = $logDir . '/mail.log';
+        file_put_contents($logDir . '/' . $filename, $content, FILE_APPEND);
+    }
+}
+
+if (!function_exists('sendMockResetEmail')) {
+    function sendMockResetEmail(string $email, string $resetLink): bool
+    {
         $timestamp = date('Y-m-d H:i:s');
         $emailContent = "==================================================\n"
             . "Timestamp: {$timestamp}\n"
@@ -73,7 +79,21 @@ if (!function_exists('sendMockResetEmail')) {
             . "This link will expire in 1 hour.\n\n"
             . "If you did not make this request, please ignore this email.\n"
             . "==================================================\n\n";
-        file_put_contents($logFile, $emailContent, FILE_APPEND);
+        appendSandboxLog('mail.log', $emailContent);
         return true;
+    }
+}
+
+if (!function_exists('writeSandboxOtpLog')) {
+    function writeSandboxOtpLog(string $channel, string $target, string $code): void
+    {
+        $line = sprintf(
+            "[%s] [SANDBOX %s OTP] To: %s | Code: %s | Valid 10 minutes\n",
+            date('Y-m-d H:i:s'),
+            strtoupper($channel),
+            $target,
+            $code
+        );
+        appendSandboxLog('otp.log', $line);
     }
 }

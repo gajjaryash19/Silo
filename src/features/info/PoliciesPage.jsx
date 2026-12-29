@@ -103,7 +103,7 @@ export function PolicyPage() {
       <div className="wrap max-w-4xl space-y-8 sm:space-y-9">
         {/* Centered Editorial Header */}
         <header className="space-y-4">
-          <p className="text-[12.5px] font-medium tracking-[0.02em] text-ink-subtle">
+          <p className="text-[13px] font-medium tracking-[0.02em] text-ink-subtle">
             Legal &amp; customer protection
           </p>
           <h1 className="font-display text-[clamp(2.25rem,4.6vw,3.6rem)] font-semibold leading-[1.03] tracking-[-0.04em] text-ink">
@@ -122,7 +122,7 @@ export function PolicyPage() {
           {KEY_FACTS.map((fact) => (
             <div
               key={fact.label}
-              className="rounded-[22px] border border-black/[0.06] bg-surface px-6 py-5 shadow-[0_12px_32px_-26px_rgba(0,0,0,0.14)]"
+              className="rounded-plinth border border-black/[0.06] bg-surface px-6 py-5 shadow-(--shadow-card)"
             >
               <p className="font-display text-[26px] font-semibold leading-none tracking-[-0.03em] text-ink tabular-nums">
                 {fact.value}
@@ -148,7 +148,7 @@ export function PolicyPage() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => selectTab(tab.id)}
-                className={`btn-press relative flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-[13.5px] font-medium transition-colors sm:flex-none sm:px-5 ${
+                className={`btn-press relative flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-[14px] font-medium transition-colors sm:flex-none sm:px-5 ${
                   active ? 'text-white' : 'text-ink-muted hover:text-ink'
                 }`}
               >
@@ -181,7 +181,7 @@ export function PolicyPage() {
                 : { opacity: 0, y: -8, transition: { duration: 0.14, ease: EASE_OUT } }
             }
             transition={SPRING_GLASS_CARD}
-            className="overflow-hidden rounded-[28px] border border-black/[0.06] bg-surface shadow-[0_20px_54px_-34px_rgba(0,0,0,0.14)]"
+            className="overflow-hidden rounded-stage border border-black/[0.06] bg-surface shadow-[0_20px_54px_-34px_rgba(0,0,0,0.14)]"
           >
             {/* Sheet Header */}
             <div className="flex flex-wrap items-start justify-between gap-4 border-b border-black/[0.08] px-6 py-7 sm:px-9 sm:py-8">
@@ -196,7 +196,7 @@ export function PolicyPage() {
                   <p className="mt-1.5 text-[14px] text-ink-muted">{activePolicy.summary}</p>
                 </div>
               </div>
-              <span className="font-mono text-[11.5px] font-medium tracking-[0.14em] text-ink-subtle">
+              <span className="font-mono text-[12px] font-medium tracking-[0.14em] text-ink-subtle">
                 SECTION {activePolicy.num}
               </span>
             </div>
@@ -226,26 +226,26 @@ export function PolicyPage() {
         </AnimatePresence>
 
         {/* Full-Width Obsidian Action Rail */}
-        <section className="flex flex-col items-start justify-between gap-5 rounded-[28px] bg-obsidian p-6 text-white sm:flex-row sm:items-center sm:p-8">
+        <section className="flex flex-col items-start justify-between gap-5 rounded-stage bg-obsidian p-6 text-white sm:flex-row sm:items-center sm:p-8">
           <div>
             <p className="font-display text-[20px] font-semibold tracking-[-0.025em]">
               Need to start a replacement or ask a question?
             </p>
-            <p className="mt-1 text-[13.5px] text-white/60">
+            <p className="mt-1 text-[14px] text-white/60">
               Request returns directly from your Orders tab or reach our support desk.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
               to="/profile?tab=orders"
-              className="btn-press inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-5 text-[13.5px] font-semibold text-ink hover:bg-canvas"
+              className="btn-press inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-5 text-[14px] font-semibold text-ink hover:bg-canvas"
             >
               Open orders
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link
               to="/contact"
-              className="btn-press inline-flex min-h-11 items-center rounded-full border border-white/20 bg-white/[0.06] px-5 text-[13.5px] font-medium text-white hover:border-white/40 hover:bg-white/[0.12]"
+              className="btn-press inline-flex min-h-11 items-center rounded-full border border-white/20 bg-white/[0.06] px-5 text-[14px] font-medium text-white hover:border-white/40 hover:bg-white/[0.12]"
             >
               Contact support
             </Link>

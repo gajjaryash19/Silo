@@ -1,15 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowLeftRight,
   ArrowUpRight,
-  BadgeCheck,
   Check,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   Copy,
   Heart,
   Minus,
@@ -18,19 +15,13 @@ import {
   Share2,
   ShieldCheck,
   ShoppingBag,
-  Smartphone,
   Star,
   Trash2,
   Truck,
-  X,
-  ZoomIn,
 } from 'lucide-react';
 import { api } from '@/services/apiClient';
-import {
-  EASE_OUT,
-  SPRING_GLASS_BOUNCE,
-} from '@/utils/animations';
-import { formatDate, formatINR, formatINRCompact } from '@/utils/format';
+import { EASE_OUT, SPRING_GLASS_BOUNCE } from '@/utils/animations';
+import { formatINR, formatINRCompact } from '@/utils/format';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLenisContext } from '@/contexts/SmoothScrollContext';
 import { useMiniCart } from '@/contexts/MiniCartContext';
@@ -39,34 +30,14 @@ import { useToast } from '@/contexts/ToastContext';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { LoadingState } from '@/components/ui/LoadingSpinner';
 import { ProductCard } from '@/components/ui/ProductCard';
-import { SpecIcon } from '@/components/ui/SpecIcon';
-import { SmartProductImage } from '@/components/ui/ProductImage';
 import { isLightSwatch, resolveColorHex } from '@/components/ui/ColorSwatch';
 import { formatCategoryLabel } from '@/features/catalog/components/CatalogFilterSheet';
-
-const EMI_MONTHS = [3, 6, 9, 12];
-
-function normalizeColor(value = '') {
-  return String(value || '').trim().toLowerCase();
-}
-
-function baseColorName(value = '') {
-  return normalizeColor(value).replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
-}
-
-function findImagesForColor(images = [], color = '') {
-  if (!Array.isArray(images) || images.length === 0) return [];
-  const target = normalizeColor(color);
-  if (!target) return images;
-  const exact = images.filter((img) => normalizeColor(img.color) === target);
-  if (exact.length > 0) return exact;
-  const baseTarget = baseColorName(color);
-  if (baseTarget) {
-    const byBase = images.filter((img) => baseColorName(img.color) === baseTarget);
-    if (byBase.length > 0) return byBase;
-  }
-  return images;
-}
+import { EMI_MONTHS, findImagesForColor } from '@/features/catalog/components/product-detail/productDetailHelpers';
+import { ProductGalleryStage } from '@/features/catalog/components/product-detail/ProductGalleryStage';
+import { ProductSpecsSection } from '@/features/catalog/components/product-detail/ProductSpecsSection';
+import { ProductReviewsSection } from '@/features/catalog/components/product-detail/ProductReviewsSection';
+import { ProductStickyBuyBar } from '@/features/catalog/components/product-detail/ProductStickyBuyBar';
+import { ProductLightbox } from '@/features/catalog/components/product-detail/ProductLightbox';
 
 export function ProductDetailPage() {
   const { id } = useParams();
@@ -113,26 +84,6 @@ export function ProductDetailPage() {
   const [submittingReview, setSubmittingReview] = useState(false);
 
   const inlineBuyBtnRef = useRef(null);
-  const stageRef = useRef(null);
-  const touchStartXRef = useRef(null);
-  const tiltXRaw = useMotionValue(0);
-  const tiltYRaw = useMotionValue(0);
-  const tiltX = useSpring(tiltXRaw, SPRING_GLASS_BOUNCE);
-  const tiltY = useSpring(tiltYRaw, SPRING_GLASS_BOUNCE);
-
-  const handleStagePointerMove = (e) => {
-    if (reduceMotion || e.pointerType !== 'mouse' || !stageRef.current) return;
-    const rect = stageRef.current.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    tiltYRaw.set(nx * 4.5);
-    tiltXRaw.set(-ny * 4.5);
-  };
-
-  const handleStagePointerLeave = () => {
-    tiltXRaw.set(0);
-    tiltYRaw.set(0);
-  };
   const lightboxRef = useRef(null);
   const lightboxTriggerRef = useRef(null);
   const wishlistedRef = useRef(isWishlisted);
@@ -728,7 +679,7 @@ export function ProductDetailPage() {
           <button
             type="button"
             onClick={handleBack}
-            className="liquid-pill btn-press inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-[13.5px] font-medium text-ink"
+            className="liquid-pill btn-press inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-[14px] font-medium text-ink"
           >
             <ArrowLeft className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
             <span>Back</span>
@@ -767,14 +718,14 @@ export function ProductDetailPage() {
   return (
     <div className="min-h-svh bg-canvas pb-28">
       {/* Quiet non-sticky top chrome: Back, Silo mark, Share, Bag (zero navbar) */}
-      <div className="wrap relative flex h-16 items-center justify-between gap-3 pt-1.5 sm:h-18">
+      <div className="wrap relative grid h-18 grid-cols-[1fr_auto_1fr] items-center gap-3 pt-2 sm:h-20">
         <motion.button
           type="button"
           onClick={handleBack}
-          whileHover={reduceMotion ? undefined : { y: -1, scale: 1.02 }}
-          whileTap={reduceMotion ? undefined : { scale: 0.94 }}
+          whileHover={reduceMotion ? undefined : { y: -1 }}
+          whileTap={reduceMotion ? undefined : { scale: 0.96 }}
           transition={SPRING_GLASS_BOUNCE}
-          className="liquid-pill inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-[13.5px] font-medium text-ink transition-colors hover:bg-white/85"
+          className="liquid-pill inline-flex min-h-11 items-center gap-2 justify-self-start rounded-full px-4 text-[14px] font-medium text-ink transition-colors hover:bg-white/95"
         >
           <ArrowLeft className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
           <span>Back</span>
@@ -783,21 +734,21 @@ export function ProductDetailPage() {
         <Link
           to="/"
           aria-label="Silo home"
-          className="brand-mark-trigger btn-press inline-flex min-h-10 items-center gap-2 text-ink sm:absolute sm:left-1/2 sm:-translate-x-1/2"
+          className="brand-mark-trigger btn-press inline-flex min-h-11 items-center gap-2 justify-self-center text-ink"
         >
           <BrandMark className="h-5.5 w-5.5" />
-          <span className="font-display text-[16px] font-semibold tracking-[-0.03em]">Silo</span>
+          <span className="font-display text-[17px] font-semibold tracking-[-0.03em]">Silo</span>
         </Link>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 justify-self-end">
           <motion.button
             type="button"
             onClick={handleShare}
             aria-label="Share device link"
-            whileHover={reduceMotion ? undefined : { y: -1, scale: 1.04 }}
-            whileTap={reduceMotion ? undefined : { scale: 0.92 }}
+            whileHover={reduceMotion ? undefined : { y: -1 }}
+            whileTap={reduceMotion ? undefined : { scale: 0.94 }}
             transition={SPRING_GLASS_BOUNCE}
-            className="liquid-pill flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-white/85"
+            className="liquid-pill flex h-11 w-11 items-center justify-center rounded-full text-ink transition-colors hover:bg-white/95"
           >
             {copiedShare ? (
               <Check className="h-4 w-4 text-ok" strokeWidth={2.2} aria-hidden="true" />
@@ -811,10 +762,10 @@ export function ProductDetailPage() {
             data-bag-target="pdp-top"
             onClick={() => navigate('/cart')}
             aria-label={cartCount > 0 ? `Open shopping bag, ${cartCount} items` : 'Open shopping bag'}
-            whileHover={reduceMotion ? undefined : { y: -1, scale: 1.02 }}
-            whileTap={reduceMotion ? undefined : { scale: 0.94 }}
+            whileHover={reduceMotion ? undefined : { y: -1 }}
+            whileTap={reduceMotion ? undefined : { scale: 0.96 }}
             transition={SPRING_GLASS_BOUNCE}
-            className="liquid-pill relative inline-flex min-h-10 items-center gap-2 rounded-full px-3.5 text-[13.5px] font-medium text-ink transition-colors hover:bg-white/85"
+            className="liquid-pill relative inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 text-[14px] font-medium text-ink transition-colors hover:bg-white/95"
           >
             <ShoppingBag className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             <span className="hidden sm:inline">Bag</span>
@@ -838,7 +789,7 @@ export function ProductDetailPage() {
 
       <div className="wrap pt-1 sm:pt-2">
         {/* Compact Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="mb-3.5 flex flex-wrap items-center gap-1.5 text-[12.5px] text-ink-subtle">
+        <nav aria-label="Breadcrumb" className="mb-3.5 flex flex-wrap items-center gap-1.5 text-[13px] text-ink-subtle">
           <Link to="/products" className="hover:text-ink">
             Catalog
           </Link>
@@ -868,178 +819,20 @@ export function ProductDetailPage() {
 
         {/* ABOVE-THE-FOLD HARDWARE STAGE + CONFIGURATOR */}
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12 xl:gap-14">
-          {/* LEFT: Monumental White Gallery Stage + Ownership Guarantees (fills lower card balance) */}
-          <div className="space-y-4 lg:col-span-7">
-            <div
-              ref={stageRef}
-              tabIndex={0}
-              data-scroll-parallax-root
-              onPointerMove={handleStagePointerMove}
-              onPointerLeave={handleStagePointerLeave}
-              onKeyDown={(e) => {
-                if (e.key === 'ArrowRight') stepGallery(1);
-                if (e.key === 'ArrowLeft') stepGallery(-1);
-              }}
-              onTouchStart={(e) => {
-                touchStartXRef.current = e.touches[0]?.clientX ?? null;
-              }}
-              onTouchEnd={(e) => {
-                if (touchStartXRef.current === null) return;
-                const dx = (e.changedTouches[0]?.clientX ?? 0) - touchStartXRef.current;
-                touchStartXRef.current = null;
-                if (Math.abs(dx) > 40) stepGallery(dx < 0 ? 1 : -1);
-              }}
-              style={{ perspective: 1200 }}
-              className="group relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-[32px] bg-surface shadow-[0_28px_70px_-40px_rgba(0,0,0,0.2)] ring-1 ring-black/[0.06] outline-none focus-visible:ring-2 focus-visible:ring-brand sm:aspect-[5/4.55]"
-            >
-              {/* Monumental quiet brand watermark behind studio hardware cutout with scroll parallax */}
-              {product.brand_name && (
-                <span
-                  aria-hidden="true"
-                  data-scroll-parallax="36"
-                  className="font-display pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 select-none text-center text-[clamp(4.5rem,11vw,9.5rem)] font-semibold leading-none tracking-[-0.06em] text-black/[0.032]"
-                >
-                  {product.brand_name}
-                </span>
-              )}
-
-              <motion.div
-                style={
-                  reduceMotion
-                    ? undefined
-                    : { rotateX: tiltX, rotateY: tiltY, transformStyle: 'preserve-3d' }
-                }
-                className="relative z-10 h-full w-full"
-              >
-                <AnimatePresence mode="wait">
-                  {activeImage ? (
-                    <motion.div
-                      key={activeImage}
-                      initial={reduceMotion ? { opacity: 0.4 } : { opacity: 0, scale: 0.985 }}
-                      animate={{
-                        opacity: 1,
-                        scale: 1,
-                        transition: { duration: reduceMotion ? 0.12 : 0.22, ease: EASE_OUT },
-                      }}
-                      exit={{
-                        opacity: 0,
-                        scale: reduceMotion ? 1 : 0.99,
-                        transition: { duration: reduceMotion ? 0.08 : 0.12, ease: EASE_OUT },
-                      }}
-                      onClick={() => {
-                        setZoomed(false);
-                        setLightboxOpen(true);
-                      }}
-                      className="relative h-full w-full cursor-zoom-in"
-                    >
-                      <SmartProductImage
-                        src={activeImage}
-                        alt={product.product_name}
-                        loading="eager"
-                        paddingClass="p-8 sm:p-11 lg:p-13"
-                      />
-                    </motion.div>
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center">
-                      <Smartphone className="h-24 w-24 text-ink-muted/35" strokeWidth={1} />
-                    </div>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-
-              {galleryImages.length > 1 && (
-                <span className="liquid-pill pointer-events-none absolute bottom-4 left-4 rounded-full px-3 py-1 text-[12px] font-medium text-ink tabular-nums">
-                  {Math.max(0, activeImgIndex) + 1} / {galleryImages.length}
-                </span>
-              )}
-
-              {activeImage && (
-                <motion.button
-                  type="button"
-                  onClick={() => {
-                    setZoomed(false);
-                    setLightboxOpen(true);
-                  }}
-                  aria-label="Inspect image fullscreen"
-                  whileTap={reduceMotion ? undefined : { scale: 0.9 }}
-                  transition={SPRING_GLASS_BOUNCE}
-                  className="liquid-pill absolute bottom-4 right-4 flex h-10 w-10 items-center justify-center rounded-full text-ink hover:bg-white/95"
-                >
-                  <ZoomIn className="h-4 w-4" strokeWidth={1.85} />
-                </motion.button>
-              )}
-
-              {galleryImages.length > 1 && (
-                <>
-                  <motion.button
-                    type="button"
-                    onClick={() => stepGallery(-1)}
-                    aria-label="Previous image"
-                    whileTap={reduceMotion ? undefined : { scale: 0.9 }}
-                    transition={SPRING_GLASS_BOUNCE}
-                    className="liquid-pill absolute left-4 top-1/2 flex h-10.5 w-10.5 -translate-y-1/2 items-center justify-center rounded-full text-ink transition-opacity hover:bg-white/95 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
-                  >
-                    <ChevronLeft className="h-5 w-5" />
-                  </motion.button>
-                  <motion.button
-                    type="button"
-                    onClick={() => stepGallery(1)}
-                    aria-label="Next image"
-                    whileTap={reduceMotion ? undefined : { scale: 0.9 }}
-                    transition={SPRING_GLASS_BOUNCE}
-                    className="liquid-pill absolute right-4 top-1/2 flex h-10.5 w-10.5 -translate-y-1/2 items-center justify-center rounded-full text-ink transition-opacity hover:bg-white/95 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
-                  >
-                    <ChevronRight className="h-5 w-5" />
-                  </motion.button>
-                </>
-              )}
-            </div>
-
-            {/* Extra gallery angles ONLY when the active color has multiple photos */}
-            {galleryImages.length > 1 && (
-              <div className="no-scrollbar flex items-center gap-3 overflow-x-auto pb-1">
-                {galleryImages.map((img, i) => {
-                  const active = activeImage === img.image_src;
-                  return (
-                    <motion.button
-                      key={img.image_id}
-                      type="button"
-                      onClick={() => setActiveImage(img.image_src)}
-                      aria-label={`View image ${i + 1}`}
-                      aria-pressed={active}
-                      whileTap={reduceMotion ? undefined : { scale: 0.93 }}
-                      transition={SPRING_GLASS_BOUNCE}
-                      className={`relative h-18 w-18 shrink-0 overflow-hidden rounded-[16px] bg-surface transition-all sm:h-20 sm:w-20 ${
-                        active
-                          ? 'ring-2 ring-obsidian ring-offset-2 ring-offset-canvas'
-                          : 'opacity-70 ring-1 ring-black/[0.08] hover:opacity-100'
-                      }`}
-                    >
-                      <SmartProductImage src={img.image_src} alt="" paddingClass="p-2" />
-                    </motion.button>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* Ownership Guarantees Bento anchored beneath the gallery stage */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {[
-                { icon: Truck, title: 'Insured delivery', sub: 'Free on ₹1,999+' },
-                { icon: ShieldCheck, title: '1-year warranty', sub: 'GST invoice included' },
-                { icon: RefreshCw, title: '7-day replace', sub: 'Doorstep pickup' },
-              ].map(({ icon: Icon, title, sub }) => (
-                <div
-                  key={title}
-                  className="rounded-[20px] bg-surface p-4 shadow-[0_8px_24px_-20px_rgba(0,0,0,0.14)] ring-1 ring-black/[0.06]"
-                >
-                  <Icon className="h-4.5 w-4.5 text-ink" strokeWidth={1.75} aria-hidden="true" />
-                  <p className="mt-2.5 text-[13.5px] font-semibold text-ink">{title}</p>
-                  <p className="mt-0.5 text-[12px] text-ink-subtle">{sub}</p>
-                </div>
-              ))}
-            </div>
-          </div>
+          <ProductGalleryStage
+            productName={product.product_name}
+            brandName={product.brand_name}
+            galleryImages={galleryImages}
+            activeImage={activeImage}
+            activeImgIndex={activeImgIndex}
+            setActiveImage={setActiveImage}
+            stepGallery={stepGallery}
+            onOpenLightbox={() => {
+              setZoomed(false);
+              setLightboxOpen(true);
+            }}
+            reduceMotion={reduceMotion}
+          />
 
           {/* RIGHT: Precision Configurator & Purchase Console */}
           <div className="lg:col-span-5">
@@ -1049,7 +842,7 @@ export function ProductDetailPage() {
                 <div className="flex flex-wrap items-center gap-2 text-[13px] font-medium text-ink-muted">
                   {product.brand_name && <span>{product.brand_name}</span>}
                   {product.condition && (
-                    <span className="rounded-full bg-surface-sunk px-2.5 py-0.5 text-[11.5px] font-semibold text-ink">
+                    <span className="rounded-full bg-surface-sunk px-2.5 py-0.5 text-[12px] font-semibold text-ink">
                       {product.condition}
                     </span>
                   )}
@@ -1095,7 +888,7 @@ export function ProductDetailPage() {
 
               {/* Price, Stock & Interactive EMI Surface */}
               {activeVariant && (
-                <div className="rounded-[22px] bg-surface p-4.5 shadow-[0_10px_28px_-20px_rgba(0,0,0,0.12)] ring-1 ring-black/[0.06] sm:p-5">
+                <div className="rounded-plinth bg-surface p-4.5 shadow-(--shadow-card) ring-1 ring-black/[0.06] sm:p-5">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="tabular-nums">
                       <p className="font-display text-[clamp(1.85rem,2.8vw,2.25rem)] font-semibold leading-none tracking-[-0.03em] text-ink">
@@ -1112,7 +905,7 @@ export function ProductDetailPage() {
                             </span>
                           </>
                         ) : (
-                          <span className="text-[12.5px] text-ink-subtle">Inclusive of all taxes (GST invoice included)</span>
+                          <span className="text-[13px] text-ink-subtle">Inclusive of all taxes (GST invoice included)</span>
                         )}
                       </div>
                     </div>
@@ -1176,7 +969,7 @@ export function ProductDetailPage() {
 
                     <div className="accordion-body" data-open={emiOpen}>
                       <div className="accordion-inner">
-                        <div className="mt-3 space-y-3 rounded-[18px] bg-canvas p-3.5">
+                        <div className="mt-3 space-y-3 rounded-card bg-canvas p-3.5">
                           <div className="inline-flex rounded-full bg-surface p-1 ring-1 ring-black/[0.06]">
                             {EMI_MONTHS.map((m) => {
                               const active = emiMonths === m;
@@ -1185,7 +978,7 @@ export function ProductDetailPage() {
                                   key={m}
                                   type="button"
                                   onClick={() => setEmiMonths(m)}
-                                  className={`relative min-h-8.5 rounded-full px-3.5 text-[12.5px] font-semibold tabular-nums transition-colors ${
+                                  className={`relative min-h-9 rounded-full px-3.5 text-[13px] font-semibold tabular-nums transition-colors ${
                                     active ? 'text-white' : 'text-ink-muted hover:text-ink'
                                   }`}
                                 >
@@ -1211,7 +1004,7 @@ export function ProductDetailPage() {
                                   <li key={p.plan_id} className="flex items-center justify-between gap-2 py-2">
                                     <div className="min-w-0">
                                       <span className="font-medium text-ink">{p.provider_name}</span>
-                                      <span className="ml-1.5 text-[11.5px] text-ink-muted">
+                                      <span className="ml-1.5 text-[12px] text-ink-muted">
                                         {p.is_no_cost ? 'No-cost' : `${p.annual_interest_rate}% p.a.`} · Fee{' '}
                                         {formatINR(p.processing_fee, { decimals: 0 })}
                                       </span>
@@ -1223,7 +1016,7 @@ export function ProductDetailPage() {
                                 ))}
                             </ul>
                           ) : (
-                            <p className="text-[13.5px] font-semibold text-ink tabular-nums">
+                            <p className="text-[14px] font-semibold text-ink tabular-nums">
                               {formatINR(Math.round(activeVariant.price / emiMonths), { decimals: 0 })}
                               /month for {emiMonths} months
                             </p>
@@ -1255,7 +1048,7 @@ export function ProductDetailPage() {
               {switchNotice && (
                 <p
                   role="status"
-                  className="rounded-[14px] bg-warn-soft px-4 py-2.5 text-[13px] font-medium text-warn"
+                  className="rounded-card bg-warn-soft px-4 py-2.5 text-[13px] font-medium text-warn"
                 >
                   {switchNotice}
                 </p>
@@ -1285,7 +1078,7 @@ export function ProductDetailPage() {
                               aria-describedby={!compatible ? 'variant-compat-note' : undefined}
                               whileTap={reduceMotion ? undefined : { scale: 0.94 }}
                               transition={SPRING_GLASS_BOUNCE}
-                              className={`relative inline-flex min-h-10.5 items-center gap-2 rounded-full px-4 text-[13.5px] font-medium transition-colors ${
+                              className={`relative inline-flex min-h-10.5 items-center gap-2 rounded-full px-4 text-[14px] font-medium transition-colors ${
                                 active
                                   ? 'bg-obsidian text-white shadow-[0_6px_16px_-6px_rgba(0,0,0,0.4)]'
                                   : 'bg-surface text-ink ring-1 ring-black/[0.1] hover:ring-black/30'
@@ -1338,7 +1131,13 @@ export function ProductDetailPage() {
                   </div>
                 )}
 
-                {rams.length > 0 && (
+                {rams.length === 1 && (
+                  <p className="text-[13px] font-medium text-ink-muted">
+                    Memory: <strong className="font-semibold text-ink tabular-nums">{rams[0]} GB</strong>
+                  </p>
+                )}
+
+                {rams.length > 1 && (
                   <div>
                     <p className="mb-2 text-[13px] font-medium text-ink-muted">Memory</p>
                     <div className="inline-flex flex-wrap gap-1.5 rounded-full bg-surface p-1 ring-1 ring-black/[0.08]">
@@ -1352,9 +1151,9 @@ export function ProductDetailPage() {
                             onClick={() => selectAttribute('ram', ram)}
                             aria-pressed={active}
                             aria-describedby={!compatible ? 'variant-compat-note' : undefined}
-                            whileTap={reduceMotion ? undefined : { scale: 0.93 }}
+                            whileTap={reduceMotion ? undefined : { scale: 0.95 }}
                             transition={SPRING_GLASS_BOUNCE}
-                            className={`relative min-h-9.5 rounded-full px-4 text-[13.5px] font-medium tabular-nums transition-colors ${
+                            className={`relative min-h-10 rounded-full px-4 text-[13px] font-medium tabular-nums transition-colors ${
                               active ? 'text-white' : 'text-ink-muted hover:text-ink'
                             } ${!compatible ? 'opacity-50' : ''}`}
                           >
@@ -1363,7 +1162,7 @@ export function ProductDetailPage() {
                                 layoutId="pdp-ram-pill"
                                 transition={reduceMotion ? { duration: 0.12 } : SPRING_GLASS_BOUNCE}
                                 aria-hidden="true"
-                                className="absolute inset-0 rounded-full bg-obsidian shadow-[0_6px_16px_-6px_rgba(0,0,0,0.45)]"
+                                className="absolute inset-0 rounded-full bg-obsidian"
                               />
                             )}
                             <span className="relative z-10">{ram} GB</span>
@@ -1374,7 +1173,16 @@ export function ProductDetailPage() {
                   </div>
                 )}
 
-                {storages.length > 0 && (
+                {storages.length === 1 && (
+                  <p className="text-[13px] font-medium text-ink-muted">
+                    Storage:{' '}
+                    <strong className="font-semibold text-ink tabular-nums">
+                      {storages[0] >= 1024 ? `${storages[0] / 1024} TB` : `${storages[0]} GB`}
+                    </strong>
+                  </p>
+                )}
+
+                {storages.length > 1 && (
                   <div>
                     <p className="mb-2 text-[13px] font-medium text-ink-muted">Storage</p>
                     <div className="inline-flex flex-wrap gap-1.5 rounded-full bg-surface p-1 ring-1 ring-black/[0.08]">
@@ -1388,9 +1196,9 @@ export function ProductDetailPage() {
                             onClick={() => selectAttribute('storage', st)}
                             aria-pressed={active}
                             aria-describedby={!compatible ? 'variant-compat-note' : undefined}
-                            whileTap={reduceMotion ? undefined : { scale: 0.93 }}
+                            whileTap={reduceMotion ? undefined : { scale: 0.95 }}
                             transition={SPRING_GLASS_BOUNCE}
-                            className={`relative min-h-9.5 rounded-full px-4 text-[13.5px] font-medium tabular-nums transition-colors ${
+                            className={`relative min-h-10 rounded-full px-4 text-[13px] font-medium tabular-nums transition-colors ${
                               active ? 'text-white' : 'text-ink-muted hover:text-ink'
                             } ${!compatible ? 'opacity-50' : ''}`}
                           >
@@ -1399,7 +1207,7 @@ export function ProductDetailPage() {
                                 layoutId="pdp-storage-pill"
                                 transition={reduceMotion ? { duration: 0.12 } : SPRING_GLASS_BOUNCE}
                                 aria-hidden="true"
-                                className="absolute inset-0 rounded-full bg-obsidian shadow-[0_6px_16px_-6px_rgba(0,0,0,0.45)]"
+                                className="absolute inset-0 rounded-full bg-obsidian"
                               />
                             )}
                             <span className="relative z-10">
@@ -1417,11 +1225,11 @@ export function ProductDetailPage() {
                 Selecting this option switches to the nearest available configuration.
               </span>
 
-              {/* Primary Purchase Row */}
+              {/* Primary Purchase Row — uniform 48px (h-12) Apple CTA rhythm */}
               <div ref={inlineBuyBtnRef} className="flex flex-wrap items-center gap-3 pt-1">
                 {inBagEntry ? (
                   <>
-                    <span className="inline-flex h-12.5 shrink-0 items-center gap-1.5 rounded-full bg-ok-soft px-4 text-[13.5px] font-semibold text-ok tabular-nums">
+                    <span className="inline-flex h-12 shrink-0 items-center gap-1.5 rounded-full bg-ok-soft px-4 text-[14px] font-semibold text-ok tabular-nums">
                       <Check className="h-4 w-4" strokeWidth={2.3} aria-hidden="true" />
                       <span>In bag · {inBagEntry.quantity}</span>
                     </span>
@@ -1431,11 +1239,11 @@ export function ProductDetailPage() {
                       type="button"
                       disabled={removingCart}
                       onClick={handleRemoveFromCart}
-                      initial={reduceMotion ? false : { opacity: 0.7, scale: 0.96 }}
+                      initial={reduceMotion ? false : { opacity: 0.7, scale: 0.97 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      whileTap={reduceMotion ? undefined : { scale: 0.95 }}
+                      whileTap={reduceMotion ? undefined : { scale: 0.96 }}
                       transition={SPRING_GLASS_BOUNCE}
-                      className="inline-flex h-12.5 flex-1 items-center justify-center gap-2 rounded-full bg-[#FEF3F2] px-6 text-[15px] font-semibold text-[#D92D20] ring-1 ring-[#F5B5B0] transition-colors hover:bg-[#FEE4E2] disabled:cursor-not-allowed disabled:opacity-55"
+                      className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-danger-soft px-6 text-[15px] font-semibold text-danger ring-1 ring-danger/25 transition-colors hover:bg-danger/15 disabled:cursor-not-allowed disabled:opacity-55"
                     >
                       <Trash2 className="h-4.5 w-4.5" strokeWidth={1.85} aria-hidden="true" />
                       <span>{removingCart ? 'Removing...' : 'Remove from bag'}</span>
@@ -1443,13 +1251,13 @@ export function ProductDetailPage() {
                   </>
                 ) : (
                   <>
-                    <div className="inline-flex h-12.5 items-center rounded-full bg-surface ring-1 ring-black/[0.1]">
+                    <div className="inline-flex h-12 items-center rounded-full bg-surface ring-1 ring-black/[0.1]">
                       <button
                         type="button"
                         disabled={quantity <= 1 || stock <= 0}
                         onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                         aria-label="Decrease quantity"
-                        className="btn-press flex h-12.5 w-11 items-center justify-center rounded-l-full text-ink hover:bg-surface-sunk disabled:opacity-40"
+                        className="btn-press flex h-12 w-11 items-center justify-center rounded-l-full text-ink hover:bg-surface-sunk disabled:opacity-40"
                       >
                         <Minus className="h-4 w-4" />
                       </button>
@@ -1461,7 +1269,7 @@ export function ProductDetailPage() {
                         disabled={stock <= 0 || quantity >= stock}
                         onClick={() => setQuantity((q) => Math.min(Math.max(1, stock), q + 1))}
                         aria-label="Increase quantity"
-                        className="btn-press flex h-12.5 w-11 items-center justify-center rounded-r-full text-ink hover:bg-surface-sunk disabled:opacity-40"
+                        className="btn-press flex h-12 w-11 items-center justify-center rounded-r-full text-ink hover:bg-surface-sunk disabled:opacity-40"
                       >
                         <Plus className="h-4 w-4" />
                       </button>
@@ -1472,12 +1280,10 @@ export function ProductDetailPage() {
                       type="button"
                       disabled={adding || stock <= 0 || !activeVariant}
                       onClick={handleAddToCart}
-                      whileTap={reduceMotion ? undefined : { scale: 0.95 }}
+                      whileTap={reduceMotion ? undefined : { scale: 0.96 }}
                       transition={SPRING_GLASS_BOUNCE}
-                      className={`inline-flex h-12.5 flex-1 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-                        addedFlash
-                          ? 'bg-ok shadow-[0_10px_24px_-10px_rgba(11,107,58,0.55)]'
-                          : 'bg-brand shadow-[0_10px_24px_-10px_rgba(0,102,204,0.55)] hover:bg-brand-hover'
+                      className={`inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                        addedFlash ? 'bg-ok' : 'bg-brand hover:bg-brand-hover'
                       }`}
                     >
                       {addedFlash ? (
@@ -1498,28 +1304,27 @@ export function ProductDetailPage() {
                   onClick={handleWishlist}
                   aria-pressed={isWishlisted}
                   aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-                  whileTap={reduceMotion ? undefined : { scale: 0.84 }}
+                  whileTap={reduceMotion ? undefined : { scale: 0.9 }}
                   transition={SPRING_GLASS_BOUNCE}
-                  className={`flex h-12.5 w-12.5 items-center justify-center rounded-full transition-colors disabled:opacity-60 ${
+                  className={`flex h-12 w-12 items-center justify-center rounded-full transition-colors disabled:opacity-60 ${
                     isWishlisted
-                      ? 'bg-[#FEF3F2] text-[#D92D20] shadow-[0_8px_18px_-8px_rgba(217,45,32,0.35)] ring-1 ring-[#F5B5B0]'
-                      : 'bg-surface text-ink ring-1 ring-black/[0.1] hover:text-[#D92D20] hover:ring-[#F5B5B0]'
+                      ? 'bg-danger-soft text-danger ring-1 ring-danger/25'
+                      : 'bg-surface text-ink ring-1 ring-black/[0.1] hover:text-danger hover:ring-danger/25'
                   }`}
                 >
                   <motion.span
                     key={`${heartPulse}-${isWishlisted}`}
-                    initial={heartPulse > 0 && !reduceMotion ? { scale: 0.65 } : false}
+                    initial={heartPulse > 0 && !reduceMotion ? { scale: 0.72 } : false}
                     animate={
                       heartPulse > 0 && !reduceMotion
-                        ? { scale: [0.65, 1.38, 0.92, 1] }
+                        ? { scale: [0.72, 1.24, 1] }
                         : { scale: 1 }
                     }
-                    transition={{ duration: 0.38, ease: EASE_OUT }}
+                    transition={{ duration: 0.28, ease: EASE_OUT }}
                     className="inline-flex"
                   >
                     <Heart
-                      fill={isWishlisted ? '#D92D20' : 'none'}
-                      stroke={isWishlisted ? '#D92D20' : 'currentColor'}
+                      fill={isWishlisted ? 'currentColor' : 'none'}
                       className="h-5 w-5"
                       strokeWidth={1.85}
                     />
@@ -1531,281 +1336,67 @@ export function ProductDetailPage() {
               <div className="flex flex-wrap items-center gap-2 pt-0.5">
                 <Link
                   to={`/compare?ids=${product.product_id}`}
-                  className="btn-press inline-flex min-h-9.5 items-center gap-1.5 rounded-full bg-surface px-3.5 text-[12.5px] font-medium text-ink-muted ring-1 ring-black/[0.08] hover:text-ink"
+                  className="btn-press inline-flex min-h-10 items-center gap-1.5 rounded-full bg-surface px-4 text-[13px] font-medium text-ink-muted ring-1 ring-black/[0.08] hover:text-ink"
                 >
                   <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Compare specs</span>
                 </Link>
                 <Link
                   to="/imei-checker"
-                  className="btn-press inline-flex min-h-9.5 items-center gap-1.5 rounded-full bg-surface px-3.5 text-[12.5px] font-medium text-ink-muted ring-1 ring-black/[0.08] hover:text-ink"
+                  className="btn-press inline-flex min-h-10 items-center gap-1.5 rounded-full bg-surface px-4 text-[13px] font-medium text-ink-muted ring-1 ring-black/[0.08] hover:text-ink"
                 >
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>IMEI &amp; warranty</span>
                 </Link>
               </div>
+
+              {/* Ownership Guarantees on Mobile/Tablet (placed below buy box so product name & CTA stay above the fold) */}
+              <div className="grid grid-cols-1 gap-2.5 pt-2 sm:grid-cols-3 lg:hidden">
+                {[
+                  { icon: Truck, title: 'Insured delivery', sub: 'Free on ₹1,999+' },
+                  { icon: ShieldCheck, title: '1-year warranty', sub: 'GST invoice included' },
+                  { icon: RefreshCw, title: '7-day replacement', sub: 'Doorstep pickup' },
+                ].map(({ icon: Icon, title, sub }) => (
+                  <div
+                    key={title}
+                    className="flex items-center gap-3 rounded-card border border-line bg-surface p-3.5"
+                  >
+                    <Icon className="h-4.5 w-4.5 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
+                    <div>
+                      <p className="text-[13px] font-semibold leading-tight text-ink">{title}</p>
+                      <p className="mt-0.5 text-[12px] text-ink-subtle">{sub}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
 
-        {/* EDITORIAL HARDWARE HIGHLIGHTS + SPECIFICATIONS + SEALED GUARANTEE */}
-        {specsEntries.length > 0 && (
-          <section id="specs" className="mt-20 scroll-mt-12 space-y-6">
-            {highlightSpecs.length >= 2 && (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {highlightSpecs.map(([key, val], i) => (
-                  <motion.div
-                    key={key}
-                    initial={reduceMotion ? false : { opacity: 0, y: 16, scale: 0.97 }}
-                    whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                    viewport={{ once: true, amount: 0.25 }}
-                    transition={
-                      reduceMotion
-                        ? { duration: 0.12 }
-                        : { ...SPRING_GLASS_BOUNCE, delay: i * 0.045 }
-                    }
-                    className="flex flex-col gap-3 rounded-[24px] bg-surface p-5 shadow-[0_12px_32px_-24px_rgba(0,0,0,0.14)] ring-1 ring-black/[0.06]"
-                  >
-                    <div className="flex items-center gap-2 text-[12.5px] font-medium text-ink-subtle">
-                      <SpecIcon specKey={key} className="h-4 w-4 shrink-0 text-ink-muted" />
-                      <span className="capitalize">{key.replace(/_/g, ' ')}</span>
-                    </div>
-                    <p className="font-display text-[16.5px] font-semibold leading-[1.32] tracking-[-0.02em] text-ink tabular-nums">
-                      {String(val)}
-                    </p>
-                  </motion.div>
-                ))}
-              </div>
-            )}
+        <ProductSpecsSection
+          specsEntries={specsEntries}
+          highlightSpecs={highlightSpecs}
+          additionalSpecsEntries={additionalSpecsEntries}
+          reduceMotion={reduceMotion}
+        />
 
-            <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
-            {additionalSpecsEntries.length > 0 && (
-              <div className="rounded-[28px] bg-surface p-6 shadow-[0_12px_36px_-26px_rgba(0,0,0,0.12)] ring-1 ring-black/[0.06] sm:p-10 lg:col-span-8">
-                <h2 className="font-display text-[clamp(1.6rem,2.6vw,2.15rem)] font-semibold tracking-[-0.03em] text-ink">
-                  Technical specifications
-                </h2>
-                <dl className="mt-6 grid grid-cols-1 gap-x-10 sm:grid-cols-2">
-                  {additionalSpecsEntries.map(([key, val]) => (
-                    <div
-                      key={key}
-                      className="flex items-start justify-between gap-4 border-b border-line py-4"
-                    >
-                      <dt className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-[13.5px] text-ink-muted">
-                        <SpecIcon specKey={key} className="h-4 w-4 shrink-0 text-ink-subtle" />
-                        <span className="capitalize">{key.replace(/_/g, ' ')}</span>
-                      </dt>
-                      <dd className="text-right text-[13.5px] font-semibold leading-snug text-ink tabular-nums">
-                        {String(val)}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            )}
-
-            {/* Quiet Obsidian Authenticity & In-the-Box Card */}
-            <aside
-              className={`flex flex-col justify-between rounded-[28px] bg-obsidian p-6 text-white shadow-[0_24px_60px_-30px_rgba(0,0,0,0.45)] ring-1 ring-white/10 sm:p-8 ${
-                additionalSpecsEntries.length > 0 ? 'lg:col-span-4' : 'lg:col-span-12'
-              }`}
-            >
-              <div>
-                <p className="text-[12.5px] font-medium text-white/55">Silo standard</p>
-                <h3 className="font-display mt-2 text-[24px] font-semibold leading-[1.12] tracking-[-0.03em] text-white">
-                  Factory-sealed &amp; authorized
-                </h3>
-                <ul className="mt-6 space-y-3.5 border-t border-white/12 pt-5 text-[13.5px] text-white/80">
-                  <li className="flex items-start gap-2.5">
-                    <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#5EE482]" aria-hidden="true" />
-                    <span>Original sealed unit with manufacturer warranty card</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-white/70" aria-hidden="true" />
-                    <span>Itemized tax-compliant GST invoice issued per order</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <RefreshCw className="mt-0.5 h-4 w-4 shrink-0 text-white/70" aria-hidden="true" />
-                    <span>7-day replacement for transit damage or hardware defects</span>
-                  </li>
-                </ul>
-              </div>
-
-              <div className="mt-8 flex items-center justify-between border-t border-white/12 pt-4 text-[12.5px]">
-                <span className="text-white/50">Verify any serial</span>
-                <Link
-                  to="/imei-checker"
-                  className="inline-flex items-center gap-1 font-semibold text-white hover:underline"
-                >
-                  IMEI checker
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-              </div>
-            </aside>
-            </div>
-          </section>
-        )}
-
-        {/* CUSTOMER REVIEWS */}
-        <section id="reviews" className="mt-20 scroll-mt-12 border-t border-line pt-14">
-          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-7">
-              <h2 className="font-display text-[clamp(1.6rem,2.6vw,2.15rem)] font-semibold tracking-[-0.03em] text-ink">
-                Customer reviews
-              </h2>
-
-              {totalReviews > 0 && (
-                <div className="mt-6 flex flex-col gap-6 rounded-[24px] bg-surface p-6 ring-1 ring-black/[0.06] sm:flex-row sm:items-center">
-                  <div className="shrink-0">
-                    <p className="font-display text-[44px] font-semibold leading-none tracking-[-0.04em] text-ink tabular-nums">
-                      {Number(product.avg_rating).toFixed(1)}
-                    </p>
-                    <p className="mt-2 text-[13px] text-ink-muted tabular-nums">
-                      {totalReviews} approved review{totalReviews === 1 ? '' : 's'}
-                    </p>
-                  </div>
-                  <div className="flex-1 space-y-2">
-                    {[5, 4, 3, 2, 1].map((stars) => {
-                      const pct = totalReviews ? ratingCounts[stars] / totalReviews : 0;
-                      return (
-                        <div key={stars} className="flex items-center gap-3 text-[13px]">
-                          <span className="w-6 shrink-0 font-medium text-ink-muted tabular-nums">
-                            {stars}★
-                          </span>
-                          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-sunk">
-                            <div
-                              className="h-full w-full origin-left rounded-full bg-star transition-transform duration-500 ease-out"
-                              style={{ transform: `scaleX(${pct})` }}
-                            />
-                          </div>
-                          <span className="w-6 shrink-0 text-right text-ink-muted tabular-nums">
-                            {ratingCounts[stars]}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {product.reviews.length === 0 ? (
-                <p className="mt-6 rounded-[20px] bg-surface-sunk/80 p-10 text-center text-[14px] text-ink-muted">
-                  No approved reviews yet. Be the first owner to share feedback.
-                </p>
-              ) : (
-                <div className="mt-6 divide-y divide-line rounded-[24px] bg-surface px-6 ring-1 ring-black/[0.06]">
-                  {product.reviews.map((rev) => (
-                    <article key={rev.review_id} className="py-6">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-[15px] font-semibold text-ink">{rev.full_name}</span>
-                          {rev.is_verified && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2 py-0.5 text-[11px] font-semibold text-ok">
-                              <BadgeCheck className="h-3 w-3" aria-hidden="true" />
-                              Verified purchase
-                            </span>
-                          )}
-                        </div>
-                        <span className="text-[12px] text-ink-subtle tabular-nums">
-                          {formatDate(rev.created_at)}
-                        </span>
-                      </div>
-                      <div className="mt-1.5 flex items-center gap-0.5">
-                        {[1, 2, 3, 4, 5].map((n) => (
-                          <Star
-                            key={n}
-                            className={`h-3.5 w-3.5 ${
-                              n <= rev.rating ? 'fill-star text-star' : 'text-line-strong'
-                            }`}
-                          />
-                        ))}
-                      </div>
-                      <p className="mt-2.5 max-w-[64ch] text-[14.5px] leading-relaxed text-ink-muted">
-                        {rev.comment}
-                      </p>
-                    </article>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="lg:sticky lg:top-6 lg:col-span-5">
-              <form
-                onSubmit={handleSubmitReview}
-                className="rounded-[24px] bg-surface p-6 shadow-[0_12px_36px_-26px_rgba(0,0,0,0.12)] ring-1 ring-black/[0.06] sm:p-7"
-              >
-                <h3 className="font-display text-[20px] font-semibold tracking-[-0.02em] text-ink">
-                  Write a review
-                </h3>
-                <p className="mt-1 text-[13px] text-ink-muted">
-                  Submissions are moderated before appearing publicly.
-                </p>
-
-                {reviewSubmitted && (
-                  <p role="status" className="mt-4 rounded-[12px] bg-ok-soft px-3.5 py-2.5 text-[13px] font-medium text-ok">
-                    Submitted. Awaiting moderation before appearing publicly.
-                  </p>
-                )}
-
-                {reviewError && (
-                  <p role="alert" className="mt-4 rounded-[12px] bg-danger-soft px-3.5 py-2.5 text-[13px] font-medium text-danger">
-                    {reviewError}
-                  </p>
-                )}
-
-                <div className="mt-5">
-                  <span className="mb-1.5 block text-[13px] font-medium text-ink">Rating</span>
-                  <div className="flex items-center gap-0.5" onMouseLeave={() => setHoverRating(0)}>
-                    {[1, 2, 3, 4, 5].map((n) => (
-                      <motion.button
-                        key={n}
-                        type="button"
-                        onMouseEnter={() => setHoverRating(n)}
-                        onClick={() => setRating(n)}
-                        whileTap={reduceMotion ? undefined : { scale: 0.85 }}
-                        transition={SPRING_GLASS_BOUNCE}
-                        aria-label={`Rate ${n} stars`}
-                        className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-surface-sunk"
-                      >
-                        <Star
-                          className={`h-5.5 w-5.5 transition-colors ${
-                            n <= (hoverRating || rating) ? 'fill-star text-star' : 'text-line-strong'
-                          }`}
-                        />
-                      </motion.button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="mt-4">
-                  <label htmlFor="review-comment" className="mb-1.5 block text-[13px] font-medium text-ink">
-                    Your review
-                  </label>
-                  <textarea
-                    id="review-comment"
-                    rows={4}
-                    value={comment}
-                    onChange={(e) => {
-                      setComment(e.target.value);
-                      if (reviewError) setReviewError('');
-                    }}
-                    placeholder="Share how the device performs day to day (min 10 characters)."
-                    className="w-full rounded-[14px] border border-line-strong bg-canvas/50 p-3.5 text-[14px] text-ink placeholder:text-ink-subtle focus:border-brand focus:bg-surface focus:outline-none"
-                  />
-                </div>
-
-                <motion.button
-                  type="submit"
-                  disabled={submittingReview}
-                  whileTap={reduceMotion ? undefined : { scale: 0.96 }}
-                  transition={SPRING_GLASS_BOUNCE}
-                  className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-obsidian text-[14px] font-semibold text-white hover:bg-ink-hover disabled:opacity-60"
-                >
-                  {submittingReview ? 'Submitting...' : 'Submit review'}
-                </motion.button>
-              </form>
-            </div>
-          </div>
-        </section>
+        <ProductReviewsSection
+          reviews={product.reviews || []}
+          avgRating={product.avg_rating}
+          ratingCounts={ratingCounts}
+          rating={rating}
+          setRating={setRating}
+          hoverRating={hoverRating}
+          setHoverRating={setHoverRating}
+          comment={comment}
+          setComment={setComment}
+          reviewError={reviewError}
+          setReviewError={setReviewError}
+          reviewSubmitted={reviewSubmitted}
+          submittingReview={submittingReview}
+          onSubmitReview={handleSubmitReview}
+          reduceMotion={reduceMotion}
+        />
 
         {/* MORE IN THIS CATEGORY */}
         {relatedProducts.length > 0 && (
@@ -1816,7 +1407,7 @@ export function ProductDetailPage() {
               </h2>
               <Link
                 to={`/products?category=${encodeURIComponent(product.category_name || '')}`}
-                className="btn-press inline-flex items-center gap-1 text-[13.5px] font-semibold text-brand hover:underline"
+                className="btn-press inline-flex items-center gap-1 text-[14px] font-semibold text-brand hover:underline"
               >
                 View all
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -1862,156 +1453,37 @@ export function ProductDetailPage() {
         </div>
       </div>
 
-      {/* Floating Liquid Glass Quick-Buy Capsule (mobile & desktop) */}
-      <AnimatePresence>
-        {showStickyBuy && activeVariant && (
-          <motion.div
-            initial={reduceMotion ? { opacity: 0 } : { y: 24, opacity: 0, scale: 0.96 }}
-            animate={{ y: 0, opacity: 1, scale: 1 }}
-            exit={reduceMotion ? { opacity: 0 } : { y: 18, opacity: 0, scale: 0.97 }}
-            transition={reduceMotion ? { duration: 0.14 } : SPRING_GLASS_BOUNCE}
-            className="liquid-glass-panel fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 rounded-full bg-white/86 px-3 py-2 backdrop-blur-[20px] sm:inset-x-auto sm:bottom-5 sm:left-1/2 sm:w-[min(calc(100%-2rem),680px)] sm:-translate-x-1/2 sm:px-3.5 sm:py-2"
-          >
-            <div className="flex items-center gap-3">
-              {activeImage ? (
-                <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-surface ring-1 ring-black/[0.08]">
-                  <SmartProductImage src={activeImage} alt="" paddingClass="p-1.5" />
-                </div>
-              ) : null}
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[13.5px] font-semibold leading-tight text-ink">
-                  {product.product_name}
-                </p>
-                <p className="truncate text-[12px] text-ink-muted tabular-nums">
-                  {configSummary ? `${configSummary} · ` : ''}
-                  <strong className="font-semibold text-ink">
-                    {formatINRCompact(activeVariant.price)}
-                  </strong>
-                </p>
-              </div>
-              <motion.button
-                type="button"
-                data-bag-target="pdp-floating"
-                onClick={() => navigate('/cart')}
-                aria-label={cartCount > 0 ? `Open bag, ${cartCount} items` : 'Open bag'}
-                whileTap={reduceMotion ? undefined : { scale: 0.9 }}
-                transition={SPRING_GLASS_BOUNCE}
-                className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-canvas text-ink ring-1 ring-black/[0.08] transition-colors hover:bg-surface-sunk"
-              >
-                <ShoppingBag className="h-4 w-4" strokeWidth={1.85} aria-hidden="true" />
-                {cartCount > 0 && (
-                  <motion.span
-                    key={`${cartCount}-${bagPulseKey}`}
-                    initial={reduceMotion ? false : { scale: 0.4 }}
-                    animate={{ scale: [1, 1.28, 1] }}
-                    transition={SPRING_GLASS_BOUNCE}
-                    className="tabular-nums absolute -right-1 -top-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white"
-                  >
-                    {cartCount > 99 ? '99+' : cartCount}
-                  </motion.span>
-                )}
-              </motion.button>
-              {inBagEntry ? (
-                <motion.button
-                  type="button"
-                  disabled={removingCart}
-                  onClick={handleRemoveFromCart}
-                  whileTap={reduceMotion ? undefined : { scale: 0.94 }}
-                  transition={SPRING_GLASS_BOUNCE}
-                  className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#FEF3F2] px-4 text-[13px] font-semibold text-[#D92D20] ring-1 ring-[#F5B5B0] transition-colors hover:bg-[#FEE4E2] disabled:opacity-55"
-                >
-                  <Trash2 className="h-3.5 w-3.5" strokeWidth={1.9} aria-hidden="true" />
-                  <span>{removingCart ? 'Removing...' : 'Remove'}</span>
-                </motion.button>
-              ) : (
-                <motion.button
-                  type="button"
-                  disabled={adding || stock <= 0}
-                  onClick={handleAddToCart}
-                  whileTap={reduceMotion ? undefined : { scale: 0.94 }}
-                  transition={SPRING_GLASS_BOUNCE}
-                  className={`inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-5 text-[13.5px] font-semibold text-white transition-colors disabled:opacity-50 ${
-                    addedFlash ? 'bg-ok' : 'bg-brand hover:bg-brand-hover'
-                  }`}
-                >
-                  {addedFlash && <Check className="h-3.5 w-3.5" strokeWidth={2.4} />}
-                  <span>
-                    {adding ? 'Adding...' : addedFlash ? 'Added' : stock <= 0 ? 'Out of stock' : 'Add to bag'}
-                  </span>
-                </motion.button>
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <ProductStickyBuyBar
+        visible={showStickyBuy}
+        activeVariant={activeVariant}
+        activeImage={activeImage}
+        productName={product.product_name}
+        configSummary={configSummary}
+        cartCount={cartCount}
+        bagPulseKey={bagPulseKey}
+        inBagEntry={inBagEntry}
+        stock={stock}
+        adding={adding}
+        addedFlash={addedFlash}
+        removingCart={removingCart}
+        reduceMotion={reduceMotion}
+        onNavigateCart={() => navigate('/cart')}
+        onAddToCart={handleAddToCart}
+        onRemoveFromCart={handleRemoveFromCart}
+      />
 
-      {/* Fullscreen Lightbox */}
-      <AnimatePresence>
-        {lightboxOpen && activeImage && (
-          <motion.div
-            ref={lightboxRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Product image viewer"
-            tabIndex={-1}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.16, ease: EASE_OUT } }}
-            transition={{ duration: 0.2, ease: EASE_OUT }}
-            onClick={() => setLightboxOpen(false)}
-            className="fixed inset-0 z-220 flex flex-col items-center justify-center bg-obsidian/95 p-6 text-white outline-none"
-          >
-            <button
-              type="button"
-              onClick={() => setLightboxOpen(false)}
-              aria-label="Close image viewer"
-              className="btn-press absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
-            >
-              <X className="h-5 w-5" />
-            </button>
-
-            <div
-              onClick={(e) => {
-                e.stopPropagation();
-                setZoomed((z) => !z);
-              }}
-              className="relative flex max-h-[80vh] max-w-[90vw] items-center justify-center overflow-hidden rounded-[24px] bg-surface p-6"
-            >
-              <img
-                src={activeImage}
-                alt={product.product_name}
-                className={`max-h-[80vh] w-auto object-contain transition-transform duration-200 ease-out ${
-                  zoomed ? 'scale-[1.75] cursor-zoom-out' : 'scale-100 cursor-zoom-in'
-                }`}
-              />
-            </div>
-
-            {galleryImages.length > 1 && (
-              <div className="mt-5 flex items-center gap-4" onClick={(e) => e.stopPropagation()}>
-                <button
-                  type="button"
-                  onClick={() => stepGallery(-1)}
-                  aria-label="Previous image"
-                  className="btn-press flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
-                >
-                  <ChevronLeft className="h-5 w-5" />
-                </button>
-                <span className="text-[13px] text-white/75 tabular-nums">
-                  {activeImgIndex + 1} / {galleryImages.length}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => stepGallery(1)}
-                  aria-label="Next image"
-                  className="btn-press flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
-                >
-                  <ChevronRight className="h-5 w-5" />
-                </button>
-              </div>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <ProductLightbox
+        lightboxOpen={lightboxOpen}
+        lightboxRef={lightboxRef}
+        activeImage={activeImage}
+        productName={product.product_name}
+        galleryImages={galleryImages}
+        activeImgIndex={activeImgIndex}
+        zoomed={zoomed}
+        setZoomed={setZoomed}
+        onClose={() => setLightboxOpen(false)}
+        stepGallery={stepGallery}
+      />
     </div>
   );
 }

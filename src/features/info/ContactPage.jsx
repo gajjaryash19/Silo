@@ -93,7 +93,7 @@ export function ContactPage() {
       <div className="wrap max-w-5xl space-y-8 sm:space-y-10">
         {/* Editorial Header */}
         <header className="max-w-2xl">
-          <p className="text-[12.5px] font-medium tracking-[0.02em] text-ink-subtle">
+          <p className="text-[13px] font-medium tracking-[0.02em] text-ink-subtle">
             Support desk
           </p>
           <h1 className="mt-2 font-display text-[clamp(2.25rem,4.6vw,3.6rem)] font-semibold leading-[1.03] tracking-[-0.04em] text-ink">
@@ -107,14 +107,9 @@ export function ContactPage() {
         {/* Balanced 2-Column Stage */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           {/* Left — Obsidian Self-Serve Rail */}
-          <aside className="relative overflow-hidden rounded-[28px] bg-obsidian p-6 text-white shadow-[0_28px_72px_-36px_rgba(0,0,0,0.45)] sm:p-7 lg:col-span-5">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.08)_0%,transparent_68%)]"
-            />
-
+          <aside className="relative overflow-hidden rounded-stage bg-obsidian p-6 text-white sm:p-7 lg:col-span-5">
             <div className="relative flex h-full flex-col">
-              <p className="text-[11.5px] font-medium uppercase tracking-[0.12em] text-white/45">
+              <p className="text-[12px] font-medium tracking-[0.01em] text-white/45">
                 Instant answers
               </p>
               <h2 className="mt-1.5 font-display text-[21px] font-semibold tracking-[-0.025em] text-white">
@@ -133,7 +128,7 @@ export function ContactPage() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="text-[14.5px] font-semibold text-white">{title}</p>
+                        <p className="text-[14px] font-semibold text-white">{title}</p>
                         <ArrowUpRight
                           className="h-4 w-4 shrink-0 text-white/45 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white"
                           aria-hidden="true"
@@ -148,7 +143,7 @@ export function ContactPage() {
                 ))}
               </div>
 
-              <div className="mt-4 border-t border-white/10 pt-4 text-[12.5px] text-white/50">
+              <div className="mt-4 border-t border-white/10 pt-4 text-[13px] text-white/50">
                 Looking for GST or checkout rules?{' '}
                 <Link to="/faq" className="font-medium text-white/85 underline-offset-4 hover:underline">
                   Read the FAQ
@@ -158,7 +153,7 @@ export function ContactPage() {
           </aside>
 
           {/* Right — Sculpted White Message Form */}
-          <section className="rounded-[28px] border border-black/[0.06] bg-surface p-6 shadow-[0_18px_48px_-32px_rgba(0,0,0,0.12)] sm:p-8 lg:col-span-7">
+          <section className="rounded-stage border border-black/[0.06] bg-surface p-6 shadow-(--shadow-card) sm:p-8 lg:col-span-7">
             <AnimatePresence mode="wait">
               {sent ? (
                 <motion.div
@@ -175,7 +170,7 @@ export function ContactPage() {
                   <h2 className="mt-4 font-display text-[24px] font-semibold tracking-[-0.025em] text-ink">
                     Message received
                   </h2>
-                  <p className="mt-2 max-w-sm text-[14.5px] leading-relaxed text-ink-muted">
+                  <p className="mt-2 max-w-sm text-[14px] leading-relaxed text-ink-muted">
                     Your inquiry is saved for our support team. We&apos;ll reply at{' '}
                     <strong className="text-ink">{form.email}</strong>.
                   </p>
@@ -200,7 +195,7 @@ export function ContactPage() {
                   className="space-y-5"
                 >
                   <div>
-                    <p className="text-[11.5px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                    <p className="text-[12px] font-semibold tracking-[0.01em] text-ink-subtle">
                       Direct message
                     </p>
                     <h2 className="mt-1 font-display text-[21px] font-semibold tracking-[-0.025em] text-ink">
@@ -217,7 +212,7 @@ export function ContactPage() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, transition: { duration: 0.12 } }}
                         transition={SPRING_GLASS_CARD}
-                        className="flex items-center gap-2 rounded-2xl bg-danger-soft px-4 py-3 text-[13.5px] text-danger"
+                        className="flex items-center gap-2 rounded-2xl bg-danger-soft px-4 py-3 text-[14px] text-danger"
                       >
                         <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span>{error}</span>
@@ -227,7 +222,7 @@ export function ContactPage() {
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="c-name" className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">
+                      <label htmlFor="c-name" className="mb-1.5 block text-[13px] font-medium text-ink-muted">
                         Name
                       </label>
                       <input
@@ -240,7 +235,7 @@ export function ContactPage() {
                       />
                     </div>
                     <div>
-                      <label htmlFor="c-email" className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">
+                      <label htmlFor="c-email" className="mb-1.5 block text-[13px] font-medium text-ink-muted">
                         Email
                       </label>
                       <input
@@ -256,7 +251,7 @@ export function ContactPage() {
                   </div>
 
                   <div>
-                    <label htmlFor="c-subj" className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">
+                    <label htmlFor="c-subj" className="mb-1.5 block text-[13px] font-medium text-ink-muted">
                       Subject
                     </label>
                     <div className="mb-2.5 flex flex-wrap gap-1.5">
@@ -289,7 +284,7 @@ export function ContactPage() {
                   </div>
 
                   <div>
-                    <label htmlFor="c-msg" className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">
+                    <label htmlFor="c-msg" className="mb-1.5 block text-[13px] font-medium text-ink-muted">
                       Message
                     </label>
                     <textarea
@@ -308,7 +303,7 @@ export function ContactPage() {
                     type="submit"
                     disabled={submitting || sendPhase === 'sent'}
                     whileTap={reduceMotion ? undefined : { scale: 0.96 }}
-                    className={`btn-press relative inline-flex min-h-12 w-full items-center justify-center overflow-hidden rounded-full px-7 text-[14.5px] font-semibold text-white transition-colors duration-300 sm:w-auto sm:min-w-44 disabled:cursor-default ${
+                    className={`btn-press relative inline-flex min-h-12 w-full items-center justify-center overflow-hidden rounded-full px-7 text-[14px] font-semibold text-white transition-colors duration-300 sm:w-auto sm:min-w-44 disabled:cursor-default ${
                       sendPhase === 'sent'
                         ? 'bg-ok'
                         : 'bg-brand hover:bg-brand-hover'

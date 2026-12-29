@@ -14,6 +14,7 @@ import {
 import { api } from '@/services/apiClient';
 import { EASE_OUT, SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD } from '@/utils/animations';
 import { formatDate, formatINR, formatPaymentMethod } from '@/utils/format';
+import { useAuth } from '@/contexts/AuthContext';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 
 const MILESTONE_STEPS = [
@@ -39,6 +40,7 @@ function getMilestoneProgress(status) {
 }
 
 export function TrackOrderPage() {
+  const { isAuthenticated } = useAuth();
   const reduceMotion = useReducedMotion();
   const [searchParams] = useSearchParams();
   const [orderId, setOrderId] = useState(searchParams.get('order_id') || '');
@@ -112,7 +114,7 @@ export function TrackOrderPage() {
       <div className="wrap max-w-5xl space-y-8 sm:space-y-10">
         {/* Editorial Header */}
         <header className="max-w-2xl">
-          <p className="inline-flex items-center gap-1.5 text-[12.5px] font-medium tracking-[0.02em] text-ink-subtle">
+          <p className="inline-flex items-center gap-1.5 text-[13px] font-medium tracking-[0.02em] text-ink-subtle">
             <Truck className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
             Fulfillment &amp; delivery
           </p>
@@ -127,14 +129,9 @@ export function TrackOrderPage() {
         {/* Balanced 2-Zone Lookup Stage */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           {/* Primary Obsidian Shipment Console */}
-          <section className="relative overflow-hidden rounded-[28px] bg-obsidian p-6 text-white shadow-[0_28px_72px_-36px_rgba(0,0,0,0.45)] sm:p-8 lg:col-span-7">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.08)_0%,transparent_68%)]"
-            />
-
+          <section className="relative overflow-hidden rounded-stage bg-obsidian p-6 text-white sm:p-8 lg:col-span-7">
             <div className="relative">
-              <p className="text-[11.5px] font-medium uppercase tracking-[0.12em] text-white/50">
+              <p className="text-[13px] font-medium text-white/62">
                 Order lookup
               </p>
               <h2 className="mt-1.5 font-display text-[22px] font-semibold tracking-[-0.025em] text-white">
@@ -148,8 +145,10 @@ export function TrackOrderPage() {
                 }}
                 className="mt-5 space-y-3"
               >
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className={`grid grid-cols-1 gap-3 ${isAuthenticated ? 'sm:grid-cols-[1fr_auto] sm:items-center' : 'sm:grid-cols-2'}`}>
                   <input
+                    id="track-order-id"
+                    name="order_id"
                     type="text"
                     inputMode="numeric"
                     aria-label="Order ID"
@@ -159,27 +158,44 @@ export function TrackOrderPage() {
                       setOrderId(e.target.value);
                       if (trackError) setTrackError('');
                     }}
-                    className="h-12 w-full rounded-full border border-white/15 bg-white/[0.08] px-4.5 text-[14.5px] text-white tabular-nums placeholder:text-white/40 transition-colors focus:border-white/50 focus:bg-white/[0.11] focus:outline-none"
+                    className="h-12 w-full rounded-full border border-white/18 bg-white/[0.08] px-4.5 text-[14px] text-white tabular-nums placeholder:text-white/55 transition-colors focus:border-white/55 focus:bg-white/[0.12] focus:outline-none"
                   />
-                  <input
-                    type="email"
-                    aria-label="Order email address"
-                    placeholder="Email (if signed out)"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="h-12 w-full rounded-full border border-white/15 bg-white/[0.08] px-4.5 text-[14.5px] text-white placeholder:text-white/40 transition-colors focus:border-white/50 focus:bg-white/[0.11] focus:outline-none"
-                  />
+                  {!isAuthenticated && (
+                    <input
+                      id="track-order-email"
+                      name="email"
+                      type="email"
+                      aria-label="Order email address"
+                      placeholder="Order email address"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="h-12 w-full rounded-full border border-white/18 bg-white/[0.08] px-4.5 text-[14px] text-white placeholder:text-white/55 transition-colors focus:border-white/55 focus:bg-white/[0.12] focus:outline-none"
+                    />
+                  )}
+                  {isAuthenticated && (
+                    <motion.button
+                      type="submit"
+                      disabled={trackingBusy}
+                      whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+                      className="btn-press inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-brand px-6 text-[14px] font-semibold text-white transition-colors hover:bg-brand-hover sm:w-auto disabled:opacity-60"
+                    >
+                      <Search className="h-4 w-4" aria-hidden="true" />
+                      {trackingBusy ? 'Checking...' : 'Track order'}
+                    </motion.button>
+                  )}
                 </div>
 
-                <motion.button
-                  type="submit"
-                  disabled={trackingBusy}
-                  whileTap={reduceMotion ? undefined : { scale: 0.96 }}
-                  className="btn-press inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand px-6 text-[14.5px] font-semibold text-white transition-colors hover:bg-brand-hover sm:w-auto disabled:opacity-60"
-                >
-                  <Search className="h-4 w-4" aria-hidden="true" />
-                  {trackingBusy ? 'Checking...' : 'Track order'}
-                </motion.button>
+                {!isAuthenticated && (
+                  <motion.button
+                    type="submit"
+                    disabled={trackingBusy}
+                    whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+                    className="btn-press inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand px-6 text-[14px] font-semibold text-white transition-colors hover:bg-brand-hover sm:w-auto disabled:opacity-60"
+                  >
+                    <Search className="h-4 w-4" aria-hidden="true" />
+                    {trackingBusy ? 'Checking...' : 'Track order'}
+                  </motion.button>
+                )}
               </form>
 
               <AnimatePresence>
@@ -191,7 +207,7 @@ export function TrackOrderPage() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, transition: { duration: 0.14 } }}
                     transition={SPRING_GLASS_CARD}
-                    className="mt-4 flex items-center gap-2 rounded-2xl border border-rose-400/25 bg-rose-500/10 px-4 py-3 text-[13.5px] text-rose-200"
+                    className="mt-4 flex items-center gap-2 rounded-2xl border border-rose-400/25 bg-rose-500/10 px-4 py-3 text-[14px] text-rose-200"
                   >
                     <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{trackError}</span>
@@ -202,10 +218,10 @@ export function TrackOrderPage() {
           </section>
 
           {/* Side White PIN Code ETA Card */}
-          <section className="flex flex-col rounded-[28px] border border-black/[0.06] bg-surface p-6 shadow-[0_18px_48px_-32px_rgba(0,0,0,0.12)] sm:p-8 lg:col-span-5">
+          <section className="flex flex-col rounded-plinth border border-line bg-surface p-6 shadow-(--shadow-card) sm:p-8 lg:col-span-5">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[11.5px] font-medium uppercase tracking-[0.12em] text-ink-subtle">
+                <p className="text-[13px] font-medium text-ink-subtle">
                   Serviceability
                 </p>
                 <h2 className="mt-1.5 flex items-center gap-2 font-display text-[20px] font-semibold tracking-[-0.025em] text-ink">
@@ -213,13 +229,15 @@ export function TrackOrderPage() {
                   PIN delivery check
                 </h2>
               </div>
-              <span className="font-mono text-[11.5px] text-ink-subtle tabular-nums">
+              <span className="font-mono text-[12px] text-ink-subtle tabular-nums">
                 {pincode.length}/6
               </span>
             </div>
 
             <form onSubmit={handlePinCheck} className="mt-5 flex flex-col gap-2.5 sm:flex-row">
               <input
+                id="pin-delivery-code"
+                name="pincode"
                 type="text"
                 inputMode="numeric"
                 maxLength={6}
@@ -230,13 +248,13 @@ export function TrackOrderPage() {
                   setPincode(e.target.value.replace(/\D/g, '').slice(0, 6));
                   if (pinError) setPinError('');
                 }}
-                className="h-12 w-full shrink-0 rounded-full border border-black/10 bg-canvas px-4 font-mono text-[14.5px] tracking-[0.06em] text-ink tabular-nums placeholder:font-sans placeholder:tracking-normal placeholder:text-ink-subtle focus:border-brand focus:bg-surface focus:outline-none sm:flex-1"
+                className="h-12 w-full shrink-0 rounded-full border border-line-strong bg-canvas px-4 font-mono text-[14px] tracking-[0.06em] text-ink tabular-nums placeholder:font-sans placeholder:tracking-normal placeholder:text-ink-subtle focus:border-brand focus:bg-surface focus:outline-none sm:flex-1"
               />
               <motion.button
                 type="submit"
                 disabled={pinBusy || pincode.length !== 6}
-                whileTap={reduceMotion ? undefined : { scale: 0.95 }}
-                className="btn-press min-h-12 shrink-0 rounded-full bg-ink px-5 text-[13.5px] font-semibold text-white hover:bg-ink-hover disabled:opacity-45"
+                whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+                className="btn-press min-h-12 shrink-0 rounded-full bg-ink px-5 text-[14px] font-semibold text-white hover:bg-ink-hover disabled:opacity-45"
               >
                 {pinBusy ? 'Checking...' : 'Check ETA'}
               </motion.button>
@@ -256,7 +274,7 @@ export function TrackOrderPage() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, transition: { duration: 0.14 } }}
                   transition={SPRING_GLASS_BOUNCE}
-                  className="mt-4 rounded-[18px] bg-canvas p-4 text-[13.5px]"
+                  className="mt-4 rounded-card bg-canvas p-4 text-[14px]"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="font-semibold text-ink tabular-nums">
@@ -286,7 +304,7 @@ export function TrackOrderPage() {
                   )}
                 </motion.div>
               ) : (
-                <p className="mt-auto pt-4 text-[12.5px] leading-relaxed text-ink-subtle">
+                <p className="mt-auto pt-4 text-[13px] leading-relaxed text-ink-subtle">
                   Enter any 6-digit Indian PIN code to check insured delivery timelines and Cash on Delivery availability.
                 </p>
               )}
@@ -307,18 +325,18 @@ export function TrackOrderPage() {
                   : { opacity: 0, y: -8, transition: { duration: 0.16, ease: EASE_OUT } }
               }
               transition={SPRING_GLASS_BOUNCE}
-              className="rounded-[28px] border border-black/[0.06] bg-surface p-6 shadow-[0_18px_48px_-32px_rgba(0,0,0,0.12)] sm:p-8"
+              className="rounded-stage border border-black/[0.06] bg-surface p-6 shadow-(--shadow-card) sm:p-8"
             >
               {/* Summary Header */}
-              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-black/[0.08] pb-6">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-6">
                 <div>
-                  <p className="text-[11.5px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                  <p className="text-[13px] font-medium text-ink-subtle">
                     Shipment dossier
                   </p>
                   <h3 className="mt-1 font-display text-[clamp(1.5rem,3vw,2rem)] font-semibold tracking-[-0.03em] text-ink tabular-nums">
                     Order #{tracking.order.order_id}
                   </h3>
-                  <p className="mt-1 text-[13.5px] text-ink-muted tabular-nums">
+                  <p className="mt-1 text-[14px] text-ink-muted tabular-nums">
                     Placed {formatDate(tracking.order.order_date, true)} ·{' '}
                     {formatPaymentMethod(tracking.order.payment_method)} ·{' '}
                     <span className="font-semibold text-ink">
@@ -381,7 +399,7 @@ export function TrackOrderPage() {
               {/* Split Courier Info + Detailed Timeline */}
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 {tracking.shipment && (
-                  <div className="rounded-[22px] border border-black/[0.06] bg-canvas/60 p-6 lg:col-span-5">
+                  <div className="rounded-plinth border border-black/[0.06] bg-canvas/60 p-6 lg:col-span-5">
                     <div className="flex items-center gap-2.5">
                       <span className="flex h-9 w-9 items-center justify-center rounded-full bg-surface text-brand">
                         <PackageCheck className="h-4.5 w-4.5" aria-hidden="true" />
@@ -390,25 +408,25 @@ export function TrackOrderPage() {
                         <p className="text-[15px] font-semibold text-ink">
                           {tracking.shipment.carrier_name}
                         </p>
-                        <p className="text-[12.5px] text-ink-muted">
+                        <p className="text-[13px] text-ink-muted">
                           {tracking.shipment.shipment_status}
                         </p>
                       </div>
                     </div>
 
                     {tracking.shipment.tracking_number && (
-                      <div className="mt-5 rounded-[14px] bg-surface p-3.5">
-                        <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-ink-subtle">
+                      <div className="mt-5 rounded-card bg-surface p-3.5">
+                        <p className="text-[11px] font-medium tracking-[0.01em] text-ink-subtle">
                           Tracking number
                         </p>
                         <div className="mt-1 flex items-center justify-between gap-2">
-                          <span className="truncate font-mono text-[13.5px] font-semibold text-ink">
+                          <span className="truncate font-mono text-[14px] font-semibold text-ink">
                             {tracking.shipment.tracking_number}
                           </span>
                           <button
                             type="button"
                             onClick={() => handleCopyTracking(tracking.shipment.tracking_number)}
-                            className="btn-press inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full bg-canvas px-2.5 text-[11.5px] font-medium text-ink-muted hover:text-ink"
+                            className="btn-press inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full bg-canvas px-2.5 text-[12px] font-medium text-ink-muted hover:text-ink"
                           >
                             {copiedTracking ? (
                               <>
@@ -427,7 +445,7 @@ export function TrackOrderPage() {
                     )}
 
                     {tracking.shipment.estimated_delivery && (
-                      <p className="mt-4 text-[13.5px] text-ink-muted tabular-nums">
+                      <p className="mt-4 text-[14px] text-ink-muted tabular-nums">
                         Estimated delivery:{' '}
                         <strong className="text-ink">
                           {formatDate(tracking.shipment.estimated_delivery)}
@@ -450,7 +468,7 @@ export function TrackOrderPage() {
                 )}
 
                 <div className={tracking.shipment ? 'lg:col-span-7' : 'lg:col-span-12'}>
-                  <h4 className="mb-4 text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-subtle">
+                  <h4 className="mb-4 text-[13px] font-semibold tracking-[0.01em] text-ink-subtle">
                     Status timeline
                   </h4>
                   <ol className="relative space-y-5 border-l border-black/12 pl-6">
@@ -465,7 +483,7 @@ export function TrackOrderPage() {
                             }`}
                           />
                           <div className="flex flex-wrap items-baseline justify-between gap-2">
-                            <p className={`text-[14.5px] font-semibold ${isLatest ? 'text-ink' : 'text-ink-muted'}`}>
+                            <p className={`text-[14px] font-semibold ${isLatest ? 'text-ink' : 'text-ink-muted'}`}>
                               {h.status}
                             </p>
                             <p className="text-[12px] text-ink-subtle tabular-nums">
@@ -473,7 +491,7 @@ export function TrackOrderPage() {
                             </p>
                           </div>
                           {h.note && (
-                            <p className="mt-0.5 text-[13.5px] leading-relaxed text-ink-muted">
+                            <p className="mt-0.5 text-[14px] leading-relaxed text-ink-muted">
                               {h.note}
                             </p>
                           )}

@@ -2,10 +2,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { gsap, ScrollTrigger, prefersReducedMotion, safeScrollReveal } from '@/utils/animations';
 
-const REVEAL_SELECTOR = [
-  'main section:not([data-no-scroll-reveal])',
-  'main [data-scroll-reveal]',
-].join(', ');
+const REVEAL_SELECTOR = 'main [data-scroll-reveal]';
 
 const PARALLAX_SELECTOR = 'main [data-scroll-parallax]';
 

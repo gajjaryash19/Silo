@@ -11,7 +11,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { api } from '@/services/apiClient';
-import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD } from '@/utils/animations';
+import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD, SPRING_SETTLE } from '@/utils/animations';
 import { useToast } from '@/contexts/ToastContext';
 import { useAdminWorkspace } from '@/features/admin/AdminWorkspaceContext';
 import { Modal } from '@/components/ui/Modal';
@@ -22,7 +22,6 @@ import { ProductSpecsTab } from '@/features/admin/components/product-editor/Prod
 import { ProductVariantsTab } from '@/features/admin/components/product-editor/ProductVariantsTab';
 import { ProductGalleryTab } from '@/features/admin/components/product-editor/ProductGalleryTab';
 
-const SPRING_SETTLE = { type: 'spring', stiffness: 320, damping: 32, mass: 0.85 };
 
 const EDITOR_TABS = [
   { id: 'details', label: 'Details', icon: FileText },
@@ -370,8 +369,8 @@ export function AdminProductFormPage({ productId }) {
         <div className="h-9 w-36 animate-pulse rounded-full bg-black/[0.06]" />
         <div className="h-8 w-56 animate-pulse rounded-xl bg-black/[0.06]" />
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_320px]">
-          <div className="h-96 animate-pulse rounded-[26px] bg-black/[0.05]" />
-          <div className="hidden h-80 animate-pulse rounded-[26px] bg-black/[0.04] xl:block" />
+          <div className="h-96 animate-pulse rounded-plinth bg-black/[0.05]" />
+          <div className="hidden h-80 animate-pulse rounded-plinth bg-black/[0.04] xl:block" />
         </div>
       </div>
     );
@@ -391,7 +390,7 @@ export function AdminProductFormPage({ productId }) {
             type="button"
             onClick={() => ws?.openSection('products')}
             whileTap={reduceMotion ? undefined : { scale: 0.94 }}
-            className="liquid-pill inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-medium text-ink transition-colors hover:bg-white"
+            className="liquid-pill inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium text-ink transition-colors hover:bg-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.9} aria-hidden="true" />
             <span>Back to products</span>
@@ -407,7 +406,7 @@ export function AdminProductFormPage({ productId }) {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={reduceMotion ? false : { opacity: 0, scale: 0.85 }}
                   transition={SPRING_GLASS_BOUNCE}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-warn-soft px-3 py-1 text-[11.5px] font-semibold text-warn"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-warn-soft px-3 py-1 text-[12px] font-semibold text-warn"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-warn" aria-hidden="true" />
                   Unsaved changes
@@ -429,7 +428,7 @@ export function AdminProductFormPage({ productId }) {
           <div
             role="tablist"
             aria-label="Product editor sections"
-            className="no-scrollbar inline-flex max-w-full gap-1 overflow-x-auto rounded-full border border-black/[0.06] bg-surface p-1 shadow-[0_10px_28px_-22px_rgba(0,0,0,0.2)]"
+            className="no-scrollbar inline-flex max-w-full gap-1 overflow-x-auto rounded-full border border-black/[0.06] bg-surface p-1 shadow-(--shadow-card)"
           >
             {visibleTabs.map((tab) => {
               const active = activeTab === tab.id;
@@ -483,7 +482,7 @@ export function AdminProductFormPage({ productId }) {
             initial={reduceMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={SPRING_GLASS_CARD}
-            className="rounded-[26px] border border-black/[0.06] bg-surface p-5 shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)] sm:p-7"
+            className="rounded-plinth border border-black/[0.06] bg-surface p-5 shadow-(--shadow-card) sm:p-7"
           >
             <AnimatePresence mode="wait" initial={false}>
               {(activeTab === 'details' || activeTab === 'specs') && (
@@ -525,7 +524,7 @@ export function AdminProductFormPage({ productId }) {
                     <button
                       type="button"
                       onClick={() => ws?.openSection('products')}
-                      className="btn-press inline-flex min-h-10.5 cursor-pointer items-center rounded-full bg-canvas px-4 text-[13.5px] font-medium text-ink-muted hover:bg-surface-sunk hover:text-ink"
+                      className="btn-press inline-flex min-h-10.5 cursor-pointer items-center rounded-full bg-canvas px-4 text-[14px] font-medium text-ink-muted hover:bg-surface-sunk hover:text-ink"
                     >
                       Cancel
                     </button>
@@ -586,7 +585,7 @@ export function AdminProductFormPage({ productId }) {
             initial={reduceMotion ? false : { opacity: 0, x: 12 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ ...SPRING_SETTLE, delay: 0.1 }}
-            className="rounded-[26px] border border-black/[0.06] bg-surface p-5 shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)]"
+            className="rounded-plinth border border-black/[0.06] bg-surface p-5 shadow-(--shadow-card)"
           >
             <div className="mb-4 flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink">
@@ -598,7 +597,7 @@ export function AdminProductFormPage({ productId }) {
               </span>
             </div>
             <ProductCard product={previewProduct} preview />
-            <p className="mt-3 text-center text-[11.5px] text-ink-subtle">
+            <p className="mt-3 text-center text-[12px] text-ink-subtle">
               Reflects title, brand, pricing, and image as you type.
             </p>
           </motion.div>
@@ -614,7 +613,7 @@ export function AdminProductFormPage({ productId }) {
         <form onSubmit={handleSaveVariant} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2">
-              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">Color</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink-muted">Color</label>
               <input
                 type="text"
                 required
@@ -625,7 +624,7 @@ export function AdminProductFormPage({ productId }) {
               />
             </div>
             <div>
-              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">SKU (auto if blank)</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink-muted">SKU (auto if blank)</label>
               <input
                 type="text"
                 value={vSku}
@@ -635,7 +634,7 @@ export function AdminProductFormPage({ productId }) {
               />
             </div>
             <div>
-              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">Low-stock alert (&le;)</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink-muted">Low-stock alert (&le;)</label>
               <input
                 type="number"
                 min={0}
@@ -645,7 +644,7 @@ export function AdminProductFormPage({ productId }) {
               />
             </div>
             <div>
-              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">RAM (GB)</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink-muted">RAM (GB)</label>
               <input
                 type="number"
                 value={vRam}
@@ -654,7 +653,7 @@ export function AdminProductFormPage({ productId }) {
               />
             </div>
             <div>
-              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">Storage (GB)</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink-muted">Storage (GB)</label>
               <input
                 type="number"
                 value={vStorage}
@@ -663,7 +662,7 @@ export function AdminProductFormPage({ productId }) {
               />
             </div>
             <div>
-              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">Selling price (₹)</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink-muted">Selling price (₹)</label>
               <input
                 type="number"
                 step="0.01"
@@ -674,7 +673,7 @@ export function AdminProductFormPage({ productId }) {
               />
             </div>
             <div>
-              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">MRP (₹, optional)</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink-muted">MRP (₹, optional)</label>
               <input
                 type="number"
                 step="0.01"
@@ -685,7 +684,7 @@ export function AdminProductFormPage({ productId }) {
               />
             </div>
             <div className="col-span-2">
-              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">Physical stock</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink-muted">Physical stock</label>
               <input
                 type="number"
                 min={0}
@@ -713,14 +712,14 @@ export function AdminProductFormPage({ productId }) {
             <button
               type="button"
               onClick={() => setVariantModal(null)}
-              className="btn-press min-h-10.5 cursor-pointer rounded-full bg-canvas px-4 text-[13.5px] font-medium text-ink hover:bg-surface-sunk"
+              className="btn-press min-h-10.5 cursor-pointer rounded-full bg-canvas px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={savingVariant}
-              className="btn-press min-h-10.5 cursor-pointer rounded-full bg-brand px-5 text-[13.5px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
+              className="btn-press min-h-10.5 cursor-pointer rounded-full bg-brand px-5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
             >
               {savingVariant ? 'Saving...' : 'Save variant'}
             </button>

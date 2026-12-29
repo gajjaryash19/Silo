@@ -108,7 +108,7 @@ export function EmiInfoPage() {
       <div className="wrap space-y-8 sm:space-y-10">
         {/* Editorial Header */}
         <header className="max-w-2xl">
-          <p className="text-[12.5px] font-medium tracking-[0.02em] text-ink-subtle">
+          <p className="text-[13px] font-medium tracking-[0.02em] text-ink-subtle">
             Transparent instalment planner
           </p>
           <h1 className="mt-2 font-display text-[clamp(2.25rem,4.6vw,3.6rem)] font-semibold leading-[1.03] tracking-[-0.04em] text-ink">
@@ -120,40 +120,40 @@ export function EmiInfoPage() {
         </header>
 
         {/* Monolithic Obsidian Calculator Stage */}
-        <section className="relative overflow-hidden rounded-[28px] bg-obsidian p-6 text-white shadow-[0_28px_72px_-36px_rgba(0,0,0,0.45)] sm:p-8 lg:p-10">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.09)_0%,transparent_68%)]"
-          />
-
+        <section className="relative overflow-hidden rounded-stage bg-obsidian p-6 text-white sm:p-8 lg:p-10">
           <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
             {/* Left — Hero Amount Input + Slider + Presets */}
             <div className="lg:col-span-7">
               <label
                 htmlFor="emi-amount"
-                className="text-[11.5px] font-medium uppercase tracking-[0.12em] text-white/50"
+                className="text-[13px] font-medium text-white/62"
               >
                 Purchase amount
               </label>
 
-              <div className="mt-2 flex items-baseline gap-2 border-b border-white/20 pb-3 focus-within:border-white/60 transition-colors">
+              <div className="mt-2 flex items-baseline gap-2 border-b border-white/20 pb-3 transition-colors focus-within:border-white/60">
                 <span className="font-display text-[clamp(2rem,4vw,3rem)] font-medium text-white/45">
                   ₹
                 </span>
                 <input
                   id="emi-amount"
-                  type="number"
-                  min={1000}
-                  step={500}
-                  value={amount}
-                  onChange={(e) => handleAmtChange(e.target.value)}
-                  className="w-full bg-transparent font-display text-[clamp(2.4rem,4.8vw,3.8rem)] font-semibold leading-none tracking-[-0.035em] text-white tabular-nums placeholder:text-white/25 focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                  name="amount"
+                  type="text"
+                  inputMode="numeric"
+                  value={amount ? Number(amount).toLocaleString('en-IN') : ''}
+                  onChange={(e) => {
+                    const raw = e.target.value.replace(/\D/g, '');
+                    handleAmtChange(raw ? Number(raw) : '');
+                  }}
+                  className="w-full bg-transparent font-display text-[clamp(2.25rem,1.4rem+2.8vw,3.5rem)] font-semibold leading-none tracking-[-0.035em] text-white tabular-nums placeholder:text-white/30 focus:outline-none"
                 />
               </div>
 
               {/* Clean range slider */}
               <div className="mt-5">
                 <input
+                  id="emi-amount-slider"
+                  name="amount_slider"
                   type="range"
                   min={5000}
                   max={300000}
@@ -163,7 +163,7 @@ export function EmiInfoPage() {
                   onChange={(e) => handleAmtChange(e.target.value)}
                   className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-white"
                 />
-                <div className="mt-2 flex justify-between text-[11.5px] text-white/45 tabular-nums">
+                <div className="mt-2 flex justify-between text-[12px] text-white/55 tabular-nums">
                   <span>₹5,000</span>
                   <span>₹1,50,000</span>
                   <span>₹3,00,000</span>
@@ -177,12 +177,12 @@ export function EmiInfoPage() {
                     <motion.button
                       key={a}
                       type="button"
-                      whileTap={reduceMotion ? undefined : { scale: 0.94 }}
+                      whileTap={reduceMotion ? undefined : { scale: 0.96 }}
                       onClick={() => handleAmtChange(a)}
-                      className={`btn-press min-h-9 rounded-full border px-3.5 text-[12.5px] font-medium tabular-nums transition-colors ${
+                      className={`btn-press min-h-9 rounded-full border px-3.5 text-[13px] font-medium tabular-nums transition-colors ${
                         active
                           ? 'border-white bg-white text-ink'
-                          : 'border-white/15 bg-white/[0.06] text-white/75 hover:border-white/30 hover:text-white'
+                          : 'border-white/18 bg-white/[0.06] text-white/80 hover:border-white/35 hover:text-white'
                       }`}
                     >
                       {formatINRCompact(a)}
@@ -194,13 +194,13 @@ export function EmiInfoPage() {
 
             {/* Right — Live Snapshot Card */}
             <div className="lg:col-span-5">
-              <div className="rounded-[22px] border border-white/15 bg-white/[0.06] p-6 backdrop-blur-md">
+              <div className="rounded-plinth border border-white/15 bg-white/[0.06] p-6 backdrop-blur-md">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-[11.5px] font-medium uppercase tracking-[0.12em] text-white/50">
+                  <p className="text-[13px] font-medium text-white/62">
                     Lowest monthly plan
                   </p>
                   {summary?.lowestMonthly?.is_no_cost && (
-                    <span className="rounded-full bg-emerald-400/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                    <span className="rounded-full bg-ok/20 px-2.5 py-0.5 text-[12px] font-semibold text-ok-soft">
                       No-cost
                     </span>
                   )}
@@ -242,7 +242,7 @@ export function EmiInfoPage() {
                           />
                         )}
                       </div>
-                      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] text-white/60 tabular-nums">
+                      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-white/60 tabular-nums">
                         <span className="inline-flex items-center gap-1.5">
                           <span className="h-2 w-2 rounded-full bg-white" aria-hidden="true" />
                           Principal {summary.principalPct}%
@@ -262,7 +262,7 @@ export function EmiInfoPage() {
                       </div>
                     </div>
 
-                    <div className="mt-6 grid grid-cols-2 gap-3 border-t border-white/10 pt-4 text-[12.5px]">
+                    <div className="mt-6 grid grid-cols-2 gap-3 border-t border-white/10 pt-4 text-[13px]">
                       <div>
                         <p className="text-white/45">Tenure range</p>
                         <p className="mt-0.5 font-semibold text-white tabular-nums">
@@ -305,7 +305,7 @@ export function EmiInfoPage() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setTypeFilter(t.key)}
-                  className={`btn-press relative inline-flex min-h-9.5 items-center rounded-full px-4 text-[13px] font-medium transition-colors ${
+                  className={`btn-press relative inline-flex min-h-9 items-center rounded-full px-4 text-[13px] font-medium transition-colors ${
                     active ? 'text-white' : 'text-ink-muted hover:text-ink'
                   }`}
                 >
@@ -328,7 +328,7 @@ export function EmiInfoPage() {
               role="switch"
               aria-checked={noCostOnly}
               onClick={() => setNoCostOnly((prev) => !prev)}
-              className={`btn-press inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-[13px] font-medium transition-colors ${
+              className={`btn-press inline-flex min-h-9 items-center gap-2 rounded-full border px-4 text-[13px] font-medium transition-colors ${
                 noCostOnly
                   ? 'border-ok/30 bg-ok-soft text-ok'
                   : 'border-black/10 bg-surface text-ink hover:border-black/25'
@@ -350,11 +350,14 @@ export function EmiInfoPage() {
         </div>
 
         {/* Plans List */}
-        <section className="overflow-hidden rounded-[28px] border border-black/[0.06] bg-surface shadow-[0_18px_48px_-32px_rgba(0,0,0,0.12)]">
-          <div className="flex items-center justify-between border-b border-black/[0.08] px-6 py-4">
+        <section className="overflow-hidden rounded-plinth border border-line bg-surface shadow-(--shadow-card)">
+          <div className="flex flex-col items-start gap-1 border-b border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <h2 className="text-[16px] font-semibold text-ink">
               Eligible plans for <span className="tabular-nums">{formatINRCompact(amount)}</span>
             </h2>
+            <span className="text-[12px] text-ink-subtle sm:hidden">
+              Swipe horizontally for full breakdown
+            </span>
             <span className="hidden text-[12px] text-ink-subtle sm:inline">
               Exact monthly instalments in INR
             </span>
@@ -371,14 +374,14 @@ export function EmiInfoPage() {
           ) : filtered.length === 0 ? (
             <div className="p-12 text-center">
               <p className="text-[15px] font-medium text-ink">No matching EMI plans</p>
-              <p className="mt-1.5 text-[13.5px] text-ink-muted">
+              <p className="mt-1.5 text-[14px] text-ink-muted">
                 Try an amount of ₹5,000 or higher, or turn off the active filter.
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto no-scrollbar">
+            <div className="overflow-x-auto pb-1">
               <table className="w-full min-w-[720px] text-left text-[14px]">
-                <thead className="border-b border-black/[0.06] bg-canvas/60 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-subtle">
+                <thead className="border-b border-line bg-canvas/70 text-[12px] font-semibold text-ink-muted">
                   <tr>
                     <th className="px-6 py-3.5">Bank / Provider</th>
                     <th className="px-4 py-3.5">Tenure</th>
@@ -425,12 +428,12 @@ export function EmiInfoPage() {
                             </p>
                           </td>
                           <td className="px-4 py-4">
-                            <span className="inline-flex rounded-full bg-surface-sunk px-3 py-1 text-[12.5px] font-semibold text-ink tabular-nums">
+                            <span className="inline-flex rounded-full bg-surface-sunk px-3 py-1 text-[13px] font-semibold text-ink tabular-nums">
                               {p.tenure_months} mo
                             </span>
                           </td>
                           <td className="px-4 py-4 text-right">
-                            <span className="text-[15.5px] font-semibold tracking-[-0.01em] text-ink tabular-nums">
+                            <span className="text-[15px] font-semibold tracking-[-0.01em] text-ink tabular-nums">
                               {formatINR(p.monthly_emi)}
                             </span>
                           </td>
@@ -440,7 +443,7 @@ export function EmiInfoPage() {
                             ) : (
                               <div>
                                 <span className="font-medium text-ink">{formatINR(p.total_interest)}</span>
-                                <span className="block text-[11.5px] text-ink-subtle">
+                                <span className="block text-[12px] text-ink-subtle">
                                   {p.annual_interest_rate}% p.a.
                                 </span>
                               </div>
@@ -483,22 +486,22 @@ export function EmiInfoPage() {
           ].map(({ icon: Icon, title, body }) => (
             <article
               key={title}
-              className="rounded-[24px] border border-black/[0.06] bg-surface p-6"
+              className="rounded-plinth border border-black/[0.06] bg-surface p-6"
             >
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-canvas text-ink">
                 <Icon className="h-4.5 w-4.5" strokeWidth={1.85} aria-hidden="true" />
               </span>
-              <h3 className="mt-4 text-[15.5px] font-semibold tracking-[-0.015em] text-ink">
+              <h3 className="mt-4 text-[15px] font-semibold tracking-[-0.015em] text-ink">
                 {title}
               </h3>
-              <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-muted">{body}</p>
+              <p className="mt-1.5 text-[14px] leading-relaxed text-ink-muted">{body}</p>
             </article>
           ))}
         </section>
 
         {/* Bottom CTA Rail */}
-        <div className="flex flex-col items-start justify-between gap-4 rounded-[24px] border border-black/[0.06] bg-surface p-6 sm:flex-row sm:items-center">
-          <div className="flex items-start gap-2.5 text-[13.5px] text-ink-muted">
+        <div className="flex flex-col items-start justify-between gap-4 rounded-plinth border border-black/[0.06] bg-surface p-6 sm:flex-row sm:items-center">
+          <div className="flex items-start gap-2.5 text-[14px] text-ink-muted">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-ink-subtle" aria-hidden="true" />
             <span>
               Pick any device to preview eligible instalments directly on its product page and at checkout.

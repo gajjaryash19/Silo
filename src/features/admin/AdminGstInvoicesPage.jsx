@@ -14,11 +14,10 @@ import {
 } from 'lucide-react';
 import { api } from '@/services/apiClient';
 import { formatDate, formatINR } from '@/utils/format';
-import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD } from '@/utils/animations';
+import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD, SPRING_SETTLE } from '@/utils/animations';
 import { useToast } from '@/contexts/ToastContext';
 import { useAdminWorkspace } from '@/features/admin/AdminWorkspaceContext';
 
-const SPRING_SETTLE = { type: 'spring', stiffness: 320, damping: 32, mass: 0.85 };
 const FILTERS = [
   { key: 'all', label: 'All' },
   { key: 'b2b', label: 'B2B (GSTIN)' },
@@ -138,7 +137,7 @@ export function AdminGstInvoicesPage() {
             disabled={generating}
             onClick={handleGenerateMissing}
             whileTap={reduceMotion ? undefined : { scale: 0.95 }}
-            className="inline-flex min-h-10.5 cursor-pointer items-center gap-2 rounded-full bg-black px-5 text-[13.5px] font-semibold text-white transition-colors hover:bg-ink-hover disabled:opacity-50"
+            className="inline-flex min-h-10.5 cursor-pointer items-center gap-2 rounded-full bg-black px-5 text-[14px] font-semibold text-white transition-colors hover:bg-ink-hover disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${generating ? 'animate-spin' : ''}`} aria-hidden="true" />
             Generate {uninvoicedIds.length} missing
@@ -151,7 +150,7 @@ export function AdminGstInvoicesPage() {
         <motion.div
           initial={reduceMotion ? false : { opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-warn/30 bg-warn-soft/80 px-5 py-3.5 text-[13.5px] text-ink"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-plinth border border-warn/30 bg-warn-soft/80 px-5 py-3.5 text-[14px] text-ink"
         >
           <span className="flex items-start gap-2.5 sm:items-center">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warn sm:mt-0" aria-hidden="true" />
@@ -162,7 +161,7 @@ export function AdminGstInvoicesPage() {
           <button
             type="button"
             onClick={() => ws?.openSection('settings')}
-            className="cursor-pointer rounded-full bg-white px-3.5 py-1.5 text-[12.5px] font-semibold text-ink shadow-xs transition-colors hover:bg-black hover:text-white"
+            className="cursor-pointer rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-ink shadow-xs transition-colors hover:bg-black hover:text-white"
           >
             Open Settings
           </button>
@@ -175,7 +174,7 @@ export function AdminGstInvoicesPage() {
           initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={SPRING_SETTLE}
-          className="col-span-2 rounded-[24px] bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)] sm:col-span-3 lg:col-span-1"
+          className="col-span-2 rounded-plinth bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)] sm:col-span-3 lg:col-span-1"
         >
           <span className="flex items-center justify-between text-[12px] font-medium text-white/55">
             <span>Total billed</span>
@@ -184,7 +183,7 @@ export function AdminGstInvoicesPage() {
           <p className="mt-3 font-display text-[22px] font-semibold leading-none tracking-[-0.03em] text-white tabular-nums">
             {loading ? '—' : formatINR(totalBilled)}
           </p>
-          <p className="mt-2 text-[11.5px] text-white/42 tabular-nums">
+          <p className="mt-2 text-[12px] text-white/42 tabular-nums">
             {loading ? 'Loading...' : `${summary.invoice_count ?? 0} tax invoices`}
           </p>
         </motion.div>
@@ -202,7 +201,7 @@ export function AdminGstInvoicesPage() {
               initial={reduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ ...SPRING_SETTLE, delay: 0.05 + idx * 0.04 }}
-              className="flex flex-col justify-between rounded-[24px] border border-black/[0.06] bg-surface p-5 shadow-[0_14px_34px_-28px_rgba(0,0,0,0.18)]"
+              className="flex flex-col justify-between rounded-plinth border border-black/[0.06] bg-surface p-5 shadow-(--shadow-card)"
             >
               <span className="flex items-center justify-between text-[12px] font-medium text-ink-muted">
                 <span>{k.label}</span>
@@ -221,7 +220,7 @@ export function AdminGstInvoicesPage() {
         initial={reduceMotion ? false : { opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ ...SPRING_GLASS_CARD, delay: 0.12 }}
-        className="overflow-hidden rounded-[26px] border border-black/[0.06] bg-surface shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)]"
+        className="overflow-hidden rounded-plinth border border-black/[0.06] bg-surface shadow-(--shadow-card)"
       >
         <div className="flex flex-col gap-3 border-b border-black/[0.06] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5 md:flex-wrap md:overflow-visible">
@@ -271,7 +270,7 @@ export function AdminGstInvoicesPage() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Invoice, order, GSTIN..."
               aria-label="Search invoices"
-              className="h-10 w-full rounded-full border border-black/[0.08] bg-canvas pl-10 pr-9 text-[13.5px] text-ink placeholder:text-ink-subtle transition-all focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
+              className="h-10 w-full rounded-full border border-black/[0.08] bg-canvas pl-10 pr-9 text-[14px] text-ink placeholder:text-ink-subtle transition-[background-color,border-color,box-shadow] focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
             />
             <AnimatePresence>
               {search && (
@@ -312,7 +311,7 @@ export function AdminGstInvoicesPage() {
             <p className="mt-4 font-display text-[17px] font-semibold text-ink">
               {hasFilters ? 'No matching invoices' : 'No GST invoices yet'}
             </p>
-            <p className="mt-1 text-[13.5px] text-ink-muted">
+            <p className="mt-1 text-[14px] text-ink-muted">
               {hasFilters
                 ? 'Try clearing your search or selecting another tax filter.'
                 : 'Invoices are created automatically when orders are fulfilled or batch-generated.'}
@@ -334,7 +333,7 @@ export function AdminGstInvoicesPage() {
           <>
             {/* Desktop Table */}
             <div className="hidden overflow-x-auto md:block">
-              <table className="w-full text-left text-[13.5px]">
+              <table className="w-full text-left text-[14px]">
                 <thead className="bg-canvas/75 text-[12px] font-medium text-ink-muted">
                   <tr>
                     <th className="px-6 py-3">Invoice</th>
@@ -368,7 +367,7 @@ export function AdminGstInvoicesPage() {
                           <span className="inline-flex rounded-full bg-canvas px-2.5 py-0.5 font-mono text-[12px] font-semibold text-ink group-hover:bg-white">
                             {inv.invoice_number}
                           </span>
-                          <div className="mt-1 flex items-center gap-1.5 text-[11.5px] text-ink-muted tabular-nums">
+                          <div className="mt-1 flex items-center gap-1.5 text-[12px] text-ink-muted tabular-nums">
                             <button
                               type="button"
                               onClick={() => ws?.openOrder(inv.order_id)}
@@ -384,12 +383,12 @@ export function AdminGstInvoicesPage() {
                           <p className="font-medium text-ink">
                             {inv.buyer_business_name || inv.buyer_name}
                           </p>
-                          <p className="mt-0.5 font-mono text-[11.5px] text-ink-muted">
+                          <p className="mt-0.5 font-mono text-[12px] text-ink-muted">
                             {inv.buyer_gstin || 'Consumer (B2C)'}
                           </p>
                         </td>
                         <td className="px-4 py-3.5">
-                          <span className="inline-flex rounded-full bg-canvas px-2.5 py-0.5 text-[11.5px] font-medium text-ink-muted group-hover:bg-white">
+                          <span className="inline-flex rounded-full bg-canvas px-2.5 py-0.5 text-[12px] font-medium text-ink-muted group-hover:bg-white">
                             {inv.tax_type === 'intra_state' ? 'CGST + SGST' : 'IGST'}
                           </span>
                         </td>
@@ -430,13 +429,13 @@ export function AdminGstInvoicesPage() {
                   <div key={inv.invoice_id} className="space-y-2.5 p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="font-mono text-[12.5px] font-semibold text-ink">
+                        <p className="font-mono text-[13px] font-semibold text-ink">
                           {inv.invoice_number}
                         </p>
                         <p className="truncate text-[13px] font-medium text-ink">
                           {inv.buyer_business_name || inv.buyer_name}
                         </p>
-                        <div className="flex items-center gap-1.5 text-[11.5px] text-ink-muted tabular-nums">
+                        <div className="flex items-center gap-1.5 text-[12px] text-ink-muted tabular-nums">
                           <button
                             type="button"
                             onClick={() => ws?.openOrder(inv.order_id)}
@@ -461,7 +460,7 @@ export function AdminGstInvoicesPage() {
                       <span>
                         {inv.tax_type === 'intra_state' ? 'CGST+SGST' : 'IGST'} · Tax {formatINR(tax)}
                       </span>
-                      <span className="font-display text-[14.5px] font-semibold text-ink">
+                      <span className="font-display text-[14px] font-semibold text-ink">
                         {formatINR(inv.total_amount)}
                       </span>
                     </div>

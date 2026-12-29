@@ -14,12 +14,11 @@ import {
 } from 'lucide-react';
 import { api } from '@/services/apiClient';
 import { formatDate, formatINR, formatVariantLabel } from '@/utils/format';
-import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD } from '@/utils/animations';
+import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD, SPRING_SETTLE } from '@/utils/animations';
 import { useToast } from '@/contexts/ToastContext';
 import { useAdminWorkspace } from '@/features/admin/AdminWorkspaceContext';
 import { Modal } from '@/components/ui/Modal';
 
-const SPRING_SETTLE = { type: 'spring', stiffness: 320, damping: 32, mass: 0.85 };
 
 const FILTERS = [
   { key: 'all', label: 'All SKUs' },
@@ -234,7 +233,7 @@ export function AdminInventoryPage({ initialFilterProp }) {
           initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={SPRING_SETTLE}
-          className="rounded-[24px] bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)]"
+          className="rounded-plinth bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)]"
         >
           <span className="flex items-center justify-between text-[12px] font-medium text-white/55">
             <span>Total SKUs</span>
@@ -243,7 +242,7 @@ export function AdminInventoryPage({ initialFilterProp }) {
           <p className="mt-3 font-display text-[clamp(1.6rem,2.5vw,2rem)] font-semibold leading-none tracking-[-0.035em] text-white tabular-nums">
             {loading ? '—' : Number(summary.total_skus).toLocaleString('en-IN')}
           </p>
-          <p className="mt-2 text-[11.5px] text-white/42 tabular-nums">
+          <p className="mt-2 text-[12px] text-white/42 tabular-nums">
             {loading
               ? 'Loading...'
               : `${filterCounts.totalAvailable.toLocaleString('en-IN')} available · ${filterCounts.totalPhysical.toLocaleString('en-IN')} total`}
@@ -291,7 +290,7 @@ export function AdminInventoryPage({ initialFilterProp }) {
                 y: { ...SPRING_SETTLE, delay: 0.05 + idx * 0.045 },
                 scale: SPRING_GLASS_BOUNCE,
               }}
-              className="flex cursor-pointer flex-col items-start justify-between rounded-[24px] border border-black/[0.06] bg-surface p-5 text-left shadow-[0_14px_34px_-28px_rgba(0,0,0,0.18)] transition-colors hover:border-black/[0.14]"
+              className="flex cursor-pointer flex-col items-start justify-between rounded-plinth border border-black/[0.06] bg-surface p-5 text-left shadow-(--shadow-card) transition-colors hover:border-black/[0.14]"
             >
               <span className="flex w-full items-center justify-between text-[12px] font-medium text-ink-muted">
                 <span>{item.label}</span>
@@ -300,7 +299,7 @@ export function AdminInventoryPage({ initialFilterProp }) {
               <p className={`mt-3 font-display text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums ${item.tone}`}>
                 {loading ? '—' : Number(item.value).toLocaleString('en-IN')}
               </p>
-              <p className="mt-2 text-[11.5px] text-ink-subtle">{item.sub}</p>
+              <p className="mt-2 text-[12px] text-ink-subtle">{item.sub}</p>
             </motion.button>
           );
         })}
@@ -310,7 +309,7 @@ export function AdminInventoryPage({ initialFilterProp }) {
       <div
         role="tablist"
         aria-label="Inventory view"
-        className="inline-flex gap-1 rounded-full border border-black/[0.06] bg-surface p-1 shadow-[0_10px_28px_-22px_rgba(0,0,0,0.2)]"
+        className="inline-flex gap-1 rounded-full border border-black/[0.06] bg-surface p-1 shadow-(--shadow-card)"
       >
         {[
           { id: 'stock', label: 'Stock levels', icon: SlidersHorizontal, count: variants.length },
@@ -356,7 +355,7 @@ export function AdminInventoryPage({ initialFilterProp }) {
         initial={reduceMotion ? false : { opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ ...SPRING_GLASS_CARD, delay: 0.12 }}
-        className="overflow-hidden rounded-[26px] border border-black/[0.06] bg-surface shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)]"
+        className="overflow-hidden rounded-plinth border border-black/[0.06] bg-surface shadow-(--shadow-card)"
       >
         {/* Toolbar */}
         <div className="flex flex-col gap-3 border-b border-black/[0.06] p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
@@ -415,7 +414,7 @@ export function AdminInventoryPage({ initialFilterProp }) {
                 tab === 'stock' ? 'Search product, SKU, color...' : 'Search SKU, actor, note...'
               }
               aria-label="Search inventory"
-              className="h-10.5 w-full rounded-full border border-black/[0.08] bg-canvas pl-10 pr-10 text-[13.5px] text-ink placeholder:text-ink-subtle transition-all focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
+              className="h-10.5 w-full rounded-full border border-black/[0.08] bg-canvas pl-10 pr-10 text-[14px] text-ink placeholder:text-ink-subtle transition-[background-color,border-color,box-shadow] focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
             />
             <AnimatePresence>
               {search && (
@@ -465,7 +464,7 @@ export function AdminInventoryPage({ initialFilterProp }) {
                   <p className="mt-4 font-display text-[17px] font-semibold text-ink">
                     No matching SKUs
                   </p>
-                  <p className="mt-1 max-w-sm text-[13.5px] text-ink-muted">
+                  <p className="mt-1 max-w-sm text-[14px] text-ink-muted">
                     {hasFilters
                       ? 'Try clearing the search query or selecting another filter.'
                       : 'Add products with variants to track inventory here.'}
@@ -526,13 +525,13 @@ export function AdminInventoryPage({ initialFilterProp }) {
                                 </span>
                               </div>
                             </td>
-                            <td className="px-4 py-3.5 text-[13.5px] text-ink-muted">
+                            <td className="px-4 py-3.5 text-[14px] text-ink-muted">
                               {formatVariantLabel(v)}
                             </td>
                             <td className="px-4 py-3.5 text-right tabular-nums">
                               <div className="font-semibold text-ink">{formatINR(v.price)}</div>
                               {v.discount_percent > 0 && v.mrp && (
-                                <div className="text-[11.5px] text-ink-muted">
+                                <div className="text-[12px] text-ink-muted">
                                   <span className="line-through">{formatINR(v.mrp)}</span>{' '}
                                   <span className="font-medium text-ok">{v.discount_percent}% off</span>
                                 </div>
@@ -553,7 +552,7 @@ export function AdminInventoryPage({ initialFilterProp }) {
                                 )}
                                 {v.available_quantity}
                               </span>
-                              <span className="block text-[11.5px] text-ink-subtle">
+                              <span className="block text-[12px] text-ink-subtle">
                                 of {v.stock_quantity} total
                               </span>
                             </td>
@@ -566,7 +565,7 @@ export function AdminInventoryPage({ initialFilterProp }) {
                                 <span className="text-ink-subtle">0</span>
                               )}
                             </td>
-                            <td className="px-4 py-3.5 text-right text-[13.5px] text-ink-muted tabular-nums">
+                            <td className="px-4 py-3.5 text-right text-[14px] text-ink-muted tabular-nums">
                               &le; {v.low_stock_threshold}
                             </td>
                             <td className="px-6 py-3.5 text-right">
@@ -574,7 +573,7 @@ export function AdminInventoryPage({ initialFilterProp }) {
                                 type="button"
                                 onClick={() => openAdjust(v)}
                                 whileTap={reduceMotion ? undefined : { scale: 0.94 }}
-                                className="inline-flex min-h-8.5 cursor-pointer items-center gap-1.5 rounded-full bg-canvas px-3.5 text-[12.5px] font-semibold text-ink transition-colors hover:bg-black hover:text-white"
+                                className="inline-flex min-h-8.5 cursor-pointer items-center gap-1.5 rounded-full bg-canvas px-3.5 text-[13px] font-semibold text-ink transition-colors hover:bg-black hover:text-white"
                               >
                                 Adjust
                               </motion.button>
@@ -604,7 +603,7 @@ export function AdminInventoryPage({ initialFilterProp }) {
                             </p>
                           </div>
                           <span
-                            className={`shrink-0 text-[13.5px] font-semibold tabular-nums ${
+                            className={`shrink-0 text-[14px] font-semibold tabular-nums ${
                               v.is_out_of_stock
                                 ? 'text-danger'
                                 : v.is_low_stock
@@ -616,7 +615,7 @@ export function AdminInventoryPage({ initialFilterProp }) {
                           </span>
                         </div>
                         <div className="flex items-center justify-between gap-3">
-                          <span className="text-[12.5px] text-ink-muted tabular-nums">
+                          <span className="text-[13px] text-ink-muted tabular-nums">
                             {formatINR(v.price)} · {v.stock_quantity} total
                             {v.reserved_quantity > 0 ? ` · ${v.reserved_quantity} held` : ''}
                           </span>
@@ -650,14 +649,14 @@ export function AdminInventoryPage({ initialFilterProp }) {
                   <p className="mt-4 font-display text-[17px] font-semibold text-ink">
                     No stock movements logged
                   </p>
-                  <p className="mt-1 text-[13.5px] text-ink-muted">
+                  <p className="mt-1 text-[14px] text-ink-muted">
                     Adjustments, restocks, and order reservations appear here chronologically.
                   </p>
                 </div>
               ) : (
                 <>
                   <div className="hidden overflow-x-auto md:block">
-                    <table className="w-full text-left text-[13.5px]">
+                    <table className="w-full text-left text-[14px]">
                       <thead className="bg-canvas/75 text-[12px] font-medium text-ink-muted">
                         <tr>
                           <th className="px-6 py-3">Time</th>
@@ -680,7 +679,7 @@ export function AdminInventoryPage({ initialFilterProp }) {
                               <p className="font-mono text-[11px] text-ink-muted">{m.sku}</p>
                             </td>
                             <td className="px-4 py-3.5">
-                              <span className="inline-flex rounded-full bg-canvas px-2.5 py-0.5 text-[11.5px] font-medium capitalize text-ink">
+                              <span className="inline-flex rounded-full bg-canvas px-2.5 py-0.5 text-[12px] font-medium capitalize text-ink">
                                 {m.movement_type}
                               </span>
                             </td>
@@ -714,7 +713,7 @@ export function AdminInventoryPage({ initialFilterProp }) {
                         <div className="flex items-center justify-between gap-2">
                           <span className="truncate font-semibold text-ink">{m.product_name}</span>
                           <span
-                            className={`rounded-full px-2 py-0.5 text-[11.5px] font-semibold tabular-nums ${
+                            className={`rounded-full px-2 py-0.5 text-[12px] font-semibold tabular-nums ${
                               m.quantity_delta > 0
                                 ? 'bg-ok-soft text-ok'
                                 : m.quantity_delta < 0
@@ -763,7 +762,7 @@ export function AdminInventoryPage({ initialFilterProp }) {
                   Available: <strong className="text-ink">{adjustTarget.available_quantity}</strong>
                 </span>
               </div>
-              <div className="flex items-center gap-2 border-t border-black/[0.06] pt-2 text-[12.5px] font-medium tabular-nums">
+              <div className="flex items-center gap-2 border-t border-black/[0.06] pt-2 text-[13px] font-medium tabular-nums">
                 <span>Projected physical stock:</span>
                 <span className="inline-flex items-center gap-1.5 text-ink">
                   {adjustTarget.stock_quantity}
@@ -785,7 +784,7 @@ export function AdminInventoryPage({ initialFilterProp }) {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="adj-mode" className="mb-1 block text-[12.5px] font-medium text-ink-muted">
+                <label htmlFor="adj-mode" className="mb-1 block text-[13px] font-medium text-ink-muted">
                   Mode
                 </label>
                 <select
@@ -799,7 +798,7 @@ export function AdminInventoryPage({ initialFilterProp }) {
                 </select>
               </div>
               <div>
-                <label htmlFor="adj-value" className="mb-1 block text-[12.5px] font-medium text-ink-muted">
+                <label htmlFor="adj-value" className="mb-1 block text-[13px] font-medium text-ink-muted">
                   {adjMode === 'delta' ? 'Change qty' : 'New total'}
                 </label>
                 <input
@@ -812,7 +811,7 @@ export function AdminInventoryPage({ initialFilterProp }) {
                 />
               </div>
               <div>
-                <label htmlFor="adj-type" className="mb-1 block text-[12.5px] font-medium text-ink-muted">
+                <label htmlFor="adj-type" className="mb-1 block text-[13px] font-medium text-ink-muted">
                   Reason
                 </label>
                 <select
@@ -827,7 +826,7 @@ export function AdminInventoryPage({ initialFilterProp }) {
                 </select>
               </div>
               <div>
-                <label htmlFor="adj-threshold" className="mb-1 block text-[12.5px] font-medium text-ink-muted">
+                <label htmlFor="adj-threshold" className="mb-1 block text-[13px] font-medium text-ink-muted">
                   Low-stock alert (&le;)
                 </label>
                 <input
@@ -842,7 +841,7 @@ export function AdminInventoryPage({ initialFilterProp }) {
             </div>
 
             <div>
-              <label htmlFor="adj-note" className="mb-1 block text-[12.5px] font-medium text-ink-muted">
+              <label htmlFor="adj-note" className="mb-1 block text-[13px] font-medium text-ink-muted">
                 Note (optional)
               </label>
               <input
@@ -858,14 +857,14 @@ export function AdminInventoryPage({ initialFilterProp }) {
               <button
                 type="button"
                 onClick={() => setAdjustTarget(null)}
-                className="btn-press min-h-10.5 cursor-pointer rounded-full bg-canvas px-4 text-[13.5px] font-medium text-ink hover:bg-surface-sunk"
+                className="btn-press min-h-10.5 cursor-pointer rounded-full bg-canvas px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={savingAdj || previewNextStock < 0}
-                className="btn-press min-h-10.5 cursor-pointer rounded-full bg-brand px-5 text-[13.5px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
+                className="btn-press min-h-10.5 cursor-pointer rounded-full bg-brand px-5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
               >
                 {savingAdj ? 'Saving...' : 'Save stock'}
               </button>

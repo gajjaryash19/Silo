@@ -127,7 +127,7 @@ export function ResetPasswordPage() {
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <div>
-          <label htmlFor="rp-new" className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">
+          <label htmlFor="rp-new" className="mb-1.5 block text-[13px] font-medium text-ink-muted">
             New password
           </label>
           <div className="relative">
@@ -140,7 +140,7 @@ export function ResetPasswordPage() {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="Minimum 8 characters"
-              className="h-12 w-full rounded-2xl border border-black/10 bg-canvas pl-4 pr-12 text-[14.5px] text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:bg-surface focus:outline-none"
+              className="h-12 w-full rounded-2xl border border-black/10 bg-canvas pl-4 pr-12 text-[14px] text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:bg-surface focus:outline-none"
             />
             <button
               type="button"
@@ -172,7 +172,7 @@ export function ResetPasswordPage() {
         </div>
 
         <div>
-          <label htmlFor="rp-confirm" className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">
+          <label htmlFor="rp-confirm" className="mb-1.5 block text-[13px] font-medium text-ink-muted">
             Confirm new password
           </label>
           <input
@@ -184,7 +184,7 @@ export function ResetPasswordPage() {
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             placeholder="Re-enter password"
-            className={`h-12 w-full rounded-2xl border bg-canvas px-4 text-[14.5px] text-ink placeholder:text-ink-subtle transition-colors focus:bg-surface focus:outline-none ${
+            className={`h-12 w-full rounded-2xl border bg-canvas px-4 text-[14px] text-ink placeholder:text-ink-subtle transition-colors focus:bg-surface focus:outline-none ${
               mismatch ? 'border-danger focus:border-danger' : 'border-black/10 focus:border-brand'
             }`}
           />

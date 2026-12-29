@@ -9,14 +9,14 @@ export function ProductVariantsTab({ variants, onAdd, onEdit, onDelete }) {
           <h3 className="font-display text-[16px] font-semibold tracking-[-0.02em] text-ink">
             SKU variants
           </h3>
-          <p className="mt-0.5 text-[12.5px] text-ink-muted">
+          <p className="mt-0.5 text-[13px] text-ink-muted">
             Renaming a color updates every gallery image attached to that finish.
           </p>
         </div>
         <button
           type="button"
           onClick={onAdd}
-          className="btn-press inline-flex min-h-9.5 cursor-pointer items-center gap-1.5 rounded-full bg-brand px-4 text-[12.5px] font-semibold text-white hover:bg-brand-hover"
+          className="btn-press inline-flex min-h-9.5 cursor-pointer items-center gap-1.5 rounded-full bg-brand px-4 text-[13px] font-semibold text-white hover:bg-brand-hover"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           Add variant
@@ -24,12 +24,12 @@ export function ProductVariantsTab({ variants, onAdd, onEdit, onDelete }) {
       </div>
 
       {variants.length === 0 ? (
-        <p className="rounded-2xl bg-canvas py-12 text-center text-[13.5px] text-ink-muted">
+        <p className="rounded-2xl bg-canvas py-12 text-center text-[14px] text-ink-muted">
           No variants yet. Add at least one SKU so this product appears in the catalog.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-[20px] border border-black/[0.06]">
-          <table className="w-full text-left text-[13.5px]">
+        <div className="overflow-x-auto rounded-plinth border border-black/[0.06]">
+          <table className="w-full text-left text-[14px]">
             <thead className="bg-canvas/75 text-[12px] font-medium text-ink-muted">
               <tr>
                 <th className="px-4 py-3">SKU / Finish</th>
@@ -63,7 +63,7 @@ export function ProductVariantsTab({ variants, onAdd, onEdit, onDelete }) {
                     <td className="px-4 py-3 text-right tabular-nums">
                       <span className="font-semibold text-ink">{formatINR(v.price)}</span>
                       {v.discount_percent > 0 && v.mrp && (
-                        <span className="block text-[11.5px] text-ink-muted">
+                        <span className="block text-[12px] text-ink-muted">
                           <span className="line-through">{formatINR(v.mrp)}</span>{' '}
                           <span className="font-medium text-ok">{v.discount_percent}% off</span>
                         </span>
@@ -75,7 +75,7 @@ export function ProductVariantsTab({ variants, onAdd, onEdit, onDelete }) {
                       }`}
                     >
                       <span>{avail}</span>
-                      <span className="block text-[11.5px] font-normal text-ink-subtle">
+                      <span className="block text-[12px] font-normal text-ink-subtle">
                         {physical} total{reserved > 0 ? `, ${reserved} held` : ''}
                       </span>
                     </td>

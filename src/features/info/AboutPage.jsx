@@ -60,35 +60,30 @@ export function AboutPage() {
     <div className="bg-canvas py-6 sm:py-10 lg:py-12">
       <div className="wrap max-w-5xl space-y-8 sm:space-y-10">
         {/* Monolithic Obsidian Manifesto Hero */}
-        <section className="relative overflow-hidden rounded-[28px] bg-obsidian p-7 text-white shadow-[0_28px_72px_-36px_rgba(0,0,0,0.45)] sm:p-10 lg:p-12">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.09)_0%,transparent_68%)]"
-          />
-
+        <section className="relative overflow-hidden rounded-stage bg-obsidian p-7 text-white sm:p-10 lg:p-12">
           <div className="relative max-w-3xl">
-            <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-white/50">
+            <p className="text-[13px] font-medium text-white/62">
               About Silo
             </p>
-            <h1 className="mt-3 font-display text-[clamp(2.1rem,4.6vw,3.55rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-white">
+            <h1 className="mt-3 font-display text-[clamp(1.85rem,1.25rem+2.5vw,3.25rem)] font-semibold leading-[1.06] tracking-[-0.038em] text-white">
               Built for clear discovery, trustworthy purchasing, and real after-sales support.
             </h1>
-            <p className="mt-5 max-w-[58ch] text-[15.5px] leading-relaxed text-white/68">
+            <p className="mt-5 max-w-[58ch] text-[15px] leading-relaxed text-white/70">
               Silo is a multi-category consumer electronics storefront spanning Smartphones, Laptops,
               Tablets, Smartwatches, Audio, and Accessories — delivered insured across India with itemized GST invoices.
             </p>
 
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Link
                 to="/products"
-                className="btn-press inline-flex min-h-12 items-center gap-1.5 rounded-full bg-white px-6 text-[14px] font-semibold text-ink hover:bg-canvas"
+                className="btn-press inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-full bg-white px-6 text-[15px] font-semibold text-ink hover:bg-canvas sm:w-auto"
               >
                 Explore catalog
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 to="/contact"
-                className="btn-press inline-flex min-h-12 items-center rounded-full border border-white/20 bg-white/[0.06] px-6 text-[14px] font-medium text-white hover:border-white/40 hover:bg-white/[0.12]"
+                className="btn-press inline-flex min-h-12 w-full items-center justify-center rounded-full border border-white/22 bg-white/[0.08] px-6 text-[15px] font-medium text-white hover:border-white/40 hover:bg-white/[0.14] sm:w-auto"
               >
                 Contact support
               </Link>
@@ -101,15 +96,15 @@ export function AboutPage() {
           {PILLARS.map(({ num, icon: Icon, title, body, to, cta }) => (
             <motion.article
               key={title}
-              whileHover={reduceMotion ? undefined : { y: -3 }}
+              whileHover={reduceMotion ? undefined : { y: -2 }}
               transition={SPRING_GLASS_BOUNCE}
-              className="group flex flex-col rounded-[26px] border border-black/[0.06] bg-surface p-6 transition-shadow hover:shadow-[0_18px_40px_-28px_rgba(0,0,0,0.16)] sm:p-7"
+              className="group flex flex-col rounded-plinth border border-line bg-surface p-6 shadow-(--shadow-card) transition-shadow hover:shadow-(--shadow-card-hover) sm:p-7"
             >
               <div className="flex items-center justify-between gap-3">
                 <span className="flex h-11 w-11 items-center justify-center rounded-full bg-canvas text-ink transition-colors group-hover:bg-ink group-hover:text-white">
                   <Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
                 </span>
-                <span className="font-mono text-[11px] font-medium tracking-[0.14em] text-ink-subtle">
+                <span className="font-mono text-[12px] font-medium text-ink-subtle tabular-nums">
                   {num}
                 </span>
               </div>
@@ -130,22 +125,22 @@ export function AboutPage() {
           ))}
         </section>
 
-        {/* Category Quick-Browse Strip */}
-        <section className="rounded-[24px] border border-black/[0.06] bg-surface p-6 sm:flex sm:items-center sm:justify-between sm:gap-6">
-          <div className="mb-4 sm:mb-0">
-            <p className="text-[11.5px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+        {/* Category Quick-Browse Strip — balanced 6-up grid so no orphan pill wraps */}
+        <section className="rounded-plinth border border-line bg-surface p-6 shadow-(--shadow-card)">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+            <h2 className="font-display text-[17px] font-semibold tracking-[-0.02em] text-ink">
               Hardware lineup
-            </p>
-            <p className="mt-0.5 text-[14px] text-ink-muted">
+            </h2>
+            <p className="text-[13px] text-ink-muted">
               Six curated categories, official warranty included.
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
             {CATEGORIES.map((cat) => (
               <Link
                 key={cat.label}
                 to={cat.to}
-                className="btn-press inline-flex min-h-9.5 items-center rounded-full border border-black/10 bg-canvas px-4 text-[13px] font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
+                className="btn-press inline-flex min-h-10 items-center justify-center rounded-full border border-line-strong bg-canvas px-4 text-[13px] font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
               >
                 {cat.label}
               </Link>

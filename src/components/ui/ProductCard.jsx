@@ -94,12 +94,13 @@ export function ProductCard({ product, isWishlisted = false, onWishlistChange, p
 
   const content = (
     <>
-      <div className="relative aspect-4/5 w-full overflow-hidden rounded-plinth bg-surface ring-1 ring-black/[0.06] transition-shadow duration-300 group-hover:shadow-[0_22px_42px_-24px_rgba(0,0,0,0.2)]">
+      <div className="relative aspect-4/5 w-full overflow-hidden rounded-plinth bg-surface-sunk/40 ring-1 ring-black/[0.06] transition-shadow duration-300 group-hover:shadow-(--shadow-card-hover)">
         {product.image_src ? (
           <SmartProductImage
             src={product.image_src}
             alt={product.product_name || 'Device'}
             paddingClass="p-5 sm:p-6"
+            disableZoom
             className="plinth-media relative z-10"
           />
         ) : (
@@ -117,23 +118,21 @@ export function ProductCard({ product, isWishlisted = false, onWishlistChange, p
 
       <div className="mt-3.5 flex flex-1 flex-col gap-1">
         {product.brand_name && (
-          <span className="text-[12px] font-medium text-ink-muted">{product.brand_name}</span>
+          <span className="text-[12px] font-medium text-ink-subtle">{product.brand_name}</span>
         )}
-        <h3 className="plinth-title line-clamp-2 text-[16px] font-semibold leading-[1.3] tracking-[-0.01em] text-ink transition-colors duration-150">
+        <h3 className="plinth-title min-h-[2.6em] line-clamp-2 text-[15px] font-semibold leading-[1.3] tracking-[-0.015em] text-ink transition-colors duration-150 sm:text-[16px]">
           {product.product_name || 'Untitled device'}
         </h3>
 
-        <div className="mt-0.5 flex items-center gap-1.5 text-[12px] text-ink-muted tabular-nums">
-          {reviewCount > 0 ? (
-            <>
-              <Star className="h-3.5 w-3.5 fill-star text-star" aria-hidden="true" />
-              <span className="font-medium text-ink">{avgRating.toFixed(1)}</span>
-              <span>({reviewCount})</span>
-            </>
-          ) : (
-            <span className="text-ink-subtle">—</span>
-          )}
-        </div>
+        {reviewCount > 0 ? (
+          <div className="mt-0.5 flex min-h-4.5 items-center gap-1.5 text-[12px] text-ink-muted tabular-nums">
+            <Star className="h-3.5 w-3.5 fill-star text-star" aria-hidden="true" />
+            <span className="font-medium text-ink">{avgRating.toFixed(1)}</span>
+            <span>({reviewCount})</span>
+          </div>
+        ) : (
+          <div className="mt-0.5 min-h-4.5" aria-hidden="true" />
+        )}
 
         <div className="mt-auto flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pt-1.5 tabular-nums">
           <p className="text-[15px] font-semibold text-ink">
@@ -141,7 +140,7 @@ export function ProductCard({ product, isWishlisted = false, onWishlistChange, p
           </p>
           {Number(product.discount_percent) > 0 && product.mrp && (
             <>
-              <span className="text-[12.5px] text-ink-subtle line-through">
+              <span className="text-[12px] text-ink-subtle line-through">
                 {formatINRCompact(product.mrp)}
               </span>
               <span className="text-[12px] font-semibold text-ok">
@@ -155,11 +154,7 @@ export function ProductCard({ product, isWishlisted = false, onWishlistChange, p
   );
 
   return (
-    <motion.article
-      whileHover={reduceMotion ? undefined : { y: -4, transition: SPRING_GLASS_BOUNCE }}
-      whileTap={reduceMotion ? undefined : { scale: 0.985, transition: { duration: 0.1 } }}
-      className="plinth-card group relative flex flex-col"
-    >
+    <article className="plinth-card group relative flex h-full flex-col">
       {!preview && (
         <motion.button
           type="button"
@@ -167,28 +162,27 @@ export function ProductCard({ product, isWishlisted = false, onWishlistChange, p
           onClick={handleToggleWishlist}
           aria-pressed={displayedWishlisted}
           aria-label={displayedWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-          whileTap={reduceMotion ? undefined : { scale: 0.84 }}
+          whileTap={reduceMotion ? undefined : { scale: 0.88 }}
           transition={SPRING_GLASS_BOUNCE}
           className={`btn-press absolute right-2.5 top-2.5 z-20 flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md transition-colors disabled:opacity-60 ${
             displayedWishlisted
-              ? 'bg-[#FEF3F2] text-[#D92D20] shadow-[0_6px_16px_-4px_rgba(217,45,32,0.28)] ring-1 ring-[#F5B5B0]'
-              : 'bg-white/80 text-ink-muted shadow-[0_4px_14px_-4px_rgba(0,0,0,0.16)] ring-1 ring-white/85 hover:bg-white hover:text-[#D92D20]'
+              ? 'bg-danger-soft text-danger shadow-(--shadow-card) ring-1 ring-danger/25'
+              : 'bg-surface/85 text-ink-muted shadow-(--shadow-card) ring-1 ring-black/[0.08] hover:bg-surface hover:text-danger'
           }`}
         >
           <motion.span
             key={`${heartPulse}-${displayedWishlisted}`}
-            initial={heartPulse > 0 && !reduceMotion ? { scale: 0.68 } : false}
+            initial={heartPulse > 0 && !reduceMotion ? { scale: 0.72 } : false}
             animate={
               heartPulse > 0 && !reduceMotion
-                ? { scale: [0.68, 1.36, 0.92, 1] }
+                ? { scale: [0.72, 1.24, 1] }
                 : { scale: 1 }
             }
-            transition={{ duration: 0.38, ease: [0.23, 1, 0.32, 1] }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             className="inline-flex"
           >
             <Heart
-              fill={displayedWishlisted ? '#D92D20' : 'none'}
-              stroke={displayedWishlisted ? '#D92D20' : 'currentColor'}
+              fill={displayedWishlisted ? 'currentColor' : 'none'}
               className="h-4.5 w-4.5 transition-colors"
               strokeWidth={1.85}
             />
@@ -203,6 +197,6 @@ export function ProductCard({ product, isWishlisted = false, onWishlistChange, p
           {content}
         </Link>
       )}
-    </motion.article>
+    </article>
   );
 }

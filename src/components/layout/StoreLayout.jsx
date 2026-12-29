@@ -26,15 +26,15 @@ function BackBar({ fallback = '/' }) {
   };
 
   return (
-    <div className="no-print wrap grid h-18 grid-cols-3 items-center pt-2 sm:h-20">
+    <div className="no-print wrap grid h-18 grid-cols-[1fr_auto_1fr] items-center pt-2 sm:h-20">
       <div className="justify-self-start">
         <motion.button
           type="button"
           onClick={handleBack}
-          whileHover={reduceMotion ? undefined : { y: -1, scale: 1.02 }}
-          whileTap={reduceMotion ? undefined : { scale: 0.94 }}
+          whileHover={reduceMotion ? undefined : { y: -1 }}
+          whileTap={reduceMotion ? undefined : { scale: 0.96 }}
           transition={SPRING_GLASS_BOUNCE}
-          className="liquid-pill inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-[13.5px] font-medium text-ink transition-colors hover:bg-white/80"
+          className="liquid-pill inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[14px] font-medium text-ink transition-colors hover:bg-white/95"
         >
           <ArrowLeft className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
           <span>Back</span>
@@ -44,10 +44,10 @@ function BackBar({ fallback = '/' }) {
       <Link
         to="/"
         aria-label="Silo home"
-        className="brand-mark-trigger btn-press inline-flex min-h-10 items-center gap-2 justify-self-center text-ink"
+        className="brand-mark-trigger btn-press inline-flex min-h-11 items-center gap-2 justify-self-center text-ink"
       >
         <BrandMark className="h-5.5 w-5.5" />
-        <span className="font-display text-[16px] font-semibold tracking-[-0.03em]">Silo</span>
+        <span className="font-display text-[17px] font-semibold tracking-[-0.03em]">Silo</span>
       </Link>
 
       <span aria-hidden="true" />
@@ -60,7 +60,6 @@ export function StoreLayout({
   showBackBar = false,
   backFallback = '/',
   showFooter = true,
-  allowMiniCart = false,
 }) {
   const { pathname } = useLocation();
   const reduceMotion = useReducedMotion();

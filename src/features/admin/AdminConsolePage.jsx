@@ -27,12 +27,7 @@ import {
   X,
 } from 'lucide-react';
 import { api } from '@/services/apiClient';
-import {
-  EASE_DRAWER,
-  EASE_OUT,
-  SPRING_GLASS_BOUNCE,
-  SPRING_GLASS_CARD,
-} from '@/utils/animations';
+import { EASE_DRAWER, EASE_OUT, SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD, SPRING_SETTLE } from '@/utils/animations';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLenisContext } from '@/contexts/SmoothScrollContext';
 import { useTransitionNavigate } from '@/contexts/RouteTransitionContext';
@@ -45,8 +40,6 @@ import {
   parseAdminLocation,
 } from '@/features/admin/AdminWorkspaceContext';
 
-// Calm-sharp settle spring shared across admin console chrome and module transitions
-const SPRING_CONSOLE = { type: 'spring', stiffness: 320, damping: 32, mass: 0.85 };
 
 // All modular admin features live in separate files and are imported into this single page.
 const AdminDashboardPage = lazy(() =>
@@ -185,11 +178,11 @@ function WorkspaceSkeleton() {
         <div className="h-4 w-72 animate-pulse rounded-lg bg-black/[0.04]" />
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="h-44 animate-pulse rounded-[24px] bg-black/[0.05] lg:col-span-6" />
-        <div className="h-44 animate-pulse rounded-[24px] bg-black/[0.04] lg:col-span-3" />
-        <div className="h-44 animate-pulse rounded-[24px] bg-black/[0.04] lg:col-span-3" />
+        <div className="h-44 animate-pulse rounded-plinth bg-black/[0.05] lg:col-span-6" />
+        <div className="h-44 animate-pulse rounded-plinth bg-black/[0.04] lg:col-span-3" />
+        <div className="h-44 animate-pulse rounded-plinth bg-black/[0.04] lg:col-span-3" />
       </div>
-      <div className="h-72 animate-pulse rounded-[24px] bg-black/[0.04]" />
+      <div className="h-72 animate-pulse rounded-plinth bg-black/[0.04]" />
     </div>
   );
 }
@@ -410,7 +403,7 @@ export function AdminConsolePage() {
   const renderActiveModule = () => {
     if (denied) {
       return (
-        <div className="mx-auto max-w-lg rounded-[26px] border border-black/[0.06] bg-surface p-10 text-center shadow-[0_18px_45px_-30px_rgba(0,0,0,0.14)]">
+        <div className="mx-auto max-w-lg rounded-plinth border border-black/[0.06] bg-surface p-10 text-center shadow-[0_18px_45px_-30px_rgba(0,0,0,0.14)]">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-warn-soft text-warn">
             <ShieldAlert className="h-6 w-6" aria-hidden="true" />
           </div>
@@ -544,7 +537,7 @@ export function AdminConsolePage() {
                     transition={
                       reduceMotion
                         ? { duration: 0.12 }
-                        : { ...SPRING_CONSOLE, delay: itemDelay }
+                        : { ...SPRING_SETTLE, delay: itemDelay }
                     }
                     className={`group relative flex min-h-8.5 w-full cursor-pointer items-center justify-between gap-2 rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors duration-200 ${
                       active ? 'text-black' : 'text-white/68 hover:bg-white/[0.07] hover:text-white'
@@ -601,7 +594,7 @@ export function AdminConsolePage() {
             {(user?.full_name || 'A').slice(0, 1).toUpperCase()}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[12.5px] font-medium leading-tight text-white">
+            <p className="truncate text-[13px] font-medium leading-tight text-white">
               {user?.full_name || 'Admin'}
             </p>
             <p className="truncate text-[10.5px] leading-tight text-white/46">{roleName}</p>
@@ -611,7 +604,7 @@ export function AdminConsolePage() {
           <Link
             to="/"
             onClick={() => setSidebarOpen(false)}
-            className="flex min-h-8.5 items-center justify-center gap-1 rounded-full border border-white/12 bg-white/[0.04] px-2.5 text-[11.5px] font-medium text-white/82 transition-colors hover:bg-white/[0.11] hover:text-white"
+            className="flex min-h-8.5 items-center justify-center gap-1 rounded-full border border-white/12 bg-white/[0.04] px-2.5 text-[12px] font-medium text-white/82 transition-colors hover:bg-white/[0.11] hover:text-white"
           >
             <span>Store</span>
             <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -619,7 +612,7 @@ export function AdminConsolePage() {
           <button
             type="button"
             onClick={handleLogout}
-            className="flex min-h-8.5 cursor-pointer items-center justify-center gap-1 rounded-full border border-white/12 bg-white/[0.04] px-2.5 text-[11.5px] font-medium text-rose-300 transition-colors hover:bg-rose-500/20 hover:text-rose-200"
+            className="flex min-h-8.5 cursor-pointer items-center justify-center gap-1 rounded-full border border-white/12 bg-white/[0.04] px-2.5 text-[12px] font-medium text-rose-300 transition-colors hover:bg-rose-500/20 hover:text-rose-200"
           >
             <LogOut className="h-3 w-3" aria-hidden="true" />
             <span>Sign out</span>
@@ -712,7 +705,7 @@ export function AdminConsolePage() {
                     initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 6 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -4, transition: { duration: 0.1 } }}
-                    transition={SPRING_CONSOLE}
+                    transition={SPRING_SETTLE}
                     className="flex min-w-0 items-center gap-1.5"
                   >
                     {crumbs.map((c, idx) => (

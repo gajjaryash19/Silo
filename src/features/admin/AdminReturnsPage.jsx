@@ -12,27 +12,20 @@ import {
   X,
 } from 'lucide-react';
 import { api } from '@/services/apiClient';
-import { formatDate, formatINR } from '@/utils/format';
-import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD } from '@/utils/animations';
+import { formatDate, formatINR, getInitials } from '@/utils/format';
+import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD, SPRING_SETTLE } from '@/utils/animations';
 import { useToast } from '@/contexts/ToastContext';
 import { useAdminWorkspace } from '@/features/admin/AdminWorkspaceContext';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Modal } from '@/components/ui/Modal';
 import { ConfirmModal } from '@/components/ui/ConfirmDialog';
 
-const SPRING_SETTLE = { type: 'spring', stiffness: 320, damping: 32, mass: 0.85 };
 
 const STATUSES = ['all', 'Requested', 'Approved', 'Processing', 'Completed', 'Rejected', 'Cancelled'];
 const ACTIVE_STATES = new Set(['Requested', 'Approved', 'Processing']);
 const TERMINAL_STATES = new Set(['Completed', 'Rejected']);
 const LOCKED_STATES = new Set(['Completed', 'Rejected', 'Cancelled']);
 
-function getInitials(name = '') {
-  const parts = String(name).trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return '?';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
 
 export function AdminReturnsPage() {
   const { showToast } = useToast();
@@ -165,7 +158,7 @@ export function AdminReturnsPage() {
           </p>
         </div>
 
-        <span className="liquid-pill inline-flex min-h-9 items-center gap-2 rounded-full px-3.5 text-[12.5px] font-medium text-ink-muted tabular-nums">
+        <span className="liquid-pill inline-flex min-h-9 items-center gap-2 rounded-full px-3.5 text-[13px] font-medium text-ink-muted tabular-nums">
           <span
             className={`inline-block h-1.5 w-1.5 rounded-full ${
               metrics.requested > 0 ? 'bg-warn' : 'bg-ok'
@@ -185,7 +178,7 @@ export function AdminReturnsPage() {
           initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={SPRING_SETTLE}
-          className="rounded-[24px] bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)]"
+          className="rounded-plinth bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)]"
         >
           <span className="flex items-center justify-between text-[12px] font-medium text-white/55">
             <span>Active exposure</span>
@@ -194,7 +187,7 @@ export function AdminReturnsPage() {
           <p className="mt-3 font-display text-[clamp(1.35rem,2.2vw,1.75rem)] font-semibold leading-none tracking-[-0.035em] text-white tabular-nums">
             {loading ? '—' : formatINR(metrics.exposure)}
           </p>
-          <p className="mt-2 text-[11.5px] text-white/42 tabular-nums">
+          <p className="mt-2 text-[12px] text-white/42 tabular-nums">
             {loading ? 'Loading...' : `${metrics.total} total claims`}
           </p>
         </motion.div>
@@ -240,7 +233,7 @@ export function AdminReturnsPage() {
                 y: { ...SPRING_SETTLE, delay: 0.05 + idx * 0.045 },
                 scale: SPRING_GLASS_BOUNCE,
               }}
-              className="flex cursor-pointer flex-col items-start justify-between rounded-[24px] border border-black/[0.06] bg-surface p-5 text-left shadow-[0_14px_34px_-28px_rgba(0,0,0,0.18)] transition-colors hover:border-black/[0.14]"
+              className="flex cursor-pointer flex-col items-start justify-between rounded-plinth border border-black/[0.06] bg-surface p-5 text-left shadow-(--shadow-card) transition-colors hover:border-black/[0.14]"
             >
               <span className="flex w-full items-center justify-between text-[12px] font-medium text-ink-muted">
                 <span>{item.label}</span>
@@ -249,7 +242,7 @@ export function AdminReturnsPage() {
               <p className={`mt-3 font-display text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums ${item.tone}`}>
                 {loading ? '—' : item.value.toLocaleString('en-IN')}
               </p>
-              <p className="mt-2 text-[11.5px] text-ink-subtle">{item.sub}</p>
+              <p className="mt-2 text-[12px] text-ink-subtle">{item.sub}</p>
             </motion.button>
           );
         })}
@@ -260,7 +253,7 @@ export function AdminReturnsPage() {
         initial={reduceMotion ? false : { opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ ...SPRING_GLASS_CARD, delay: 0.14 }}
-        className="overflow-hidden rounded-[26px] border border-black/[0.06] bg-surface shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)]"
+        className="overflow-hidden rounded-plinth border border-black/[0.06] bg-surface shadow-(--shadow-card)"
       >
         <div className="space-y-3 border-b border-black/[0.06] p-4 sm:p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -275,7 +268,7 @@ export function AdminReturnsPage() {
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search return #, order #, customer..."
                 aria-label="Search returns"
-                className="h-10.5 w-full rounded-full border border-black/[0.08] bg-canvas pl-10 pr-10 text-[13.5px] text-ink placeholder:text-ink-subtle transition-all focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
+                className="h-10.5 w-full rounded-full border border-black/[0.08] bg-canvas pl-10 pr-10 text-[14px] text-ink placeholder:text-ink-subtle transition-[background-color,border-color,box-shadow] focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
               />
               <AnimatePresence>
                 {search && (
@@ -303,7 +296,7 @@ export function AdminReturnsPage() {
                   setSearch('');
                 }}
                 whileTap={reduceMotion ? undefined : { scale: 0.94 }}
-                className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 self-start rounded-full bg-canvas px-3.5 text-[12.5px] font-medium text-ink-muted transition-colors hover:bg-black hover:text-white sm:self-auto"
+                className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 self-start rounded-full bg-canvas px-3.5 text-[13px] font-medium text-ink-muted transition-colors hover:bg-black hover:text-white sm:self-auto"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
                 Clear filters
@@ -383,7 +376,7 @@ export function AdminReturnsPage() {
             <p className="mt-4 font-display text-[17px] font-semibold text-ink">
               No return requests found
             </p>
-            <p className="mt-1 max-w-sm text-[13.5px] text-ink-muted">
+            <p className="mt-1 max-w-sm text-[14px] text-ink-muted">
               {hasFilters
                 ? 'Try clearing the search query or selecting another status pill.'
                 : 'Customer return and replacement claims will show up here.'}
@@ -432,7 +425,7 @@ export function AdminReturnsPage() {
                     >
                       <td className="px-6 py-3.5 tabular-nums">
                         <div className="flex flex-col items-start gap-1">
-                          <span className="inline-flex rounded-full bg-canvas px-2.5 py-0.5 text-[12.5px] font-semibold text-ink group-hover:bg-white">
+                          <span className="inline-flex rounded-full bg-canvas px-2.5 py-0.5 text-[13px] font-semibold text-ink group-hover:bg-white">
                             #{r.return_id}
                           </span>
                           <button
@@ -441,7 +434,7 @@ export function AdminReturnsPage() {
                               e.stopPropagation();
                               ws?.openOrder(r.order_id);
                             }}
-                            className="inline-flex cursor-pointer items-center gap-0.5 text-[11.5px] font-medium text-ink-muted hover:text-brand"
+                            className="inline-flex cursor-pointer items-center gap-0.5 text-[12px] font-medium text-ink-muted hover:text-brand"
                           >
                             Order #{r.order_id}
                             <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -450,7 +443,7 @@ export function AdminReturnsPage() {
                       </td>
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-3">
-                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black text-[11.5px] font-semibold text-white">
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black text-[12px] font-semibold text-white">
                             {getInitials(r.user_name)}
                           </span>
                           <div className="min-w-0">
@@ -478,7 +471,7 @@ export function AdminReturnsPage() {
                           type="button"
                           onClick={() => openModal(r)}
                           whileTap={reduceMotion ? undefined : { scale: 0.94 }}
-                          className="inline-flex min-h-8.5 cursor-pointer items-center gap-1.5 rounded-full bg-canvas px-3.5 text-[12.5px] font-semibold text-ink transition-colors hover:bg-black hover:text-white"
+                          className="inline-flex min-h-8.5 cursor-pointer items-center gap-1.5 rounded-full bg-canvas px-3.5 text-[13px] font-semibold text-ink transition-colors hover:bg-black hover:text-white"
                         >
                           {LOCKED_STATES.has(r.status) ? (
                             <>
@@ -551,7 +544,7 @@ export function AdminReturnsPage() {
       >
         {selected && (
           <form onSubmit={handleSaveSubmit} className="space-y-4">
-            <div className="space-y-2 rounded-2xl bg-canvas p-4 text-[13.5px] text-ink-muted">
+            <div className="space-y-2 rounded-2xl bg-canvas p-4 text-[14px] text-ink-muted">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold text-ink">{selected.user_name}</span>
                 <span className="font-display text-[15px] font-semibold text-ink tabular-nums">
@@ -573,7 +566,7 @@ export function AdminReturnsPage() {
                   setSelected(null);
                   ws?.openOrder(oid);
                 }}
-                className="inline-flex cursor-pointer items-center gap-1 pt-1 text-[12.5px] font-semibold text-brand hover:underline"
+                className="inline-flex cursor-pointer items-center gap-1 pt-1 text-[13px] font-semibold text-brand hover:underline"
               >
                 Open order #{selected.order_id}
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -581,7 +574,7 @@ export function AdminReturnsPage() {
             </div>
 
             {LOCKED_STATES.has(selected.status) ? (
-              <div className="flex items-center gap-2.5 rounded-2xl bg-surface-sunk px-4 py-3 text-[13.5px] text-ink-muted">
+              <div className="flex items-center gap-2.5 rounded-2xl bg-surface-sunk px-4 py-3 text-[14px] text-ink-muted">
                 <Lock className="h-4 w-4 shrink-0 text-ink-subtle" aria-hidden="true" />
                 <span>
                   This return request is <strong className="text-ink">{selected.status}</strong> and locked.
@@ -591,7 +584,7 @@ export function AdminReturnsPage() {
             ) : (
               <div className="space-y-4">
                 <div>
-                  <label htmlFor="ar-status" className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">
+                  <label htmlFor="ar-status" className="mb-1.5 block text-[13px] font-medium text-ink-muted">
                     Update status
                   </label>
                   <select
@@ -609,7 +602,7 @@ export function AdminReturnsPage() {
                 </div>
 
                 <div>
-                  <label htmlFor="ar-notes" className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">
+                  <label htmlFor="ar-notes" className="mb-1.5 block text-[13px] font-medium text-ink-muted">
                     Store notes
                   </label>
                   <textarea
@@ -626,14 +619,14 @@ export function AdminReturnsPage() {
                   <button
                     type="button"
                     onClick={() => setSelected(null)}
-                    className="btn-press min-h-10.5 cursor-pointer rounded-full bg-canvas px-4 text-[13.5px] font-medium text-ink hover:bg-surface-sunk"
+                    className="btn-press min-h-10.5 cursor-pointer rounded-full bg-canvas px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={saving}
-                    className="btn-press min-h-10.5 cursor-pointer rounded-full bg-brand px-5 text-[13.5px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
+                    className="btn-press min-h-10.5 cursor-pointer rounded-full bg-brand px-5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
                   >
                     {saving ? 'Saving...' : 'Update return'}
                   </button>

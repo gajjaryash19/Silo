@@ -15,13 +15,12 @@ import {
 } from 'lucide-react';
 import { api } from '@/services/apiClient';
 import { formatDate, formatINR } from '@/utils/format';
-import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD } from '@/utils/animations';
+import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD, SPRING_SETTLE } from '@/utils/animations';
 import { useToast } from '@/contexts/ToastContext';
 import { Modal } from '@/components/ui/Modal';
 import { ConfirmModal } from '@/components/ui/ConfirmDialog';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 
-const SPRING_SETTLE = { type: 'spring', stiffness: 320, damping: 32, mass: 0.85 };
 
 const EMPTY_FORM = {
   coupon_id: 0,
@@ -204,7 +203,7 @@ export function AdminPromotionsPage() {
           whileHover={reduceMotion ? undefined : { y: -1, scale: 1.02 }}
           whileTap={reduceMotion ? undefined : { scale: 0.95 }}
           transition={SPRING_GLASS_BOUNCE}
-          className="inline-flex min-h-10.5 cursor-pointer items-center gap-1.5 rounded-full bg-brand px-5 text-[13.5px] font-semibold text-white transition-colors hover:bg-brand-hover"
+          className="inline-flex min-h-10.5 cursor-pointer items-center gap-1.5 rounded-full bg-brand px-5 text-[14px] font-semibold text-white transition-colors hover:bg-brand-hover"
         >
           <Plus className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
           New coupon
@@ -217,7 +216,7 @@ export function AdminPromotionsPage() {
           initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={SPRING_SETTLE}
-          className="rounded-[24px] bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)]"
+          className="rounded-plinth bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)]"
         >
           <span className="flex items-center justify-between text-[12px] font-medium text-white/55">
             <span>Active coupons</span>
@@ -226,7 +225,7 @@ export function AdminPromotionsPage() {
           <p className="mt-3 font-display text-[clamp(1.6rem,2.5vw,2rem)] font-semibold leading-none tracking-[-0.035em] text-white tabular-nums">
             {loading ? '—' : stats.active.toLocaleString('en-IN')}
           </p>
-          <p className="mt-2 text-[11.5px] text-white/42 tabular-nums">
+          <p className="mt-2 text-[12px] text-white/42 tabular-nums">
             {loading ? 'Loading...' : `${stats.all} total codes`}
           </p>
         </motion.div>
@@ -272,7 +271,7 @@ export function AdminPromotionsPage() {
                 y: { ...SPRING_SETTLE, delay: 0.05 + idx * 0.045 },
                 scale: SPRING_GLASS_BOUNCE,
               }}
-              className="flex cursor-pointer flex-col items-start justify-between rounded-[24px] border border-black/[0.06] bg-surface p-5 text-left shadow-[0_14px_34px_-28px_rgba(0,0,0,0.18)] transition-colors hover:border-black/[0.14]"
+              className="flex cursor-pointer flex-col items-start justify-between rounded-plinth border border-black/[0.06] bg-surface p-5 text-left shadow-(--shadow-card) transition-colors hover:border-black/[0.14]"
             >
               <span className="flex w-full items-center justify-between text-[12px] font-medium text-ink-muted">
                 <span>{item.label}</span>
@@ -281,7 +280,7 @@ export function AdminPromotionsPage() {
               <p className={`mt-3 font-display text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums ${item.tone}`}>
                 {loading ? '—' : item.value.toLocaleString('en-IN')}
               </p>
-              <p className="mt-2 text-[11.5px] text-ink-subtle">{item.sub}</p>
+              <p className="mt-2 text-[12px] text-ink-subtle">{item.sub}</p>
             </motion.button>
           );
         })}
@@ -292,7 +291,7 @@ export function AdminPromotionsPage() {
         initial={reduceMotion ? false : { opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ ...SPRING_GLASS_CARD, delay: 0.12 }}
-        className="overflow-hidden rounded-[26px] border border-black/[0.06] bg-surface shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)]"
+        className="overflow-hidden rounded-plinth border border-black/[0.06] bg-surface shadow-(--shadow-card)"
       >
         <div className="flex flex-col gap-3 border-b border-black/[0.06] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5 md:flex-wrap md:overflow-visible">
@@ -342,7 +341,7 @@ export function AdminPromotionsPage() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search code or title..."
               aria-label="Search coupons"
-              className="h-10 w-full rounded-full border border-black/[0.08] bg-canvas pl-10 pr-9 text-[13.5px] text-ink placeholder:text-ink-subtle transition-all focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
+              className="h-10 w-full rounded-full border border-black/[0.08] bg-canvas pl-10 pr-9 text-[14px] text-ink placeholder:text-ink-subtle transition-[background-color,border-color,box-shadow] focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
             />
             <AnimatePresence>
               {search && (
@@ -383,7 +382,7 @@ export function AdminPromotionsPage() {
             <p className="mt-4 font-display text-[17px] font-semibold text-ink">
               {hasFilters ? 'No matching coupons' : 'No coupons created yet'}
             </p>
-            <p className="mt-1 text-[13.5px] text-ink-muted">
+            <p className="mt-1 text-[14px] text-ink-muted">
               {hasFilters
                 ? 'Try clearing your search or switching status pills.'
                 : 'Launch your first discount campaign with a custom code.'}
@@ -452,7 +451,7 @@ export function AdminPromotionsPage() {
                             type="button"
                             onClick={() => copyCode(c)}
                             title="Click to copy code"
-                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-canvas px-2.5 py-1 font-mono text-[12.5px] font-semibold text-ink transition-colors hover:bg-black hover:text-white"
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-canvas px-2.5 py-1 font-mono text-[13px] font-semibold text-ink transition-colors hover:bg-black hover:text-white"
                           >
                             <span>{c.code}</span>
                             {copiedId === c.coupon_id ? (
@@ -461,7 +460,7 @@ export function AdminPromotionsPage() {
                               <Copy className="h-3 w-3 opacity-50" aria-hidden="true" />
                             )}
                           </button>
-                          <p className="mt-1 text-[12.5px] text-ink-muted">{c.title}</p>
+                          <p className="mt-1 text-[13px] text-ink-muted">{c.title}</p>
                         </td>
                         <td className="px-4 py-3.5 tabular-nums">
                           <p className="font-semibold text-ink">
@@ -470,7 +469,7 @@ export function AdminPromotionsPage() {
                               : `${formatINR(c.discount_value)} flat`}
                           </p>
                           {c.max_discount_amount ? (
-                            <p className="text-[11.5px] text-ink-muted">
+                            <p className="text-[12px] text-ink-muted">
                               Cap {formatINR(c.max_discount_amount)}
                             </p>
                           ) : null}
@@ -547,7 +546,7 @@ export function AdminPromotionsPage() {
                         <button
                           type="button"
                           onClick={() => copyCode(c)}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-2.5 py-1 font-mono text-[12.5px] font-semibold text-ink"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-2.5 py-1 font-mono text-[13px] font-semibold text-ink"
                         >
                           {c.code}
                           {copiedId === c.coupon_id ? (
@@ -566,7 +565,7 @@ export function AdminPromotionsPage() {
                         <StatusBadge status={c.is_active ? 'Active' : 'Inactive'} />
                       )}
                     </div>
-                    <div className="flex items-center justify-between gap-3 text-[12.5px] text-ink-muted tabular-nums">
+                    <div className="flex items-center justify-between gap-3 text-[13px] text-ink-muted tabular-nums">
                       <span>
                         <strong className="text-ink">
                           {c.discount_type === 'percent' ? `${c.discount_value}%` : formatINR(c.discount_value)}
@@ -609,7 +608,7 @@ export function AdminPromotionsPage() {
       >
         <form onSubmit={handleSave} className="space-y-4">
           {/* Live Ticket Preview */}
-          <div className="flex items-center justify-between gap-4 rounded-[20px] bg-black p-4 text-white">
+          <div className="flex items-center justify-between gap-4 rounded-plinth bg-black p-4 text-white">
             <div className="min-w-0">
               <p className="font-mono text-[16px] font-semibold tracking-[0.06em]">
                 {form.code.trim() || 'SILO10'}
@@ -628,17 +627,17 @@ export function AdminPromotionsPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">Code</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink-muted">Code</label>
               <input
                 required
                 value={form.code}
                 onChange={(e) => setForm((f) => ({ ...f, code: e.target.value.toUpperCase() }))}
                 placeholder="SILO10"
-                className="h-11 w-full rounded-2xl border border-black/10 bg-canvas px-3.5 font-mono text-[13.5px] focus:border-brand focus:bg-white focus:outline-none"
+                className="h-11 w-full rounded-2xl border border-black/10 bg-canvas px-3.5 font-mono text-[14px] focus:border-brand focus:bg-white focus:outline-none"
               />
             </div>
             <div>
-              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">Type</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink-muted">Type</label>
               <select
                 value={form.discount_type}
                 onChange={(e) => setForm((f) => ({ ...f, discount_type: e.target.value }))}
@@ -649,7 +648,7 @@ export function AdminPromotionsPage() {
               </select>
             </div>
             <div className="col-span-2">
-              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">Title</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink-muted">Title</label>
               <input
                 required
                 value={form.title}
@@ -659,7 +658,7 @@ export function AdminPromotionsPage() {
               />
             </div>
             <div className="col-span-2">
-              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">
+              <label className="mb-1 block text-[13px] font-medium text-ink-muted">
                 Description <span className="font-normal text-ink-subtle">(optional)</span>
               </label>
               <input
@@ -670,7 +669,7 @@ export function AdminPromotionsPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">
+              <label className="mb-1 block text-[13px] font-medium text-ink-muted">
                 Value ({form.discount_type === 'percent' ? '% max 90' : '₹'})
               </label>
               <input
@@ -685,7 +684,7 @@ export function AdminPromotionsPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">Max discount (₹)</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink-muted">Max discount (₹)</label>
               <input
                 type="number"
                 value={form.max_discount_amount}
@@ -695,7 +694,7 @@ export function AdminPromotionsPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">Min order (₹)</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink-muted">Min order (₹)</label>
               <input
                 type="number"
                 min="0"
@@ -705,7 +704,7 @@ export function AdminPromotionsPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">Total limit</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink-muted">Total limit</label>
               <input
                 type="number"
                 min="1"
@@ -716,7 +715,7 @@ export function AdminPromotionsPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">Per-user limit</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink-muted">Per-user limit</label>
               <input
                 type="number"
                 min={1}
@@ -726,7 +725,7 @@ export function AdminPromotionsPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">Expires on</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink-muted">Expires on</label>
               <input
                 type="date"
                 value={form.expires_at}
@@ -744,7 +743,7 @@ export function AdminPromotionsPage() {
             className="flex w-full cursor-pointer items-center justify-between rounded-2xl bg-canvas px-4 py-3 text-left"
           >
             <div>
-              <p className="text-[13.5px] font-semibold text-ink">Coupon active</p>
+              <p className="text-[14px] font-semibold text-ink">Coupon active</p>
               <p className="text-[12px] text-ink-muted">Allow customers to apply this code at checkout.</p>
             </div>
             <span
@@ -764,14 +763,14 @@ export function AdminPromotionsPage() {
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="btn-press min-h-10.5 cursor-pointer rounded-full bg-canvas px-4 text-[13.5px] font-medium text-ink hover:bg-surface-sunk"
+              className="btn-press min-h-10.5 cursor-pointer rounded-full bg-canvas px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="btn-press min-h-10.5 cursor-pointer rounded-full bg-brand px-5 text-[13.5px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
+              className="btn-press min-h-10.5 cursor-pointer rounded-full bg-brand px-5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
             >
               {saving ? 'Saving...' : 'Save coupon'}
             </button>

@@ -150,7 +150,7 @@ export function AdminOrderDetailPage({ orderIdProp }) {
             <ArrowLeft className="h-4 w-4" /> Back to orders
           </button>
           <div className="mt-1 flex flex-wrap items-center gap-3">
-            <h1 className="text-[24px] font-semibold tracking-tight text-ink tabular-nums">
+            <h1 className="font-display text-[32px] font-semibold leading-none tracking-[-0.038em] text-ink tabular-nums">
               Order #{order.order_id}
             </h1>
             <StatusBadge status={order.status} />
@@ -253,7 +253,7 @@ export function AdminOrderDetailPage({ orderIdProp }) {
                   value={selectedStatus}
                   onChange={(e) => setSelectedStatus(e.target.value)}
                   aria-label="Order status"
-                  className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px] text-ink"
+                  className="h-11 w-full rounded-[12px] border border-line-strong bg-surface px-3 text-[14px] text-ink"
                 >
                   {ORDER_STATUSES.map((st) => (
                     <option key={st} value={st}>
@@ -298,33 +298,33 @@ export function AdminOrderDetailPage({ orderIdProp }) {
                 placeholder="Carrier (e.g. Blue Dart Express)"
                 value={shipCarrier}
                 onChange={(e) => setShipCarrier(e.target.value)}
-                className="h-10 w-full rounded-[4px] border border-line-strong px-3 text-[13.5px]"
+                className="h-10 w-full rounded-[12px] border border-line-strong px-3 text-[14px]"
               />
               <input
                 type="text"
                 placeholder="Tracking / AWB number"
                 value={shipTracking}
                 onChange={(e) => setShipTracking(e.target.value)}
-                className="h-10 w-full rounded-[4px] border border-line-strong px-3 font-mono text-[13px]"
+                className="h-10 w-full rounded-[12px] border border-line-strong px-3 font-mono text-[13px]"
               />
               <input
                 type="url"
                 placeholder="Courier tracking URL (optional)"
                 value={shipUrl}
                 onChange={(e) => setShipUrl(e.target.value)}
-                className="h-10 w-full rounded-[4px] border border-line-strong px-3 text-[13px]"
+                className="h-10 w-full rounded-[12px] border border-line-strong px-3 text-[13px]"
               />
               <div className="grid grid-cols-2 gap-2">
                 <input
                   type="date"
                   value={shipEta}
                   onChange={(e) => setShipEta(e.target.value)}
-                  className="h-10 rounded-[4px] border border-line-strong px-2.5 text-[12.5px]"
+                  className="h-10 rounded-[12px] border border-line-strong px-2.5 text-[13px]"
                 />
                 <select
                   value={shipStatus}
                   onChange={(e) => setShipStatus(e.target.value)}
-                  className="h-10 rounded-[4px] border border-line-strong px-2.5 text-[12.5px]"
+                  className="h-10 rounded-[12px] border border-line-strong px-2.5 text-[13px]"
                 >
                   <option value="Pending Dispatch">Pending Dispatch</option>
                   <option value="In Transit">In Transit</option>

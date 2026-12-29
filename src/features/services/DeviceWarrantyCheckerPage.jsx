@@ -111,7 +111,7 @@ export function ImeiCheckerPage() {
       <div className="wrap max-w-5xl space-y-8 sm:space-y-10">
         {/* Editorial Header */}
         <header className="max-w-2xl">
-          <p className="inline-flex items-center gap-1.5 text-[12.5px] font-medium tracking-[0.02em] text-ink-subtle">
+          <p className="inline-flex items-center gap-1.5 text-[13px] font-medium tracking-[0.02em] text-ink-subtle">
             <ShieldCheck className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
             Device &amp; warranty verification
           </p>
@@ -124,12 +124,7 @@ export function ImeiCheckerPage() {
         </header>
 
         {/* Monolithic Obsidian Verification Console */}
-        <section className="relative overflow-hidden rounded-[28px] bg-obsidian p-6 text-white shadow-[0_28px_72px_-36px_rgba(0,0,0,0.45)] sm:p-8 lg:p-10">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.08)_0%,transparent_68%)]"
-          />
-
+        <section className="relative overflow-hidden rounded-stage bg-obsidian p-6 text-white sm:p-8 lg:p-10">
           <div className="relative space-y-6">
             {/* Mode Switcher */}
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -229,7 +224,7 @@ export function ImeiCheckerPage() {
                 type="submit"
                 disabled={busy}
                 whileTap={reduceMotion ? undefined : { scale: 0.96 }}
-                className="btn-press min-h-14 shrink-0 rounded-full bg-brand px-8 text-[14.5px] font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-60"
+                className="btn-press min-h-14 shrink-0 rounded-full bg-brand px-8 text-[14px] font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-60"
               >
                 {busy ? 'Checking...' : 'Check device'}
               </motion.button>
@@ -244,7 +239,7 @@ export function ImeiCheckerPage() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, transition: { duration: 0.14 } }}
                   transition={SPRING_GLASS_CARD}
-                  className="flex items-center gap-2 rounded-2xl border border-rose-400/25 bg-rose-500/10 px-4 py-3 text-[13.5px] text-rose-200"
+                  className="flex items-center gap-2 rounded-2xl border border-rose-400/25 bg-rose-500/10 px-4 py-3 text-[14px] text-rose-200"
                 >
                   <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{error}</span>
@@ -252,7 +247,7 @@ export function ImeiCheckerPage() {
               )}
             </AnimatePresence>
 
-            <p className="flex items-start gap-2 text-[12.5px] leading-relaxed text-white/50">
+            <p className="flex items-start gap-2 text-[13px] leading-relaxed text-white/50">
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-white/40" aria-hidden="true" />
               <span>
                 IMEIs identify cellular hardware (smartphones, LTE tablets, and cellular watches).
@@ -275,11 +270,11 @@ export function ImeiCheckerPage() {
                   : { opacity: 0, y: -8, transition: { duration: 0.16, ease: EASE_OUT } }
               }
               transition={SPRING_GLASS_BOUNCE}
-              className="rounded-[28px] border border-black/[0.06] bg-surface p-6 shadow-[0_18px_48px_-32px_rgba(0,0,0,0.12)] sm:p-8"
+              className="rounded-stage border border-black/[0.06] bg-surface p-6 shadow-(--shadow-card) sm:p-8"
             >
               <div className="flex flex-wrap items-start justify-between gap-4 border-b border-black/[0.08] pb-6">
                 <div>
-                  <p className="text-[11.5px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                  <p className="text-[12px] font-semibold tracking-[0.01em] text-ink-subtle">
                     {result.identifier_type === 'imei' ? 'IMEI lookup result' : 'Serial lookup result'}
                   </p>
                   <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
@@ -321,21 +316,21 @@ export function ImeiCheckerPage() {
 
               {result.identifier_type === 'imei' && (
                 <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  <div className="rounded-[18px] bg-canvas p-4">
-                    <dt className="text-[11.5px] font-medium text-ink-subtle">Luhn checksum</dt>
-                    <dd className={`mt-1 text-[14.5px] font-semibold ${result.luhn_valid ? 'text-ok' : 'text-danger'}`}>
+                  <div className="rounded-card bg-canvas p-4">
+                    <dt className="text-[12px] font-medium text-ink-subtle">Luhn checksum</dt>
+                    <dd className={`mt-1 text-[14px] font-semibold ${result.luhn_valid ? 'text-ok' : 'text-danger'}`}>
                       {result.luhn_valid ? 'Valid IMEI format' : 'Invalid checksum digit'}
                     </dd>
                   </div>
-                  <div className="rounded-[18px] bg-canvas p-4">
-                    <dt className="text-[11.5px] font-medium text-ink-subtle">TAC prefix (8 digits)</dt>
-                    <dd className="mt-1 font-mono text-[14.5px] font-semibold text-ink tabular-nums">
+                  <div className="rounded-card bg-canvas p-4">
+                    <dt className="text-[12px] font-medium text-ink-subtle">TAC prefix (8 digits)</dt>
+                    <dd className="mt-1 font-mono text-[14px] font-semibold text-ink tabular-nums">
                       {result.tac_code}
                     </dd>
                   </div>
-                  <div className="rounded-[18px] bg-canvas p-4">
-                    <dt className="text-[11.5px] font-medium text-ink-subtle">Registry source</dt>
-                    <dd className="mt-1 text-[14.5px] font-medium text-ink">
+                  <div className="rounded-card bg-canvas p-4">
+                    <dt className="text-[12px] font-medium text-ink-subtle">Registry source</dt>
+                    <dd className="mt-1 text-[14px] font-medium text-ink">
                       {result.found ? 'Silo sold-device registry' : 'Local format check only'}
                     </dd>
                   </div>
@@ -345,8 +340,8 @@ export function ImeiCheckerPage() {
               {result.found && result.device ? (
                 <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-12">
                   {/* Hardware details */}
-                  <div className="rounded-[22px] border border-black/[0.06] bg-canvas/55 p-6 lg:col-span-6">
-                    <h2 className="flex items-center gap-2 text-[15.5px] font-semibold text-ink">
+                  <div className="rounded-plinth border border-black/[0.06] bg-canvas/55 p-6 lg:col-span-6">
+                    <h2 className="flex items-center gap-2 text-[15px] font-semibold text-ink">
                       <span className="flex h-8 w-8 items-center justify-center rounded-full bg-surface text-brand">
                         <Smartphone className="h-4 w-4" aria-hidden="true" />
                       </span>
@@ -395,15 +390,15 @@ export function ImeiCheckerPage() {
 
                   {/* Warranty coverage */}
                   {result.device.warranty && (
-                    <div className="flex flex-col rounded-[22px] border border-black/[0.06] bg-canvas/55 p-6 lg:col-span-6">
+                    <div className="flex flex-col rounded-plinth border border-black/[0.06] bg-canvas/55 p-6 lg:col-span-6">
                       <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-[15.5px] font-semibold text-ink">Warranty coverage</h3>
+                        <h3 className="text-[15px] font-semibold text-ink">Warranty coverage</h3>
                         <StatusBadge status={result.device.warranty.status} />
                       </div>
 
                       {warrantyPct !== null && (
                         <div className="mt-4">
-                          <div className="flex items-baseline justify-between text-[12.5px]">
+                          <div className="flex items-baseline justify-between text-[13px]">
                             <span className="text-ink-subtle">Remaining coverage</span>
                             <span className="font-semibold text-ok tabular-nums">
                               {result.device.warranty.days_remaining >= 0
@@ -474,7 +469,7 @@ export function ImeiCheckerPage() {
                   )}
                 </div>
               ) : (
-                <p className="mt-6 text-[14.5px] leading-relaxed text-ink-muted">{result.note}</p>
+                <p className="mt-6 text-[14px] leading-relaxed text-ink-muted">{result.note}</p>
               )}
             </motion.section>
           )}
@@ -487,7 +482,7 @@ export function ImeiCheckerPage() {
               <h2 className="font-display text-[22px] font-semibold tracking-[-0.025em] text-ink">
                 Official manufacturer portals
               </h2>
-              <p className="mt-1 text-[13.5px] text-ink-muted">
+              <p className="mt-1 text-[14px] text-ink-muted">
                 Cross-check serials or IMEIs directly with the original brand.
               </p>
             </div>
@@ -499,7 +494,7 @@ export function ImeiCheckerPage() {
                 key={r.brand}
                 whileHover={reduceMotion ? undefined : { y: -3 }}
                 transition={SPRING_GLASS_BOUNCE}
-                className="flex flex-col rounded-[24px] border border-black/[0.06] bg-surface p-6 transition-shadow hover:shadow-[0_18px_40px_-28px_rgba(0,0,0,0.16)]"
+                className="flex flex-col rounded-plinth border border-black/[0.06] bg-surface p-6 transition-shadow hover:shadow-(--shadow-card-hover)"
               >
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="font-display text-[18px] font-semibold tracking-[-0.02em] text-ink">
@@ -508,7 +503,7 @@ export function ImeiCheckerPage() {
                   <span className="h-1.5 w-1.5 rounded-full bg-black/20" aria-hidden="true" />
                 </div>
                 <p className="mt-2.5 text-[12px] font-medium text-ink-subtle">{r.identifiers}</p>
-                <p className="mt-2.5 flex-1 text-[13.5px] leading-relaxed text-ink-muted">
+                <p className="mt-2.5 flex-1 text-[14px] leading-relaxed text-ink-muted">
                   {r.instructions}
                 </p>
                 <a

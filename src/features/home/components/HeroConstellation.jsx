@@ -40,7 +40,7 @@ import {
 /** Optical logo sizing inside compact brand pills — Samsung.webp holds ~20.4% opaque height. */
 function brandPillLogoClass(name = '') {
   return String(name).toLowerCase().includes('samsung')
-    ? 'h-[34px] w-auto max-w-none object-contain'
+    ? 'h-[29px] w-auto max-w-[76px] object-contain'
     : 'h-[15px] w-auto max-w-[56px] object-contain';
 }
 
@@ -81,7 +81,7 @@ const HERO_ITEMS = [
   },
   {
     id: 'cases',
-    label: 'Trackers',
+    label: 'Cases',
     to: '/products?category=smart-tags-and-trackers',
     icon: Shield,
     kind: 'custom',
@@ -101,7 +101,7 @@ const HERO_ITEMS = [
   },
   {
     id: 'chargers',
-    label: 'Smart Tags',
+    label: 'Chargers',
     to: '/products?category=smart-tags-and-trackers',
     icon: Zap,
     kind: 'hairline',
@@ -170,7 +170,7 @@ const ICON_ORBS = [
   { id: 'orb-charger', label: 'Smart Tags and Trackers', icon: Zap, to: '/products?category=smart-tags-and-trackers', estW: 34 },
 ];
 
-const PILL_OFFSETS = ['bottom', 'bottom-left', 'bottom-right', 'top'];
+const PILL_OFFSETS = ['bottom'];
 const LAYOUT_SEED = 20260721;
 
 /** Deterministic PRNG (mulberry32) so positions look organically random yet stay consistent across reloads. */
@@ -1022,12 +1022,9 @@ export function ConstellationHero({
 
         <div
           data-hero-ring-bead
-          className="hidden sm:block absolute left-1/2 top-1/2 h-[min(52vw,460px)] w-[min(52vw,460px)] -translate-x-1/2 -translate-y-1/2"
-        >
-          <div className="hero-compass-bead h-full w-full">
-            <span className="absolute left-1/2 -top-[3px] h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-brand/55" />
-          </div>
-        </div>
+          className="hidden"
+          aria-hidden="true"
+        />
       </div>
 
       {/* Desktop (lg+) Seeded-Random Hover-Interactive Constellation across ALL four sides */}
@@ -1159,7 +1156,7 @@ export function ConstellationHero({
           ref={centerStageRef}
           className="hero-center-copy pointer-events-auto mx-auto my-auto max-w-[38rem] py-2 sm:py-4 lg:py-0 xl:max-w-[42rem]"
         >
-          <h1 className="font-display text-[clamp(2rem,4.9vw,4.9rem)] font-semibold leading-[1.01] tracking-[-0.04em] text-ink [text-wrap:balance]">
+          <h1 className="font-display text-[clamp(2.1rem,1.4rem+3.2vw,4.6rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-ink [text-wrap:balance]">
             <span className="silo-line-mask block">
               <span data-hero-line className="block">
                 Precision hardware,

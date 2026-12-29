@@ -13,12 +13,11 @@ import {
   X,
 } from 'lucide-react';
 import { api } from '@/services/apiClient';
-import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD } from '@/utils/animations';
+import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD, SPRING_SETTLE } from '@/utils/animations';
 import { useToast } from '@/contexts/ToastContext';
 import { useAdminWorkspace } from '@/features/admin/AdminWorkspaceContext';
 import { ConfirmModal } from '@/components/ui/ConfirmDialog';
 
-const SPRING_SETTLE = { type: 'spring', stiffness: 320, damping: 32, mass: 0.85 };
 const FILTERS = [
   { key: 'all', label: 'All' },
   { key: 'populated', label: 'Populated' },
@@ -183,7 +182,7 @@ export function AdminCategoriesPage() {
           whileHover={reduceMotion ? undefined : { y: -1, scale: 1.02 }}
           whileTap={reduceMotion ? undefined : { scale: 0.95 }}
           transition={SPRING_GLASS_BOUNCE}
-          className="inline-flex min-h-10.5 cursor-pointer items-center gap-1.5 rounded-full bg-black px-5 text-[13.5px] font-semibold text-white transition-colors hover:bg-ink-hover"
+          className="inline-flex min-h-10.5 cursor-pointer items-center gap-1.5 rounded-full bg-black px-5 text-[14px] font-semibold text-white transition-colors hover:bg-ink-hover"
         >
           <Plus className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
           New category
@@ -196,7 +195,7 @@ export function AdminCategoriesPage() {
           initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={SPRING_SETTLE}
-          className="rounded-[24px] bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)]"
+          className="rounded-plinth bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)]"
         >
           <span className="flex items-center justify-between text-[12px] font-medium text-white/55">
             <span>Total categories</span>
@@ -205,7 +204,7 @@ export function AdminCategoriesPage() {
           <p className="mt-3 font-display text-[clamp(1.6rem,2.5vw,2rem)] font-semibold leading-none tracking-[-0.035em] text-white tabular-nums">
             {loading ? '—' : stats.total.toLocaleString('en-IN')}
           </p>
-          <p className="mt-2 text-[11.5px] text-white/42 tabular-nums">
+          <p className="mt-2 text-[12px] text-white/42 tabular-nums">
             {loading ? 'Loading...' : `${stats.totalProducts} devices categorized`}
           </p>
         </motion.div>
@@ -251,7 +250,7 @@ export function AdminCategoriesPage() {
                 y: { ...SPRING_SETTLE, delay: 0.05 + idx * 0.045 },
                 scale: SPRING_GLASS_BOUNCE,
               }}
-              className="flex cursor-pointer flex-col items-start justify-between rounded-[24px] border border-black/[0.06] bg-surface p-5 text-left shadow-[0_14px_34px_-28px_rgba(0,0,0,0.18)] transition-colors hover:border-black/[0.14]"
+              className="flex cursor-pointer flex-col items-start justify-between rounded-plinth border border-black/[0.06] bg-surface p-5 text-left shadow-(--shadow-card) transition-colors hover:border-black/[0.14]"
             >
               <span className="flex w-full items-center justify-between text-[12px] font-medium text-ink-muted">
                 <span>{item.label}</span>
@@ -260,7 +259,7 @@ export function AdminCategoriesPage() {
               <p className={`mt-3 font-display text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums ${item.tone}`}>
                 {loading ? '—' : item.value.toLocaleString('en-IN')}
               </p>
-              <p className="mt-2 text-[11.5px] text-ink-subtle">{item.sub}</p>
+              <p className="mt-2 text-[12px] text-ink-subtle">{item.sub}</p>
             </motion.button>
           );
         })}
@@ -273,7 +272,7 @@ export function AdminCategoriesPage() {
           initial={reduceMotion ? false : { opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ ...SPRING_GLASS_CARD, delay: 0.12 }}
-          className="overflow-hidden rounded-[26px] border border-black/[0.06] bg-surface shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)]"
+          className="overflow-hidden rounded-plinth border border-black/[0.06] bg-surface shadow-(--shadow-card)"
         >
           <div className="flex flex-col gap-3 border-b border-black/[0.06] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
             <div className="flex gap-1.5">
@@ -322,7 +321,7 @@ export function AdminCategoriesPage() {
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search categories..."
                 aria-label="Search categories"
-                className="h-10 w-full rounded-full border border-black/[0.08] bg-canvas pl-10 pr-9 text-[13.5px] text-ink placeholder:text-ink-subtle transition-all focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
+                className="h-10 w-full rounded-full border border-black/[0.08] bg-canvas pl-10 pr-9 text-[14px] text-ink placeholder:text-ink-subtle transition-[background-color,border-color,box-shadow] focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
               />
               <AnimatePresence>
                 {search && (
@@ -349,7 +348,7 @@ export function AdminCategoriesPage() {
                 {Array.from({ length: 5 }).map((_, i) => (
                   <div
                     key={i}
-                    className="flex items-center justify-between gap-4 rounded-[20px] border border-black/[0.05] p-4"
+                    className="flex items-center justify-between gap-4 rounded-plinth border border-black/[0.05] p-4"
                   >
                     <div className="space-y-1.5">
                       <div className="h-3.5 w-32 animate-pulse rounded-md bg-black/[0.06]" />
@@ -367,7 +366,7 @@ export function AdminCategoriesPage() {
                 <p className="mt-4 font-display text-[17px] font-semibold text-ink">
                   {hasFilters ? 'No matching categories' : 'No categories yet'}
                 </p>
-                <p className="mt-1 text-[13.5px] text-ink-muted">
+                <p className="mt-1 text-[14px] text-ink-muted">
                   {hasFilters
                     ? 'Try clearing your search or selecting another filter.'
                     : 'Use the form beside this panel to create your first department.'}
@@ -401,7 +400,7 @@ export function AdminCategoriesPage() {
                           : { ...SPRING_SETTLE, delay: Math.min(idx * 0.025, 0.2) }
                       }
                       onClick={() => startEdit(c)}
-                      className={`group flex cursor-pointer items-center justify-between gap-4 rounded-[20px] border p-4 transition-all ${
+                      className={`group flex cursor-pointer items-center justify-between gap-4 rounded-plinth border p-4 transition-[background-color,border-color,box-shadow,color,transform,opacity] ${
                         selected
                           ? 'border-black bg-canvas/85 shadow-sm'
                           : 'border-black/[0.06] bg-white hover:border-black/[0.15] hover:bg-canvas/45'
@@ -410,7 +409,7 @@ export function AdminCategoriesPage() {
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <p className="font-semibold text-ink">{c.category_name}</p>
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-2.5 py-0.5 text-[11.5px] font-medium text-ink-muted tabular-nums group-hover:bg-white">
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-2.5 py-0.5 text-[12px] font-medium text-ink-muted tabular-nums group-hover:bg-white">
                             <span
                               className={`h-1.5 w-1.5 rounded-full ${count > 0 ? 'bg-ok' : 'bg-warn'}`}
                               aria-hidden="true"
@@ -463,14 +462,14 @@ export function AdminCategoriesPage() {
             initial={reduceMotion ? false : { opacity: 0, x: 12 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ ...SPRING_SETTLE, delay: 0.1 }}
-            className="space-y-5 rounded-[26px] border border-black/[0.06] bg-surface p-5 shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)] sm:p-6"
+            className="space-y-5 rounded-plinth border border-black/[0.06] bg-surface p-5 shadow-(--shadow-card) sm:p-6"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="font-display text-[19px] font-semibold tracking-[-0.025em] text-ink">
                   {isEdit ? 'Edit category' : 'Add category'}
                 </h2>
-                <p className="mt-0.5 text-[12.5px] text-ink-muted">
+                <p className="mt-0.5 text-[13px] text-ink-muted">
                   {isEdit
                     ? `Updating ${editingCat.category_name}`
                     : 'Create a storefront navigation category.'}
@@ -489,9 +488,9 @@ export function AdminCategoriesPage() {
             </div>
 
             {/* Live Preview */}
-            <div className="rounded-[20px] border border-black/[0.06] bg-canvas/65 p-4">
+            <div className="rounded-plinth border border-black/[0.06] bg-canvas/65 p-4">
               <p className="font-semibold text-ink">{name.trim() || 'Category name'}</p>
-              <p className="mt-1 line-clamp-2 text-[12.5px] text-ink-muted">
+              <p className="mt-1 line-clamp-2 text-[13px] text-ink-muted">
                 {description.trim() || 'Short department description appears here.'}
               </p>
             </div>
@@ -503,7 +502,7 @@ export function AdminCategoriesPage() {
                   initial={reduceMotion ? false : { opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="flex items-center gap-2 rounded-2xl bg-danger-soft px-3.5 py-2.5 text-[12.5px] font-medium text-danger"
+                  className="flex items-center gap-2 rounded-2xl bg-danger-soft px-3.5 py-2.5 text-[13px] font-medium text-danger"
                 >
                   <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{formError}</span>
@@ -512,7 +511,7 @@ export function AdminCategoriesPage() {
             </AnimatePresence>
 
             <div>
-              <label htmlFor="cat-name" className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">
+              <label htmlFor="cat-name" className="mb-1.5 block text-[13px] font-medium text-ink-muted">
                 Category name
               </label>
               <input
@@ -526,12 +525,12 @@ export function AdminCategoriesPage() {
                   setName(e.target.value);
                   if (formError) setFormError('');
                 }}
-                className="h-11 w-full rounded-2xl border border-black/10 bg-canvas px-4 text-[14px] text-ink placeholder:text-ink-subtle transition-all focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
+                className="h-11 w-full rounded-2xl border border-black/10 bg-canvas px-4 text-[14px] text-ink placeholder:text-ink-subtle transition-[background-color,border-color,box-shadow] focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
               />
             </div>
 
             <div>
-              <label htmlFor="cat-desc" className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">
+              <label htmlFor="cat-desc" className="mb-1.5 block text-[13px] font-medium text-ink-muted">
                 Description <span className="font-normal text-ink-subtle">(optional)</span>
               </label>
               <textarea
@@ -540,7 +539,7 @@ export function AdminCategoriesPage() {
                 placeholder="Brief overview of devices in this category..."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full rounded-2xl border border-black/10 bg-canvas p-3.5 text-[14px] text-ink placeholder:text-ink-subtle transition-all focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
+                className="w-full rounded-2xl border border-black/10 bg-canvas p-3.5 text-[14px] text-ink placeholder:text-ink-subtle transition-[background-color,border-color,box-shadow] focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
               />
             </div>
 
@@ -549,7 +548,7 @@ export function AdminCategoriesPage() {
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="btn-press min-h-11 flex-1 cursor-pointer rounded-full bg-canvas px-4 text-[13.5px] font-medium text-ink hover:bg-surface-sunk"
+                  className="btn-press min-h-11 flex-1 cursor-pointer rounded-full bg-canvas px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
                 >
                   Cancel
                 </button>
@@ -558,7 +557,7 @@ export function AdminCategoriesPage() {
                 type="submit"
                 disabled={saving || !name.trim()}
                 whileTap={reduceMotion ? undefined : { scale: 0.96 }}
-                className="btn-press min-h-11 flex-1 cursor-pointer rounded-full bg-brand px-5 text-[13.5px] font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-50"
+                className="btn-press min-h-11 flex-1 cursor-pointer rounded-full bg-brand px-5 text-[14px] font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-50"
               >
                 {saving ? 'Saving...' : isEdit ? 'Save changes' : 'Add category'}
               </motion.button>

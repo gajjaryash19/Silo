@@ -1,23 +1,26 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   ArrowUpRight,
   CheckCircle2,
   Clock,
   PackageOpen,
   RotateCcw,
-  Search,
   ShoppingBag,
   X,
 } from 'lucide-react';
 import { api } from '@/services/apiClient';
 import { formatDate, formatINR, formatPaymentMethod } from '@/utils/format';
-import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD } from '@/utils/animations';
+import { SPRING_GLASS_CARD, SPRING_SETTLE } from '@/utils/animations';
 import { useToast } from '@/contexts/ToastContext';
 import { useAdminWorkspace } from '@/features/admin/AdminWorkspaceContext';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { AvatarInitials } from '@/components/ui/AvatarInitials';
+import { SearchField } from '@/components/ui/SearchField';
+import { FilterPills } from '@/components/ui/FilterPills';
+import { StatCard } from '@/components/ui/StatCard';
+import { EmptyState } from '@/components/ui/EmptyState';
 
-const SPRING_SETTLE = { type: 'spring', stiffness: 320, damping: 32, mass: 0.85 };
 
 const STATUSES = [
   'All',
@@ -36,12 +39,6 @@ const STATUSES = [
 const IN_PROGRESS_SET = new Set(['Pending', 'Processing', 'Accepted', 'Shipping', 'Out for Delivery']);
 const RETURN_ISSUE_SET = new Set(['Return Processing', 'Returned', 'Cancelled', 'Rejected']);
 
-function getInitials(name = '') {
-  const parts = String(name).trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return '?';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
 
 function formatOrderPayment(method = '') {
   const m = String(method).toLowerCase();
@@ -150,7 +147,7 @@ export function AdminOrdersPage() {
           </p>
         </div>
 
-        <span className="liquid-pill inline-flex min-h-9 items-center gap-2 rounded-full px-3.5 text-[12.5px] font-medium text-ink-muted tabular-nums">
+        <span className="liquid-pill inline-flex min-h-9 items-center gap-2 rounded-full px-3.5 text-[13px] font-medium text-ink-muted tabular-nums">
           <span className="inline-block h-1.5 w-1.5 rounded-full bg-ok" aria-hidden="true" />
           <span>
             {filtered.length} {filtered.length === 1 ? 'order' : 'orders'}
@@ -161,78 +158,44 @@ export function AdminOrdersPage() {
 
       {/* Summary Bento Strip */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={SPRING_SETTLE}
-          className="rounded-[24px] bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)]"
-        >
-          <span className="flex items-center justify-between text-[12px] font-medium text-white/55">
-            <span>Net order value</span>
-            <ShoppingBag className="h-4 w-4 text-white/40" strokeWidth={1.75} aria-hidden="true" />
-          </span>
-          <p className="mt-3 font-display text-[clamp(1.35rem,2.2vw,1.75rem)] font-semibold leading-none tracking-[-0.035em] text-white tabular-nums">
-            {loading ? '—' : formatINR(metrics.totalValue)}
-          </p>
-          <p className="mt-2 text-[11.5px] text-white/42 tabular-nums">
-            {loading ? 'Loading...' : `${metrics.total} total orders`}
-          </p>
-        </motion.div>
-
-        {[
-          {
-            label: 'Active fulfillment',
-            value: metrics.inProgress,
-            sub: 'Pending to out for delivery',
-            icon: Clock,
-            tone: metrics.inProgress > 0 ? 'text-brand' : 'text-ink',
-            filter: 'Processing',
-          },
-          {
-            label: 'Delivered',
-            value: metrics.delivered,
-            sub: 'Completed purchases',
-            icon: CheckCircle2,
-            tone: 'text-ok',
-            filter: 'Delivered',
-          },
-          {
-            label: 'Returns & cancelled',
-            value: metrics.issues,
-            sub: 'Flagged for attention',
-            icon: RotateCcw,
-            tone: metrics.issues > 0 ? 'text-warn' : 'text-ink',
-            filter: 'Return Processing',
-          },
-        ].map((item, idx) => {
-          const Icon = item.icon;
-          return (
-            <motion.button
-              key={item.label}
-              type="button"
-              onClick={() => setStatus((prev) => (prev === item.filter ? 'All' : item.filter))}
-              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              whileHover={reduceMotion ? undefined : { y: -2, scale: 1.01 }}
-              whileTap={reduceMotion ? undefined : { scale: 0.975 }}
-              transition={{
-                opacity: { ...SPRING_SETTLE, delay: 0.05 + idx * 0.045 },
-                y: { ...SPRING_SETTLE, delay: 0.05 + idx * 0.045 },
-                scale: SPRING_GLASS_BOUNCE,
-              }}
-              className="flex cursor-pointer flex-col items-start justify-between rounded-[24px] border border-black/[0.06] bg-surface p-5 text-left shadow-[0_14px_34px_-28px_rgba(0,0,0,0.18)] transition-colors hover:border-black/[0.14]"
-            >
-              <span className="flex w-full items-center justify-between text-[12px] font-medium text-ink-muted">
-                <span>{item.label}</span>
-                <Icon className="h-4 w-4 text-ink-subtle" strokeWidth={1.75} aria-hidden="true" />
-              </span>
-              <p className={`mt-3 font-display text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums ${item.tone}`}>
-                {loading ? '—' : item.value.toLocaleString('en-IN')}
-              </p>
-              <p className="mt-2 text-[11.5px] text-ink-subtle">{item.sub}</p>
-            </motion.button>
-          );
-        })}
+        <StatCard
+          variant="dark"
+          label="Net order value"
+          value={formatINR(metrics.totalValue)}
+          sub={`${metrics.total} total orders`}
+          icon={ShoppingBag}
+          loading={loading}
+        />
+        <StatCard
+          label="Active fulfillment"
+          value={metrics.inProgress}
+          sub="Pending to out for delivery"
+          icon={Clock}
+          valueClassName={metrics.inProgress > 0 ? 'text-brand' : 'text-ink'}
+          loading={loading}
+          delay={0.05}
+          onClick={() => setStatus((prev) => (prev === 'Processing' ? 'All' : 'Processing'))}
+        />
+        <StatCard
+          label="Delivered"
+          value={metrics.delivered}
+          sub="Completed purchases"
+          icon={CheckCircle2}
+          valueClassName="text-ok"
+          loading={loading}
+          delay={0.095}
+          onClick={() => setStatus((prev) => (prev === 'Delivered' ? 'All' : 'Delivered'))}
+        />
+        <StatCard
+          label="Returns & cancelled"
+          value={metrics.issues}
+          sub="Flagged for attention"
+          icon={RotateCcw}
+          valueClassName={metrics.issues > 0 ? 'text-warn' : 'text-ink'}
+          loading={loading}
+          delay={0.14}
+          onClick={() => setStatus((prev) => (prev === 'Return Processing' ? 'All' : 'Return Processing'))}
+        />
       </div>
 
       {/* Filter & Ledger Card */}
@@ -240,41 +203,17 @@ export function AdminOrdersPage() {
         initial={reduceMotion ? false : { opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ ...SPRING_GLASS_CARD, delay: 0.14 }}
-        className="overflow-hidden rounded-[26px] border border-black/[0.06] bg-surface shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)]"
+        className="overflow-hidden rounded-plinth border border-black/[0.06] bg-surface shadow-(--shadow-card)"
       >
         {/* Instant Filter Toolbar */}
         <div className="space-y-3 border-b border-black/[0.06] p-4 sm:p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative w-full sm:max-w-sm">
-              <Search
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search order #, customer, email..."
-                aria-label="Filter orders"
-                className="h-10.5 w-full rounded-full border border-black/[0.08] bg-canvas pl-10 pr-10 text-[13.5px] text-ink placeholder:text-ink-subtle transition-all focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
-              />
-              <AnimatePresence>
-                {search && (
-                  <motion.button
-                    type="button"
-                    onClick={() => setSearch('')}
-                    aria-label="Clear filter"
-                    initial={reduceMotion ? false : { opacity: 0, scale: 0.7 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={reduceMotion ? false : { opacity: 0, scale: 0.7 }}
-                    transition={SPRING_GLASS_BOUNCE}
-                    className="absolute right-2 top-1/2 flex h-6.5 w-6.5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/[0.08] text-ink-muted hover:bg-black hover:text-white"
-                  >
-                    <X className="h-3.5 w-3.5" aria-hidden="true" />
-                  </motion.button>
-                )}
-              </AnimatePresence>
-            </div>
+            <SearchField
+              value={search}
+              onChange={setSearch}
+              placeholder="Search order #, customer, email..."
+              ariaLabel="Filter orders"
+            />
 
             {hasFilters && (
               <motion.button
@@ -284,7 +223,7 @@ export function AdminOrdersPage() {
                   setSearch('');
                 }}
                 whileTap={reduceMotion ? undefined : { scale: 0.94 }}
-                className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 self-start rounded-full bg-canvas px-3.5 text-[12.5px] font-medium text-ink-muted transition-colors hover:bg-black hover:text-white sm:self-auto"
+                className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 self-start rounded-full bg-canvas px-3.5 text-[13px] font-medium text-ink-muted transition-colors hover:bg-black hover:text-white sm:self-auto"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
                 Clear filters
@@ -293,47 +232,17 @@ export function AdminOrdersPage() {
           </div>
 
           {/* Bouncy Liquid Glass Status Pills */}
-          <div
-            role="tablist"
-            aria-label="Order status filter"
+          <FilterPills
+            layoutId="orders-status-pill"
+            activeKey={status}
+            onChange={setStatus}
             className="no-scrollbar flex gap-1 overflow-x-auto pb-0.5 md:flex-wrap md:overflow-visible"
-          >
-            {STATUSES.map((st) => {
-              const active = status === st;
-              const count = statusCounts[st] || 0;
-              return (
-                <button
-                  key={st}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setStatus(st)}
-                  className={`relative flex min-h-8.5 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[11.5px] font-medium transition-colors ${
-                    active ? 'text-white' : 'bg-canvas/85 text-ink-muted hover:bg-canvas hover:text-ink'
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="orders-status-pill"
-                      transition={reduceMotion ? { duration: 0.14 } : SPRING_GLASS_BOUNCE}
-                      aria-hidden="true"
-                      className="absolute inset-0 rounded-full bg-black shadow-sm"
-                    />
-                  )}
-                  <span className="relative z-10">{st}</span>
-                  {(st === 'All' || count > 0) && (
-                    <span
-                      className={`relative z-10 rounded-full px-1.5 py-0.5 text-[10.5px] font-semibold leading-none tabular-nums ${
-                        active ? 'bg-white/20 text-white' : 'bg-black/[0.06] text-ink-muted'
-                      }`}
-                    >
-                      {count}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+            items={STATUSES.map((st) => ({
+              key: st,
+              label: st,
+              count: st === 'All' || (statusCounts[st] || 0) > 0 ? statusCounts[st] || 0 : undefined,
+            }))}
+          />
         </div>
 
         {/* Loading State */}
@@ -353,36 +262,29 @@ export function AdminOrdersPage() {
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={SPRING_SETTLE}
-            className="flex flex-col items-center justify-center px-6 py-16 text-center"
-          >
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-canvas text-ink-subtle">
-              <PackageOpen className="h-5.5 w-5.5" strokeWidth={1.7} aria-hidden="true" />
-            </span>
-            <p className="mt-4 font-display text-[17px] font-semibold text-ink">
-              No matching orders
-            </p>
-            <p className="mt-1 max-w-sm text-[13.5px] text-ink-muted">
-              {hasFilters
+          <EmptyState
+            icon={PackageOpen}
+            title="No matching orders"
+            description={
+              hasFilters
                 ? 'Try clearing the search query or selecting a different order status.'
-                : 'New customer orders will appear here automatically.'}
-            </p>
-            {hasFilters && (
-              <button
-                type="button"
-                onClick={() => {
-                  setStatus('All');
-                  setSearch('');
-                }}
-                className="btn-press mt-5 inline-flex min-h-10 cursor-pointer items-center rounded-full bg-black px-5 text-[13px] font-semibold text-white hover:bg-ink-hover"
-              >
-                Show all orders
-              </button>
-            )}
-          </motion.div>
+                : 'New customer orders will appear here automatically.'
+            }
+            action={
+              hasFilters && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStatus('All');
+                    setSearch('');
+                  }}
+                  className="btn-press inline-flex min-h-10 cursor-pointer items-center rounded-full bg-black px-5 text-[13px] font-semibold text-white hover:bg-ink-hover"
+                >
+                  Show all orders
+                </button>
+              )
+            }
+          />
         ) : (
           <>
             {/* Desktop Ledger Table */}
@@ -414,29 +316,27 @@ export function AdminOrdersPage() {
                       className="group cursor-pointer transition-colors hover:bg-canvas/70"
                     >
                       <td className="px-6 py-3.5">
-                        <span className="inline-flex rounded-full bg-canvas px-2.5 py-1 text-[12.5px] font-semibold text-ink tabular-nums group-hover:bg-white">
+                        <span className="inline-flex rounded-full bg-canvas px-2.5 py-1 text-[13px] font-semibold text-ink tabular-nums group-hover:bg-white">
                           #{o.order_id}
                         </span>
                       </td>
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-3">
-                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black text-[11.5px] font-semibold text-white">
-                            {getInitials(o.full_name)}
-                          </span>
+                          <AvatarInitials name={o.full_name} className="bg-black text-white" />
                           <div className="min-w-0">
                             <p className="truncate font-medium text-ink">{o.full_name}</p>
                             <p className="truncate text-[12px] text-ink-muted">{o.email}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap text-[13.5px] text-ink-muted tabular-nums">
+                      <td className="px-4 py-3.5 whitespace-nowrap text-[14px] text-ink-muted tabular-nums">
                         {formatDate(o.order_date, true)}
                       </td>
                       <td className="px-4 py-3.5">
-                        <p className="text-[13.5px] font-medium text-ink">
+                        <p className="text-[14px] font-medium text-ink">
                           {formatOrderPayment(o.payment_method)}
                         </p>
-                        <p className="mt-0.5 inline-flex items-center gap-1.5 text-[11.5px] text-ink-muted">
+                        <p className="mt-0.5 inline-flex items-center gap-1.5 text-[12px] text-ink-muted">
                           <span
                             className={`h-1.5 w-1.5 rounded-full ${getPaymentTone(o.payment_status)}`}
                             aria-hidden="true"
@@ -458,7 +358,7 @@ export function AdminOrdersPage() {
                             ws?.openOrder(o.order_id);
                           }}
                           aria-label={`Open order ${o.order_id}`}
-                          className="inline-flex h-8.5 w-8.5 cursor-pointer items-center justify-center rounded-full bg-canvas text-ink-muted transition-all duration-200 group-hover:bg-black group-hover:text-white"
+                          className="inline-flex h-8.5 w-8.5 cursor-pointer items-center justify-center rounded-full bg-canvas text-ink-muted transition-[background-color,color] duration-200 group-hover:bg-black group-hover:text-white"
                         >
                           <ArrowUpRight
                             className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-[1px] group-hover:-translate-y-[1px]"
@@ -483,9 +383,7 @@ export function AdminOrdersPage() {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black text-[11px] font-semibold text-white">
-                        {getInitials(o.full_name)}
-                      </span>
+                      <AvatarInitials name={o.full_name} size="sm" className="h-9 w-9 bg-black text-white" />
                       <div className="min-w-0">
                         <p className="truncate text-[14px] font-semibold text-ink">
                           #{o.order_id} · {o.full_name}

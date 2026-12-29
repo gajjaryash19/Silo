@@ -35,14 +35,14 @@ export function ProductDetailsTab({
   }, [filePreviews]);
 
   const inputCls =
-    'h-11 w-full rounded-2xl border border-black/10 bg-canvas px-4 text-[14px] text-ink placeholder:text-ink-subtle transition-all focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12';
+    'h-11 w-full rounded-2xl border border-black/10 bg-canvas px-4 text-[14px] text-ink placeholder:text-ink-subtle transition-[background-color,border-color,box-shadow] focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12';
 
   return (
     <div className="space-y-6">
       {/* Core Listing Info */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="sm:col-span-3">
-          <label htmlFor="pf-name" className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">
+          <label htmlFor="pf-name" className="mb-1.5 block text-[13px] font-medium text-ink-muted">
             Product name
           </label>
           <input
@@ -60,7 +60,7 @@ export function ProductDetailsTab({
         </div>
 
         <div>
-          <label htmlFor="pf-brand" className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">
+          <label htmlFor="pf-brand" className="mb-1.5 block text-[13px] font-medium text-ink-muted">
             Brand
           </label>
           <select
@@ -82,7 +82,7 @@ export function ProductDetailsTab({
         </div>
 
         <div>
-          <label htmlFor="pf-cat" className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">
+          <label htmlFor="pf-cat" className="mb-1.5 block text-[13px] font-medium text-ink-muted">
             Category
           </label>
           <select
@@ -104,7 +104,7 @@ export function ProductDetailsTab({
         </div>
 
         <div>
-          <label htmlFor="pf-status" className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">
+          <label htmlFor="pf-status" className="mb-1.5 block text-[13px] font-medium text-ink-muted">
             Status
           </label>
           <select
@@ -123,7 +123,7 @@ export function ProductDetailsTab({
         </div>
 
         <div className="sm:col-span-3">
-          <label htmlFor="pf-desc" className="mb-1.5 block text-[12.5px] font-medium text-ink-muted">
+          <label htmlFor="pf-desc" className="mb-1.5 block text-[13px] font-medium text-ink-muted">
             Description
           </label>
           <textarea
@@ -135,20 +135,20 @@ export function ProductDetailsTab({
               setDescription(e.target.value);
               onDirty();
             }}
-            className="w-full rounded-2xl border border-black/10 bg-canvas p-4 text-[14px] text-ink placeholder:text-ink-subtle transition-all focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
+            className="w-full rounded-2xl border border-black/10 bg-canvas p-4 text-[14px] text-ink placeholder:text-ink-subtle transition-[background-color,border-color,box-shadow] focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
           />
         </div>
       </div>
 
       {/* Initial SKU & Media Card (Add mode only) */}
       {!isEdit && (
-        <div className="rounded-[22px] border border-black/[0.06] bg-canvas/55 p-5">
+        <div className="rounded-plinth border border-black/[0.06] bg-canvas/55 p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div>
               <h3 className="font-display text-[16px] font-semibold tracking-[-0.02em] text-ink">
                 Initial variant <span className="text-[13px] font-normal text-ink-muted">(optional)</span>
               </h3>
-              <p className="mt-0.5 text-[12.5px] text-ink-muted">
+              <p className="mt-0.5 text-[13px] text-ink-muted">
                 Seed the first SKU and product photos (JPG, PNG, or WEBP, max 5 MB each).
               </p>
             </div>
@@ -250,7 +250,7 @@ export function ProductDetailsTab({
                 ? `${initVariant.files.length} image(s) attached`
                 : 'Click to upload JPG, PNG, or WEBP photos'}
             </span>
-            <span className="text-[11.5px] text-ink-subtle">
+            <span className="text-[12px] text-ink-subtle">
               First image becomes the live showroom preview thumbnail
             </span>
             <input

@@ -8,26 +8,25 @@ Categories: **Smartphones**, **Smartwatches**, **Tablets**, **Laptops**, **Smart
 
 ```text
 mobile-store/
-├── api/                          # Core PHP 8+ REST API (served via Apache / XAMPP)
-│   ├── .htaccess                 # Blocks HTTP access to internal directories
-│   ├── admin/                    # RBAC-protected operations endpoints
-│   ├── auth/                     # Authentication & OTP verification endpoints
-│   ├── config/database.php       # .env loader & PostgreSQL PDO connection
-│   ├── controllers/              # AuthController
-│   ├── core/                     # Modular core runtime (Http, Security, Media, Domain, bootstrap)
+├── api/                          # Layered Core PHP 8+ REST API (single front controller)
+│   ├── .htaccess                 # Serves uploads/, blocks internal dirs, rewrites to index.php
+│   ├── index.php                 # Front controller (bootstrap -> ErrorHandler -> Router)
+│   ├── routes.php                # Declarative route table preserving all /api/**/*.php URLs
+│   ├── config/database.php       # .env loader & Database singleton (PDO PostgreSQL)
+│   ├── core/                     # bootstrap, Request, Response, Router, Security, Media, Domain
+│   ├── errors/                   # AppException, HttpExceptions, global ErrorHandler
+│   ├── middleware/               # Auth, Csrf, Permission (RBAC), RateLimit middleware pipeline
+│   ├── controllers/              # Thin HTTP controllers (Request -> Service -> Response)
+│   ├── services/                 # Domain logic, validation, transactions & orchestration
+│   ├── dao/                      # SQL/PDO Data Access Objects (BaseDao + 16 domain DAOs)
 │   ├── database/
 │   │   ├── schema.sql            # Full PostgreSQL schema (42 tables)
-│   │   ├── seed.php              # Seed runner
+│   │   ├── seed.php              # Catalog seed runner
+│   │   ├── seed_users.php        # Role user seed runner (--reset supported)
 │   │   ├── seed_data.php         # Base catalog seed definitions
 │   │   └── migrations/           # Idempotent SQL migrations (001–005)
-│   ├── middleware/               # AuthMiddleware (RBAC permissions, CSRF, HTTP method guards)
-│   ├── models/                   # 12 domain models (Product, Order, Inventory, Commerce, DeviceWarranty, Role, ...)
-│   ├── user/                     # Customer profile & wishlist endpoints
-│   ├── logs/                     # Sandbox mail & OTP logs (gitignored)
-│   ├── uploads/                  # Runtime product & brand uploads
-│   └── *.php                     # Public & customer REST endpoints (stable URLs)
-├── archive/
-│   └── legacy-components/        # Preserved unused legacy UI components (outside src/)
+│   ├── logs/                     # Runtime error, mail & OTP logs (gitignored)
+│   └── uploads/                  # Static product & brand uploads (served directly)
 ├── docs/
 │   └── plans/                    # Design & architecture planning documents
 ├── public/                       # Static assets, .htaccess, robots.txt, brand logos
@@ -38,14 +37,14 @@ mobile-store/
 │   │   ├── RouteGuards.jsx       # ProtectedRoute & permission-aware AdminRoute
 │   │   └── styles/global.css     # Tailwind v4 tokens & global styles
 │   ├── components/
-│   │   ├── layout/               # StoreLayout, AdminLayout, SiteHeader, SiteFooter, MiniCartDrawer, MobileBottomDock
-│   │   └── ui/                   # Reusable UI primitives (ProductCard, ProductImage, Modal, ConfirmDialog, StatusBadge, ...)
+│   │   ├── layout/               # StoreLayout, SiteHeader (+ header/), SiteFooter, MobileBottomDock, AuthShell
+│   │   └── ui/                   # Reusable primitives (AvatarInitials, BrandMark, ColorSwatch, ConfirmDialog, EmptyState, FilterPills, LoadingSpinner, Modal, ProductCard, ProductImage, SearchField, SkeletonCard, SpecIcon, StatCard, StatusBadge)
 │   ├── contexts/                 # AuthContext, SmoothScrollContext, MiniCartContext, RouteTransitionContext, ToastContext
 │   ├── features/
-│   │   ├── account/              # AccountProfilePage + SavedAddresses, GstInvoices, Notifications, WarrantySupport panels
-│   │   ├── admin/                # 18 RBAC-gated operations pages + product-editor/ tabs
-│   │   ├── auth/                 # Login, Register, ForgotPassword, ResetPassword
-│   │   ├── catalog/              # CatalogPage, ProductDetailPage, ProductComparisonPage, CatalogFilterSheet
+│   │   ├── account/              # AccountProfilePage + components/ (Orders, Returns, Wishlist, Security, SavedAddresses, GstInvoices, Notifications, WarrantySupport)
+│   │   ├── admin/                # AdminConsolePage + 17 RBAC-gated modules + product-editor/ tabs
+│   │   ├── auth/                 # AuthPage, ForgotPasswordPage, ResetPasswordPage
+│   │   ├── catalog/              # CatalogPage, ProductDetailPage (+ components/product-detail/), ProductComparisonPage, CatalogFilterSheet
 │   │   ├── checkout/             # CartPage, CheckoutPage, OrderConfirmationPage, TaxInvoicePage
 │   │   ├── home/                 # HomePage + HeroConstellation, HeroVectorArt, HomeShowcaseSections
 │   │   ├── info/                 # AboutPage, ContactPage, FaqPage, PoliciesPage
@@ -54,8 +53,8 @@ mobile-store/
 │   │   ├── apiClient.js          # Fetch wrapper with CSRF, GET deduplication, TTL cache & AbortSignal
 │   │   └── storage.js            # Versioned safe localStorage helper
 │   └── utils/
-│       ├── animations.js         # GSAP & Motion presets
-│       └── format.js             # Currency, date, payment & status helpers
+│       ├── animations.js         # Shared GSAP & Motion curves/springs (incl. SPRING_SETTLE)
+│       └── format.js             # Currency, date, initials, payment & status helpers
 ├── index.html                    # Loads /src/app/main.jsx
 ├── jsconfig.json                 # `@/*` -> `src/*` editor path mapping
 └── vite.config.js                # `@` alias, vendor chunking & `/api` proxy

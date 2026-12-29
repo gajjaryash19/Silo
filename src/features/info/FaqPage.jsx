@@ -64,7 +64,7 @@ export function FaqPage() {
       <div className="wrap max-w-4xl space-y-8 sm:space-y-10">
         {/* Editorial Header */}
         <header className="max-w-2xl">
-          <p className="text-[12.5px] font-medium tracking-[0.02em] text-ink-subtle">
+          <p className="text-[13px] font-medium tracking-[0.02em] text-ink-subtle">
             Help center
           </p>
           <h1 className="mt-2 font-display text-[clamp(2.25rem,4.6vw,3.6rem)] font-semibold leading-[1.03] tracking-[-0.04em] text-ink">
@@ -88,7 +88,7 @@ export function FaqPage() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search answers (GST, EMI, IMEI, shipping...)"
               aria-label="Search frequently asked questions"
-              className="h-13 w-full rounded-full border border-black/10 bg-surface pl-11 pr-11 text-[14.5px] text-ink placeholder:text-ink-subtle shadow-[0_8px_24px_-18px_rgba(0,0,0,0.18)] transition-colors focus:border-brand focus:outline-none"
+              className="h-13 w-full rounded-full border border-black/10 bg-surface pl-11 pr-11 text-[14px] text-ink placeholder:text-ink-subtle shadow-[0_8px_24px_-18px_rgba(0,0,0,0.18)] transition-colors focus:border-brand focus:outline-none"
             />
             {query.length > 0 && (
               <button
@@ -137,11 +137,11 @@ export function FaqPage() {
         </div>
 
         {/* Animated Accordion List */}
-        <section className="overflow-hidden rounded-[28px] border border-black/[0.06] bg-surface shadow-[0_18px_48px_-32px_rgba(0,0,0,0.12)]">
+        <section className="overflow-hidden rounded-stage border border-black/[0.06] bg-surface shadow-(--shadow-card)">
           {visibleFaqs.length === 0 ? (
             <div className="px-6 py-12 text-center">
               <p className="text-[15px] font-medium text-ink">No matching answers</p>
-              <p className="mt-1.5 text-[13.5px] text-ink-muted">
+              <p className="mt-1.5 text-[14px] text-ink-muted">
                 Try clearing your search or switching back to All topics.
               </p>
             </div>
@@ -186,7 +186,7 @@ export function FaqPage() {
 
                       <div className="accordion-body" data-open={isOpen ? 'true' : 'false'}>
                         <div className="accordion-inner">
-                          <p className="max-w-[68ch] px-6 pb-6 text-[14.5px] leading-relaxed text-ink-muted sm:px-8">
+                          <p className="max-w-[68ch] px-6 pb-6 text-[14px] leading-relaxed text-ink-muted sm:px-8">
                             {item.a}
                           </p>
                         </div>
@@ -200,12 +200,12 @@ export function FaqPage() {
         </section>
 
         {/* Obsidian Help Footer Rail */}
-        <section className="flex flex-col items-start justify-between gap-4 rounded-[28px] bg-obsidian p-6 text-white sm:flex-row sm:items-center sm:p-8">
+        <section className="flex flex-col items-start justify-between gap-4 rounded-stage bg-obsidian p-6 text-white sm:flex-row sm:items-center sm:p-8">
           <div>
             <p className="font-display text-[20px] font-semibold tracking-[-0.025em]">
               Still have a question?
             </p>
-            <p className="mt-1 text-[13.5px] text-white/60">
+            <p className="mt-1 text-[14px] text-white/60">
               Send a message to our support team for order, GST, or warranty help.
             </p>
           </div>

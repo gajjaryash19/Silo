@@ -14,12 +14,11 @@ import {
 } from 'lucide-react';
 import { api } from '@/services/apiClient';
 import { formatDate, formatINR } from '@/utils/format';
-import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD } from '@/utils/animations';
+import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD, SPRING_SETTLE } from '@/utils/animations';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAdminWorkspace } from '@/features/admin/AdminWorkspaceContext';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 
-const SPRING_SETTLE = { type: 'spring', stiffness: 300, damping: 30, mass: 0.88 };
 
 function useAnimatedCount(target, active, duration = 760) {
   const reduceMotion = useReducedMotion();
@@ -136,18 +135,18 @@ export function AdminDashboardPage() {
           <div className="h-4 w-72 animate-pulse rounded-lg bg-black/[0.04]" />
         </div>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="h-72 animate-pulse rounded-[28px] bg-black/[0.12] lg:col-span-7" />
-          <div className="h-72 animate-pulse rounded-[28px] bg-black/[0.05] lg:col-span-5" />
+          <div className="h-72 animate-pulse rounded-stage bg-black/[0.12] lg:col-span-7" />
+          <div className="h-72 animate-pulse rounded-stage bg-black/[0.05] lg:col-span-5" />
         </div>
-        <div className="h-24 animate-pulse rounded-[24px] bg-black/[0.04]" />
-        <div className="h-72 animate-pulse rounded-[26px] bg-black/[0.04]" />
+        <div className="h-24 animate-pulse rounded-plinth bg-black/[0.04]" />
+        <div className="h-72 animate-pulse rounded-plinth bg-black/[0.04]" />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div role="alert" className="rounded-[22px] bg-danger-soft p-5 text-[14px] font-medium text-danger">
+      <div role="alert" className="rounded-plinth bg-danger-soft p-5 text-[14px] font-medium text-danger">
         {error}
       </div>
     );
@@ -242,11 +241,11 @@ export function AdminDashboardPage() {
           initial={reduceMotion ? false : { opacity: 0, y: 14, scale: 0.992 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={SPRING_SETTLE}
-          className="relative flex flex-col justify-between overflow-hidden rounded-[28px] bg-black p-6 text-white shadow-[0_28px_68px_-34px_rgba(0,0,0,0.58)] sm:p-8 lg:col-span-7"
+          className="relative flex flex-col justify-between overflow-hidden rounded-stage bg-black p-6 text-white shadow-[0_28px_68px_-34px_rgba(0,0,0,0.58)] sm:p-8 lg:col-span-7"
         >
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="flex items-center gap-2 text-[12.5px] font-medium text-white/55">
+              <p className="flex items-center gap-2 text-[13px] font-medium text-white/55">
                 <span>{hasRevenue ? 'Net revenue' : 'Active catalogue'}</span>
                 {hasRevenue && (
                   <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
@@ -261,7 +260,7 @@ export function AdminDashboardPage() {
                   </>
                 )}
               </p>
-              <p className="mt-2.5 max-w-md text-[12.5px] leading-relaxed text-white/46">
+              <p className="mt-2.5 max-w-md text-[13px] leading-relaxed text-white/46">
                 {hasRevenue
                   ? 'Active orders excluding cancelled, rejected, and returned totals.'
                   : 'Revenue and order records are scoped to Admin and Order & Support roles.'}
@@ -275,7 +274,7 @@ export function AdminDashboardPage() {
                 whileHover={reduceMotion ? undefined : { y: -1, scale: 1.03 }}
                 whileTap={reduceMotion ? undefined : { scale: 0.95 }}
                 transition={SPRING_GLASS_BOUNCE}
-                className="group inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3.5 text-[12.5px] font-medium text-white transition-colors hover:bg-white/[0.16]"
+                className="group inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-white/[0.16]"
               >
                 <span>Open orders</span>
                 <ArrowRight
@@ -390,19 +389,19 @@ export function AdminDashboardPage() {
           ) : (
             <div className="mt-7 grid grid-cols-3 gap-3 border-t border-white/10 pt-5">
               <div>
-                <p className="text-[11.5px] text-white/45">Low stock</p>
+                <p className="text-[12px] text-white/45">Low stock</p>
                 <p className="mt-1 text-[22px] font-semibold text-white tabular-nums">
                   <CountNumber value={lowStock} active={ready} />
                 </p>
               </div>
               <div>
-                <p className="text-[11.5px] text-white/45">Out of stock</p>
+                <p className="text-[12px] text-white/45">Out of stock</p>
                 <p className="mt-1 text-[22px] font-semibold text-white tabular-nums">
                   <CountNumber value={outOfStock} active={ready} />
                 </p>
               </div>
               <div>
-                <p className="text-[11.5px] text-white/45">Reserved</p>
+                <p className="text-[12px] text-white/45">Reserved</p>
                 <p className="mt-1 text-[22px] font-semibold text-white tabular-nums">
                   <CountNumber value={reservedUnits} active={ready} />
                 </p>
@@ -432,7 +431,7 @@ export function AdminDashboardPage() {
                   y: SPRING_GLASS_BOUNCE,
                   scale: SPRING_GLASS_BOUNCE,
                 }}
-                className={`group flex w-full items-center justify-between gap-4 rounded-[24px] border p-5 text-left transition-colors ${
+                className={`group flex w-full items-center justify-between gap-4 rounded-plinth border p-5 text-left transition-colors ${
                   card.value > 0
                     ? card.activeTone
                     : 'border-black/[0.06] bg-surface hover:bg-white'
@@ -444,14 +443,10 @@ export function AdminDashboardPage() {
                       <Icon className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
                     </span>
                     {card.value > 0 && (
-                      <span className="relative flex h-2 w-2" aria-hidden="true">
-                        <span
-                          className={`absolute inline-flex h-full w-full rounded-full opacity-55 ${card.dotColor} ${
-                            reduceMotion ? '' : 'animate-ping'
-                          }`}
-                        />
-                        <span className={`relative inline-flex h-2 w-2 rounded-full ${card.dotColor}`} />
-                      </span>
+                      <span
+                        aria-hidden="true"
+                        className={`inline-flex h-2 w-2 rounded-full ${card.dotColor}`}
+                      />
                     )}
                   </div>
                   <p className="mt-3 text-[13px] font-medium text-ink-muted">{card.label}</p>
@@ -461,7 +456,7 @@ export function AdminDashboardPage() {
                 </div>
 
                 {allowed && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-surface px-3.5 py-2 text-[12.5px] font-semibold text-ink shadow-xs transition-all group-hover:bg-black group-hover:text-white">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-surface px-3.5 py-2 text-[12px] font-semibold text-ink shadow-xs transition-[background-color,color] group-hover:bg-black group-hover:text-white">
                     {card.cta}{' '}
                     <ArrowRight
                       className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
@@ -478,14 +473,14 @@ export function AdminDashboardPage() {
             initial={reduceMotion ? false : { opacity: 0, x: 14 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ ...SPRING_SETTLE, delay: 0.2 }}
-            className="flex flex-col justify-between gap-3 rounded-[24px] border border-black/[0.06] bg-surface px-5 py-4 sm:col-span-2 lg:col-span-1"
+            className="flex flex-col justify-between gap-3 rounded-plinth border border-black/[0.06] bg-surface px-5 py-4 sm:col-span-2 lg:col-span-1"
           >
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-[12.5px] font-medium text-ink-muted">Stock attention</p>
+                <p className="text-[13px] font-medium text-ink-muted">Stock attention</p>
                 <p className="mt-0.5 font-display text-[22px] font-semibold leading-none tracking-[-0.025em] text-ink tabular-nums">
                   <CountNumber value={lowStock + outOfStock + reservedUnits} active={ready} />{' '}
-                  <span className="text-[12.5px] font-normal text-ink-muted">units flagged</span>
+                  <span className="text-[13px] font-normal text-ink-muted">units flagged</span>
                 </p>
               </div>
               {hasPermission('inventory.manage') && (
@@ -493,7 +488,7 @@ export function AdminDashboardPage() {
                   type="button"
                   onClick={() => ws?.openInventory(outOfStock > 0 ? 'out_of_stock' : lowStock > 0 ? 'low_stock' : 'all')}
                   whileTap={reduceMotion ? undefined : { scale: 0.94 }}
-                  className="group inline-flex min-h-8.5 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-canvas px-3.5 text-[12.5px] font-semibold text-ink transition-colors hover:bg-black hover:text-white"
+                  className="group inline-flex min-h-8.5 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-canvas px-3.5 text-[13px] font-semibold text-ink transition-colors hover:bg-black hover:text-white"
                 >
                   Inventory{' '}
                   <ArrowRight
@@ -535,7 +530,7 @@ export function AdminDashboardPage() {
                     />
                   )}
                 </div>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-ink-muted tabular-nums">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-ink-muted tabular-nums">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-2 w-2 rounded-full bg-danger" aria-hidden="true" />
                     {outOfStock} out of stock
@@ -586,11 +581,11 @@ export function AdminDashboardPage() {
                 y: { ...SPRING_SETTLE, delay: 0.16 + idx * 0.038 },
                 scale: SPRING_GLASS_BOUNCE,
               }}
-              className="group flex cursor-pointer flex-col items-start rounded-[22px] border border-black/[0.06] bg-surface p-4 text-left shadow-[0_14px_34px_-28px_rgba(0,0,0,0.18)] transition-colors hover:border-black/[0.14]"
+              className="group flex cursor-pointer flex-col items-start rounded-plinth border border-black/[0.06] bg-surface p-4 text-left shadow-(--shadow-card) transition-colors hover:border-black/[0.14]"
             >
               <span className="flex w-full items-center justify-between">
                 <Icon className="h-4 w-4 text-ink-subtle transition-colors group-hover:text-ink" strokeWidth={1.75} aria-hidden="true" />
-                <ArrowUpRight className="h-3.5 w-3.5 text-ink-subtle opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" aria-hidden="true" />
+                <ArrowUpRight className="h-3.5 w-3.5 text-ink-subtle opacity-0 transition-[opacity,transform] duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" aria-hidden="true" />
               </span>
               <span className="mt-3 text-[12px] font-medium text-ink-muted">{m.label}</span>
               <span className={`mt-1 font-display text-[24px] font-semibold leading-none tracking-[-0.03em] tabular-nums ${valueClass}`}>
@@ -603,7 +598,7 @@ export function AdminDashboardPage() {
               initial={reduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ ...SPRING_SETTLE, delay: 0.16 + idx * 0.038 }}
-              className="flex flex-col items-start rounded-[22px] border border-black/[0.05] bg-surface/80 p-4"
+              className="flex flex-col items-start rounded-plinth border border-black/[0.05] bg-surface/80 p-4"
             >
               <Icon className="h-4 w-4 text-ink-subtle" strokeWidth={1.75} aria-hidden="true" />
               <span className="mt-3 text-[12px] font-medium text-ink-muted">{m.label}</span>
@@ -621,14 +616,14 @@ export function AdminDashboardPage() {
           initial={reduceMotion ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ ...SPRING_GLASS_CARD, delay: 0.28 }}
-          className="overflow-hidden rounded-[26px] border border-black/[0.06] bg-surface shadow-[0_18px_46px_-34px_rgba(0,0,0,0.18)]"
+          className="overflow-hidden rounded-plinth border border-black/[0.06] bg-surface shadow-[0_18px_46px_-34px_rgba(0,0,0,0.18)]"
         >
           <div className="flex items-center justify-between gap-4 border-b border-black/[0.06] px-6 py-4">
             <div>
               <h2 className="font-display text-[17px] font-semibold tracking-[-0.02em] text-ink">
                 Recent orders
               </h2>
-              <p className="text-[12.5px] text-ink-muted">Select any order to inspect fulfillment and shipment inline.</p>
+              <p className="text-[13px] text-ink-muted">Select any order to inspect fulfillment and shipment inline.</p>
             </div>
             <motion.button
               type="button"
@@ -686,7 +681,7 @@ export function AdminDashboardPage() {
                         <StatusBadge status={ord.status} />
                       </td>
                       <td className="px-6 py-3.5 text-right">
-                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-canvas text-ink-muted transition-all duration-200 group-hover:bg-black group-hover:text-white">
+                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-canvas text-ink-muted transition-[background-color,color] duration-200 group-hover:bg-black group-hover:text-white">
                           <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-[1px] group-hover:-translate-y-[1px]" aria-hidden="true" />
                         </span>
                       </td>

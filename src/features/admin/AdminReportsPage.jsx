@@ -15,12 +15,11 @@ import {
 } from 'lucide-react';
 import { api } from '@/services/apiClient';
 import { formatINR } from '@/utils/format';
-import { SPRING_GLASS_CARD } from '@/utils/animations';
+import { SPRING_GLASS_CARD, SPRING_SETTLE } from '@/utils/animations';
 import { useToast } from '@/contexts/ToastContext';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { useAdminWorkspace } from '@/features/admin/AdminWorkspaceContext';
 
-const SPRING_SETTLE = { type: 'spring', stiffness: 320, damping: 32, mass: 0.85 };
 
 const EXPORTS = [
   {
@@ -131,7 +130,7 @@ export function AdminReportsPage() {
           initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={SPRING_SETTLE}
-          className="flex flex-col justify-between rounded-[24px] bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)]"
+          className="flex flex-col justify-between rounded-plinth bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)]"
         >
           <span className="flex items-center justify-between text-[12px] font-medium text-white/55">
             <span>Net revenue</span>
@@ -141,7 +140,7 @@ export function AdminReportsPage() {
             <p className="font-display text-[19px] font-semibold leading-none tracking-[-0.03em] text-white tabular-nums sm:text-[23px]">
               {loading ? '—' : formatINR(s.net_revenue ?? 0)}
             </p>
-            <p className="mt-2 text-[11.5px] text-white/45 tabular-nums">
+            <p className="mt-2 text-[12px] text-white/45 tabular-nums">
               {loading ? 'Loading...' : `${s.total_orders ?? 0} total orders`}
             </p>
           </div>
@@ -174,7 +173,7 @@ export function AdminReportsPage() {
               initial={reduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ ...SPRING_SETTLE, delay: 0.05 + idx * 0.04 }}
-              className="flex flex-col justify-between rounded-[24px] border border-black/[0.06] bg-surface p-5 shadow-[0_14px_34px_-28px_rgba(0,0,0,0.18)]"
+              className="flex flex-col justify-between rounded-plinth border border-black/[0.06] bg-surface p-5 shadow-(--shadow-card)"
             >
               <span className="flex items-center justify-between text-[12px] font-medium text-ink-muted">
                 <span>{k.label}</span>
@@ -184,7 +183,7 @@ export function AdminReportsPage() {
                 <p className="font-display text-[19px] font-semibold leading-none tracking-[-0.025em] text-ink tabular-nums sm:text-[22px]">
                   {loading ? '—' : k.value}
                 </p>
-                <p className="mt-2 text-[11.5px] text-ink-muted tabular-nums">
+                <p className="mt-2 text-[12px] text-ink-muted tabular-nums">
                   {loading ? 'Loading...' : k.sub}
                 </p>
               </div>
@@ -226,7 +225,7 @@ export function AdminReportsPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ ...SPRING_SETTLE, delay: 0.12 + idx * 0.035 }}
                 whileTap={reduceMotion ? undefined : { scale: 0.98 }}
-                className="group flex flex-col rounded-[22px] border border-black/[0.06] bg-surface p-4.5 shadow-[0_14px_34px_-28px_rgba(0,0,0,0.16)] transition-all hover:border-black/15 hover:shadow-[0_18px_40px_-28px_rgba(0,0,0,0.28)]"
+                className="group flex flex-col rounded-plinth border border-black/[0.06] bg-surface p-4.5 shadow-(--shadow-card) transition-[background-color,border-color,box-shadow,color,transform,opacity] hover:border-black/15 hover:shadow-[0_18px_40px_-28px_rgba(0,0,0,0.28)]"
               >
                 <div className="flex items-start justify-between gap-3">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-canvas text-ink transition-colors group-hover:bg-black group-hover:text-white">
@@ -258,7 +257,7 @@ export function AdminReportsPage() {
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 text-[12.5px] leading-snug text-ink-muted">{ex.desc}</p>
+                  <p className="mt-1 text-[13px] leading-snug text-ink-muted">{ex.desc}</p>
                 </div>
               </motion.a>
             );
@@ -273,7 +272,7 @@ export function AdminReportsPage() {
           initial={reduceMotion ? false : { opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ ...SPRING_GLASS_CARD, delay: 0.16 }}
-          className="overflow-hidden rounded-[26px] border border-black/[0.06] bg-surface shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)] lg:col-span-5"
+          className="overflow-hidden rounded-plinth border border-black/[0.06] bg-surface shadow-(--shadow-card) lg:col-span-5"
         >
           <div className="flex items-center justify-between gap-3 border-b border-black/[0.06] px-5 py-4 sm:px-6">
             <div>
@@ -311,7 +310,7 @@ export function AdminReportsPage() {
               <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-canvas text-ink-subtle">
                 <ShoppingBag className="h-5 w-5" strokeWidth={1.7} aria-hidden="true" />
               </span>
-              <p className="mt-3 font-display text-[15.5px] font-semibold text-ink">No orders yet</p>
+              <p className="mt-3 font-display text-[15px] font-semibold text-ink">No orders yet</p>
               <p className="mt-1 text-[13px] text-ink-muted">Status distribution appears once orders arrive.</p>
             </div>
           ) : (
@@ -329,7 +328,7 @@ export function AdminReportsPage() {
                           {count} · {share}%
                         </span>
                       </div>
-                      <span className="text-[13.5px] font-semibold text-ink tabular-nums">
+                      <span className="text-[14px] font-semibold text-ink tabular-nums">
                         {formatINR(r.total_amount)}
                       </span>
                     </div>
@@ -357,7 +356,7 @@ export function AdminReportsPage() {
           initial={reduceMotion ? false : { opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ ...SPRING_GLASS_CARD, delay: 0.2 }}
-          className="overflow-hidden rounded-[26px] border border-black/[0.06] bg-surface shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)] lg:col-span-7"
+          className="overflow-hidden rounded-plinth border border-black/[0.06] bg-surface shadow-(--shadow-card) lg:col-span-7"
         >
           <div className="flex items-center justify-between gap-3 border-b border-black/[0.06] px-5 py-4 sm:px-6">
             <div>
@@ -398,7 +397,7 @@ export function AdminReportsPage() {
               <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-canvas text-ink-subtle">
                 <PackageOpen className="h-5 w-5" strokeWidth={1.7} aria-hidden="true" />
               </span>
-              <p className="mt-3 font-display text-[15.5px] font-semibold text-ink">No sales data yet</p>
+              <p className="mt-3 font-display text-[15px] font-semibold text-ink">No sales data yet</p>
               <p className="mt-1 text-[13px] text-ink-muted">Top-performing devices will rank here automatically.</p>
             </div>
           ) : (
@@ -446,11 +445,11 @@ export function AdminReportsPage() {
                       </div>
 
                       <div className="flex shrink-0 items-center gap-3 sm:gap-4">
-                        <span className="hidden rounded-full bg-canvas px-2.5 py-0.5 text-[11.5px] font-medium text-ink-muted tabular-nums group-hover:bg-white sm:inline-flex">
+                        <span className="hidden rounded-full bg-canvas px-2.5 py-0.5 text-[12px] font-medium text-ink-muted tabular-nums group-hover:bg-white sm:inline-flex">
                           {p.units_sold} sold
                         </span>
                         <div className="text-right">
-                          <p className="text-[13.5px] font-semibold text-ink tabular-nums">
+                          <p className="text-[14px] font-semibold text-ink tabular-nums">
                             {formatINR(rev)}
                           </p>
                           <p className="text-[11px] text-ink-muted tabular-nums sm:hidden">

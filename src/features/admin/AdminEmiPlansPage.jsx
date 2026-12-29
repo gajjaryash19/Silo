@@ -13,13 +13,12 @@ import {
 } from 'lucide-react';
 import { api } from '@/services/apiClient';
 import { formatINR } from '@/utils/format';
-import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD } from '@/utils/animations';
+import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD, SPRING_SETTLE } from '@/utils/animations';
 import { useToast } from '@/contexts/ToastContext';
 import { Modal } from '@/components/ui/Modal';
 import { ConfirmModal } from '@/components/ui/ConfirmDialog';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 
-const SPRING_SETTLE = { type: 'spring', stiffness: 320, damping: 32, mass: 0.85 };
 const TENURES = [3, 6, 9, 12, 18, 24];
 const OFFER_FILTERS = [
   { key: 'all', label: 'All' },
@@ -246,7 +245,7 @@ export function AdminEmiPage() {
             whileHover={reduceMotion ? undefined : { y: -1, scale: 1.02 }}
             whileTap={reduceMotion ? undefined : { scale: 0.95 }}
             transition={SPRING_GLASS_BOUNCE}
-            className="inline-flex min-h-10.5 cursor-pointer items-center gap-1.5 rounded-full bg-brand px-5 text-[13.5px] font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-50"
+            className="inline-flex min-h-10.5 cursor-pointer items-center gap-1.5 rounded-full bg-brand px-5 text-[14px] font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-50"
           >
             <Plus className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
             New EMI plan
@@ -260,7 +259,7 @@ export function AdminEmiPage() {
           initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={SPRING_SETTLE}
-          className="rounded-[24px] bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)]"
+          className="rounded-plinth bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)]"
         >
           <span className="flex items-center justify-between text-[12px] font-medium text-white/55">
             <span>Active plans</span>
@@ -269,7 +268,7 @@ export function AdminEmiPage() {
           <p className="mt-3 font-display text-[clamp(1.6rem,2.5vw,2rem)] font-semibold leading-none tracking-[-0.035em] text-white tabular-nums">
             {loading ? '—' : stats.active.toLocaleString('en-IN')}
           </p>
-          <p className="mt-2 text-[11.5px] text-white/42 tabular-nums">
+          <p className="mt-2 text-[12px] text-white/42 tabular-nums">
             {loading ? 'Loading...' : `${stats.all} configured plans`}
           </p>
         </motion.div>
@@ -315,7 +314,7 @@ export function AdminEmiPage() {
                 y: { ...SPRING_SETTLE, delay: 0.05 + idx * 0.045 },
                 scale: SPRING_GLASS_BOUNCE,
               }}
-              className="flex cursor-pointer flex-col items-start justify-between rounded-[24px] border border-black/[0.06] bg-surface p-5 text-left shadow-[0_14px_34px_-28px_rgba(0,0,0,0.18)] transition-colors hover:border-black/[0.14]"
+              className="flex cursor-pointer flex-col items-start justify-between rounded-plinth border border-black/[0.06] bg-surface p-5 text-left shadow-(--shadow-card) transition-colors hover:border-black/[0.14]"
             >
               <span className="flex w-full items-center justify-between text-[12px] font-medium text-ink-muted">
                 <span>{item.label}</span>
@@ -324,7 +323,7 @@ export function AdminEmiPage() {
               <p className={`mt-3 font-display text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums ${item.tone}`}>
                 {loading ? '—' : item.value.toLocaleString('en-IN')}
               </p>
-              <p className="mt-2 text-[11.5px] text-ink-subtle">{item.sub}</p>
+              <p className="mt-2 text-[12px] text-ink-subtle">{item.sub}</p>
             </motion.button>
           );
         })}
@@ -336,7 +335,7 @@ export function AdminEmiPage() {
           <button
             type="button"
             onClick={() => setProviderFilter('all')}
-            className={`min-h-9 shrink-0 cursor-pointer rounded-full px-3.5 text-[12.5px] font-medium transition-colors ${
+            className={`min-h-9 shrink-0 cursor-pointer rounded-full px-3.5 text-[13px] font-medium transition-colors ${
               providerFilter === 'all'
                 ? 'bg-black text-white shadow-sm'
                 : 'border border-black/[0.06] bg-surface text-ink-muted hover:text-ink'
@@ -351,7 +350,7 @@ export function AdminEmiPage() {
                 key={p.provider_id}
                 type="button"
                 onClick={() => setProviderFilter(active ? 'all' : String(p.provider_id))}
-                className={`inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-2 rounded-full px-3.5 text-[12.5px] transition-colors ${
+                className={`inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-2 rounded-full px-3.5 text-[13px] transition-colors ${
                   active
                     ? 'bg-black text-white shadow-sm'
                     : 'border border-black/[0.06] bg-surface text-ink hover:border-black/[0.14]'
@@ -372,7 +371,7 @@ export function AdminEmiPage() {
         initial={reduceMotion ? false : { opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ ...SPRING_GLASS_CARD, delay: 0.12 }}
-        className="overflow-hidden rounded-[26px] border border-black/[0.06] bg-surface shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)]"
+        className="overflow-hidden rounded-plinth border border-black/[0.06] bg-surface shadow-(--shadow-card)"
       >
         <div className="flex flex-col gap-3 border-b border-black/[0.06] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div className="flex gap-1.5">
@@ -422,7 +421,7 @@ export function AdminEmiPage() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search provider or label..."
               aria-label="Search EMI plans"
-              className="h-10 w-full rounded-full border border-black/[0.08] bg-canvas pl-10 pr-9 text-[13.5px] text-ink placeholder:text-ink-subtle transition-all focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
+              className="h-10 w-full rounded-full border border-black/[0.08] bg-canvas pl-10 pr-9 text-[14px] text-ink placeholder:text-ink-subtle transition-[background-color,border-color,box-shadow] focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
             />
             <AnimatePresence>
               {search && (
@@ -463,7 +462,7 @@ export function AdminEmiPage() {
             <p className="mt-4 font-display text-[17px] font-semibold text-ink">
               {hasFilters ? 'No matching EMI plans' : 'No EMI plans configured'}
             </p>
-            <p className="mt-1 text-[13.5px] text-ink-muted">
+            <p className="mt-1 text-[14px] text-ink-muted">
               {hasFilters
                 ? 'Try clearing your filters or selecting another provider.'
                 : 'Add a provider and configure your first monthly installment plan.'}
@@ -514,10 +513,10 @@ export function AdminEmiPage() {
                     >
                       <td className="px-6 py-3.5">
                         <p className="font-semibold text-ink">{p.provider_name}</p>
-                        <p className="text-[12.5px] text-ink-muted">{p.label || `${p.tenure_months}M plan`}</p>
+                        <p className="text-[13px] text-ink-muted">{p.label || `${p.tenure_months}M plan`}</p>
                       </td>
                       <td className="px-4 py-3.5 text-center">
-                        <span className="inline-flex rounded-full bg-canvas px-2.5 py-0.5 text-[12.5px] font-semibold text-ink tabular-nums group-hover:bg-white">
+                        <span className="inline-flex rounded-full bg-canvas px-2.5 py-0.5 text-[13px] font-semibold text-ink tabular-nums group-hover:bg-white">
                           {p.tenure_months} mo
                         </span>
                       </td>
@@ -577,11 +576,11 @@ export function AdminEmiPage() {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="font-semibold text-ink">{p.provider_name}</p>
-                      <p className="text-[12.5px] text-ink-muted">{p.label || `${p.tenure_months}M plan`}</p>
+                      <p className="text-[13px] text-ink-muted">{p.label || `${p.tenure_months}M plan`}</p>
                     </div>
                     <StatusBadge status={p.is_active ? 'Active' : 'Inactive'} />
                   </div>
-                  <div className="flex items-center justify-between gap-3 text-[12.5px] text-ink-muted tabular-nums">
+                  <div className="flex items-center justify-between gap-3 text-[13px] text-ink-muted tabular-nums">
                     <span>
                       <strong className="text-ink">{p.tenure_months} mo</strong> · {p.annual_interest_rate}% · Min{' '}
                       {formatINR(p.min_order_amount)}
@@ -621,9 +620,9 @@ export function AdminEmiPage() {
       >
         <form onSubmit={handleSavePlan} className="space-y-4">
           {/* Live Sample Installment Preview */}
-          <div className="flex items-center justify-between gap-4 rounded-[20px] bg-black p-4 text-white">
+          <div className="flex items-center justify-between gap-4 rounded-plinth bg-black p-4 text-white">
             <div>
-              <p className="text-[11.5px] font-medium text-white/55">
+              <p className="text-[12px] font-medium text-white/55">
                 Sample on {formatINR(samplePrincipal)}
               </p>
               <p className="mt-1 font-display text-[22px] font-semibold leading-none tabular-nums">
@@ -638,7 +637,7 @@ export function AdminEmiPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">Provider</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink-muted">Provider</label>
               <select
                 value={planForm.provider_id}
                 onChange={(e) => setPlanForm((f) => ({ ...f, provider_id: e.target.value }))}
@@ -652,7 +651,7 @@ export function AdminEmiPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">Tenure</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink-muted">Tenure</label>
               <select
                 value={planForm.tenure_months}
                 onChange={(e) => setPlanForm((f) => ({ ...f, tenure_months: Number(e.target.value) }))}
@@ -666,7 +665,7 @@ export function AdminEmiPage() {
               </select>
             </div>
             <div className="col-span-2">
-              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">Display label</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink-muted">Display label</label>
               <input
                 value={planForm.label}
                 onChange={(e) => setPlanForm((f) => ({ ...f, label: e.target.value }))}
@@ -675,7 +674,7 @@ export function AdminEmiPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">Annual rate (%)</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink-muted">Annual rate (%)</label>
               <input
                 type="number"
                 step="0.25"
@@ -688,7 +687,7 @@ export function AdminEmiPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">Processing fee (₹)</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink-muted">Processing fee (₹)</label>
               <input
                 type="number"
                 min="0"
@@ -698,7 +697,7 @@ export function AdminEmiPage() {
               />
             </div>
             <div className="col-span-2">
-              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">Minimum order amount (₹)</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink-muted">Minimum order amount (₹)</label>
               <input
                 type="number"
                 min="0"
@@ -756,14 +755,14 @@ export function AdminEmiPage() {
             <button
               type="button"
               onClick={() => setPlanModal(false)}
-              className="btn-press min-h-10.5 cursor-pointer rounded-full bg-canvas px-4 text-[13.5px] font-medium text-ink hover:bg-surface-sunk"
+              className="btn-press min-h-10.5 cursor-pointer rounded-full bg-canvas px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={savingPlan}
-              className="btn-press min-h-10.5 cursor-pointer rounded-full bg-brand px-5 text-[13.5px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
+              className="btn-press min-h-10.5 cursor-pointer rounded-full bg-brand px-5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
             >
               {savingPlan ? 'Saving...' : 'Save plan'}
             </button>
@@ -780,7 +779,7 @@ export function AdminEmiPage() {
       >
         <form onSubmit={handleSaveProvider} className="space-y-4">
           <div>
-            <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">Provider name</label>
+            <label className="mb-1 block text-[13px] font-medium text-ink-muted">Provider name</label>
             <input
               required
               placeholder="e.g. HDFC Bank"
@@ -791,7 +790,7 @@ export function AdminEmiPage() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">Code</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink-muted">Code</label>
               <input
                 required
                 placeholder="HDFC_CC"
@@ -803,7 +802,7 @@ export function AdminEmiPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-[12.5px] font-medium text-ink-muted">Type</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink-muted">Type</label>
               <select
                 value={providerForm.provider_type}
                 onChange={(e) => setProviderForm((f) => ({ ...f, provider_type: e.target.value }))}
@@ -819,14 +818,14 @@ export function AdminEmiPage() {
             <button
               type="button"
               onClick={() => setProviderModal(false)}
-              className="btn-press min-h-10.5 cursor-pointer rounded-full bg-canvas px-4 text-[13.5px] font-medium text-ink hover:bg-surface-sunk"
+              className="btn-press min-h-10.5 cursor-pointer rounded-full bg-canvas px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={savingProvider}
-              className="btn-press min-h-10.5 cursor-pointer rounded-full bg-brand px-5 text-[13.5px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
+              className="btn-press min-h-10.5 cursor-pointer rounded-full bg-brand px-5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
             >
               {savingProvider ? 'Saving...' : 'Add provider'}
             </button>

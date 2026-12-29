@@ -625,7 +625,7 @@ export function RouteTransitionProvider({ children }) {
   );
 }
 
-export function useRouteTransition() {
+function useRouteTransition() {
   return useContext(RouteTransitionContext);
 }
 

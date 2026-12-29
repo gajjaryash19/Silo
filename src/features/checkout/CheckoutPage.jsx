@@ -386,7 +386,7 @@ export function CheckoutPage() {
             Checkout
           </h1>
           {secondsLeft > 0 && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3.5 py-1.5 text-[12.5px] font-medium text-brand tabular-nums">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3.5 py-1.5 text-[13px] font-medium text-brand tabular-nums">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
               Stock reserved for {String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:
               {String(secondsLeft % 60).padStart(2, '0')}
@@ -395,7 +395,7 @@ export function CheckoutPage() {
         </div>
 
         {/* Mobile collapsible summary */}
-        <div className="mt-6 overflow-hidden rounded-[14px] bg-surface lg:hidden">
+        <div className="mt-6 overflow-hidden rounded-card bg-surface lg:hidden">
           <button
             type="button"
             onClick={() => setMobileSummaryOpen((o) => !o)}
@@ -441,13 +441,13 @@ export function CheckoutPage() {
                       setCouponInput(e.target.value.toUpperCase());
                       if (couponError) setCouponError('');
                     }}
-                    className="h-10 flex-1 rounded-[4px] border border-line-strong bg-surface px-3 font-mono text-[13px] focus:border-brand focus:outline-none"
+                    className="h-10 flex-1 rounded-[12px] border border-line-strong bg-surface px-3 font-mono text-[13px] focus:border-brand focus:outline-none"
                   />
                   <button
                     type="button"
                     disabled={couponBusy || !couponInput.trim()}
                     onClick={handleApplyCoupon}
-                    className="h-10 rounded-[4px] border border-line-strong px-3 text-[13px] font-semibold text-ink disabled:opacity-50"
+                    className="h-10 rounded-[12px] border border-line-strong px-3 text-[13px] font-semibold text-ink disabled:opacity-50"
                   >
                     Apply
                   </button>
@@ -481,7 +481,7 @@ export function CheckoutPage() {
                 }}
                 onBlur={() => handleBlur('shippingAddress')}
                 placeholder="Flat 402, MG Road, Bengaluru, Karnataka 560001"
-                className={`mt-2 w-full rounded-[4px] border bg-surface p-3.5 text-[14px] text-ink placeholder:text-ink-subtle focus:outline-none ${
+                className={`mt-2 w-full rounded-[12px] border bg-surface p-3.5 text-[14px] text-ink placeholder:text-ink-subtle focus:outline-none ${
                   errors.shippingAddress
                     ? 'border-danger focus:border-danger'
                     : 'border-line-strong focus:border-brand'
@@ -502,7 +502,7 @@ export function CheckoutPage() {
                     id="delivery-state"
                     value={buyerStateCode}
                     onChange={(e) => setBuyerStateCode(e.target.value)}
-                    className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px] text-ink focus:border-brand focus:outline-none"
+                    className="h-11 w-full rounded-[12px] border border-line-strong bg-surface px-3 text-[14px] text-ink focus:border-brand focus:outline-none"
                   >
                     <option value="">Select state</option>
                     {gstStates.map((st) => (
@@ -527,7 +527,7 @@ export function CheckoutPage() {
                     Optional. Add your GSTIN and registered entity details for business invoicing.
                   </p>
                 </div>
-                <label className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-[13.5px] font-medium text-ink">
+                <label className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-[14px] font-medium text-ink">
                   <input
                     type="checkbox"
                     checked={gstRequested}
@@ -574,7 +574,7 @@ export function CheckoutPage() {
                         }}
                         onBlur={() => handleBlur('buyerGstin')}
                         placeholder="24ABCDE1234F1Z5"
-                        className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 font-mono text-[13.5px] focus:border-brand focus:outline-none"
+                        className="h-11 w-full rounded-[12px] border border-line-strong bg-surface px-3 font-mono text-[14px] focus:border-brand focus:outline-none"
                       />
                       {errors.buyerGstin && (
                         <p role="alert" className="mt-1 text-[12px] font-medium text-danger">
@@ -595,7 +595,7 @@ export function CheckoutPage() {
                         }}
                         onBlur={() => handleBlur('buyerBusinessName')}
                         placeholder="Registered entity name"
-                        className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px] focus:border-brand focus:outline-none"
+                        className="h-11 w-full rounded-[12px] border border-line-strong bg-surface px-3 text-[14px] focus:border-brand focus:outline-none"
                       />
                       {errors.buyerBusinessName && (
                         <p role="alert" className="mt-1 text-[12px] font-medium text-danger">
@@ -614,11 +614,11 @@ export function CheckoutPage() {
                       value={buyerRegAddress}
                       onChange={(e) => setBuyerRegAddress(e.target.value)}
                       placeholder="Registered office address"
-                      className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px] focus:border-brand focus:outline-none"
+                      className="h-11 w-full rounded-[12px] border border-line-strong bg-surface px-3 text-[14px] focus:border-brand focus:outline-none"
                     />
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-ink-muted">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-ink-muted">
                     <label className="inline-flex items-center gap-2 text-ink">
                       <input
                         type="checkbox"
@@ -702,7 +702,7 @@ export function CheckoutPage() {
                         }}
                         onBlur={() => handleBlur('cardNumber')}
                         placeholder="4242 4242 4242 4242"
-                        className="tabular-nums h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3.5 text-[14px] text-ink focus:border-brand focus:outline-none"
+                        className="tabular-nums h-11 w-full rounded-[12px] border border-line-strong bg-surface px-3.5 text-[14px] text-ink focus:border-brand focus:outline-none"
                       />
                       {errors.cardNumber && (
                         <p role="alert" className="mt-1 text-[12px] font-medium text-danger">
@@ -727,7 +727,7 @@ export function CheckoutPage() {
                           }}
                           onBlur={() => handleBlur('cardExpiry')}
                           placeholder="08/29"
-                          className="tabular-nums h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3.5 text-[14px] text-ink focus:border-brand focus:outline-none"
+                          className="tabular-nums h-11 w-full rounded-[12px] border border-line-strong bg-surface px-3.5 text-[14px] text-ink focus:border-brand focus:outline-none"
                         />
                         {errors.cardExpiry && (
                           <p role="alert" className="mt-1 text-[12px] font-medium text-danger">
@@ -752,7 +752,7 @@ export function CheckoutPage() {
                           }}
                           onBlur={() => handleBlur('cardCvv')}
                           placeholder="123"
-                          className="tabular-nums h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3.5 text-[14px] text-ink focus:border-brand focus:outline-none"
+                          className="tabular-nums h-11 w-full rounded-[12px] border border-line-strong bg-surface px-3.5 text-[14px] text-ink focus:border-brand focus:outline-none"
                         />
                         {errors.cardCvv && (
                           <p role="alert" className="mt-1 text-[12px] font-medium text-danger">
@@ -778,7 +778,7 @@ export function CheckoutPage() {
                           onChange={(e) =>
                             setSelectedEmiPlanId(e.target.value ? Number(e.target.value) : null)
                           }
-                          className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[13.5px] text-ink focus:border-brand focus:outline-none"
+                          className="h-11 w-full rounded-[12px] border border-line-strong bg-surface px-3 text-[14px] text-ink focus:border-brand focus:outline-none"
                         >
                           <option value="">Pay full amount ({formatINRCompact(grandTotal)})</option>
                           {emiPlans.map((p) => (
@@ -842,7 +842,7 @@ export function CheckoutPage() {
                         }}
                         onBlur={() => handleBlur('upiId')}
                         placeholder="yourname@okaxis"
-                        className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3.5 text-[14px] text-ink focus:border-brand focus:outline-none"
+                        className="h-11 w-full rounded-[12px] border border-line-strong bg-surface px-3.5 text-[14px] text-ink focus:border-brand focus:outline-none"
                       />
                       <p className="mt-1 text-[12px] text-ink-subtle">
                         Examples: @okaxis, @ybl, @oksbi
@@ -921,13 +921,13 @@ export function CheckoutPage() {
                         setCouponInput(e.target.value.toUpperCase());
                         if (couponError) setCouponError('');
                       }}
-                      className="h-10 flex-1 rounded-[4px] border border-line-strong bg-surface px-3 font-mono text-[13px] focus:border-brand focus:outline-none"
+                      className="h-10 flex-1 rounded-[12px] border border-line-strong bg-surface px-3 font-mono text-[13px] focus:border-brand focus:outline-none"
                     />
                     <button
                       type="button"
                       disabled={couponBusy || !couponInput.trim()}
                       onClick={handleApplyCoupon}
-                      className="btn-press h-10 rounded-[4px] border border-line-strong px-3.5 text-[13px] font-semibold text-ink hover:bg-surface-sunk disabled:opacity-50"
+                      className="btn-press h-10 rounded-[12px] border border-line-strong px-3.5 text-[13px] font-semibold text-ink hover:bg-surface-sunk disabled:opacity-50"
                     >
                       {couponBusy ? '...' : 'Apply'}
                     </button>

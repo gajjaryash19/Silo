@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { AlertCircle, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { AlertCircle, ArrowRight, Check, Eye, EyeOff } from 'lucide-react';
 import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD } from '@/utils/animations';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTransitionNavigate } from '@/contexts/RouteTransitionContext';
@@ -258,7 +258,7 @@ export function AuthPage({ initialMode }) {
                 <h1 className="font-display text-[25px] font-semibold leading-tight tracking-[-0.03em] text-ink sm:text-[26px]">
                   Sign in
                 </h1>
-                <p className="mt-1 text-[13.5px] text-ink-muted">
+                <p className="mt-1 text-[14px] text-ink-muted">
                   Manage orders, returns, GST invoices, and saved devices.
                 </p>
 
@@ -332,21 +332,28 @@ export function AuthPage({ initialMode }) {
                     </div>
                   </div>
 
-                  <label className="flex min-h-8 cursor-pointer items-center gap-2.5 text-[13px] text-ink-muted">
-                    <input
-                      type="checkbox"
-                      checked={rememberMe}
-                      onChange={(e) => setRememberMe(e.target.checked)}
-                      className="h-4 w-4 rounded border-black/20 accent-brand"
-                    />
+                  <label className="flex min-h-9 cursor-pointer items-center gap-2.5 text-[13px] text-ink-muted select-none">
+                    <span className="relative flex h-4.5 w-4.5 shrink-0 items-center justify-center">
+                      <input
+                        type="checkbox"
+                        checked={rememberMe}
+                        onChange={(e) => setRememberMe(e.target.checked)}
+                        className="peer h-4.5 w-4.5 appearance-none rounded-[5px] border border-line-strong bg-surface transition-colors checked:border-brand checked:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                      />
+                      <Check
+                        className="pointer-events-none absolute h-3 w-3 text-white opacity-0 transition-opacity peer-checked:opacity-100"
+                        strokeWidth={3}
+                        aria-hidden="true"
+                      />
+                    </span>
                     Keep me signed in for 30 days
                   </label>
 
                   <motion.button
                     type="submit"
                     disabled={loginBusy}
-                    whileTap={reduceMotion ? undefined : { scale: 0.965 }}
-                    className="btn-press group flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-brand text-[14.5px] font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-60"
+                    whileTap={reduceMotion ? undefined : { scale: 0.97 }}
+                    className="btn-primary btn-lg group w-full"
                   >
                     <span>{loginBusy ? 'Signing in...' : 'Sign in'}</span>
                     {!loginBusy && (
@@ -387,7 +394,7 @@ export function AuthPage({ initialMode }) {
                 <h1 className="font-display text-[25px] font-semibold leading-tight tracking-[-0.03em] text-ink sm:text-[26px]">
                   Create account
                 </h1>
-                <p className="mt-1 text-[13.5px] text-ink-muted">
+                <p className="mt-1 text-[14px] text-ink-muted">
                   Faster checkout, saved wishlist, and return tracking.
                 </p>
 
@@ -524,7 +531,7 @@ export function AuthPage({ initialMode }) {
                           </div>
                         ))}
                       </div>
-                      <p className="mt-1 text-[11.5px] text-ink-muted">
+                      <p className="mt-1 text-[12px] text-ink-muted">
                         Strength: <span className="font-semibold text-ink">{strength.label}</span>
                       </p>
                     </div>
@@ -537,8 +544,8 @@ export function AuthPage({ initialMode }) {
                   <motion.button
                     type="submit"
                     disabled={regBusy}
-                    whileTap={reduceMotion ? undefined : { scale: 0.965 }}
-                    className="btn-press group flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-brand text-[14.5px] font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-60"
+                    whileTap={reduceMotion ? undefined : { scale: 0.97 }}
+                    className="btn-primary btn-lg group w-full"
                   >
                     <span>{regBusy ? 'Creating account...' : 'Create account'}</span>
                     {!regBusy && (

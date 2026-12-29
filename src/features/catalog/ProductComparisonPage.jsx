@@ -209,7 +209,7 @@ export function ComparePage() {
           new Set(products.map((p) => `${Number(p.min_price) || 0}-${Number(p.max_price) || 0}`)).size > 1,
         render: (p) => (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[15.5px] font-semibold tracking-[-0.01em] text-ink tabular-nums">
+            <span className="text-[15px] font-semibold tracking-[-0.01em] text-ink tabular-nums">
               {p.max_price > p.min_price
                 ? `${formatINRCompact(p.min_price)} – ${formatINRCompact(p.max_price)}`
                 : formatINRCompact(p.min_price)}
@@ -257,7 +257,7 @@ export function ComparePage() {
                 <Star className="h-3.5 w-3.5 fill-star text-star" aria-hidden="true" />
                 {Number(p.avg_rating).toFixed(1)}
               </span>
-              <span className="text-[12.5px] text-ink-subtle">({p.review_count})</span>
+              <span className="text-[13px] text-ink-subtle">({p.review_count})</span>
               {bestRatingId === p.product_id && (
                 <span className="inline-flex items-center rounded-full bg-warn-soft px-2 py-0.5 text-[11px] font-semibold text-warn">
                   Top rated
@@ -276,7 +276,7 @@ export function ComparePage() {
           new Set(products.map((p) => (Number(p.total_stock) > 0 ? 'in' : 'out'))).size > 1,
         render: (p) => (
           <span
-            className={`inline-flex items-center gap-1.5 text-[13.5px] font-medium tabular-nums ${
+            className={`inline-flex items-center gap-1.5 text-[14px] font-medium tabular-nums ${
               p.total_stock > 0 ? 'text-ok' : 'text-danger'
             }`}
           >
@@ -302,7 +302,7 @@ export function ComparePage() {
             )
           ).size > 1,
         render: (p) => (
-          <span className="text-[13.5px] text-ink-muted">
+          <span className="text-[14px] text-ink-muted">
             {p.colors?.length ? p.colors.join(', ') : '—'}
           </span>
         ),
@@ -338,11 +338,11 @@ export function ComparePage() {
         <header className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <div className="flex items-center gap-2.5">
-              <p className="text-[12.5px] font-medium tracking-[0.02em] text-ink-subtle">
+              <p className="text-[13px] font-medium tracking-[0.02em] text-ink-subtle">
                 Side-by-side matrix
               </p>
               <span className="h-3 w-px bg-black/15" aria-hidden="true" />
-              <span className="tabular-nums text-[12.5px] font-medium text-ink">
+              <span className="tabular-nums text-[13px] font-medium text-ink">
                 {products.length} of {MAX_DEVICES} selected
               </span>
             </div>
@@ -412,9 +412,9 @@ export function ComparePage() {
             {products.length < MAX_DEVICES && (
               <motion.button
                 type="button"
-                whileTap={reduceMotion ? undefined : { scale: 0.95 }}
+                whileTap={reduceMotion ? undefined : { scale: 0.96 }}
                 onClick={() => setPickerOpen(true)}
-                className="btn-press inline-flex min-h-11 items-center gap-1.5 rounded-full bg-ink px-5 text-[13.5px] font-semibold text-white hover:bg-ink-hover"
+                className="btn-primary btn-lg"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 <span>Add device</span>
@@ -429,12 +429,12 @@ export function ComparePage() {
             {[0, 1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-64 animate-pulse rounded-[24px] border border-black/[0.06] bg-surface"
+                className="h-64 animate-pulse rounded-plinth border border-black/[0.06] bg-surface"
               />
             ))}
           </div>
         ) : products.length === 0 ? (
-          <section className="rounded-[28px] border border-black/[0.06] bg-surface p-6 shadow-[0_18px_48px_-32px_rgba(0,0,0,0.12)] sm:p-10">
+          <section className="rounded-stage border border-black/[0.06] bg-surface p-6 shadow-(--shadow-card) sm:p-10">
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
               {['01', '02', '03', '04'].map((num) => (
                 <motion.button
@@ -444,7 +444,7 @@ export function ComparePage() {
                   whileTap={reduceMotion ? undefined : { scale: 0.97 }}
                   transition={SPRING_GLASS_BOUNCE}
                   onClick={() => setPickerOpen(true)}
-                  className="group flex min-h-48 flex-col items-center justify-center rounded-[22px] border border-dashed border-black/15 bg-canvas/70 p-6 text-center transition-colors hover:border-black/35 hover:bg-canvas"
+                  className="group flex min-h-48 flex-col items-center justify-center rounded-plinth border border-dashed border-black/15 bg-canvas/70 p-6 text-center transition-colors hover:border-black/35 hover:bg-canvas"
                 >
                   <span className="font-mono text-[11px] font-medium tracking-[0.14em] text-ink-subtle">
                     SLOT {num}
@@ -452,7 +452,7 @@ export function ComparePage() {
                   <span className="mt-4 flex h-12 w-12 items-center justify-center rounded-full border border-black/10 bg-surface text-ink transition-transform duration-200 group-hover:scale-105 group-hover:bg-ink group-hover:text-white">
                     <Plus className="h-4.5 w-4.5" strokeWidth={1.9} aria-hidden="true" />
                   </span>
-                  <span className="mt-3 text-[13.5px] font-medium text-ink-muted group-hover:text-ink">
+                  <span className="mt-3 text-[14px] font-medium text-ink-muted group-hover:text-ink">
                     Select device
                   </span>
                 </motion.button>
@@ -462,7 +462,7 @@ export function ComparePage() {
             {quickSuggestions.length > 0 && (
               <div className="mt-8 border-t border-black/[0.06] pt-6">
                 <div className="mb-3.5 flex items-center justify-between gap-2">
-                  <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-ink-subtle">
+                  <p className="text-[12px] font-semibold tracking-[0.01em] text-ink-subtle">
                     Quick add from catalog
                   </p>
                   <button
@@ -479,7 +479,7 @@ export function ComparePage() {
                       key={item.product_id}
                       type="button"
                       onClick={() => handleAdd(item.product_id)}
-                      className="btn-press group flex items-center gap-3 rounded-[18px] border border-black/[0.06] bg-canvas/60 p-3 text-left transition-colors hover:border-black/20 hover:bg-canvas"
+                      className="btn-press group flex items-center gap-3 rounded-card border border-black/[0.06] bg-canvas/60 p-3 text-left transition-colors hover:border-black/20 hover:bg-canvas"
                     >
                       <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-surface p-1.5">
                         {item.image_src && (
@@ -487,7 +487,7 @@ export function ComparePage() {
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[13.5px] font-semibold text-ink">
+                        <p className="truncate text-[14px] font-semibold text-ink">
                           {item.product_name}
                         </p>
                         <p className="text-[12px] text-ink-subtle tabular-nums">
@@ -504,7 +504,7 @@ export function ComparePage() {
             )}
           </section>
         ) : (
-          <section className="overflow-x-auto no-scrollbar rounded-[28px] border border-black/[0.06] bg-surface shadow-[0_18px_48px_-32px_rgba(0,0,0,0.12)]">
+          <section className="overflow-x-auto no-scrollbar rounded-stage border border-black/[0.06] bg-surface shadow-(--shadow-card)">
             <div className="min-w-[680px]">
               {/* Sticky Floating Device Header Rail */}
               <div
@@ -512,7 +512,7 @@ export function ComparePage() {
                 className={`sticky top-0 z-10 items-stretch border-b border-black/[0.08] bg-surface/95 backdrop-blur-md ${gridColClass}`}
               >
                 <div className="flex flex-col justify-end p-3.5 sm:p-6">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                  <p className="text-[11px] font-semibold tracking-[0.01em] text-ink-subtle">
                     Specification
                   </p>
                   {products.length >= 2 && (
@@ -543,17 +543,18 @@ export function ComparePage() {
                     </button>
 
                     <Link to={`/products/${p.product_id}`} className="group block flex-1">
-                      <div className="mb-4 flex h-36 items-center justify-center rounded-[18px] bg-canvas p-3 transition-transform duration-300 group-hover:scale-[1.02]">
+                      <div className="mb-4 flex h-36 items-center justify-center rounded-card bg-canvas p-3">
                         {p.image_src && (
                           <SmartProductImage
                             src={p.image_src}
                             alt={p.product_name}
                             paddingClass="p-1"
+                            disableZoom
                           />
                         )}
                       </div>
-                      <p className="text-[11.5px] font-medium text-ink-subtle">{p.brand_name}</p>
-                      <h2 className="mt-0.5 text-[15.5px] font-semibold leading-snug tracking-[-0.015em] text-ink group-hover:text-brand">
+                      <p className="text-[12px] font-medium text-ink-subtle">{p.brand_name}</p>
+                      <h2 className="mt-0.5 text-[15px] font-semibold leading-snug tracking-[-0.015em] text-ink group-hover:text-brand">
                         {p.product_name}
                       </h2>
                     </Link>
@@ -580,7 +581,7 @@ export function ComparePage() {
                       <span className="font-mono text-[10.5px] font-medium tracking-[0.12em] text-ink-subtle">
                         SLOT 0{products.length + 1}
                       </span>
-                      <span className="text-[11.5px] text-ink-subtle">
+                      <span className="text-[12px] text-ink-subtle">
                         {emptySlotCount} open
                       </span>
                     </div>
@@ -591,7 +592,7 @@ export function ComparePage() {
                           key={item.product_id}
                           type="button"
                           onClick={() => handleAdd(item.product_id)}
-                          className="btn-press group flex w-full items-center gap-2.5 rounded-[14px] border border-black/[0.06] bg-surface p-2 text-left transition-colors hover:border-black/25"
+                          className="btn-press group flex w-full items-center gap-2.5 rounded-card border border-black/[0.06] bg-surface p-2 text-left transition-colors hover:border-black/25"
                         >
                           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-canvas p-1">
                             {item.image_src && (
@@ -599,7 +600,7 @@ export function ComparePage() {
                             )}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-[12.5px] font-semibold text-ink">
+                            <p className="truncate text-[13px] font-semibold text-ink">
                               {item.product_name}
                             </p>
                             <p className="text-[11px] text-ink-subtle tabular-nums">
@@ -616,7 +617,7 @@ export function ComparePage() {
                     <button
                       type="button"
                       onClick={() => setPickerOpen(true)}
-                      className="btn-press mt-3 inline-flex min-h-9.5 w-full items-center justify-center gap-1.5 rounded-full border border-black/12 bg-surface text-[12.5px] font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
+                      className="btn-press mt-3 inline-flex min-h-9.5 w-full items-center justify-center gap-1.5 rounded-full border border-black/12 bg-surface text-[13px] font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
                     >
                       <Search className="h-3.5 w-3.5" aria-hidden="true" />
                       Browse all devices
@@ -671,7 +672,7 @@ export function ComparePage() {
               {specKeys.length > 0 && (
                 <>
                   <div className="flex items-center justify-between border-y border-black/[0.08] bg-canvas/70 px-3.5 py-3 sm:px-6">
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                    <span className="text-[11px] font-semibold tracking-[0.01em] text-ink-subtle">
                       Technical specifications
                     </span>
                     <span className="text-[12px] text-ink-subtle tabular-nums">
@@ -724,7 +725,7 @@ export function ComparePage() {
                                 return (
                                   <div
                                     key={p.product_id}
-                                    className={`border-l border-black/[0.06] px-5 py-4 text-[13.5px] leading-relaxed sm:px-6 ${
+                                    className={`border-l border-black/[0.06] px-5 py-4 text-[14px] leading-relaxed sm:px-6 ${
                                       val ? 'text-ink' : 'text-ink-subtle'
                                     }`}
                                   >
@@ -806,7 +807,7 @@ export function ComparePage() {
                   key={cat.category_name}
                   type="button"
                   onClick={() => setPickerCategory(cat.category_name)}
-                  className={`btn-press relative shrink-0 rounded-full px-3.5 py-2 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
+                  className={`btn-press relative shrink-0 rounded-full px-3.5 py-2 text-[13px] font-medium whitespace-nowrap transition-colors ${
                     active ? 'text-white' : 'bg-canvas text-ink-muted hover:text-ink'
                   }`}
                 >
@@ -825,7 +826,7 @@ export function ComparePage() {
 
           {/* 2-Column Sculpted Device Grid */}
           {filteredCatalog.length === 0 ? (
-            <div className="rounded-[20px] bg-canvas/70 px-6 py-12 text-center text-[13.5px] text-ink-muted">
+            <div className="rounded-plinth bg-canvas/70 px-6 py-12 text-center text-[14px] text-ink-muted">
               No matching devices available to add.
             </div>
           ) : (
@@ -836,9 +837,9 @@ export function ComparePage() {
                   type="button"
                   whileTap={reduceMotion ? undefined : { scale: 0.97 }}
                   onClick={() => handleAdd(item.product_id)}
-                  className="group flex items-center gap-3.5 rounded-[18px] border border-black/[0.06] bg-canvas/55 p-3 text-left transition-colors hover:border-black/25 hover:bg-surface"
+                  className="group flex items-center gap-3.5 rounded-card border border-black/[0.06] bg-canvas/55 p-3 text-left transition-colors hover:border-black/25 hover:bg-surface"
                 >
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[14px] bg-surface p-1.5 ring-1 ring-black/[0.05]">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-card bg-surface p-1.5 ring-1 ring-black/[0.05]">
                     {item.image_src && (
                       <SmartProductImage src={item.image_src} alt="" paddingClass="p-0.5" />
                     )}
@@ -850,7 +851,7 @@ export function ComparePage() {
                     <p className="truncate text-[14px] font-semibold text-ink">
                       {item.product_name}
                     </p>
-                    <p className="mt-0.5 text-[12.5px] font-medium text-ink-muted tabular-nums">
+                    <p className="mt-0.5 text-[13px] font-medium text-ink-muted tabular-nums">
                       {formatINRCompact(item.starting_price)}
                     </p>
                   </div>

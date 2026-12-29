@@ -40,7 +40,7 @@ const LINK_CLASS =
 
 function FooterHeading({ children }) {
   return (
-    <h2 className="mb-2.5 text-[12px] font-medium tracking-[0.02em] text-white/45 lg:mb-3.5">
+    <h2 className="mb-2.5 text-[12px] font-semibold tracking-[0.01em] text-white/65 lg:mb-3.5">
       {children}
     </h2>
   );
@@ -61,7 +61,7 @@ export function Footer() {
   return (
     <footer
       data-header-dark
-      className="no-print relative flex flex-col justify-between overflow-x-clip rounded-t-[32px] bg-obsidian text-white shadow-[0_-24px_60px_-28px_rgba(0,0,0,0.3)] lg:min-h-svh lg:rounded-t-[40px]"
+      className="no-print relative flex flex-col justify-between overflow-x-clip border-t border-white/10 bg-obsidian text-white lg:min-h-svh"
     >
       <div className="wrap flex flex-1 flex-col justify-between pt-14 pb-28 sm:pt-20 sm:pb-10 lg:pt-24 lg:pb-10">
         {/* Top rail — mobile shows Silo mark; desktop avoids duplicating the floating header pill */}
@@ -79,7 +79,7 @@ export function Footer() {
             Authorized smartphones, laptops, tablets, watches, audio, and accessories shipped
             insured across India with official warranty.
           </p>
-          <p className="max-w-[44ch] text-[13.5px] leading-relaxed text-white/55 sm:text-right sm:text-[13px]">
+          <p className="max-w-[44ch] text-[14px] leading-relaxed text-white/55 sm:text-right sm:text-[13px]">
             Factory-sealed hardware with itemized GST invoices
           </p>
         </div>
@@ -219,25 +219,25 @@ export function Footer() {
         </div>
 
         {/* Bottom legal rail — quiet legal links separated from shopping/support columns, clear of BackToTop */}
-        <div className="flex flex-col gap-3 border-t border-white/10 pt-6 pr-14 text-[12.5px] leading-5 text-white/55 sm:pr-16 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+        <div className="flex flex-col gap-3 border-t border-white/10 pt-6 pr-16 text-[12px] leading-5 text-white/60 sm:pr-20 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-nowrap sm:items-center sm:gap-5">
-            <p className="whitespace-nowrap text-white/60">
+            <p className="whitespace-nowrap text-white/65">
               &copy; {new Date().getFullYear()} Silo. All rights reserved.
             </p>
-            <span aria-hidden="true" className="hidden h-3 w-px shrink-0 bg-white/15 sm:block" />
+            <span aria-hidden="true" className="hidden h-3 w-px shrink-0 bg-white/20 sm:block" />
             <nav aria-label="Legal" className="flex flex-nowrap items-center gap-x-5">
               {LEGAL_LINKS.map((link) => (
                 <Link
                   key={link.label}
                   to={link.to}
-                  className="whitespace-nowrap text-white/55 transition-colors duration-200 hover:text-white"
+                  className="whitespace-nowrap text-white/60 transition-colors duration-200 hover:text-white"
                 >
                   {link.label}
                 </Link>
               ))}
             </nav>
           </div>
-          <p className="text-white/50 lg:text-right">
+          <p className="text-white/60 lg:text-right">
             Product names, logos, and imagery belong to their respective manufacturers.
           </p>
         </div>

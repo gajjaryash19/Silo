@@ -1,4 +1,14 @@
 Options -Indexes
 
-# Block direct HTTP access to internal PHP directories
-RedirectMatch 403 ^.*/api/(config|core|helpers|middleware|models|controllers|database|logs)(/.*)?$
+RewriteEngine On
+
+# Block direct HTTP access to internal backend directories and route table
+RewriteRule ^(config|core|errors|middleware|controllers|services|dao|database|logs)(/|$) - [F,L,NC]
+RewriteRule ^routes\.php$ - [F,L,NC]
+
+# Serve uploaded media files directly
+RewriteRule ^uploads/ - [L]
+
+# Route all API requests through the single front controller
+RewriteCond %{REQUEST_URI} !/index\.php$ [NC]
+RewriteRule ^ index.php [QSA,L]

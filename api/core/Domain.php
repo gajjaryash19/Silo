@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-if (!function_exists('toPgBool')) {
-    function toPgBool(mixed $value): string
+if (!function_exists('sanitizeText')) {
+    function sanitizeText(?string $data): string
     {
-        return filter_var($value, FILTER_VALIDATE_BOOLEAN) ? 'true' : 'false';
+        return $data === null ? '' : trim($data);
     }
 }
 
@@ -73,63 +73,6 @@ if (!function_exists('slugify')) {
         $slug = strtolower(trim($text));
         $slug = preg_replace('/[^a-z0-9]+/', '-', $slug) ?? '';
         return trim($slug, '-');
-    }
-}
-
-if (!function_exists('logActivity')) {
-    function logActivity(
-        ?int $userId,
-        string $action,
-        ?string $entityType = null,
-        string|int|null $entityId = null,
-        array $metadata = []
-    ): void {
-        try {
-            require_once dirname(__DIR__) . '/config/database.php';
-            $db = getDatabaseConnection();
-            $stmt = $db->prepare('
-                INSERT INTO activity_logs (user_id, action, entity_type, entity_id, metadata, ip_address)
-                VALUES (:uid, :action, :etype, :eid, :meta::jsonb, :ip)
-            ');
-            $stmt->execute([
-                'uid' => $userId,
-                'action' => $action,
-                'etype' => $entityType,
-                'eid' => $entityId !== null ? (string)$entityId : null,
-                'meta' => json_encode($metadata, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '{}',
-                'ip' => $_SERVER['REMOTE_ADDR'] ?? null,
-            ]);
-        } catch (Throwable $e) {
-            error_log('Activity log error: ' . $e->getMessage());
-        }
-    }
-}
-
-if (!function_exists('createNotification')) {
-    function createNotification(
-        int $userId,
-        string $category,
-        string $title,
-        string $message,
-        ?string $linkUrl = null
-    ): void {
-        try {
-            require_once dirname(__DIR__) . '/config/database.php';
-            $db = getDatabaseConnection();
-            $stmt = $db->prepare('
-                INSERT INTO notifications (user_id, category, title, message, link_url)
-                VALUES (:uid, :cat, :title, :msg, :url)
-            ');
-            $stmt->execute([
-                'uid' => $userId,
-                'cat' => in_array($category, ['order', 'payment', 'warranty', 'support', 'promo', 'account'], true) ? $category : 'order',
-                'title' => $title,
-                'msg' => $message,
-                'url' => $linkUrl,
-            ]);
-        } catch (Throwable $e) {
-            error_log('Notification insert error: ' . $e->getMessage());
-        }
     }
 }
 

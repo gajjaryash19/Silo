@@ -428,14 +428,14 @@ export function ProductsPage() {
   return (
     <div className="min-h-svh bg-canvas pb-20">
       {/* Quiet non-sticky top chrome: Back pill, Silo mark, Bag orb (scrolls away cleanly) */}
-      <div className="wrap flex h-18 items-center justify-between gap-4 pt-2 sm:h-20">
+      <div className="wrap grid h-18 grid-cols-[1fr_auto_1fr] items-center gap-4 pt-2 sm:h-20">
         <motion.button
           type="button"
           onClick={handleBack}
-          whileHover={reduceMotion ? undefined : { y: -1, scale: 1.02 }}
-          whileTap={reduceMotion ? undefined : { scale: 0.94 }}
+          whileHover={reduceMotion ? undefined : { y: -1 }}
+          whileTap={reduceMotion ? undefined : { scale: 0.96 }}
           transition={SPRING_GLASS_BOUNCE}
-          className="liquid-pill inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-[13.5px] font-medium text-ink transition-colors hover:bg-white/80"
+          className="liquid-pill inline-flex min-h-11 items-center gap-2 justify-self-start rounded-full px-4 text-[14px] font-medium text-ink transition-colors hover:bg-white/95"
         >
           <ArrowLeft className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
           <span>Back</span>
@@ -444,10 +444,10 @@ export function ProductsPage() {
         <Link
           to="/"
           aria-label="Silo home"
-          className="brand-mark-trigger btn-press inline-flex min-h-10 items-center gap-2 text-ink"
+          className="brand-mark-trigger btn-press inline-flex min-h-11 items-center gap-2 justify-self-center text-ink"
         >
           <BrandMark className="h-5.5 w-5.5" />
-          <span className="font-display text-[16px] font-semibold tracking-[-0.03em]">Silo</span>
+          <span className="font-display text-[17px] font-semibold tracking-[-0.03em]">Silo</span>
         </Link>
 
         <motion.button
@@ -455,10 +455,10 @@ export function ProductsPage() {
           data-bag-target="catalog"
           onClick={() => navigate('/cart')}
           aria-label={cartCount > 0 ? `Open shopping bag, ${cartCount} items` : 'Open shopping bag'}
-          whileHover={reduceMotion ? undefined : { y: -1, scale: 1.02 }}
-          whileTap={reduceMotion ? undefined : { scale: 0.94 }}
+          whileHover={reduceMotion ? undefined : { y: -1 }}
+          whileTap={reduceMotion ? undefined : { scale: 0.96 }}
           transition={SPRING_GLASS_BOUNCE}
-          className="liquid-pill relative inline-flex min-h-10 items-center gap-2 rounded-full px-3.5 text-[13.5px] font-medium text-ink transition-colors hover:bg-white/80"
+          className="liquid-pill relative inline-flex min-h-11 items-center gap-2 justify-self-end rounded-full px-3.5 text-[14px] font-medium text-ink transition-colors hover:bg-white/95"
         >
           <ShoppingBag className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           <span className="hidden sm:inline">Bag</span>
@@ -483,7 +483,7 @@ export function ProductsPage() {
         {/* Editorial Title Header */}
         <header className="mt-3 flex flex-col gap-2 pb-5 sm:mt-5 sm:flex-row sm:items-end sm:justify-between sm:pb-6">
           <div className="min-w-0">
-            <h1 className="font-display overflow-visible pb-[0.06em] text-[clamp(2.2rem,4.6vw,3.75rem)] font-semibold leading-[1.03] tracking-[-0.04em] text-ink">
+            <h1 className="font-display overflow-visible pb-[0.06em] text-[clamp(2rem,1.4rem+2.2vw,3.25rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-ink">
               {pageTitle}
             </h1>
           </div>
@@ -549,7 +549,7 @@ export function ProductsPage() {
                 }}
                 onChange={(e) => setSearchDraft(e.target.value)}
                 placeholder="Search devices..."
-                className="h-10.5 w-full rounded-full bg-black/[0.045] pl-10 pr-9 text-[13.5px] font-medium text-ink placeholder:text-ink-subtle transition-[background-color,box-shadow] duration-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/35 [&::-webkit-search-cancel-button]:hidden"
+                className="h-10 w-full rounded-full bg-black/[0.045] pl-10 pr-9 text-[13px] font-medium text-ink placeholder:text-ink-subtle transition-[background-color,box-shadow] duration-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/35 [&::-webkit-search-cancel-button]:hidden"
               />
               <AnimatePresence>
                 {searchDraft && (
@@ -586,7 +586,7 @@ export function ProductsPage() {
                   onClick={() => updateParam('category', '')}
                   whileTap={reduceMotion ? undefined : { scale: 0.94 }}
                   transition={SPRING_GLASS_BOUNCE}
-                  className={`relative inline-flex h-8.5 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition-colors xl:px-4 ${
+                  className={`relative inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition-colors xl:px-4 ${
                     !category ? 'text-white' : 'text-ink-muted hover:text-ink'
                   }`}
                 >
@@ -595,7 +595,7 @@ export function ProductsPage() {
                       layoutId="catalog-cat-pill"
                       transition={reduceMotion ? { duration: 0.12 } : SPRING_GLASS_BOUNCE}
                       aria-hidden="true"
-                      className="absolute inset-0 rounded-full bg-obsidian shadow-[0_5px_14px_-5px_rgba(0,0,0,0.48)]"
+                      className="absolute inset-0 rounded-full bg-obsidian"
                     />
                   )}
                   <span className="relative z-10">All</span>
@@ -613,7 +613,7 @@ export function ProductsPage() {
                       onClick={() => updateParam('category', active ? '' : key)}
                       whileTap={reduceMotion ? undefined : { scale: 0.94 }}
                       transition={SPRING_GLASS_BOUNCE}
-                      className={`relative inline-flex h-8.5 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition-colors xl:px-4 ${
+                      className={`relative inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition-colors xl:px-4 ${
                         active ? 'text-white' : 'text-ink-muted hover:text-ink'
                       }`}
                     >
@@ -622,7 +622,7 @@ export function ProductsPage() {
                           layoutId="catalog-cat-pill"
                           transition={reduceMotion ? { duration: 0.12 } : SPRING_GLASS_BOUNCE}
                           aria-hidden="true"
-                          className="absolute inset-0 rounded-full bg-obsidian shadow-[0_5px_14px_-5px_rgba(0,0,0,0.48)]"
+                          className="absolute inset-0 rounded-full bg-obsidian"
                         />
                       )}
                       <span className="relative z-10">{label}</span>
@@ -644,9 +644,9 @@ export function ProductsPage() {
                   onClick={() => setOpenMenu((m) => (m === 'brand' ? null : 'brand'))}
                   whileTap={reduceMotion ? undefined : { scale: 0.94 }}
                   transition={SPRING_GLASS_BOUNCE}
-                  className={`inline-flex h-10.5 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors ${
+                  className={`inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors ${
                     brand || openMenu === 'brand'
-                      ? 'bg-obsidian text-white shadow-[0_5px_14px_-5px_rgba(0,0,0,0.42)]'
+                      ? 'bg-obsidian text-white'
                       : 'bg-black/[0.045] text-ink hover:bg-black/[0.08]'
                   }`}
                 >
@@ -667,7 +667,7 @@ export function ProductsPage() {
                       aria-label="Filter by brand"
                       style={{ transformOrigin: 'top right' }}
                       {...popoverMotion}
-                      className="liquid-glass-panel absolute right-0 top-[calc(100%+12px)] z-50 w-56 overflow-hidden rounded-[20px] bg-white/96 p-1.5"
+                      className="liquid-glass-panel absolute right-0 top-[calc(100%+12px)] z-50 w-56 overflow-hidden rounded-plinth bg-white/96 p-1.5"
                     >
                       <button
                         type="button"
@@ -677,7 +677,7 @@ export function ProductsPage() {
                           updateParam('brand', '');
                           setOpenMenu(null);
                         }}
-                        className={`flex min-h-9.5 w-full items-center justify-between rounded-[14px] px-3 text-[13px] font-medium transition-colors ${
+                        className={`flex min-h-9.5 w-full items-center justify-between rounded-card px-3 text-[13px] font-medium transition-colors ${
                           !brand
                             ? 'bg-black/[0.06] text-ink'
                             : 'text-ink-muted hover:bg-black/[0.04] hover:text-ink'
@@ -699,7 +699,7 @@ export function ProductsPage() {
                                 updateParam('brand', active ? '' : b.brand_name);
                                 setOpenMenu(null);
                               }}
-                              className={`flex min-h-9.5 w-full items-center justify-between rounded-[14px] px-3 text-[13px] font-medium transition-colors ${
+                              className={`flex min-h-9.5 w-full items-center justify-between rounded-card px-3 text-[13px] font-medium transition-colors ${
                                 active
                                   ? 'bg-black/[0.06] text-ink'
                                   : 'text-ink-muted hover:bg-black/[0.04] hover:text-ink'
@@ -726,9 +726,9 @@ export function ProductsPage() {
                   onClick={() => setOpenMenu((m) => (m === 'sort' ? null : 'sort'))}
                   whileTap={reduceMotion ? undefined : { scale: 0.94 }}
                   transition={SPRING_GLASS_BOUNCE}
-                  className={`inline-flex h-10.5 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors ${
+                  className={`inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors ${
                     openMenu === 'sort'
-                      ? 'bg-obsidian text-white shadow-[0_5px_14px_-5px_rgba(0,0,0,0.42)]'
+                      ? 'bg-obsidian text-white'
                       : 'bg-black/[0.045] text-ink hover:bg-black/[0.08]'
                   }`}
                 >
@@ -743,7 +743,7 @@ export function ProductsPage() {
                       aria-label="Sort products"
                       style={{ transformOrigin: 'top right' }}
                       {...popoverMotion}
-                      className="liquid-glass-panel absolute right-0 top-[calc(100%+12px)] z-50 w-52 overflow-hidden rounded-[20px] bg-white/96 p-1.5"
+                      className="liquid-glass-panel absolute right-0 top-[calc(100%+12px)] z-50 w-52 overflow-hidden rounded-plinth bg-white/96 p-1.5"
                     >
                       {SORT_OPTIONS.map((opt) => {
                         const active = sort === opt.value;
@@ -757,7 +757,7 @@ export function ProductsPage() {
                               updateParam('sort', opt.value);
                               setOpenMenu(null);
                             }}
-                            className={`flex min-h-9.5 w-full items-center justify-between rounded-[14px] px-3 text-[13px] font-medium transition-colors ${
+                            className={`flex min-h-9.5 w-full items-center justify-between rounded-card px-3 text-[13px] font-medium transition-colors ${
                               active
                                 ? 'bg-black/[0.06] text-ink'
                                 : 'text-ink-muted hover:bg-black/[0.04] hover:text-ink'
@@ -821,7 +821,7 @@ export function ProductsPage() {
                       aria-label="Sort products"
                       style={{ transformOrigin: 'top right' }}
                       {...popoverMotion}
-                      className="liquid-glass-panel absolute right-0 top-[calc(100%+12px)] z-50 w-52 overflow-hidden rounded-[20px] bg-white/96 p-1.5"
+                      className="liquid-glass-panel absolute right-0 top-[calc(100%+12px)] z-50 w-52 overflow-hidden rounded-plinth bg-white/96 p-1.5"
                     >
                       {SORT_OPTIONS.map((opt) => {
                         const active = sort === opt.value;
@@ -835,7 +835,7 @@ export function ProductsPage() {
                               updateParam('sort', opt.value);
                               setOpenMenu(null);
                             }}
-                            className={`flex min-h-10 w-full items-center justify-between rounded-[14px] px-3 text-[13px] font-medium transition-colors ${
+                            className={`flex min-h-10 w-full items-center justify-between rounded-card px-3 text-[13px] font-medium transition-colors ${
                               active
                                 ? 'bg-black/[0.06] text-ink'
                                 : 'text-ink-muted hover:bg-black/[0.04] hover:text-ink'
@@ -876,7 +876,7 @@ export function ProductsPage() {
                     whileTap={reduceMotion ? undefined : { scale: 0.92 }}
                     transition={SPRING_GLASS_BOUNCE}
                     onClick={chip.remove}
-                    className="liquid-pill inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full pl-3.5 pr-2.5 text-[12.5px] font-medium text-ink hover:bg-white/90"
+                    className="liquid-pill inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full pl-3.5 pr-2.5 text-[13px] font-medium text-ink hover:bg-white/90"
                   >
                     <span>{chip.label}</span>
                     <X className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
@@ -886,7 +886,7 @@ export function ProductsPage() {
               <button
                 type="button"
                 onClick={clearAll}
-                className="btn-press inline-flex min-h-9 shrink-0 items-center px-2.5 text-[12.5px] font-semibold text-brand hover:underline"
+                className="btn-press inline-flex min-h-9 shrink-0 items-center px-2.5 text-[13px] font-semibold text-brand hover:underline"
               >
                 Clear all
               </button>
@@ -897,7 +897,7 @@ export function ProductsPage() {
         {/* Full-Width Product Gallery Grid */}
         <section className="mt-8 sm:mt-10" aria-label="Devices">
           {error && (
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-[18px] bg-danger-soft px-5 py-3.5 text-[14px] text-danger">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-card bg-danger-soft px-5 py-3.5 text-[14px] text-danger">
               <span>{error}</span>
               <button
                 type="button"
@@ -920,7 +920,7 @@ export function ProductsPage() {
               initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={SPRING_GLASS_CARD}
-              className="flex flex-col items-center justify-center rounded-[28px] bg-surface-sunk/80 px-6 py-20 text-center ring-1 ring-black/[0.05]"
+              className="flex flex-col items-center justify-center rounded-stage bg-surface-sunk/80 px-6 py-20 text-center ring-1 ring-black/[0.05]"
             >
               <Loupe
                 className="hairline-on-sunk w-44 max-w-full"

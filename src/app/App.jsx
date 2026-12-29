@@ -4,7 +4,7 @@ import { MotionConfig } from 'motion/react';
 import { LenisProvider } from '@/contexts/SmoothScrollContext';
 import { MiniCartProvider } from '@/contexts/MiniCartContext';
 import { AnimatedRedirect, RouteTransitionProvider } from '@/contexts/RouteTransitionContext';
-import { SPRING_GLASS_BOUNCE } from '@/utils/animations';
+import { SPRING_SETTLE } from '@/utils/animations';
 import { StoreLayout } from '@/components/layout/StoreLayout';
 import { ProtectedRoute, AdminRoute } from '@/app/RouteGuards';
 import { LoadingState } from '@/components/ui/LoadingSpinner';
@@ -70,7 +70,7 @@ const ProfilePage = lazy(() =>
 
 export default function App() {
   return (
-    <MotionConfig reducedMotion="user" transition={SPRING_GLASS_BOUNCE}>
+    <MotionConfig reducedMotion="user" transition={SPRING_SETTLE}>
       <LenisProvider>
         <MiniCartProvider>
           <RouteTransitionProvider>
@@ -102,7 +102,7 @@ export default function App() {
                 </Route>
 
                 {/* Focused catalog & product showroom (Own Back button — no Navbar, no Footer) */}
-                <Route element={<StoreLayout showHeader={false} showFooter={false} allowMiniCart />}>
+                <Route element={<StoreLayout showHeader={false} showFooter={false} />}>
                   <Route path="/products" element={<ProductsPage />} />
                   <Route path="/products/:id" element={<ProductDetailPage />} />
                 </Route>
@@ -120,7 +120,7 @@ export default function App() {
                 </Route>
 
                 {/* Focused account & bag (Back button bar only — no Navbar, no Footer) */}
-                <Route element={<StoreLayout showHeader={false} showBackBar backFallback="/" showFooter={false} allowMiniCart />}>
+                <Route element={<StoreLayout showHeader={false} showBackBar backFallback="/" showFooter={false} />}>
                   <Route
                     path="/cart"
                     element={

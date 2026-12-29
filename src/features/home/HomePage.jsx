@@ -18,9 +18,9 @@ export function HomePage() {
   const { scrollTo } = useLenisContext();
 
   const [brands, setBrands] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [featured, setFeatured] = useState([]);
   const [catalog, setCatalog] = useState([]);
-  const [wishlistIds, setWishlistIds] = useState([]);
   const [loading, setLoading] = useState(true);
 
   // Trigger the existing header and hero opening choreography without a preloader.
@@ -40,17 +40,19 @@ export function HomePage() {
     Promise.all([
       api.get('/api/home.php'),
       api.get('/api/products.php?limit=50&sort=newest').catch(() => ({ products: [] })),
+      api.get('/api/categories.php').catch(() => ({ categories: [] })),
     ])
-      .then(([homeRes, prodRes]) => {
+      .then(([homeRes, prodRes, catRes]) => {
         if (!active) return;
         setBrands(homeRes.brands || []);
+        setCategories(catRes.categories || []);
         setFeatured(homeRes.featured_products || []);
-        setWishlistIds(homeRes.wishlist_ids || []);
         setCatalog(prodRes.products || []);
       })
       .catch(() => {
         if (!active) return;
         setBrands([]);
+        setCategories([]);
         setFeatured([]);
         setCatalog([]);
       })
@@ -73,24 +75,35 @@ export function HomePage() {
     return undefined;
   }, [loading, catalog.length]);
 
-  // Keep the current hero depth transition and the site's existing Lenis/ScrollTrigger pairing.
+  // Receding hero depth transition on all viewports
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-        if (!heroStageRef.current || !categoriesRef.current) return undefined;
-        const tween = gsap.to(heroStageRef.current, {
-          scale: 0.96,
-          y: 48,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: categoriesRef.current,
-            start: 'top bottom',
-            end: 'top top',
-            scrub: true,
-          },
-        });
-        return () => tween.kill();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const cleanups = [];
+
+        if (heroStageRef.current) {
+          const heroTween = gsap.fromTo(
+            heroStageRef.current,
+            { scale: 1, y: 0, opacity: 1 },
+            {
+              scale: 0.94,
+              y: 80,
+              opacity: 0.52,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: heroStageRef.current,
+                start: 'top top',
+                end: 'bottom top',
+                scrub: true,
+                refreshPriority: 0,
+              },
+            }
+          );
+          cleanups.push(() => heroTween.kill());
+        }
+
+        return () => cleanups.forEach((fn) => fn());
       });
       return () => mm.revert();
     },
@@ -114,28 +127,19 @@ export function HomePage() {
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [brands]);
 
-  const handleWishlistChange = useCallback((productId, added) => {
-    setWishlistIds((current) =>
-      added
-        ? [...new Set([...current, productId])]
-        : current.filter((id) => id !== productId)
-    );
-  }, []);
-
   return (
     <div ref={pageRef} className="relative bg-canvas">
       <div aria-hidden="true" data-surface-sample-ignore className="silo-grain" />
 
-      <div ref={heroStageRef} className="relative z-0 origin-top">
+      <div ref={heroStageRef} className="relative z-0 origin-top will-change-transform">
         <ConstellationHero logos={heroLogos} reveal onScrollNext={handleScrollNext} />
       </div>
 
       <HomeShoppingSections
         categoriesRef={categoriesRef}
+        categories={categories}
+        brands={heroLogos}
         products={fullCatalog}
-        loading={loading}
-        wishlistIds={wishlistIds}
-        onWishlistChange={handleWishlistChange}
       />
     </div>
   );

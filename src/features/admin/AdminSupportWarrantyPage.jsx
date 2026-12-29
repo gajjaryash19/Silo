@@ -13,14 +13,13 @@ import {
 } from 'lucide-react';
 import { api } from '@/services/apiClient';
 import { formatDate } from '@/utils/format';
-import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD } from '@/utils/animations';
+import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD, SPRING_SETTLE } from '@/utils/animations';
 import { useToast } from '@/contexts/ToastContext';
 import { useAdminWorkspace } from '@/features/admin/AdminWorkspaceContext';
 import { Modal } from '@/components/ui/Modal';
 import { ConfirmModal } from '@/components/ui/ConfirmDialog';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 
-const SPRING_SETTLE = { type: 'spring', stiffness: 320, damping: 32, mass: 0.85 };
 
 const TABS = [
   { id: 'tickets', label: 'Support tickets' },
@@ -166,7 +165,7 @@ export function AdminSupportPage() {
   };
 
   const inputCls =
-    'h-10.5 w-full rounded-xl border border-black/[0.1] bg-canvas px-3.5 text-[13.5px] text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12';
+    'h-10.5 w-full rounded-xl border border-black/[0.1] bg-canvas px-3.5 text-[14px] text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12';
 
   const tabCounts = {
     tickets: tickets.length,
@@ -196,7 +195,7 @@ export function AdminSupportPage() {
           type="button"
           onClick={() => setDeviceModal(true)}
           whileTap={reduceMotion ? undefined : { scale: 0.95 }}
-          className="inline-flex min-h-10.5 cursor-pointer items-center gap-2 rounded-full bg-black px-5 text-[13.5px] font-semibold text-white transition-colors hover:bg-ink-hover"
+          className="inline-flex min-h-10.5 cursor-pointer items-center gap-2 rounded-full bg-black px-5 text-[14px] font-semibold text-white transition-colors hover:bg-ink-hover"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           Register device
@@ -211,7 +210,7 @@ export function AdminSupportPage() {
           initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={SPRING_SETTLE}
-          className="flex cursor-pointer flex-col justify-between rounded-[24px] bg-black p-5 text-left text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)] transition-transform hover:-translate-y-0.5"
+          className="flex cursor-pointer flex-col justify-between rounded-plinth bg-black p-5 text-left text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)] transition-transform hover:-translate-y-0.5"
         >
           <span className="flex w-full items-center justify-between text-[12px] font-medium text-white/55">
             <span>Open tickets</span>
@@ -221,7 +220,7 @@ export function AdminSupportPage() {
             <p className="font-display text-[24px] font-semibold leading-none tracking-[-0.03em] text-white tabular-nums">
               {loading ? '—' : openTicketCount}
             </p>
-            <p className="mt-2 text-[11.5px] text-white/45 tabular-nums">
+            <p className="mt-2 text-[12px] text-white/45 tabular-nums">
               {loading ? 'Loading...' : `${tickets.length} total conversations`}
             </p>
           </div>
@@ -260,10 +259,10 @@ export function AdminSupportPage() {
               initial={reduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ ...SPRING_SETTLE, delay: 0.05 + idx * 0.04 }}
-              className={`flex cursor-pointer flex-col justify-between rounded-[24px] border bg-surface p-5 text-left transition-all hover:-translate-y-0.5 ${
+              className={`flex cursor-pointer flex-col justify-between rounded-plinth border bg-surface p-5 text-left transition-[background-color,border-color,box-shadow,color,transform,opacity] hover:-translate-y-0.5 ${
                 active
-                  ? 'border-black shadow-[0_18px_40px_-28px_rgba(0,0,0,0.3)]'
-                  : 'border-black/[0.06] shadow-[0_14px_34px_-28px_rgba(0,0,0,0.18)]'
+                  ? 'border-black shadow-(--shadow-card-hover)'
+                  : 'border-black/[0.06] shadow-(--shadow-card)'
               }`}
             >
               <span className="flex w-full items-center justify-between text-[12px] font-medium text-ink-muted">
@@ -274,7 +273,7 @@ export function AdminSupportPage() {
                 <p className="font-display text-[24px] font-semibold leading-none tracking-[-0.025em] text-ink tabular-nums">
                   {loading ? '—' : k.value}
                 </p>
-                <p className="mt-2 text-[11.5px] text-ink-muted tabular-nums">
+                <p className="mt-2 text-[12px] text-ink-muted tabular-nums">
                   {loading ? 'Loading...' : k.sub}
                 </p>
               </div>
@@ -288,7 +287,7 @@ export function AdminSupportPage() {
         initial={reduceMotion ? false : { opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ ...SPRING_GLASS_CARD, delay: 0.12 }}
-        className="overflow-hidden rounded-[26px] border border-black/[0.06] bg-surface shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)]"
+        className="overflow-hidden rounded-plinth border border-black/[0.06] bg-surface shadow-(--shadow-card)"
       >
         {/* Tab Bar */}
         <div className="border-b border-black/[0.06] p-4 sm:p-5">
@@ -300,7 +299,7 @@ export function AdminSupportPage() {
                   key={t.id}
                   type="button"
                   onClick={() => setTab(t.id)}
-                  className={`relative flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[12.5px] font-medium transition-colors ${
+                  className={`relative flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition-colors ${
                     active ? 'text-white' : 'bg-canvas/85 text-ink-muted hover:bg-canvas hover:text-ink'
                   }`}
                 >
@@ -344,7 +343,7 @@ export function AdminSupportPage() {
               <p className="mt-4 font-display text-[17px] font-semibold text-ink">
                 No support tickets yet
               </p>
-              <p className="mt-1 text-[13.5px] text-ink-muted">
+              <p className="mt-1 text-[14px] text-ink-muted">
                 Customer inquiries and warranty claims will thread here.
               </p>
             </div>
@@ -357,17 +356,17 @@ export function AdminSupportPage() {
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-full bg-canvas px-2.5 py-0.5 font-mono text-[11.5px] font-semibold text-ink tabular-nums">
+                          <span className="rounded-full bg-canvas px-2.5 py-0.5 font-mono text-[12px] font-semibold text-ink tabular-nums">
                             #{t.ticket_id}
                           </span>
                           <h3 className="font-display text-[16px] font-semibold text-ink">
                             {t.subject}
                           </h3>
-                          <span className="rounded-full bg-canvas px-2.5 py-0.5 text-[11.5px] font-medium capitalize text-ink-muted">
+                          <span className="rounded-full bg-canvas px-2.5 py-0.5 text-[12px] font-medium capitalize text-ink-muted">
                             {t.category}
                           </span>
                         </div>
-                        <p className="flex flex-wrap items-center gap-1.5 text-[12.5px] text-ink-muted">
+                        <p className="flex flex-wrap items-center gap-1.5 text-[13px] text-ink-muted">
                           <span>
                             {t.customer_name} ({t.customer_email})
                           </span>
@@ -390,7 +389,7 @@ export function AdminSupportPage() {
                           aria-label={`Status for ticket ${t.ticket_id}`}
                           value={t.status}
                           onChange={(e) => handleStatus(t.ticket_id, e.target.value)}
-                          className="h-9 rounded-full border border-black/[0.1] bg-canvas pl-3 text-[12.5px] font-medium text-ink focus:border-brand focus:bg-white focus:outline-none"
+                          className="h-9 rounded-full border border-black/[0.1] bg-canvas pl-3 text-[13px] font-medium text-ink focus:border-brand focus:bg-white focus:outline-none"
                         >
                           {['Open', 'In Progress', 'Resolved', 'Closed'].map((s) => (
                             <option key={s} value={s}>
@@ -411,7 +410,7 @@ export function AdminSupportPage() {
                               : 'mr-0 bg-canvas sm:mr-6'
                           }`}
                         >
-                          <p className="flex items-center gap-1.5 text-[11.5px] font-medium text-ink-muted tabular-nums">
+                          <p className="flex items-center gap-1.5 text-[12px] font-medium text-ink-muted tabular-nums">
                             <span className="font-semibold text-ink">{m.sender_name}</span>
                             <span
                               className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
@@ -446,7 +445,7 @@ export function AdminSupportPage() {
                             handleReply(t.ticket_id, 'In Progress');
                           }
                         }}
-                        className="h-10 min-w-[200px] flex-1 rounded-full border border-black/[0.08] bg-canvas px-4 text-[13.5px] text-ink placeholder:text-ink-subtle focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
+                        className="h-10 min-w-[200px] flex-1 rounded-full border border-black/[0.08] bg-canvas px-4 text-[14px] text-ink placeholder:text-ink-subtle focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
                       />
                       <button
                         type="button"
@@ -480,14 +479,14 @@ export function AdminSupportPage() {
               <p className="mt-4 font-display text-[17px] font-semibold text-ink">
                 No registered devices yet
               </p>
-              <p className="mt-1 text-[13.5px] text-ink-muted">
+              <p className="mt-1 text-[14px] text-ink-muted">
                 Register sold IMEI or serial numbers to power verified warranty checks.
               </p>
             </div>
           ) : (
             <>
               <div className="hidden overflow-x-auto md:block">
-                <table className="w-full text-left text-[13.5px]">
+                <table className="w-full text-left text-[14px]">
                   <thead className="bg-canvas/75 text-[12px] font-medium text-ink-muted">
                     <tr>
                       <th className="px-6 py-3">Identifier</th>
@@ -514,7 +513,7 @@ export function AdminSupportPage() {
                           </p>
                           <p className="text-[12px] text-ink-muted">{d.condition}</p>
                         </td>
-                        <td className="px-4 py-3.5 text-[12.5px] text-ink-muted">
+                        <td className="px-4 py-3.5 text-[13px] text-ink-muted">
                           <p>{d.owner_email || '—'}</p>
                           {d.order_id && (
                             <button
@@ -530,7 +529,7 @@ export function AdminSupportPage() {
                         <td className="px-4 py-3.5">
                           <StatusBadge status={d.warranty_status} />
                           {d.warranty_expiry_date && (
-                            <p className="mt-1 text-[11.5px] text-ink-muted tabular-nums">
+                            <p className="mt-1 text-[12px] text-ink-muted tabular-nums">
                               Exp: {formatDate(d.warranty_expiry_date)}
                             </p>
                           )}
@@ -556,13 +555,13 @@ export function AdminSupportPage() {
                   <div key={d.device_id} className="space-y-2 p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="font-mono text-[12.5px] font-semibold text-ink">
+                        <p className="font-mono text-[13px] font-semibold text-ink">
                           {d.identifier_value}
                         </p>
                         <p className="text-[13px] font-medium text-ink">
                           {d.brand_name} {d.model_name}
                         </p>
-                        <p className="text-[11.5px] text-ink-muted">
+                        <p className="text-[12px] text-ink-muted">
                           {d.identifier_type.toUpperCase()} · {d.condition}
                           {d.owner_email ? ` · ${d.owner_email}` : ''}
                         </p>
@@ -579,7 +578,7 @@ export function AdminSupportPage() {
                     <div className="flex items-center justify-between gap-2">
                       <StatusBadge status={d.warranty_status} />
                       {d.warranty_expiry_date && (
-                        <span className="text-[11.5px] text-ink-muted tabular-nums">
+                        <span className="text-[12px] text-ink-muted tabular-nums">
                           Exp: {formatDate(d.warranty_expiry_date)}
                         </span>
                       )}
@@ -597,7 +596,7 @@ export function AdminSupportPage() {
             <p className="mt-4 font-display text-[17px] font-semibold text-ink">
               No lookup logs yet
             </p>
-            <p className="mt-1 text-[13.5px] text-ink-muted">
+            <p className="mt-1 text-[14px] text-ink-muted">
               IMEI and serial number checks from the storefront appear here.
             </p>
           </div>
@@ -651,7 +650,7 @@ export function AdminSupportPage() {
 
             <div className="divide-y divide-black/[0.06] md:hidden">
               {checks.map((c) => (
-                <div key={c.check_id} className="space-y-1.5 p-4 text-[12.5px]">
+                <div key={c.check_id} className="space-y-1.5 p-4 text-[13px]">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono font-semibold text-ink">{c.identifier_value}</span>
                     <StatusBadge
@@ -677,7 +676,7 @@ export function AdminSupportPage() {
         <form onSubmit={handleRegisterDevice} className="space-y-4">
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-[12.5px] font-medium text-ink">
+              <label className="mb-1.5 block text-[13px] font-medium text-ink">
                 Identifier type
               </label>
               <select
@@ -692,7 +691,7 @@ export function AdminSupportPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1.5 block text-[12.5px] font-medium text-ink">Condition</label>
+              <label className="mb-1.5 block text-[13px] font-medium text-ink">Condition</label>
               <select
                 value={deviceForm.condition}
                 onChange={(e) => setDeviceForm((f) => ({ ...f, condition: e.target.value }))}
@@ -704,7 +703,7 @@ export function AdminSupportPage() {
               </select>
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1.5 block text-[12.5px] font-medium text-ink">
+              <label className="mb-1.5 block text-[13px] font-medium text-ink">
                 IMEI / Serial number
               </label>
               <input
@@ -718,7 +717,7 @@ export function AdminSupportPage() {
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-[12.5px] font-medium text-ink">Brand</label>
+              <label className="mb-1.5 block text-[13px] font-medium text-ink">Brand</label>
               <input
                 required
                 value={deviceForm.brand_name}
@@ -727,7 +726,7 @@ export function AdminSupportPage() {
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-[12.5px] font-medium text-ink">Model name</label>
+              <label className="mb-1.5 block text-[13px] font-medium text-ink">Model name</label>
               <input
                 required
                 placeholder="iPhone 18 Pro"
@@ -737,7 +736,7 @@ export function AdminSupportPage() {
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-[12.5px] font-medium text-ink">
+              <label className="mb-1.5 block text-[13px] font-medium text-ink">
                 Owner email (optional)
               </label>
               <input
@@ -749,7 +748,7 @@ export function AdminSupportPage() {
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-[12.5px] font-medium text-ink">
+              <label className="mb-1.5 block text-[13px] font-medium text-ink">
                 Order ID (optional)
               </label>
               <input
@@ -761,7 +760,7 @@ export function AdminSupportPage() {
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-[12.5px] font-medium text-ink">
+              <label className="mb-1.5 block text-[13px] font-medium text-ink">
                 Warranty start
               </label>
               <input
@@ -774,7 +773,7 @@ export function AdminSupportPage() {
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-[12.5px] font-medium text-ink">
+              <label className="mb-1.5 block text-[13px] font-medium text-ink">
                 Warranty expiry
               </label>
               <input
@@ -791,14 +790,14 @@ export function AdminSupportPage() {
             <button
               type="button"
               onClick={() => setDeviceModal(false)}
-              className="min-h-10.5 cursor-pointer rounded-full bg-canvas px-4 text-[13.5px] font-medium text-ink hover:bg-black/[0.08]"
+              className="min-h-10.5 cursor-pointer rounded-full bg-canvas px-4 text-[14px] font-medium text-ink hover:bg-black/[0.08]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={savingDevice}
-              className="btn-press min-h-10.5 cursor-pointer rounded-full bg-black px-5 text-[13.5px] font-semibold text-white hover:bg-ink-hover disabled:opacity-50"
+              className="btn-press min-h-10.5 cursor-pointer rounded-full bg-black px-5 text-[14px] font-semibold text-white hover:bg-ink-hover disabled:opacity-50"
             >
               {savingDevice ? 'Saving...' : 'Save record'}
             </button>

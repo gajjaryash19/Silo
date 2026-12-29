@@ -25,7 +25,7 @@ export function ConfirmModal({
           type="button"
           disabled={busy}
           onClick={onClose}
-          className="btn-press inline-flex min-h-11 items-center justify-center rounded-control border border-line-strong bg-surface px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk disabled:opacity-50"
+          className="btn-secondary"
         >
           {cancelLabel}
         </button>
@@ -33,7 +33,7 @@ export function ConfirmModal({
           type="button"
           disabled={busy}
           onClick={onConfirm}
-          className={`btn-press inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-5 text-[14px] font-semibold disabled:opacity-60 ${confirmClasses}`}
+          className={`btn-press inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[14px] font-semibold disabled:opacity-60 ${confirmClasses}`}
         >
           {busy && <Loader2 className="h-4 w-4 animate-spin" />}
           {confirmLabel}

@@ -8,8 +8,6 @@ import {
   Check,
   Copy,
   Download,
-  Eye,
-  EyeOff,
   FileText,
   Heart,
   Lock,
@@ -19,28 +17,26 @@ import {
   Pencil,
   Phone as PhoneIcon,
   RotateCcw,
-  Search,
   ShieldCheck,
   ShoppingBag,
-  Smartphone,
-  Trash2,
   User,
 } from 'lucide-react';
-import { Drawer, Phone } from '@lucasmarkes/hairline/react';
 import { api } from '@/services/apiClient';
 import { EASE_OUT, SPRING_GLASS_BOUNCE } from '@/utils/animations';
-import { formatDate, formatINR, formatPaymentMethod } from '@/utils/format';
+import { formatINR, getInitials } from '@/utils/format';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTransitionNavigate } from '@/contexts/RouteTransitionContext';
 import { useToast } from '@/contexts/ToastContext';
-import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Modal } from '@/components/ui/Modal';
 import { ConfirmModal } from '@/components/ui/ConfirmDialog';
-import { SmartProductImage } from '@/components/ui/ProductImage';
-import { GstInvoicesPanel } from '@/features/account/GstInvoicesPanel';
-import { WarrantySupportPanel } from '@/features/account/WarrantySupportPanel';
-import { AddressesPanel } from '@/features/account/SavedAddressesPanel';
-import { NotificationsPanel } from '@/features/account/NotificationsPanel';
+import { GstInvoicesPanel } from '@/features/account/components/GstInvoicesPanel';
+import { WarrantySupportPanel } from '@/features/account/components/WarrantySupportPanel';
+import { AddressesPanel } from '@/features/account/components/SavedAddressesPanel';
+import { NotificationsPanel } from '@/features/account/components/NotificationsPanel';
+import { AccountOrdersPanel } from '@/features/account/components/AccountOrdersPanel';
+import { AccountReturnsPanel } from '@/features/account/components/AccountReturnsPanel';
+import { AccountWishlistPanel } from '@/features/account/components/AccountWishlistPanel';
+import { AccountSecurityPanel } from '@/features/account/components/AccountSecurityPanel';
 
 const WORKSPACE_PILLS = [
   { id: 'orders', label: 'Orders', icon: ShoppingBag },
@@ -53,13 +49,6 @@ const WORKSPACE_PILLS = [
   { id: 'security', label: 'Password', icon: Lock },
 ];
 
-const ORDER_FILTERS = [
-  { id: 'all', label: 'All' },
-  { id: 'active', label: 'In progress' },
-  { id: 'delivered', label: 'Delivered' },
-  { id: 'closed', label: 'Cancelled / Returned' },
-];
-
 const RETURN_REASONS = [
   'Defective / Damaged Item',
   'Wrong Item Received',
@@ -68,25 +57,6 @@ const RETURN_REASONS = [
   'Changed Mind / No Longer Needed',
   'Other',
 ];
-
-const LINEAR_STEPS = ['Pending', 'Processing', 'Shipping', 'Delivered'];
-const NON_LINEAR_STATUSES = ['cancelled', 'rejected', 'return processing', 'returned'];
-
-function getStepIndex(status) {
-  const s = String(status || '').toLowerCase();
-  if (s === 'pending') return 0;
-  if (s === 'processing' || s === 'accepted') return 1;
-  if (s === 'shipping' || s === 'out for delivery') return 2;
-  if (s === 'delivered' || s === 'completed') return 3;
-  return -1;
-}
-
-function getInitials(name = '') {
-  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return '';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
 
 function getMemberSince(createdAt) {
   if (!createdAt) return '';
@@ -577,7 +547,7 @@ export function ProfilePage() {
           {/* LEFT COLUMN — Monolithic Obsidian Identity Card */}
           <aside className="lg:sticky lg:top-6">
             <div
-              className={`overflow-hidden rounded-[26px] bg-obsidian text-white shadow-[0_24px_60px_-28px_rgba(0,0,0,0.45)] transition-shadow duration-300 ${
+              className={`overflow-hidden rounded-plinth bg-obsidian text-white shadow-[0_24px_60px_-28px_rgba(0,0,0,0.45)] transition-shadow duration-300 ${
                 editing ? 'ring-1 ring-white/30' : 'ring-1 ring-white/10'
               }`}
             >
@@ -621,14 +591,14 @@ export function ProfilePage() {
                           type="button"
                           onClick={cancelEditProfile}
                           disabled={savingProfile}
-                          className="btn-press inline-flex min-h-9 items-center rounded-full border border-white/18 px-3 text-[12.5px] font-medium text-white/80 transition-colors hover:border-white/35 hover:text-white disabled:opacity-50"
+                          className="btn-press inline-flex min-h-9 items-center rounded-full border border-white/18 px-3 text-[13px] font-medium text-white/80 transition-colors hover:border-white/35 hover:text-white disabled:opacity-50"
                         >
                           Cancel
                         </button>
                         <button
                           type="submit"
                           disabled={savingProfile || !isProfileDirty}
-                          className="btn-press inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[12.5px] font-semibold text-obsidian transition-colors hover:bg-white/90 disabled:opacity-40"
+                          className="btn-press inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[13px] font-semibold text-obsidian transition-colors hover:bg-white/90 disabled:opacity-40"
                         >
                           <Check className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
                           <span>{savingProfile ? 'Saving...' : 'Save'}</span>
@@ -638,7 +608,7 @@ export function ProfilePage() {
                       <button
                         type="button"
                         onClick={() => openEditProfile('name')}
-                        className="btn-press inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/18 bg-white/[0.06] px-3 text-[12.5px] font-medium text-white/90 transition-colors hover:border-white/35 hover:bg-white/[0.12] hover:text-white"
+                        className="btn-press inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/18 bg-white/[0.06] px-3 text-[13px] font-medium text-white/90 transition-colors hover:border-white/35 hover:bg-white/[0.12] hover:text-white"
                       >
                         <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                         <span>Edit</span>
@@ -649,7 +619,7 @@ export function ProfilePage() {
                   <div className="mt-3.5">
                     {editing ? (
                       <div>
-                        <label htmlFor="prof-inline-name" className="mb-1.5 block text-[11.5px] font-medium text-white/55">
+                        <label htmlFor="prof-inline-name" className="mb-1.5 block text-[12px] font-medium text-white/55">
                           Full name
                         </label>
                         <input
@@ -668,7 +638,7 @@ export function ProfilePage() {
                         {user?.full_name || 'Your account'}
                       </h2>
                     )}
-                    <p className="mt-1.5 text-[12.5px] text-white/55">
+                    <p className="mt-1.5 text-[13px] text-white/55">
                       {roleName || 'Customer'}
                       {memberSince ? `, member since ${memberSince}` : ''}
                     </p>
@@ -700,7 +670,7 @@ export function ProfilePage() {
                           )}
                           {editing && <span className="text-[11px] text-white/40">Read-only</span>}
                         </div>
-                        <p className="mt-0.5 truncate text-[13.5px] font-medium text-white/95">
+                        <p className="mt-0.5 truncate text-[14px] font-medium text-white/95">
                           {user?.email || '—'}
                         </p>
                       </div>
@@ -754,16 +724,16 @@ export function ProfilePage() {
                               value={phone}
                               onChange={(e) => setPhone(e.target.value)}
                               placeholder="9876543210"
-                              className="mt-1.5 h-10 w-full rounded-[10px] border border-white/18 bg-white/[0.08] px-3 text-[13.5px] font-medium text-white tabular-nums placeholder:text-white/35 transition-colors focus:border-white/55 focus:bg-white/[0.11] focus:outline-none"
+                              className="mt-1.5 h-10 w-full rounded-control border border-white/18 bg-white/[0.08] px-3 text-[14px] font-medium text-white tabular-nums placeholder:text-white/35 transition-colors focus:border-white/55 focus:bg-white/[0.11] focus:outline-none"
                             />
                             {phone.trim() !== (user?.phone_number || '').trim() && user?.phone_verified ? (
-                              <p className="mt-1.5 text-[11.5px] leading-snug text-[#FFD60A]">
+                              <p className="mt-1.5 text-[12px] leading-snug text-[#FFD60A]">
                                 Changing your phone number requires re-verification via OTP.
                               </p>
                             ) : null}
                           </>
                         ) : user?.phone_number ? (
-                          <p className="mt-0.5 text-[13.5px] font-medium text-white/95 tabular-nums">
+                          <p className="mt-0.5 text-[14px] font-medium text-white/95 tabular-nums">
                             {user.phone_number}
                           </p>
                         ) : (
@@ -803,7 +773,7 @@ export function ProfilePage() {
                               value={address}
                               onChange={(e) => setAddress(e.target.value)}
                               placeholder="Street, city, state, PIN code"
-                              className="mt-1.5 w-full resize-none rounded-[10px] border border-white/18 bg-white/[0.08] p-3 text-[13.5px] leading-relaxed text-white placeholder:text-white/35 transition-colors focus:border-white/55 focus:bg-white/[0.11] focus:outline-none"
+                              className="mt-1.5 w-full resize-none rounded-control border border-white/18 bg-white/[0.08] p-3 text-[14px] leading-relaxed text-white placeholder:text-white/35 transition-colors focus:border-white/55 focus:bg-white/[0.11] focus:outline-none"
                             />
                             <p className="mt-1.5 text-[11px] text-white/45">
                               Press Save above to update, or Esc to cancel.
@@ -813,7 +783,7 @@ export function ProfilePage() {
                           <>
                             <p className="text-[12px] font-medium text-white/50">Shipping address</p>
                             {user?.address?.trim() ? (
-                              <p className="mt-0.5 whitespace-pre-line text-[13.5px] leading-relaxed text-white/90">
+                              <p className="mt-0.5 whitespace-pre-line text-[14px] leading-relaxed text-white/90">
                                 {user.address}
                               </p>
                             ) : (
@@ -889,7 +859,7 @@ export function ProfilePage() {
                 )}
 
                 {lifetimeSpend > 0 && (
-                  <div className="mt-3 flex items-center justify-between border-t border-white/[0.09] pt-2.5 text-[12.5px]">
+                  <div className="mt-3 flex items-center justify-between border-t border-white/[0.09] pt-2.5 text-[13px]">
                     <span className="text-white/50">Total order value</span>
                     <span className="font-semibold text-white tabular-nums">
                       {formatINR(lifetimeSpend)}
@@ -948,7 +918,7 @@ export function ProfilePage() {
           {/* RIGHT COLUMN — Segmented Pill Switcher + Rich Panels */}
           <div className="min-w-0 space-y-5">
             {/* Pill Bar — 1 crisp edge-to-edge row on >=1380px, balanced 4+4 grid on tablet/laptop, swipeable on mobile */}
-            <div className="overflow-hidden rounded-[24px] bg-surface p-1.5 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.1)] ring-1 ring-black/[0.06] min-[1380px]:rounded-full">
+            <div className="overflow-hidden rounded-plinth bg-surface p-1.5 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.1)] ring-1 ring-black/[0.06] min-[1380px]:rounded-full">
               <div
                 role="tablist"
                 aria-label="Account sections"
@@ -965,7 +935,7 @@ export function ProfilePage() {
                       title={title || label}
                       aria-selected={active}
                       onClick={() => setTab(id)}
-                      className={`btn-press relative inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12.5px] font-medium transition-colors 2xl:px-3.5 2xl:text-[13px] ${
+                      className={`btn-press relative inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] font-medium transition-colors 2xl:px-3.5 2xl:text-[13px] ${
                         active ? 'text-white' : 'text-ink-muted hover:text-ink'
                       }`}
                     >
@@ -995,7 +965,7 @@ export function ProfilePage() {
             </div>
 
             {/* Active Workspace Surface */}
-            <section className="overflow-hidden rounded-[28px] bg-surface shadow-[0_10px_32px_-20px_rgba(0,0,0,0.12)] ring-1 ring-black/[0.06]">
+            <section className="overflow-hidden rounded-stage bg-surface shadow-[0_10px_32px_-20px_rgba(0,0,0,0.12)] ring-1 ring-black/[0.06]">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={normalizedTab}
@@ -1005,558 +975,60 @@ export function ProfilePage() {
                   transition={{ duration: reduceMotion ? 0.12 : 0.24, ease: EASE_OUT }}
                   className="p-6 sm:p-8"
                 >
-                  {/* ORDERS */}
                   {normalizedTab === 'orders' && (
-                    <div>
-                      <div className="flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
-                        <div>
-                          <h2 className="font-display text-[24px] font-semibold tracking-[-0.03em] text-ink">
-                            Orders
-                          </h2>
-                          <p className="mt-1 text-[14px] text-ink-muted">
-                            Track fulfillment, download GST invoices, or initiate replacements.
-                          </p>
-                        </div>
-
-                        {orders.length > 0 && (
-                          <div className="relative w-full sm:w-56">
-                            <Search
-                              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
-                              strokeWidth={1.75}
-                              aria-hidden="true"
-                            />
-                            <input
-                              type="search"
-                              value={orderQuery}
-                              onChange={(e) => setOrderQuery(e.target.value)}
-                              placeholder="Order # or status"
-                              aria-label="Search orders"
-                              className="h-10 w-full rounded-full border border-line-strong bg-canvas/70 pl-9.5 pr-4 text-[13px] text-ink placeholder:text-ink-subtle focus:border-brand focus:bg-surface focus:outline-none"
-                            />
-                          </div>
-                        )}
-                      </div>
-
-                      {orders.length > 0 && (
-                        <div className="no-scrollbar mt-4 flex items-center gap-1.5 overflow-x-auto pb-1">
-                          {ORDER_FILTERS.map((f) => {
-                            const selected = orderFilter === f.id;
-                            return (
-                              <button
-                                key={f.id}
-                                type="button"
-                                onClick={() => setOrderFilter(f.id)}
-                                className={`btn-press min-h-8.5 shrink-0 whitespace-nowrap rounded-full px-3.5 text-[12.5px] font-medium transition-colors ${
-                                  selected
-                                    ? 'bg-obsidian text-white'
-                                    : 'bg-canvas text-ink-muted hover:text-ink'
-                                }`}
-                              >
-                                {f.label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
-
-                      {loadingData ? (
-                        <div className="mt-6 space-y-4">
-                          {[1, 2].map((n) => (
-                            <div key={n} className="h-28 animate-pulse rounded-[20px] bg-canvas" />
-                          ))}
-                        </div>
-                      ) : orders.length === 0 ? (
-                        <div className="mt-8 flex flex-col items-center rounded-[22px] bg-canvas py-14 text-center">
-                          <Drawer className="hairline-on-canvas w-36" intensity={0.55} label="Empty orders drawer" />
-                          <p className="mt-3 text-[16px] font-semibold text-ink">No orders yet</p>
-                          <p className="mt-1 max-w-[34ch] text-[14px] text-ink-muted">
-                            Your confirmed devices, GST invoices, and tracking progress will appear here.
-                          </p>
-                          <Link
-                            to="/products"
-                            className="btn-press mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-obsidian px-6 text-[14px] font-semibold text-white hover:bg-ink-hover"
-                          >
-                            <span>Explore catalog</span>
-                            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                          </Link>
-                        </div>
-                      ) : filteredOrders.length === 0 ? (
-                        <div className="mt-8 rounded-[20px] bg-canvas px-6 py-12 text-center">
-                          <p className="text-[14px] text-ink-muted">No orders match that filter.</p>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setOrderFilter('all');
-                              setOrderQuery('');
-                            }}
-                            className="mt-3 text-[13px] font-semibold text-brand hover:underline"
-                          >
-                            Clear filters
-                          </button>
-                        </div>
-                      ) : (
-                        <div className="mt-6 divide-y divide-line">
-                          {filteredOrders.map((ord) => {
-                            const lowerStatus = String(ord.status || '').toLowerCase();
-                            const nonLinear = NON_LINEAR_STATUSES.includes(lowerStatus);
-                            const stepIdx = getStepIndex(ord.status);
-                            const hasActiveReturn = activeReturnOrderIds.has(Number(ord.order_id));
-
-                            return (
-                              <article key={ord.order_id} className="py-6 first:pt-2 last:pb-1">
-                                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-                                  <div>
-                                    <div className="flex flex-wrap items-center gap-2.5">
-                                      <span className="font-display text-[17px] font-semibold tracking-[-0.02em] text-ink tabular-nums">
-                                        Order #{ord.order_id}
-                                      </span>
-                                      <StatusBadge status={ord.status} />
-                                    </div>
-                                    <p className="mt-1 text-[13px] text-ink-muted tabular-nums">
-                                      {formatDate(ord.order_date, true)} · {formatPaymentMethod(ord.payment_method)} · {ord.total_items} item{Number(ord.total_items) === 1 ? '' : 's'}
-                                    </p>
-                                    <p className="mt-2 font-display text-[20px] font-semibold tracking-[-0.025em] text-ink tabular-nums">
-                                      {formatINR(ord.total_amount)}
-                                    </p>
-                                  </div>
-
-                                  <div className="flex flex-wrap items-center gap-2">
-                                    <Link
-                                      to={`/orders/${ord.order_id}/invoice`}
-                                      className="btn-press inline-flex min-h-10 items-center gap-1.5 rounded-full border border-line-strong bg-surface px-4 text-[13px] font-medium text-ink hover:bg-canvas"
-                                    >
-                                      <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                                      <span>Invoice</span>
-                                    </Link>
-                                    {lowerStatus === 'delivered' && !hasActiveReturn && (
-                                      <button
-                                        type="button"
-                                        onClick={() => setReturnModalOrder(ord)}
-                                        className="btn-press inline-flex min-h-10 items-center gap-1.5 rounded-full border border-warn/30 bg-warn-soft px-4 text-[13px] font-medium text-warn hover:bg-warn/15"
-                                      >
-                                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                                        <span>Request return</span>
-                                      </button>
-                                    )}
-                                    {hasActiveReturn && (
-                                      <button
-                                        type="button"
-                                        onClick={() => setTab('returns')}
-                                        className="btn-press inline-flex min-h-10 items-center rounded-full bg-surface-sunk px-4 text-[13px] font-medium text-ink hover:bg-line-strong/30"
-                                      >
-                                        View return
-                                      </button>
-                                    )}
-                                  </div>
-                                </div>
-
-                                {nonLinear ? (
-                                  <p className="mt-4 rounded-[14px] bg-canvas px-4 py-3 text-[13px] text-ink-muted">
-                                    Status: <strong className="text-ink">{ord.status}</strong>. Check the invoice or Returns tab for full details.
-                                  </p>
-                                ) : (
-                                  <div className="mt-5 grid grid-cols-4 gap-2.5" aria-label="Order progress">
-                                    {LINEAR_STEPS.map((label, idx) => {
-                                      const done = idx <= stepIdx;
-                                      return (
-                                        <div key={label}>
-                                          <div
-                                            className={`h-1.5 w-full rounded-full ${
-                                              done ? 'bg-obsidian' : 'bg-surface-sunk'
-                                            }`}
-                                          />
-                                          <p
-                                            className={`mt-2 text-[12px] font-medium ${
-                                              done ? 'text-ink' : 'text-ink-subtle'
-                                            }`}
-                                          >
-                                            {label}
-                                          </p>
-                                        </div>
-                                      );
-                                    })}
-                                  </div>
-                                )}
-                              </article>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
+                    <AccountOrdersPanel
+                      orders={orders}
+                      filteredOrders={filteredOrders}
+                      loadingData={loadingData}
+                      orderFilter={orderFilter}
+                      setOrderFilter={setOrderFilter}
+                      orderQuery={orderQuery}
+                      setOrderQuery={setOrderQuery}
+                      activeReturnOrderIds={activeReturnOrderIds}
+                      onRequestReturn={setReturnModalOrder}
+                      onViewReturns={() => setTab('returns')}
+                    />
                   )}
 
-                  {/* RETURNS */}
                   {normalizedTab === 'returns' && (
-                    <div>
-                      <div className="border-b border-line pb-6">
-                        <h2 className="font-display text-[24px] font-semibold tracking-[-0.03em] text-ink">
-                          Returns
-                        </h2>
-                        <p className="mt-1 text-[14px] text-ink-muted">
-                          Review active replacement claims, pickup updates, and store notes.
-                        </p>
-                      </div>
-
-                      {loadingData ? (
-                        <div className="mt-6 h-28 animate-pulse rounded-[20px] bg-canvas" />
-                      ) : returns.length === 0 ? (
-                        <div className="mt-8 flex flex-col items-center rounded-[22px] bg-canvas py-14 text-center">
-                          <Drawer className="hairline-on-canvas w-36" intensity={0.55} label="Empty returns drawer" />
-                          <p className="mt-3 text-[16px] font-semibold text-ink">No return claims</p>
-                          <p className="mt-1 max-w-[36ch] text-[14px] text-ink-muted">
-                            Delivered orders are eligible for a 7-day replacement claim directly from your Orders tab.
-                          </p>
-                          <Link
-                            to="/policies#returns"
-                            className="btn-press mt-6 inline-flex min-h-10.5 items-center gap-1.5 rounded-full border border-line-strong bg-surface px-5 text-[13.5px] font-medium text-ink hover:bg-surface-sunk"
-                          >
-                            <span>Read return policy</span>
-                            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                          </Link>
-                        </div>
-                      ) : (
-                        <div className="mt-6 divide-y divide-line">
-                          {returns.map((ret) => (
-                            <article
-                              key={ret.return_id}
-                              className="flex flex-col justify-between gap-4 py-6 first:pt-2 last:pb-1 sm:flex-row sm:items-start"
-                            >
-                              <div className="space-y-1.5">
-                                <div className="flex flex-wrap items-center gap-2.5">
-                                  <span className="font-display text-[16px] font-semibold text-ink tabular-nums">
-                                    Return #{ret.return_id} (Order #{ret.order_id})
-                                  </span>
-                                  <StatusBadge status={ret.status} />
-                                </div>
-                                <p className="text-[14px] font-medium text-ink">{ret.reason}</p>
-                                {ret.comments && <p className="text-[13.5px] text-ink-muted">{ret.comments}</p>}
-                                {ret.admin_notes && (
-                                  <p className="mt-2 rounded-[14px] bg-canvas px-4 py-2.5 text-[13px] text-ink-muted">
-                                    <strong className="text-ink">Store note:</strong> {ret.admin_notes}
-                                  </p>
-                                )}
-                                <p className="text-[12px] text-ink-subtle tabular-nums">
-                                  Submitted {formatDate(ret.created_at, true)}
-                                </p>
-                              </div>
-                              {ret.status === 'Requested' && (
-                                <button
-                                  type="button"
-                                  onClick={() => setCancelReturnTarget(ret)}
-                                  className="btn-press inline-flex min-h-10 shrink-0 items-center justify-center rounded-full border border-danger/30 px-4 text-[13px] font-medium text-danger hover:bg-danger-soft"
-                                >
-                                  Cancel request
-                                </button>
-                              )}
-                            </article>
-                          ))}
-                        </div>
-                      )}
-                    </div>
+                    <AccountReturnsPanel
+                      returns={returns}
+                      loadingData={loadingData}
+                      onCancelReturn={setCancelReturnTarget}
+                    />
                   )}
 
-                  {/* WISHLIST */}
                   {normalizedTab === 'wishlist' && (
-                    <div>
-                      <div className="flex flex-col gap-3 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
-                        <div>
-                          <h2 className="font-display text-[24px] font-semibold tracking-[-0.03em] text-ink">
-                            Wishlist
-                          </h2>
-                          <p className="mt-1 text-[14px] text-ink-muted">
-                            Saved devices ready when you are.
-                          </p>
-                        </div>
-                        <Link
-                          to="/products"
-                          className="btn-press inline-flex min-h-10 w-fit items-center gap-1.5 rounded-full border border-line-strong px-4 text-[13px] font-medium text-ink hover:bg-canvas"
-                        >
-                          <span>Browse catalog</span>
-                          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </Link>
-                      </div>
-
-                      {loadingData ? (
-                        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                          {[1, 2].map((n) => (
-                            <div key={n} className="h-28 animate-pulse rounded-[20px] bg-canvas" />
-                          ))}
-                        </div>
-                      ) : wishlist.length === 0 ? (
-                        <div className="mt-8 flex flex-col items-center rounded-[22px] bg-canvas py-14 text-center">
-                          <Phone className="hairline-on-canvas w-36" intensity={0.55} label="Saved devices placeholder" />
-                          <p className="mt-3 text-[16px] font-semibold text-ink">Your wishlist is empty</p>
-                          <p className="mt-1 max-w-[34ch] text-[14px] text-ink-muted">
-                            Tap the heart icon on any device to keep it saved here across sessions.
-                          </p>
-                        </div>
-                      ) : (
-                        <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                          {wishlist.map((item) => (
-                            <li
-                              key={item.wishlist_item_id}
-                              className="group flex items-center gap-4 rounded-[20px] bg-canvas/70 p-3.5 ring-1 ring-black/[0.05] transition-colors hover:bg-canvas"
-                            >
-                              <Link
-                                to={`/products/${item.product_id}`}
-                                className="relative flex h-22 w-22 shrink-0 items-center justify-center overflow-hidden rounded-[16px] bg-surface ring-1 ring-black/[0.06]"
-                              >
-                                {item.image_src ? (
-                                  <SmartProductImage
-                                    src={item.image_src}
-                                    alt={item.product_name}
-                                    paddingClass="p-2"
-                                  />
-                                ) : (
-                                  <Smartphone className="h-7 w-7 text-ink-muted/50" />
-                                )}
-                              </Link>
-                              <div className="min-w-0 flex-1">
-                                {item.brand_name && (
-                                  <p className="text-[11.5px] font-medium text-ink-subtle">
-                                    {item.brand_name}
-                                  </p>
-                                )}
-                                <Link
-                                  to={`/products/${item.product_id}`}
-                                  className="block truncate font-display text-[15.5px] font-semibold tracking-[-0.015em] text-ink hover:text-brand"
-                                >
-                                  {item.product_name}
-                                </Link>
-                                <p className="mt-1 text-[14px] font-semibold text-ink tabular-nums">
-                                  {formatINR(item.starting_price)}
-                                </p>
-                                <div className="mt-2 flex items-center gap-2">
-                                  <Link
-                                    to={`/products/${item.product_id}`}
-                                    className="btn-press inline-flex min-h-8 items-center gap-1 rounded-full bg-obsidian px-3 text-[12px] font-semibold text-white hover:bg-ink-hover"
-                                  >
-                                    <span>Configure</span>
-                                    <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                                  </Link>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleRemoveWishlist(item)}
-                                    aria-label={`Remove ${item.product_name} from wishlist`}
-                                    className="btn-press flex h-8 w-8 items-center justify-center rounded-full text-ink-muted hover:bg-danger-soft hover:text-danger"
-                                  >
-                                    <Trash2 className="h-3.5 w-3.5" />
-                                  </button>
-                                </div>
-                              </div>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
+                    <AccountWishlistPanel
+                      wishlist={wishlist}
+                      loadingData={loadingData}
+                      onRemove={handleRemoveWishlist}
+                    />
                   )}
 
-                  {/* PASSWORD & SECURITY */}
                   {normalizedTab === 'security' && (
-                    <div className="grid grid-cols-1 gap-10 xl:grid-cols-12">
-                      <form onSubmit={handleChangePassword} noValidate className="space-y-4 xl:col-span-7">
-                        <div className="border-b border-line pb-5">
-                          <h2 className="font-display text-[24px] font-semibold tracking-[-0.03em] text-ink">
-                            Password
-                          </h2>
-                          <p className="mt-1 text-[14px] text-ink-muted">
-                            Keep your account protected with a strong, unique password.
-                          </p>
-                        </div>
-
-                        {pwError && (
-                          <p
-                            role="alert"
-                            className="rounded-[12px] bg-danger-soft px-4 py-3 text-[13px] font-medium text-danger"
-                          >
-                            {pwError}
-                          </p>
-                        )}
-
-                        <div>
-                          <label htmlFor="pw-current" className="mb-1.5 block text-[13px] font-medium text-ink">
-                            Current password
-                          </label>
-                          <div className="relative">
-                            <input
-                              id="pw-current"
-                              type={showCurrentPw ? 'text' : 'password'}
-                              required
-                              value={currentPassword}
-                              onChange={(e) => setCurrentPassword(e.target.value)}
-                              className="h-11 w-full rounded-[12px] border border-line-strong bg-canvas/50 pl-4 pr-12 text-[14px] focus:border-brand focus:bg-surface focus:outline-none"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setShowCurrentPw((v) => !v)}
-                              aria-label={showCurrentPw ? 'Hide current password' : 'Show current password'}
-                              className="btn-press absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-ink-muted hover:text-ink"
-                            >
-                              {showCurrentPw ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
-                            </button>
-                          </div>
-                        </div>
-
-                        <div>
-                          <label htmlFor="pw-new" className="mb-1.5 block text-[13px] font-medium text-ink">
-                            New password
-                          </label>
-                          <div className="relative">
-                            <input
-                              id="pw-new"
-                              type={showNewPw ? 'text' : 'password'}
-                              required
-                              minLength={8}
-                              value={newPassword}
-                              onChange={(e) => setNewPassword(e.target.value)}
-                              className="h-11 w-full rounded-[12px] border border-line-strong bg-canvas/50 pl-4 pr-12 text-[14px] focus:border-brand focus:bg-surface focus:outline-none"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setShowNewPw((v) => !v)}
-                              aria-label={showNewPw ? 'Hide new password' : 'Show new password'}
-                              className="btn-press absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-ink-muted hover:text-ink"
-                            >
-                              {showNewPw ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
-                            </button>
-                          </div>
-
-                          {/* 4-segment password strength indicator */}
-                          <div className="mt-2.5 grid grid-cols-4 gap-1.5" aria-hidden="true">
-                            {[0, 1, 2, 3].map((idx) => (
-                              <div
-                                key={idx}
-                                className={`h-1 rounded-full transition-colors duration-200 ${
-                                  idx < pwScore
-                                    ? pwScore >= 4
-                                      ? 'bg-ok'
-                                      : pwScore >= 3
-                                        ? 'bg-brand'
-                                        : 'bg-warn'
-                                    : 'bg-surface-sunk'
-                                }`}
-                              />
-                            ))}
-                          </div>
-                          <ul className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                            {pwChecks.map((check) => (
-                              <li
-                                key={check.label}
-                                className={`flex items-center gap-1.5 text-[12px] ${
-                                  check.ok ? 'text-ok' : 'text-ink-subtle'
-                                }`}
-                              >
-                                <Check className={`h-3.5 w-3.5 ${check.ok ? 'opacity-100' : 'opacity-30'}`} strokeWidth={2.2} aria-hidden="true" />
-                                <span>{check.label}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-
-                        <div>
-                          <label htmlFor="pw-confirm" className="mb-1.5 block text-[13px] font-medium text-ink">
-                            Confirm new password
-                          </label>
-                          <input
-                            id="pw-confirm"
-                            type="password"
-                            required
-                            minLength={8}
-                            value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
-                            className="h-11 w-full rounded-[12px] border border-line-strong bg-canvas/50 px-4 text-[14px] focus:border-brand focus:bg-surface focus:outline-none"
-                          />
-                        </div>
-
-                        <div className="pt-2">
-                          <button
-                            type="submit"
-                            disabled={savingPw}
-                            className="btn-press inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-7 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
-                          >
-                            {savingPw ? 'Updating...' : 'Update password'}
-                          </button>
-                        </div>
-                      </form>
-
-                      {/* Side verification & session health card */}
-                      <div className="space-y-4 xl:col-span-5">
-                        <div className="rounded-[20px] bg-canvas p-5 ring-1 ring-black/[0.05]">
-                          <div className="flex items-center gap-2 text-[14px] font-semibold text-ink">
-                            <ShieldCheck className="h-4.5 w-4.5 text-ink" strokeWidth={1.75} aria-hidden="true" />
-                            <span>Verification channels</span>
-                          </div>
-                          <div className="mt-4 space-y-3 divide-y divide-line">
-                            <div className="flex items-center justify-between gap-3 pt-1">
-                              <div className="min-w-0">
-                                <p className="text-[13px] font-medium text-ink">Email</p>
-                                <p className="truncate text-[12px] text-ink-muted">{user?.email}</p>
-                              </div>
-                              {user?.email_verified ? (
-                                <span className="shrink-0 rounded-full bg-ok-soft px-2.5 py-1 text-[11.5px] font-semibold text-ok">
-                                  Verified
-                                </span>
-                              ) : (
-                                <button
-                                  type="button"
-                                  disabled={otpSending}
-                                  onClick={() => sendOtp('email')}
-                                  className="btn-press shrink-0 rounded-full bg-obsidian px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-ink-hover disabled:opacity-50"
-                                >
-                                  Send OTP
-                                </button>
-                              )}
-                            </div>
-
-                            <div className="flex items-center justify-between gap-3 pt-3">
-                              <div className="min-w-0">
-                                <p className="text-[13px] font-medium text-ink">Phone</p>
-                                <p className="truncate text-[12px] text-ink-muted tabular-nums">
-                                  {user?.phone_number || 'Not added'}
-                                </p>
-                              </div>
-                              {!user?.phone_number ? (
-                                <button
-                                  type="button"
-                                  onClick={() => openEditProfile('phone')}
-                                  className="shrink-0 text-[12px] font-semibold text-brand hover:underline"
-                                >
-                                  Add
-                                </button>
-                              ) : user?.phone_verified ? (
-                                <span className="shrink-0 rounded-full bg-ok-soft px-2.5 py-1 text-[11.5px] font-semibold text-ok">
-                                  Verified
-                                </span>
-                              ) : (
-                                <button
-                                  type="button"
-                                  disabled={otpSending}
-                                  onClick={() => sendOtp('phone')}
-                                  className="btn-press shrink-0 rounded-full bg-obsidian px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-ink-hover disabled:opacity-50"
-                                >
-                                  Send OTP
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="rounded-[20px] bg-canvas p-5 ring-1 ring-black/0.05">
-                          <p className="text-[13px] font-semibold text-ink">Session protection</p>
-                          <p className="mt-1.5 text-[13px] leading-relaxed text-ink-muted">
-                            Your active session uses HTTP-only cookies paired with rotating CSRF protection tokens.
-                          </p>
-                          <button
-                            type="button"
-                            onClick={() => setSignOutOpen(true)}
-                            className="btn-press mt-4 inline-flex min-h-9.5 items-center gap-1.5 rounded-full border-2 border-danger/30 px-4 text-[12.5px] font-semibold text-danger hover:bg-danger-soft"
-                          >
-                            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Sign out of session</span>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
+                    <AccountSecurityPanel
+                      user={user}
+                      currentPassword={currentPassword}
+                      setCurrentPassword={setCurrentPassword}
+                      newPassword={newPassword}
+                      setNewPassword={setNewPassword}
+                      confirmPassword={confirmPassword}
+                      setConfirmPassword={setConfirmPassword}
+                      showCurrentPw={showCurrentPw}
+                      setShowCurrentPw={setShowCurrentPw}
+                      showNewPw={showNewPw}
+                      setShowNewPw={setShowNewPw}
+                      pwError={pwError}
+                      pwChecks={pwChecks}
+                      pwScore={pwScore}
+                      savingPw={savingPw}
+                      onChangePassword={handleChangePassword}
+                      otpSending={otpSending}
+                      onSendOtp={sendOtp}
+                      onAddPhone={() => openEditProfile('phone')}
+                      onSignOutClick={() => setSignOutOpen(true)}
+                    />
                   )}
 
                   {normalizedTab === 'addresses' && <AddressesPanel />}
@@ -1588,7 +1060,7 @@ export function ProfilePage() {
               id="ret-reason"
               value={returnReason}
               onChange={(e) => setReturnReason(e.target.value)}
-              className="h-11 w-full rounded-[10px] border border-line-strong bg-surface px-3 text-[14px] focus:border-brand focus:outline-none"
+              className="h-11 w-full rounded-control border border-line-strong bg-surface px-3 text-[14px] focus:border-brand focus:outline-none"
             >
               {RETURN_REASONS.map((r) => (
                 <option key={r} value={r}>
@@ -1607,21 +1079,21 @@ export function ProfilePage() {
               value={returnComments}
               onChange={(e) => setReturnComments(e.target.value)}
               placeholder="Describe the issue..."
-              className="w-full rounded-[10px] border border-line-strong bg-surface p-3 text-[14px] focus:border-brand focus:outline-none"
+              className="w-full rounded-control border border-line-strong bg-surface p-3 text-[14px] focus:border-brand focus:outline-none"
             />
           </div>
           <div className="flex justify-end gap-2.5 pt-2">
             <button
               type="button"
               onClick={() => setReturnModalOrder(null)}
-              className="btn-press inline-flex min-h-10.5 items-center rounded-full border border-line-strong px-4 text-[13.5px] font-medium text-ink hover:bg-surface-sunk"
+              className="btn-press inline-flex min-h-10.5 items-center rounded-full border border-line-strong px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submittingReturn}
-              className="btn-press inline-flex min-h-10.5 items-center rounded-full bg-brand px-5 text-[13.5px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
+              className="btn-press inline-flex min-h-10.5 items-center rounded-full bg-brand px-5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
             >
               {submittingReturn ? 'Submitting...' : 'Submit request'}
             </button>
@@ -1641,10 +1113,10 @@ export function ProfilePage() {
               Enter the 6-digit code sent to <strong className="text-ink">{otpModal.target}</strong>.
             </p>
             {otpModal.debugOtp && (
-              <div className="rounded-[12px] border border-warn/35 bg-warn-soft px-3.5 py-2.5 text-[12.5px] text-ink">
+              <div className="rounded-[12px] border border-warn/35 bg-warn-soft px-3.5 py-2.5 text-[13px] text-ink">
                 <strong>Local sandbox OTP:</strong>{' '}
                 <span className="font-mono font-semibold tracking-wider">{otpModal.debugOtp}</span>
-                <span className="block text-[11.5px] text-ink-muted">
+                <span className="block text-[12px] text-ink-muted">
                   Visible only in local development; production uses an SMS/email provider adapter.
                 </span>
               </div>
@@ -1668,7 +1140,7 @@ export function ProfilePage() {
                 value={otpCode}
                 onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 placeholder="123456"
-                className="h-12 w-full rounded-[10px] border border-line-strong bg-surface px-4 text-center font-mono text-[20px] tracking-[0.35em] text-ink focus:border-brand focus:outline-none"
+                className="h-12 w-full rounded-control border border-line-strong bg-surface px-4 text-center font-mono text-[20px] tracking-[0.35em] text-ink focus:border-brand focus:outline-none"
               />
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -1684,14 +1156,14 @@ export function ProfilePage() {
                 <button
                   type="button"
                   onClick={() => setOtpModal(null)}
-                  className="btn-press min-h-10.5 rounded-full border border-line-strong px-4 text-[13.5px] font-medium text-ink"
+                  className="btn-press min-h-10.5 rounded-full border border-line-strong px-4 text-[14px] font-medium text-ink"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={otpVerifying || otpCode.length !== 6}
-                  className="btn-press min-h-10.5 rounded-full bg-brand px-5 text-[13.5px] font-semibold text-white disabled:opacity-50"
+                  className="btn-press min-h-10.5 rounded-full bg-brand px-5 text-[14px] font-semibold text-white disabled:opacity-50"
                 >
                   {otpVerifying ? 'Verifying...' : 'Verify code'}
                 </button>

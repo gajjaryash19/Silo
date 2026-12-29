@@ -73,7 +73,7 @@ export function InvoicePage() {
         </button>
       </div>
 
-      <article className="mx-auto max-w-4xl rounded-[4px] border border-line-strong bg-surface p-8 text-ink sm:p-10 print:max-w-none print:border-0 print:p-0">
+      <article className="mx-auto max-w-4xl rounded-tech border border-line-strong bg-surface p-8 text-ink sm:p-10 print:max-w-none print:border-0 print:p-0">
         <header className="flex flex-col justify-between gap-6 border-b border-black pb-6 sm:flex-row sm:items-start">
           <div>
             <div className="flex items-center gap-2.5 text-ink">
@@ -82,7 +82,7 @@ export function InvoicePage() {
                 {inv?.seller_legal_name || 'Silo'}
               </span>
             </div>
-            <p className="mt-1.5 text-[12px] font-semibold uppercase tracking-wider text-ink-muted">
+            <p className="mt-1.5 text-[12px] font-semibold tracking-[0.01em] text-ink-muted">
               {inv ? 'Tax Invoice' : 'Purchase Receipt'}
             </p>
             {inv?.seller_gstin ? (
@@ -91,7 +91,7 @@ export function InvoicePage() {
                 {inv.seller_state ? ` · ${inv.seller_state} (${inv.seller_state_code})` : ''}
               </p>
             ) : (
-              <p className="mt-1 text-[11.5px] text-ink-subtle">
+              <p className="mt-1 text-[12px] text-ink-subtle">
                 Seller GSTIN pending configuration in Admin Settings.
               </p>
             )}
@@ -122,7 +122,7 @@ export function InvoicePage() {
               <p className="text-[13px] text-ink-muted">Attn: {order.full_name}</p>
             )}
             {(inv?.buyer_gstin || order.buyer_gstin) && (
-              <p className="mt-0.5 font-mono text-[12.5px] font-medium text-ink">
+              <p className="mt-0.5 font-mono text-[13px] font-medium text-ink">
                 Buyer GSTIN: {inv?.buyer_gstin || order.buyer_gstin}
               </p>
             )}
@@ -161,7 +161,7 @@ export function InvoicePage() {
         {/* Mobile stacked line items */}
         <ul className="mt-8 divide-y divide-line border-t border-black sm:hidden print:hidden">
           {rows.map((item) => (
-            <li key={item.invoice_item_id} className="space-y-1 py-4 text-[13.5px]">
+            <li key={item.invoice_item_id} className="space-y-1 py-4 text-[14px]">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-medium text-ink">{item.product_name}</p>
@@ -189,7 +189,7 @@ export function InvoicePage() {
         <div className="mt-8 hidden overflow-x-auto sm:block print:block">
           <table className="w-full border-collapse text-left text-[13px]">
             <thead>
-              <tr className="border-b border-black text-[11.5px] font-semibold text-ink">
+              <tr className="border-b border-black text-[12px] font-semibold text-ink">
                 <th className="py-3 pr-3">Item</th>
                 <th className="py-3 px-2">HSN</th>
                 <th className="py-3 px-2 text-center">Qty</th>
@@ -210,7 +210,7 @@ export function InvoicePage() {
                 <tr key={item.invoice_item_id} className="print-avoid-break">
                   <td className="py-3.5 pr-3">
                     <p className="font-medium text-ink">{item.product_name}</p>
-                    <p className="text-[11.5px] text-ink-muted">
+                    <p className="text-[12px] text-ink-muted">
                       {item.variant_label}
                       {inv ? ` · GST ${item.gst_rate}%` : ''}
                     </p>
@@ -238,13 +238,13 @@ export function InvoicePage() {
         </div>
 
         <div className="print-avoid-break mt-6 flex flex-col justify-between gap-6 border-t border-black pt-5 sm:flex-row">
-          <p className="max-w-sm text-[11.5px] leading-relaxed text-ink-muted">
+          <p className="max-w-sm text-[12px] leading-relaxed text-ink-muted">
             <strong className="text-ink">Note on Input Tax Credit (ITC):</strong> This document records
             seller/buyer GST details and tax breakup. Actual ITC eligibility depends on applicable GST law
             and the buyer&apos;s registration and usage conditions.
           </p>
 
-          <dl className="w-full max-w-xs space-y-2 text-[13.5px]">
+          <dl className="w-full max-w-xs space-y-2 text-[14px]">
             <div className="flex justify-between text-ink-muted">
               <dt>Items subtotal</dt>
               <dd className="tabular-nums text-ink">{formatINR(order.subtotal)}</dd>

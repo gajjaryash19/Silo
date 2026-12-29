@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowLeft, FileText, ShieldCheck, Truck } from 'lucide-react';
-import { Padlock } from '@lucasmarkes/hairline/react';
+import { ArrowLeft, FileText, Lock, ShieldCheck, Truck } from 'lucide-react';
 import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD } from '@/utils/animations';
 import { useTransitionNavigate } from '@/contexts/RouteTransitionContext';
 import { BrandMark } from '@/components/ui/BrandMark';
@@ -68,28 +67,38 @@ export function AuthShell({
         </div>
 
         <div className="flex items-end justify-between gap-6">
-          <p className="max-w-[30ch] text-[12px] leading-relaxed text-white/45">
+          <p className="max-w-[32ch] text-[12px] leading-relaxed text-white/62">
             Session cookies are protected with CSRF tokens and verified server-side.
           </p>
-          <div className="w-24 shrink-0 xl:w-28">
-            <Padlock
-              theme="dark"
-              className="hairline-on-black w-full"
-              intensity={0.65}
-              label="Interactive security padlock"
-            />
-          </div>
+          <span
+            aria-hidden="true"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/18 bg-white/[0.06] text-white/85"
+          >
+            <Lock className="h-4.5 w-4.5" strokeWidth={1.75} />
+          </span>
         </div>
       </aside>
 
       {/* Right — Calm Form Stage */}
       <section className="relative flex min-h-svh flex-col px-4 py-3 sm:px-6 sm:py-4 lg:px-10 lg:py-5">
-        {/* Floating Top Controls */}
-        <div className="flex items-center justify-between gap-4 lg:absolute lg:right-8 lg:top-6 lg:z-10">
+        {/* Floating Top Controls — Back consistently top-left on all breakpoints */}
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 lg:absolute lg:left-8 lg:top-6 lg:z-10 lg:block">
+          <motion.button
+            type="button"
+            onClick={handleBack}
+            whileHover={reduceMotion ? undefined : { y: -1 }}
+            whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+            transition={SPRING_GLASS_BOUNCE}
+            className="liquid-pill inline-flex min-h-11 items-center gap-2 justify-self-start rounded-full px-4 text-[14px] font-medium text-ink transition-colors hover:bg-white/95"
+          >
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+            <span>Back</span>
+          </motion.button>
+
           <Link
             to="/"
             aria-label="Silo home"
-            className="brand-mark-trigger btn-press inline-flex min-h-9 items-center gap-2 text-ink lg:hidden"
+            className="brand-mark-trigger btn-press inline-flex min-h-11 items-center gap-2 justify-self-center text-ink lg:hidden"
           >
             <BrandMark className="h-5.5 w-5.5" />
             <span className="font-display text-[17px] font-semibold tracking-[-0.03em]">
@@ -97,33 +106,23 @@ export function AuthShell({
             </span>
           </Link>
 
-          <motion.button
-            type="button"
-            onClick={handleBack}
-            whileHover={reduceMotion ? undefined : { y: -1, scale: 1.02 }}
-            whileTap={reduceMotion ? undefined : { scale: 0.94 }}
-            transition={SPRING_GLASS_BOUNCE}
-            className="liquid-pill inline-flex min-h-9 items-center gap-2 rounded-full px-3.5 text-[13px] font-medium text-ink transition-colors hover:bg-white/80"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
-            <span>Back</span>
-          </motion.button>
+          <span aria-hidden="true" className="lg:hidden" />
         </div>
 
         {/* Centered Sculpted White Card */}
         <div className="flex flex-1 items-center justify-center py-3 sm:py-4">
           <motion.div
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.985 }}
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.99 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={reduceMotion ? { duration: 0.16 } : SPRING_GLASS_CARD}
-            className="w-full max-w-[464px] rounded-[26px] border border-black/[0.06] bg-surface p-5 shadow-[0_24px_60px_-34px_rgba(0,0,0,0.16)] sm:p-7"
+            className="w-full max-w-[464px] rounded-plinth border border-line bg-surface p-6 shadow-(--shadow-card) sm:p-8"
           >
             {headerSlot}
             {children}
           </motion.div>
         </div>
 
-        <p className="text-center text-[11.5px] text-ink-subtle lg:hidden">
+        <p className="text-center text-[12px] text-ink-subtle lg:hidden">
           Protected with CSRF-secured session cookies.
         </p>
       </section>

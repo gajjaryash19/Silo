@@ -12,13 +12,12 @@ import {
 } from 'lucide-react';
 import { api } from '@/services/apiClient';
 import { formatDate } from '@/utils/format';
-import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD } from '@/utils/animations';
+import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD, SPRING_SETTLE } from '@/utils/animations';
 import { useToast } from '@/contexts/ToastContext';
 import { useAdminWorkspace } from '@/features/admin/AdminWorkspaceContext';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ConfirmModal } from '@/components/ui/ConfirmDialog';
 
-const SPRING_SETTLE = { type: 'spring', stiffness: 320, damping: 32, mass: 0.85 };
 
 const FILTERS = [
   { key: 'all', label: 'All' },
@@ -150,7 +149,7 @@ export function AdminReviewsPage() {
           initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={SPRING_SETTLE}
-          className="flex cursor-pointer flex-col justify-between rounded-[24px] bg-black p-5 text-left text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)] transition-transform hover:-translate-y-0.5"
+          className="flex cursor-pointer flex-col justify-between rounded-plinth bg-black p-5 text-left text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)] transition-transform hover:-translate-y-0.5"
         >
           <span className="flex w-full items-center justify-between text-[12px] font-medium text-white/55">
             <span>Total reviews</span>
@@ -160,7 +159,7 @@ export function AdminReviewsPage() {
             <p className="font-display text-[24px] font-semibold leading-none tracking-[-0.03em] text-white tabular-nums">
               {loading ? '—' : counts.all}
             </p>
-            <p className="mt-2 inline-flex items-center gap-1 text-[11.5px] text-white/45 tabular-nums">
+            <p className="mt-2 inline-flex items-center gap-1 text-[12px] text-white/45 tabular-nums">
               <Star className="h-3 w-3 fill-white/60 text-white/60" aria-hidden="true" />
               {loading ? 'Loading...' : `${counts.avg} avg rating`}
             </p>
@@ -182,19 +181,16 @@ export function AdminReviewsPage() {
               initial={reduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ ...SPRING_SETTLE, delay: 0.05 + idx * 0.04 }}
-              className={`flex cursor-pointer flex-col justify-between rounded-[24px] border bg-surface p-5 text-left transition-all hover:-translate-y-0.5 ${
+              className={`flex cursor-pointer flex-col justify-between rounded-plinth border bg-surface p-5 text-left transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 ${
                 active
-                  ? 'border-black shadow-[0_18px_40px_-28px_rgba(0,0,0,0.3)]'
-                  : 'border-black/[0.06] shadow-[0_14px_34px_-28px_rgba(0,0,0,0.18)]'
+                  ? 'border-black shadow-(--shadow-card-hover)'
+                  : 'border-line shadow-(--shadow-card)'
               }`}
             >
               <span className="flex w-full items-center justify-between text-[12px] font-medium text-ink-muted">
                 <span className="inline-flex items-center gap-1.5">
                   {k.pulse && (
-                    <span className="relative flex h-2 w-2" aria-hidden="true">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-warn opacity-60" />
-                      <span className="relative inline-flex h-2 w-2 rounded-full bg-warn" />
-                    </span>
+                    <span className="inline-flex h-2 w-2 rounded-full bg-warn" aria-hidden="true" />
                   )}
                   {k.label}
                 </span>
@@ -213,7 +209,7 @@ export function AdminReviewsPage() {
         initial={reduceMotion ? false : { opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ ...SPRING_GLASS_CARD, delay: 0.12 }}
-        className="overflow-hidden rounded-[26px] border border-black/[0.06] bg-surface shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)]"
+        className="overflow-hidden rounded-plinth border border-black/[0.06] bg-surface shadow-(--shadow-card)"
       >
         <div className="flex flex-col gap-3 border-b border-black/[0.06] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5 md:flex-wrap md:overflow-visible">
@@ -263,7 +259,7 @@ export function AdminReviewsPage() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Product, customer, text..."
               aria-label="Search reviews"
-              className="h-10 w-full rounded-full border border-black/[0.08] bg-canvas pl-10 pr-9 text-[13.5px] text-ink placeholder:text-ink-subtle transition-all focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
+              className="h-10 w-full rounded-full border border-black/[0.08] bg-canvas pl-10 pr-9 text-[14px] text-ink placeholder:text-ink-subtle transition-[background-color,border-color,box-shadow] focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
             />
             <AnimatePresence>
               {search && (
@@ -302,7 +298,7 @@ export function AdminReviewsPage() {
             <p className="mt-4 font-display text-[17px] font-semibold text-ink">
               {hasFilters ? 'No matching reviews' : 'No reviews submitted yet'}
             </p>
-            <p className="mt-1 text-[13.5px] text-ink-muted">
+            <p className="mt-1 text-[14px] text-ink-muted">
               {hasFilters
                 ? 'Try clearing your search or choosing another status.'
                 : 'Customer ratings and comments will appear here for moderation.'}
@@ -347,7 +343,7 @@ export function AdminReviewsPage() {
                         </strong>
                         <StatusBadge status={r.status} className="capitalize" />
                         {r.verified_purchase && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2.5 py-0.5 text-[11.5px] font-medium text-ok">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2.5 py-0.5 text-[12px] font-medium text-ok">
                             <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
                             Verified
                           </span>
@@ -366,7 +362,7 @@ export function AdminReviewsPage() {
                         ))}
                       </div>
 
-                      <p className="max-w-[68ch] text-[13.5px] leading-relaxed text-ink">
+                      <p className="max-w-[68ch] text-[14px] leading-relaxed text-ink">
                         {r.comment}
                       </p>
                       <p className="text-[12px] text-ink-muted tabular-nums">
@@ -381,7 +377,7 @@ export function AdminReviewsPage() {
                         type="button"
                         disabled={isBusy}
                         onClick={() => act(r.review_id, 'approve')}
-                        className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-ok-soft px-3.5 text-[12.5px] font-semibold text-ok transition-colors hover:bg-ok hover:text-white disabled:opacity-50"
+                        className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-ok-soft px-3.5 text-[13px] font-semibold text-ok transition-colors hover:bg-ok hover:text-white disabled:opacity-50"
                       >
                         <Check className="h-3.5 w-3.5" aria-hidden="true" />
                         Approve
@@ -392,7 +388,7 @@ export function AdminReviewsPage() {
                         type="button"
                         disabled={isBusy}
                         onClick={() => act(r.review_id, 'reject')}
-                        className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-warn-soft px-3.5 text-[12.5px] font-semibold text-warn transition-colors hover:bg-warn hover:text-white disabled:opacity-50"
+                        className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-warn-soft px-3.5 text-[13px] font-semibold text-warn transition-colors hover:bg-warn hover:text-white disabled:opacity-50"
                       >
                         <X className="h-3.5 w-3.5" aria-hidden="true" />
                         Reject

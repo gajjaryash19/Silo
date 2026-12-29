@@ -79,17 +79,17 @@ export function OrderSuccessPage() {
       <header className="flex items-center justify-between px-5 py-5 sm:px-8 sm:py-6">
         <Link
           to="/"
-          className="brand-mark-trigger btn-press inline-flex min-h-10 items-center gap-2 text-ink"
+          className="brand-mark-trigger btn-press inline-flex min-h-11 items-center gap-2 text-ink"
         >
-          <BrandMark className="h-6 w-6" />
+          <BrandMark className="h-5.5 w-5.5" />
           <span className="font-display text-[17px] font-semibold tracking-[-0.03em]">Silo</span>
         </Link>
         <Link
           to="/products"
-          className="btn-press inline-flex min-h-10 items-center gap-1.5 rounded-full border border-line-strong bg-surface px-4 text-[13px] font-medium text-ink hover:bg-surface-sunk"
+          className="btn-secondary"
         >
           <span>Continue shopping</span>
-          <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
+          <ArrowRight className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
         </Link>
       </header>
 

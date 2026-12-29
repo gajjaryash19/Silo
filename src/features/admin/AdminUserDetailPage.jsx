@@ -17,14 +17,13 @@ import {
 } from 'lucide-react';
 import { api } from '@/services/apiClient';
 import { formatDate, formatINR } from '@/utils/format';
-import { SPRING_GLASS_CARD } from '@/utils/animations';
+import { SPRING_GLASS_CARD, SPRING_SETTLE } from '@/utils/animations';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { useAdminWorkspace } from '@/features/admin/AdminWorkspaceContext';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ConfirmModal } from '@/components/ui/ConfirmDialog';
 
-const SPRING_SETTLE = { type: 'spring', stiffness: 320, damping: 32, mass: 0.85 };
 
 function initials(name = '') {
   const parts = String(name).trim().split(/\s+/).filter(Boolean);
@@ -111,23 +110,23 @@ export function AdminUserDetailPage({ userIdProp }) {
         <div className="h-9 w-36 animate-pulse rounded-full bg-black/[0.06]" />
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-28 animate-pulse rounded-[24px] bg-black/[0.05]" />
+            <div key={i} className="h-28 animate-pulse rounded-plinth bg-black/[0.05]" />
           ))}
         </div>
-        <div className="h-72 animate-pulse rounded-[26px] bg-black/[0.04]" />
+        <div className="h-72 animate-pulse rounded-plinth bg-black/[0.04]" />
       </div>
     );
   }
 
   if (!data?.user) {
     return (
-      <div className="rounded-[26px] border border-black/[0.06] bg-surface p-12 text-center shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)]">
+      <div className="rounded-plinth border border-black/[0.06] bg-surface p-12 text-center shadow-(--shadow-card)">
         <p className="font-display text-[18px] font-semibold text-ink">User not found</p>
-        <p className="mt-1 text-[13.5px] text-ink-muted">This account may have been removed.</p>
+        <p className="mt-1 text-[14px] text-ink-muted">This account may have been removed.</p>
         <button
           type="button"
           onClick={() => ws?.openSection('users')}
-          className="btn-press mt-5 inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full bg-black px-5 text-[13.5px] font-semibold text-white hover:bg-ink-hover"
+          className="btn-press mt-5 inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full bg-black px-5 text-[14px] font-semibold text-white hover:bg-ink-hover"
         >
           <ArrowLeft className="h-4 w-4" /> Back to users
         </button>
@@ -160,12 +159,12 @@ export function AdminUserDetailPage({ userIdProp }) {
 
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex items-center gap-4">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[20px] bg-black font-display text-[18px] font-semibold text-white shadow-sm">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-plinth bg-black font-display text-[18px] font-semibold text-white shadow-sm">
               {initials(user.full_name)}
             </span>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="font-display text-[28px] font-semibold leading-none tracking-[-0.035em] text-ink">
+                <h1 className="font-display text-[32px] font-semibold leading-none tracking-[-0.038em] text-ink">
                   {user.full_name}
                 </h1>
                 <StatusBadge status={user.role_name || (user.is_admin ? 'Admin' : 'Customer')} />
@@ -233,7 +232,7 @@ export function AdminUserDetailPage({ userIdProp }) {
           initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={SPRING_SETTLE}
-          className="rounded-[24px] bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)]"
+          className="rounded-plinth bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)]"
         >
           <span className="flex items-center justify-between text-[12px] font-medium text-white/55">
             <span>Total spent</span>
@@ -256,7 +255,7 @@ export function AdminUserDetailPage({ userIdProp }) {
               initial={reduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ ...SPRING_SETTLE, delay: 0.05 + idx * 0.04 }}
-              className="rounded-[24px] border border-black/[0.06] bg-surface p-5 shadow-[0_14px_34px_-28px_rgba(0,0,0,0.18)]"
+              className="rounded-plinth border border-black/[0.06] bg-surface p-5 shadow-(--shadow-card)"
             >
               <span className="flex items-center justify-between text-[12px] font-medium text-ink-muted">
                 <span>{k.label}</span>
@@ -277,18 +276,18 @@ export function AdminUserDetailPage({ userIdProp }) {
           initial={reduceMotion ? false : { opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ ...SPRING_GLASS_CARD, delay: 0.12 }}
-          className="space-y-4 rounded-[26px] border border-black/[0.06] bg-surface p-5 shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)] lg:col-span-4"
+          className="space-y-4 rounded-plinth border border-black/[0.06] bg-surface p-5 shadow-(--shadow-card) lg:col-span-4"
         >
           <h2 className="font-display text-[16px] font-semibold tracking-[-0.02em] text-ink">
             Contact details
           </h2>
-          <div className="space-y-3 text-[13.5px]">
+          <div className="space-y-3 text-[14px]">
             <div className="flex items-start gap-3">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-canvas text-ink-muted">
                 <Mail className="h-4 w-4" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <p className="text-[11.5px] font-medium text-ink-muted">Email</p>
+                <p className="text-[12px] font-medium text-ink-muted">Email</p>
                 <p className="truncate font-medium text-ink">{user.email}</p>
               </div>
             </div>
@@ -297,7 +296,7 @@ export function AdminUserDetailPage({ userIdProp }) {
                 <Phone className="h-4 w-4" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <p className="text-[11.5px] font-medium text-ink-muted">Phone</p>
+                <p className="text-[12px] font-medium text-ink-muted">Phone</p>
                 <p className="font-medium text-ink tabular-nums">
                   {user.phone_number || 'Not provided'}
                 </p>
@@ -308,7 +307,7 @@ export function AdminUserDetailPage({ userIdProp }) {
                 <MapPin className="h-4 w-4" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-[11.5px] font-medium text-ink-muted">Default shipping address</p>
+                <p className="text-[12px] font-medium text-ink-muted">Default shipping address</p>
                 <p className="mt-1 whitespace-pre-line rounded-2xl bg-canvas p-3 text-[13px] leading-relaxed text-ink">
                   {user.address || 'No shipping address saved.'}
                 </p>
@@ -324,23 +323,23 @@ export function AdminUserDetailPage({ userIdProp }) {
             initial={reduceMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ ...SPRING_GLASS_CARD, delay: 0.16 }}
-            className="overflow-hidden rounded-[26px] border border-black/[0.06] bg-surface shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)]"
+            className="overflow-hidden rounded-plinth border border-black/[0.06] bg-surface shadow-(--shadow-card)"
           >
             <div className="flex items-center justify-between border-b border-black/[0.06] px-5 py-4 sm:px-6">
               <h2 className="font-display text-[16px] font-semibold tracking-[-0.02em] text-ink">
                 Order history
               </h2>
-              <span className="rounded-full bg-canvas px-2.5 py-0.5 text-[11.5px] font-semibold text-ink-muted tabular-nums">
+              <span className="rounded-full bg-canvas px-2.5 py-0.5 text-[12px] font-semibold text-ink-muted tabular-nums">
                 {orders.length}
               </span>
             </div>
             {orders.length === 0 ? (
-              <p className="px-6 py-10 text-center text-[13.5px] text-ink-muted">
+              <p className="px-6 py-10 text-center text-[14px] text-ink-muted">
                 No orders placed yet.
               </p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-[13.5px]">
+                <table className="w-full text-left text-[14px]">
                   <tbody className="divide-y divide-black/[0.05]">
                     {orders.map((o) => (
                       <tr key={o.order_id} className="transition-colors hover:bg-canvas/60">
@@ -382,24 +381,24 @@ export function AdminUserDetailPage({ userIdProp }) {
             initial={reduceMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ ...SPRING_GLASS_CARD, delay: 0.2 }}
-            className="overflow-hidden rounded-[26px] border border-black/[0.06] bg-surface shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)]"
+            className="overflow-hidden rounded-plinth border border-black/[0.06] bg-surface shadow-(--shadow-card)"
           >
             <div className="flex items-center justify-between border-b border-black/[0.06] px-5 py-4 sm:px-6">
               <h2 className="font-display text-[16px] font-semibold tracking-[-0.02em] text-ink">
                 Reviews
               </h2>
-              <span className="rounded-full bg-canvas px-2.5 py-0.5 text-[11.5px] font-semibold text-ink-muted tabular-nums">
+              <span className="rounded-full bg-canvas px-2.5 py-0.5 text-[12px] font-semibold text-ink-muted tabular-nums">
                 {reviews.length}
               </span>
             </div>
             {reviews.length === 0 ? (
-              <p className="px-6 py-10 text-center text-[13.5px] text-ink-muted">
+              <p className="px-6 py-10 text-center text-[14px] text-ink-muted">
                 No reviews written yet.
               </p>
             ) : (
               <div className="divide-y divide-black/[0.05]">
                 {reviews.map((r) => (
-                  <div key={r.review_id} className="px-5 py-4 text-[13.5px] sm:px-6">
+                  <div key={r.review_id} className="px-5 py-4 text-[14px] sm:px-6">
                     <div className="flex items-center justify-between gap-3">
                       <strong className="text-ink">{r.product_name}</strong>
                       <span className="inline-flex items-center gap-1 rounded-full bg-canvas px-2.5 py-0.5 text-[12px] font-semibold text-ink tabular-nums">
@@ -419,22 +418,22 @@ export function AdminUserDetailPage({ userIdProp }) {
             initial={reduceMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ ...SPRING_GLASS_CARD, delay: 0.24 }}
-            className="overflow-hidden rounded-[26px] border border-black/[0.06] bg-surface shadow-[0_20px_50px_-36px_rgba(0,0,0,0.18)]"
+            className="overflow-hidden rounded-plinth border border-black/[0.06] bg-surface shadow-(--shadow-card)"
           >
             <div className="flex items-center justify-between border-b border-black/[0.06] px-5 py-4 sm:px-6">
               <h2 className="font-display text-[16px] font-semibold tracking-[-0.02em] text-ink">
                 Wishlist
               </h2>
-              <span className="rounded-full bg-canvas px-2.5 py-0.5 text-[11.5px] font-semibold text-ink-muted tabular-nums">
+              <span className="rounded-full bg-canvas px-2.5 py-0.5 text-[12px] font-semibold text-ink-muted tabular-nums">
                 {wishlist.length}
               </span>
             </div>
             {wishlist.length === 0 ? (
-              <p className="px-6 py-10 text-center text-[13.5px] text-ink-muted">
+              <p className="px-6 py-10 text-center text-[14px] text-ink-muted">
                 Wishlist is empty.
               </p>
             ) : (
-              <ul className="divide-y divide-black/[0.05] text-[13.5px]">
+              <ul className="divide-y divide-black/[0.05] text-[14px]">
                 {wishlist.map((w) => (
                   <li key={w.wishlist_item_id} className="flex items-center justify-between gap-3 px-5 py-3.5 sm:px-6">
                     <Link

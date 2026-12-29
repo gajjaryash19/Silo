@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 if (!function_exists('loadEnv')) {
     function loadEnv(string $path): bool
     {
@@ -19,7 +21,6 @@ if (!function_exists('loadEnv')) {
             if (count($parts) === 2) {
                 $key = trim($parts[0]);
                 $val = trim($parts[1]);
-                // Strip inline comments only when unquoted
                 if ($val !== '' && $val[0] !== '"' && $val[0] !== "'") {
                     $val = trim(explode(' #', $val, 2)[0]);
                 }
@@ -59,34 +60,43 @@ if (!function_exists('envValue')) {
 
 loadEnv(dirname(__DIR__, 2) . '/.env');
 
-function getDatabaseConnection(): PDO
+class Database
 {
-    static $pdo = null;
-    if ($pdo === null) {
-        $host = envValue('DB_HOST') ?: (envValue('DB_SERVER') ?: 'localhost');
-        $port = envValue('DB_PORT') ?: '5432';
-        $db   = envValue('DB_NAME') ?: 'mobile_store';
-        $user = envValue('DB_USER') ?: (envValue('DB_USERNAME') ?: 'postgres');
-        $pass = envValue('DB_PASSWORD', '') ?? '';
+    private static ?PDO $pdo = null;
 
-        $dsn = "pgsql:host={$host};port={$port};dbname={$db}";
-        $options = [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false,
-        ];
+    public static function connection(): PDO
+    {
+        if (self::$pdo === null) {
+            $host = envValue('DB_HOST') ?: (envValue('DB_SERVER') ?: 'localhost');
+            $port = envValue('DB_PORT') ?: '5432';
+            $db   = envValue('DB_NAME') ?: 'mobile_store';
+            $user = envValue('DB_USER') ?: (envValue('DB_USERNAME') ?: 'postgres');
+            $pass = envValue('DB_PASSWORD', '') ?? '';
 
-        try {
-            $pdo = new PDO($dsn, $user, $pass, $options);
-        } catch (PDOException $e) {
-            error_log('PostgreSQL connection failed: ' . $e->getMessage());
-            header('Content-Type: application/json; charset=utf-8', true, 500);
-            echo json_encode([
-                'success' => false,
-                'message' => 'Database connection failed. Please check PostgreSQL settings in .env.',
+            $dsn = "pgsql:host={$host};port={$port};dbname={$db}";
+            self::$pdo = new PDO($dsn, $user, $pass, [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES => false,
             ]);
-            exit;
+        }
+        return self::$pdo;
+    }
+
+    public static function hasConnection(): bool
+    {
+        return self::$pdo !== null;
+    }
+
+    public static function rollbackIfActive(): void
+    {
+        if (self::$pdo !== null && self::$pdo->inTransaction()) {
+            self::$pdo->rollBack();
         }
     }
-    return $pdo;
+}
+
+function getDatabaseConnection(): PDO
+{
+    return Database::connection();
 }

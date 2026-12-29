@@ -1,19 +1,24 @@
 <?php
 declare(strict_types=1);
 
+if (!function_exists('isHttpsRequest')) {
+    function isHttpsRequest(): bool
+    {
+        return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443);
+    }
+}
+
 if (!function_exists('secureSessionStart')) {
     function secureSessionStart(): void
     {
-        if (session_status() === PHP_SESSION_NONE) {
-            $isSecure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-                || (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443);
-            require_once dirname(__DIR__) . '/config/database.php';
+        if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
             $sessionName = envValue('SESSION_NAME', 'MOBILE_STORE_SESSID') ?: 'MOBILE_STORE_SESSID';
             session_set_cookie_params([
                 'lifetime' => 0,
                 'path' => '/',
                 'domain' => '',
-                'secure' => $isSecure,
+                'secure' => isHttpsRequest(),
                 'httponly' => true,
                 'samesite' => 'Lax',
             ]);
@@ -63,38 +68,22 @@ if (!function_exists('hashToken')) {
 if (!function_exists('checkRememberMe')) {
     function checkRememberMe(): void
     {
-        if (session_status() === PHP_SESSION_NONE || isset($_SESSION['user_id'])) {
+        if (session_status() === PHP_SESSION_NONE || isset($_SESSION['user_id']) || empty($_COOKIE['remember_me'])) {
             return;
         }
-        if (empty($_COOKIE['remember_me'])) {
-            return;
-        }
-        $parts = explode(':', $_COOKIE['remember_me'], 2);
+
+        $parts = explode(':', (string)$_COOKIE['remember_me'], 2);
         if (count($parts) === 2) {
             [$selector, $validator] = $parts;
-            require_once dirname(__DIR__) . '/config/database.php';
             try {
-                $db = getDatabaseConnection();
-                $stmt = $db->prepare('SELECT * FROM user_tokens WHERE selector = :selector');
-                $stmt->execute(['selector' => $selector]);
-                $tokenRow = $stmt->fetch();
+                $userDao = new UserDao();
+                $tokenRow = $userDao->findRememberToken($selector);
                 if ($tokenRow) {
                     $expiryTimestamp = strtotime((string)$tokenRow['expires']);
                     if ($expiryTimestamp > time() && hash_equals((string)$tokenRow['hashed_validator'], hashToken($validator))) {
-                        $userStmt = $db->prepare('
-                            SELECT u.id, u.email, u.full_name, u.is_admin, u.is_active,
-                                   u.role_id,
-                                   COALESCE(r.role_key, CASE WHEN u.is_admin THEN \'admin\' ELSE \'customer\' END) AS role_key,
-                                   COALESCE(r.role_name, CASE WHEN u.is_admin THEN \'Admin\' ELSE \'Customer\' END) AS role_name
-                            FROM users u
-                            LEFT JOIN roles r ON r.role_id = u.role_id
-                            WHERE u.id = :id
-                        ');
-                        $userStmt->execute(['id' => $tokenRow['user_id']]);
-                        $user = $userStmt->fetch();
+                        $user = $userDao->findForSession((int)$tokenRow['user_id']);
                         if ($user && ($user['is_active'] ?? true)) {
-                            require_once dirname(__DIR__) . '/models/RoleModel.php';
-                            $perms = (new RoleModel())->getPermissionsByRoleKey((string)$user['role_key']);
+                            $perms = (new RoleDao())->getPermissionsByRoleKey((string)$user['role_key']);
                             $_SESSION['user_id'] = (int)$user['id'];
                             $_SESSION['email'] = $user['email'];
                             $_SESSION['full_name'] = $user['full_name'];
@@ -105,27 +94,21 @@ if (!function_exists('checkRememberMe')) {
                             $_SESSION['is_admin'] = $user['role_key'] === 'admin';
 
                             $newValidator = generateSecureToken(32);
-                            $updateStmt = $db->prepare('UPDATE user_tokens SET hashed_validator = :h WHERE id = :id');
-                            $updateStmt->execute([
-                                'h' => hashToken($newValidator),
-                                'id' => $tokenRow['id'],
-                            ]);
-                            $isSecure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-                                || (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443);
+                            $userDao->rotateRememberToken((int)$tokenRow['id'], hashToken($newValidator));
                             setcookie('remember_me', $selector . ':' . $newValidator, [
                                 'expires' => $expiryTimestamp,
                                 'path' => '/',
-                                'secure' => $isSecure,
+                                'secure' => isHttpsRequest(),
                                 'httponly' => true,
                                 'samesite' => 'Lax',
                             ]);
                             return;
                         }
                     }
-                    $db->prepare('DELETE FROM user_tokens WHERE id = :id')->execute(['id' => $tokenRow['id']]);
+                    $userDao->deleteTokenById((int)$tokenRow['id']);
                 }
-            } catch (PDOException $e) {
-                error_log('Remember Me error: ' . $e->getMessage());
+            } catch (Throwable $e) {
+                ErrorHandler::log($e);
             }
         }
         setcookie('remember_me', '', ['expires' => time() - 3600, 'path' => '/', 'samesite' => 'Lax']);

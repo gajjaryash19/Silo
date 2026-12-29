@@ -13,11 +13,7 @@ export function setCsrfToken(token) {
   }
 }
 
-export function getCsrfToken() {
-  return csrfToken;
-}
-
-export function invalidateApiCache(prefix = '') {
+function invalidateApiCache(prefix = '') {
   if (!prefix) {
     getCache.clear();
     return;
@@ -35,7 +31,7 @@ function isCacheableGet(path, cache) {
   return DEFAULT_CACHEABLE_PREFIXES.some((prefix) => path.startsWith(prefix));
 }
 
-export async function apiRequest(path, options = {}) {
+async function apiRequest(path, options = {}) {
   const {
     method = 'GET',
     body,

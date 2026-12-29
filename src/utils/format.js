@@ -60,5 +60,12 @@ export function formatPaymentMethod(method) {
   return map[String(method || '').toLowerCase()] || method || '—';
 }
 
+export function getInitials(name = '') {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 export const FREE_SHIPPING_THRESHOLD = 1999;
 export const FLAT_SHIPPING_FEE = 150;

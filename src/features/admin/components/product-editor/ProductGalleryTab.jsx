@@ -69,9 +69,9 @@ export function ProductGalleryTab({
 
   return (
     <div className="space-y-5">
-      <div className="rounded-[22px] border border-black/[0.06] bg-canvas/55 p-4 sm:p-5">
-        <p className="font-display text-[15.5px] font-semibold text-ink">Upload variant images</p>
-        <p className="mt-0.5 text-[12.5px] text-ink-muted">
+      <div className="rounded-plinth border border-black/[0.06] bg-canvas/55 p-4 sm:p-5">
+        <p className="font-display text-[15px] font-semibold text-ink">Upload variant images</p>
+        <p className="mt-0.5 text-[13px] text-ink-muted">
           Attach photos to a variant finish (JPG, PNG, or WEBP, max 5 MB each).
         </p>
 
@@ -113,7 +113,7 @@ export function ProductGalleryTab({
                 type="button"
                 disabled={uploading || selectedFiles.length === 0}
                 onClick={handleUpload}
-                className="btn-press inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-brand px-5 text-[13.5px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
+                className="btn-press inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-brand px-5 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
               >
                 {uploading ? 'Uploading...' : 'Upload'}
               </button>
@@ -136,13 +136,13 @@ export function ProductGalleryTab({
       </div>
 
       {images.length === 0 ? (
-        <p className="py-10 text-center text-[13.5px] text-ink-muted">No images uploaded yet.</p>
+        <p className="py-10 text-center text-[14px] text-ink-muted">No images uploaded yet.</p>
       ) : (
         <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4">
           {images.map((img) => (
             <div
               key={img.image_id}
-              className="overflow-hidden rounded-[20px] border border-black/[0.06] bg-surface shadow-[0_12px_30px_-24px_rgba(0,0,0,0.18)]"
+              className="overflow-hidden rounded-plinth border border-black/[0.06] bg-surface shadow-[0_12px_30px_-24px_rgba(0,0,0,0.18)]"
             >
               <div className="relative aspect-square overflow-hidden bg-white">
                 <SmartProductImage src={img.image_src} alt={img.color} paddingClass="p-3" />
