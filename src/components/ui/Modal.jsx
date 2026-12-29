@@ -1,23 +1,87 @@
-import { useEffect } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
 import { modalBackdropVariants, modalPanelVariants } from '../../lib/animations';
+import { useLenisContext } from '../../context/LenisContext';
 
-export function Modal({ open, onClose, title, children, maxWidth = 'max-w-lg' }) {
+const FOCUSABLE_SELECTOR = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+].join(', ');
+
+export function Modal({ open, onClose, title, children, maxWidth = 'max-w-lg', hideClose = false }) {
+  const titleId = useId();
+  const panelRef = useRef(null);
+  const triggerRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const { lockScroll } = useLenisContext();
+
   useEffect(() => {
-    if (!open) return;
+    if (!open) return undefined;
+
+    triggerRef.current = document.activeElement;
+    const releaseScroll = lockScroll();
+
+    const focusFirst = requestAnimationFrame(() => {
+      const panel = panelRef.current;
+      if (!panel) return;
+      const focusables = panel.querySelectorAll(FOCUSABLE_SELECTOR);
+      if (focusables.length > 0) {
+        focusables[0].focus();
+      } else {
+        panel.focus();
+      }
+    });
+
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') onClose?.();
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onCloseRef.current?.();
+        return;
+      }
+      if (e.key !== 'Tab' || !panelRef.current) return;
+      const focusables = Array.from(panelRef.current.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
+        (el) => el.offsetParent !== null
+      );
+      if (focusables.length === 0) {
+        e.preventDefault();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first || !panelRef.current.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (document.activeElement === last || !panelRef.current.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
     };
+
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+    return () => {
+      cancelAnimationFrame(focusFirst);
+      document.removeEventListener('keydown', onKeyDown);
+      releaseScroll();
+      const prev = triggerRef.current;
+      if (prev && typeof prev.focus === 'function' && document.body.contains(prev)) {
+        prev.focus();
+      }
+    };
+  }, [open, lockScroll]);
 
   return (
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-[200] flex items-center justify-center bg-obsidian/50 p-4 backdrop-blur-[2px]"
           variants={modalBackdropVariants}
           initial="hidden"
           animate="visible"
@@ -25,27 +89,33 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-lg' })
           onClick={onClose}
         >
           <motion.div
+            ref={panelRef}
             role="dialog"
             aria-modal="true"
-            aria-label={title}
+            aria-labelledby={titleId}
+            tabIndex={-1}
             data-lenis-prevent
             variants={modalPanelVariants}
             initial="hidden"
             animate="visible"
             exit="exit"
             onClick={(e) => e.stopPropagation()}
-            className={`relative max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl ${maxWidth}`}
+            className={`plinth-surface relative max-h-[90vh] w-full overflow-y-auto rounded-[18px] bg-surface p-6 text-ink shadow-[var(--shadow-float)] outline-none ${maxWidth}`}
           >
-            <div className="mb-4 flex items-center justify-between gap-4 border-b border-slate-100 pb-3">
-              <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close modal"
-                className="flex h-8 w-8 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
-              >
-                <X className="h-4 w-4" />
-              </button>
+            <div className="mb-5 flex items-center justify-between gap-4 border-b border-line pb-3.5">
+              <h3 id={titleId} className="text-[18px] font-semibold tracking-[-0.015em] text-ink">
+                {title}
+              </h3>
+              {!hideClose && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close modal"
+                  className="btn-press -mr-2 flex h-11 w-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface-sunk hover:text-ink"
+                >
+                  <X className="h-[18px] w-[18px]" />
+                </button>
+              )}
             </div>
             {children}
           </motion.div>

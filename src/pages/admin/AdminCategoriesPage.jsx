@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Plus, Pencil, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { api } from '../../lib/api';
 import { useToast } from '../../context/ToastContext';
-import { LoadingState } from '../../components/ui/LoadingState';
+import { SkeletonTableRows } from '../../components/ui/SkeletonCard';
 import { Modal } from '../../components/ui/Modal';
+import { ConfirmModal } from '../../components/ui/ConfirmModal';
 
 export function AdminCategoriesPage() {
   const { showToast } = useToast();
@@ -12,7 +13,10 @@ export function AdminCategoriesPage() {
   const [modal, setModal] = useState(null);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -34,11 +38,13 @@ export function AdminCategoriesPage() {
   const openModal = (mode, cat = null) => {
     setName(cat?.category_name || '');
     setDescription(cat?.description || '');
+    setFormError('');
     setModal({ mode, cat });
   };
 
   const handleSave = async (e) => {
     e.preventDefault();
+    setFormError('');
     setSaving(true);
     try {
       const payload = {
@@ -47,124 +53,171 @@ export function AdminCategoriesPage() {
         description: description.trim(),
       };
       if (modal.mode === 'edit') payload.category_id = modal.cat.category_id;
-      const res = await api.post('/api/admin/categories.php', payload);
-      showToast(res.message, 'success');
+      await api.post('/api/admin/categories.php', payload);
+      showToast(modal.mode === 'edit' ? 'Changes saved' : 'Category added', 'success');
       setModal(null);
       load();
     } catch (err) {
-      showToast(err.message, 'error');
+      setFormError(err.message);
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDelete = async (cat) => {
-    if (!window.confirm(`Delete category "${cat.category_name}"?`)) return;
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      const res = await api.post('/api/admin/categories.php', {
+      await api.post('/api/admin/categories.php', {
         action: 'delete',
-        category_id: cat.category_id,
+        category_id: deleteTarget.category_id,
       });
-      showToast(res.message, 'info');
-      setCategories((prev) => prev.filter((c) => c.category_id !== cat.category_id));
+      setCategories((prev) => prev.filter((c) => c.category_id !== deleteTarget.category_id));
+      showToast('Category deleted', 'info');
+      setDeleteTarget(null);
     } catch (err) {
       showToast(err.message, 'error');
+    } finally {
+      setDeleting(false);
     }
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Categories</h1>
-          <p className="text-sm text-slate-500">Organize products into storefront categories.</p>
+          <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-ink">Categories</h1>
+          <p className="text-[14px] text-ink-muted">Organize devices into storefront categories.</p>
         </div>
         <button
           type="button"
           onClick={() => openModal('add')}
-          className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover"
+          className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-full bg-brand px-5 text-[14px] font-semibold text-white hover:bg-brand-hover"
         >
-          <Plus className="h-4 w-4" /> Add Category
+          <Plus className="h-4 w-4" /> Add category
         </button>
       </div>
 
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-5">
-        {loading ? (
-          <LoadingState label="Loading categories..." />
-        ) : categories.length === 0 ? (
-          <p className="py-10 text-center text-sm text-slate-500">No categories yet.</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-100 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  <th className="py-3 pr-4">Name</th>
-                  <th className="py-3 pr-4">Description</th>
-                  <th className="py-3 pr-4">Products</th>
-                  <th className="py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {categories.map((c) => (
-                  <tr key={c.category_id}>
-                    <td className="py-3 pr-4 font-semibold text-slate-900">{c.category_name}</td>
-                    <td className="py-3 pr-4 text-slate-600">{c.description || '—'}</td>
-                    <td className="py-3 pr-4 text-slate-600">{c.product_count}</td>
-                    <td className="py-3 text-right">
+      <div className="rounded-[10px] border border-line bg-surface overflow-x-auto">
+        <table className="w-full text-left text-[14px]">
+          <thead className="bg-surface-sunk text-[12px] font-medium text-ink-muted">
+            <tr>
+              <th className="px-5 py-3">Name</th>
+              <th className="px-4 py-3">Description</th>
+              <th className="px-4 py-3 text-right">Products</th>
+              <th className="px-5 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {loading ? (
+              <SkeletonTableRows rows={4} cols={4} />
+            ) : categories.length === 0 ? (
+              <tr>
+                <td colSpan={4} className="px-5 py-12 text-center text-[14px] text-ink-muted">
+                  No categories yet.
+                </td>
+              </tr>
+            ) : (
+              categories.map((c) => (
+                <tr key={c.category_id} className="hover:bg-canvas/70">
+                  <td className="px-5 py-3 font-semibold text-ink">{c.category_name}</td>
+                  <td className="px-4 py-3 text-ink-muted">{c.description || '—'}</td>
+                  <td className="px-4 py-3 text-right text-ink tabular-nums">{c.product_count}</td>
+                  <td className="px-5 py-3 text-right">
+                    <div className="inline-flex items-center gap-1">
                       <button
                         type="button"
                         onClick={() => openModal('edit', c)}
-                        className="mr-1 inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-brand"
+                        aria-label={`Edit ${c.category_name}`}
+                        className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface-sunk hover:text-brand"
                       >
                         <Pencil className="h-4 w-4" />
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleDelete(c)}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-500 hover:bg-red-50 hover:text-red-600"
+                        onClick={() => setDeleteTarget(c)}
+                        aria-label={`Delete ${c.category_name}`}
+                        className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-muted hover:bg-danger-soft hover:text-danger"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
       </div>
 
-      <Modal open={Boolean(modal)} onClose={() => setModal(null)} title={modal?.mode === 'edit' ? 'Edit Category' : 'Add Category'}>
+      <Modal
+        open={Boolean(modal)}
+        onClose={() => setModal(null)}
+        title={modal?.mode === 'edit' ? 'Edit category' : 'Add category'}
+      >
         <form onSubmit={handleSave} className="space-y-4">
+          {formError && (
+            <p role="alert" className="rounded-[8px] bg-danger-soft px-3.5 py-2.5 text-[13px] font-medium text-danger">
+              {formError}
+            </p>
+          )}
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">Category Name</label>
+            <label htmlFor="cat-name" className="mb-1.5 block text-[13px] font-medium text-ink">
+              Category name
+            </label>
             <input
+              id="cat-name"
               type="text"
               required
               value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
+              onChange={(e) => {
+                setName(e.target.value);
+                if (formError) setFormError('');
+              }}
+              className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px]"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">Description</label>
+            <label htmlFor="cat-desc" className="mb-1.5 block text-[13px] font-medium text-ink">
+              Description
+            </label>
             <textarea
+              id="cat-desc"
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm"
+              className="w-full rounded-[4px] border border-line-strong bg-surface p-3 text-[14px]"
             />
           </div>
-          <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setModal(null)} className="rounded-full border border-slate-200 px-4 py-2 text-sm">
+          <div className="flex justify-end gap-2.5">
+            <button
+              type="button"
+              onClick={() => setModal(null)}
+              className="btn-press min-h-[44px] rounded-[10px] border border-line-strong px-4 text-[14px] font-medium text-ink"
+            >
               Cancel
             </button>
-            <button type="submit" disabled={saving} className="rounded-full bg-brand px-5 py-2 text-sm font-semibold text-white">
-              {saving ? 'Saving...' : 'Save Category'}
+            <button
+              type="submit"
+              disabled={saving}
+              className="btn-press min-h-[44px] rounded-[10px] bg-brand px-5 text-[14px] font-semibold text-white"
+            >
+              {saving ? 'Saving...' : 'Save changes'}
             </button>
           </div>
         </form>
       </Modal>
+
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleConfirmDelete}
+        title={`Delete "${deleteTarget?.category_name}"?`}
+        description={`Unassigns ${deleteTarget?.product_count ?? 0} product(s) from this category.`}
+        confirmLabel="Delete category"
+        tone="danger"
+        busy={deleting}
+      />
     </div>
   );
 }

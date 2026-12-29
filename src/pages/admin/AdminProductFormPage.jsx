@@ -1,11 +1,23 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Plus, Trash2, Star, Upload } from 'lucide-react';
+import { ArrowLeft, Upload } from 'lucide-react';
 import { api } from '../../lib/api';
-import { formatINR } from '../../lib/format';
 import { useToast } from '../../context/ToastContext';
 import { LoadingState } from '../../components/ui/LoadingState';
 import { Modal } from '../../components/ui/Modal';
+import { ConfirmModal } from '../../components/ui/ConfirmModal';
+import { ProductCard } from '../../components/ui/ProductCard';
+import { ProductDetailsTab } from '../../components/admin/product-form/ProductDetailsTab';
+import { ProductSpecsTab } from '../../components/admin/product-form/ProductSpecsTab';
+import { ProductVariantsTab } from '../../components/admin/product-form/ProductVariantsTab';
+import { ProductGalleryTab } from '../../components/admin/product-form/ProductGalleryTab';
+
+const EDITOR_TABS = [
+  { id: 'details', label: 'Details' },
+  { id: 'specs', label: 'Specs' },
+  { id: 'variants', label: 'Variants', editOnly: true },
+  { id: 'gallery', label: 'Gallery', editOnly: true },
+];
 
 export function AdminProductFormPage() {
   const { id } = useParams();
@@ -13,8 +25,10 @@ export function AdminProductFormPage() {
   const navigate = useNavigate();
   const { showToast } = useToast();
 
+  const [activeTab, setActiveTab] = useState('details');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [dirty, setDirty] = useState(false);
   const [brands, setBrands] = useState([]);
   const [categories, setCategories] = useState([]);
 
@@ -25,18 +39,19 @@ export function AdminProductFormPage() {
   const [status, setStatus] = useState('Active');
   const [specs, setSpecs] = useState([{ key: '', value: '' }]);
 
-  // Initial variant when creating
-  const [initColor, setInitColor] = useState('');
-  const [initRam, setInitRam] = useState('');
-  const [initStorage, setInitStorage] = useState('');
-  const [initPrice, setInitPrice] = useState('');
-  const [initStock, setInitStock] = useState('0');
-  const [initImages, setInitImages] = useState([]);
+  const [initVariant, setInitVariant] = useState({
+    color: '',
+    ram: '',
+    storage: '',
+    price: '',
+    stock: '0',
+    files: [],
+  });
 
-  // Existing variants & images when editing
   const [variants, setVariants] = useState([]);
   const [images, setImages] = useState([]);
-  const [variantModal, setVariantModal] = useState(null); // null | { mode: 'add'|'edit', variant? }
+
+  const [variantModal, setVariantModal] = useState(null);
   const [vColor, setVColor] = useState('');
   const [vRam, setVRam] = useState('');
   const [vStorage, setVStorage] = useState('');
@@ -44,6 +59,11 @@ export function AdminProductFormPage() {
   const [vStock, setVStock] = useState('0');
   const [vFiles, setVFiles] = useState([]);
   const [savingVariant, setSavingVariant] = useState(false);
+  const [uploadingGallery, setUploadingGallery] = useState(false);
+
+  const [deleteVariantTarget, setDeleteVariantTarget] = useState(null);
+  const [deleteImageTarget, setDeleteImageTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadData = async () => {
     setLoading(true);
@@ -64,10 +84,15 @@ export function AdminProductFormPage() {
         setCategoryId(p.category_id ? String(p.category_id) : '');
         setStatus(p.status || 'Active');
         const specEntries = Object.entries(p.specifications || {});
-        setSpecs(specEntries.length ? specEntries.map(([key, value]) => ({ key, value: String(value) })) : [{ key: '', value: '' }]);
+        setSpecs(
+          specEntries.length
+            ? specEntries.map(([key, value]) => ({ key, value: String(value) }))
+            : [{ key: '', value: '' }]
+        );
         setVariants(p.variants || []);
         setImages(p.images || []);
       }
+      setDirty(false);
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
@@ -75,10 +100,33 @@ export function AdminProductFormPage() {
     }
   };
 
+  const refreshProductAssets = async () => {
+    if (!isEdit) return;
+    try {
+      const pRes = await api.get(`/api/admin/products.php?id=${encodeURIComponent(id)}`);
+      const p = pRes.product;
+      setVariants(p.variants || []);
+      setImages(p.images || []);
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  };
+
   useEffect(() => {
     loadData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  // Warn before closing tab with unsaved changes
+  useEffect(() => {
+    if (!dirty) return undefined;
+    const onBeforeUnload = (e) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [dirty]);
 
   const handleSaveProduct = async (e) => {
     e.preventDefault();
@@ -99,17 +147,18 @@ export function AdminProductFormPage() {
         }
       });
 
-      if (!isEdit && initColor.trim() && Number(initPrice) > 0) {
-        fd.append('color', initColor.trim());
-        fd.append('ram_gb', initRam || '0');
-        fd.append('storage_gb', initStorage || '0');
-        fd.append('price', initPrice);
-        fd.append('stock_quantity', initStock || '0');
-        Array.from(initImages).forEach((file) => fd.append('variant_images[]', file));
+      if (!isEdit && initVariant.color.trim() && Number(initVariant.price) > 0) {
+        fd.append('color', initVariant.color.trim());
+        fd.append('ram_gb', initVariant.ram || '0');
+        fd.append('storage_gb', initVariant.storage || '0');
+        fd.append('price', initVariant.price);
+        fd.append('stock_quantity', initVariant.stock || '0');
+        initVariant.files.forEach((file) => fd.append('variant_images[]', file));
       }
 
       const res = await api.postForm('/api/admin/products.php', fd);
-      showToast(res.message, 'success');
+      setDirty(false);
+      showToast(isEdit ? 'Changes saved' : 'Product published', 'success');
       if (!isEdit && res.product_id) {
         navigate(`/admin/products/${res.product_id}/edit`, { replace: true });
       }
@@ -147,10 +196,10 @@ export function AdminProductFormPage() {
       fd.append('stock_quantity', vStock || '0');
       Array.from(vFiles).forEach((file) => fd.append('variant_images[]', file));
 
-      const res = await api.postForm('/api/admin/products.php', fd);
-      showToast(res.message, 'success');
+      await api.postForm('/api/admin/products.php', fd);
+      showToast(variantModal.mode === 'edit' ? 'Variant saved' : 'Variant added', 'success');
       setVariantModal(null);
-      loadData();
+      refreshProductAssets();
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
@@ -158,433 +207,337 @@ export function AdminProductFormPage() {
     }
   };
 
-  const handleDeleteVariant = async (variantId) => {
-    if (!window.confirm('Delete this variant?')) return;
+  const handleUploadGalleryForVariant = async (variant, files) => {
+    setUploadingGallery(true);
     try {
-      const res = await api.post('/api/admin/products.php', {
-        action: 'delete_variant',
-        product_id: Number(id),
-        variant_id: variantId,
-      });
-      showToast(res.message, 'info');
-      loadData();
+      const fd = new FormData();
+      fd.append('action', 'edit_variant');
+      fd.append('product_id', id);
+      fd.append('variant_id', String(variant.variant_id));
+      fd.append('color', variant.color);
+      fd.append('ram_gb', String(variant.ram_gb || 0));
+      fd.append('storage_gb', String(variant.storage_gb || 0));
+      fd.append('price', String(variant.price));
+      fd.append('stock_quantity', String(variant.stock_quantity));
+      files.forEach((f) => fd.append('variant_images[]', f));
+      await api.postForm('/api/admin/products.php', fd);
+      showToast('Images uploaded', 'success');
+      refreshProductAssets();
     } catch (err) {
       showToast(err.message, 'error');
+    } finally {
+      setUploadingGallery(false);
+    }
+  };
+
+  const handleConfirmDeleteVariant = async () => {
+    if (!deleteVariantTarget) return;
+    setDeleting(true);
+    try {
+      await api.post('/api/admin/products.php', {
+        action: 'delete_variant',
+        product_id: Number(id),
+        variant_id: deleteVariantTarget.variant_id,
+      });
+      showToast('Variant deleted', 'info');
+      setDeleteVariantTarget(null);
+      refreshProductAssets();
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      setDeleting(false);
     }
   };
 
   const handleSetThumbnail = async (imageId) => {
     try {
-      const res = await api.post('/api/admin/products.php', {
+      await api.post('/api/admin/products.php', {
         action: 'set_thumbnail',
         image_id: imageId,
       });
-      showToast(res.message, 'success');
-      loadData();
+      showToast('Thumbnail updated', 'success');
+      refreshProductAssets();
     } catch (err) {
       showToast(err.message, 'error');
     }
   };
 
-  const handleDeleteImage = async (imageId) => {
-    if (!window.confirm('Delete this image?')) return;
+  const handleConfirmDeleteImage = async () => {
+    if (!deleteImageTarget) return;
+    setDeleting(true);
     try {
-      const res = await api.post('/api/admin/products.php', {
+      await api.post('/api/admin/products.php', {
         action: 'delete_image',
-        image_id: imageId,
+        image_id: deleteImageTarget.image_id,
       });
-      showToast(res.message, 'info');
-      loadData();
+      showToast('Image deleted', 'info');
+      setDeleteImageTarget(null);
+      refreshProductAssets();
     } catch (err) {
       showToast(err.message, 'error');
+    } finally {
+      setDeleting(false);
     }
   };
+
+  const previewProduct = useMemo(() => {
+    const brandName = brands.find((b) => String(b.brand_id) === String(brandId))?.brand_name || '';
+    const prices = isEdit
+      ? variants.map((v) => Number(v.price) || 0).filter((p) => p > 0)
+      : [Number(initVariant.price) || 0].filter((p) => p > 0);
+    const thumb = images.find((i) => i.is_thumbnail)?.image_src || images[0]?.image_src || '';
+    const totalStock = isEdit
+      ? variants.reduce((sum, v) => sum + (Number(v.stock_quantity) || 0), 0)
+      : Number(initVariant.stock) || 0;
+    return {
+      product_id: id || 0,
+      product_name: productName || 'Device title',
+      brand_name: brandName,
+      image_src: thumb,
+      starting_price: prices.length ? Math.min(...prices) : 0,
+      max_price: prices.length ? Math.max(...prices) : 0,
+      total_stock: totalStock,
+      review_count: 0,
+      avg_rating: 0,
+    };
+  }, [brands, brandId, isEdit, variants, initVariant.price, initVariant.stock, images, id, productName]);
+
+  const isLastVariantOfColor = useMemo(() => {
+    if (!deleteVariantTarget) return false;
+    return (
+      variants.filter(
+        (v) => String(v.color || '').toLowerCase() === String(deleteVariantTarget.color || '').toLowerCase()
+      ).length === 1
+    );
+  }, [deleteVariantTarget, variants]);
 
   if (loading) return <LoadingState label="Loading product editor..." />;
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <Link to="/admin/products" className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-brand">
-            <ArrowLeft className="h-3.5 w-3.5" /> Back to Products
+          <Link
+            to="/admin/products"
+            className="inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-medium text-ink-muted hover:text-ink"
+          >
+            <ArrowLeft className="h-4 w-4" /> Back to products
           </Link>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-            {isEdit ? `Edit: ${productName}` : 'Add New Product'}
+          <h1 className="mt-1 text-[24px] font-semibold tracking-[-0.025em] text-ink">
+            {isEdit ? productName || `Edit #${id}` : 'New product'}
           </h1>
+          {dirty && (
+            <p className="mt-0.5 text-[12px] font-medium text-warn">Unsaved changes</p>
+          )}
         </div>
       </div>
 
-      <form onSubmit={handleSaveProduct} className="space-y-6">
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-6">
-          <h2 className="mb-4 text-lg font-semibold text-slate-900">Product Information</h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Product Name</label>
-              <input
-                type="text"
-                required
-                value={productName}
-                onChange={(e) => setProductName(e.target.value)}
-                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm focus:border-brand focus:bg-white focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Brand</label>
-              <select
-                value={brandId}
-                onChange={(e) => setBrandId(e.target.value)}
-                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm focus:border-brand focus:outline-none"
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_300px]">
+        <div className="space-y-5">
+          {/* Tabs */}
+          <div className="no-scrollbar flex gap-1 overflow-x-auto border-b border-line">
+            {EDITOR_TABS.filter((t) => !t.editOnly || isEdit).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`min-h-[44px] shrink-0 border-b-2 px-4 text-[14px] font-medium transition-colors ${
+                  activeTab === tab.id
+                    ? 'border-brand text-brand'
+                    : 'border-transparent text-ink-muted hover:text-ink'
+                }`}
               >
-                <option value="">Select Brand</option>
-                {brands.map((b) => (
-                  <option key={b.brand_id} value={b.brand_id}>{b.brand_name}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Category</label>
-              <select
-                value={categoryId}
-                onChange={(e) => setCategoryId(e.target.value)}
-                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm focus:border-brand focus:outline-none"
-              >
-                <option value="">Select Category</option>
-                {categories.map((c) => (
-                  <option key={c.category_id} value={c.category_id}>{c.category_name}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Status</label>
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
-                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm focus:border-brand focus:outline-none"
-              >
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
-                <option value="Out of Stock">Out of Stock</option>
-              </select>
-            </div>
-
-            <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Description</label>
-              <textarea
-                rows={4}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm focus:border-brand focus:bg-white focus:outline-none"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Specs */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-6">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-slate-900">Specifications (JSONB)</h2>
-            <button
-              type="button"
-              onClick={() => setSpecs((prev) => [...prev, { key: '', value: '' }])}
-              className="inline-flex items-center gap-1 rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              <Plus className="h-3.5 w-3.5" /> Add Spec
-            </button>
-          </div>
-          <div className="space-y-2.5">
-            {specs.map((spec, idx) => (
-              <div key={idx} className="flex gap-2">
-                <input
-                  type="text"
-                  value={spec.key}
-                  onChange={(e) =>
-                    setSpecs((prev) => prev.map((s, i) => (i === idx ? { ...s, key: e.target.value } : s)))
-                  }
-                  placeholder="e.g. Display"
-                  className="h-10 w-1/3 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm focus:border-brand focus:bg-white focus:outline-none"
-                />
-                <input
-                  type="text"
-                  value={spec.value}
-                  onChange={(e) =>
-                    setSpecs((prev) => prev.map((s, i) => (i === idx ? { ...s, value: e.target.value } : s)))
-                  }
-                  placeholder="e.g. 6.7-inch LTPO OLED"
-                  className="h-10 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm focus:border-brand focus:bg-white focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => setSpecs((prev) => prev.filter((_, i) => i !== idx))}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-400 hover:bg-red-50 hover:text-red-600"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              </div>
+                {tab.label}
+              </button>
             ))}
           </div>
-        </div>
 
-        {!isEdit && (
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-6">
-            <h2 className="mb-4 text-lg font-semibold text-slate-900">Initial Variant (Optional)</h2>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-5">
-              <input
-                type="text"
-                value={initColor}
-                onChange={(e) => setInitColor(e.target.value)}
-                placeholder="Color (e.g. Obsidian)"
-                className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm sm:col-span-2"
-              />
-              <input
-                type="number"
-                value={initRam}
-                onChange={(e) => setInitRam(e.target.value)}
-                placeholder="RAM (GB)"
-                className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
-              />
-              <input
-                type="number"
-                value={initStorage}
-                onChange={(e) => setInitStorage(e.target.value)}
-                placeholder="Storage (GB)"
-                className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
-              />
-              <input
-                type="number"
-                step="0.01"
-                value={initPrice}
-                onChange={(e) => setInitPrice(e.target.value)}
-                placeholder="Price (₹)"
-                className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
-              />
-              <input
-                type="number"
-                value={initStock}
-                onChange={(e) => setInitStock(e.target.value)}
-                placeholder="Stock"
-                className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
-              />
-              <label className="flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 text-xs text-slate-600 sm:col-span-4">
-                <Upload className="h-4 w-4" />
-                {initImages.length ? `${initImages.length} file(s) selected` : 'Upload variant images (PNG/JPG/WEBP)'}
-                <input
-                  type="file"
-                  multiple
-                  accept="image/*"
-                  onChange={(e) => setInitImages(e.target.files)}
-                  className="hidden"
-                />
-              </label>
-            </div>
-          </div>
-        )}
+          <div className="rounded-[10px] border border-line bg-surface p-6">
+            {(activeTab === 'details' || activeTab === 'specs') && (
+              <form onSubmit={handleSaveProduct} className="space-y-6">
+                {activeTab === 'details' && (
+                  <ProductDetailsTab
+                    isEdit={isEdit}
+                    productName={productName}
+                    setProductName={setProductName}
+                    brandId={brandId}
+                    setBrandId={setBrandId}
+                    categoryId={categoryId}
+                    setCategoryId={setCategoryId}
+                    status={status}
+                    setStatus={setStatus}
+                    description={description}
+                    setDescription={setDescription}
+                    brands={brands}
+                    categories={categories}
+                    initVariant={initVariant}
+                    setInitVariant={setInitVariant}
+                    onDirty={() => setDirty(true)}
+                  />
+                )}
 
-        <div className="flex justify-end">
-          <button
-            type="submit"
-            disabled={saving}
-            className="rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
-          >
-            {saving ? 'Saving...' : isEdit ? 'Save Product Changes' : 'Create Product'}
-          </button>
-        </div>
-      </form>
+                {activeTab === 'specs' && (
+                  <ProductSpecsTab specs={specs} setSpecs={setSpecs} onDirty={() => setDirty(true)} />
+                )}
 
-      {isEdit && (
-        <>
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-6">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-slate-900">Variants</h2>
-              <button
-                type="button"
-                onClick={() => openVariantModal('add')}
-                className="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-semibold text-white hover:bg-brand-hover"
-              >
-                <Plus className="h-3.5 w-3.5" /> Add Variant
-              </button>
-            </div>
+                <div className="flex justify-end border-t border-line pt-5">
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="btn-press inline-flex min-h-[44px] items-center justify-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
+                  >
+                    {saving ? 'Saving...' : isEdit ? 'Save changes' : 'Publish product'}
+                  </button>
+                </div>
+              </form>
+            )}
 
-            {variants.length === 0 ? (
-              <p className="py-6 text-center text-sm text-slate-500">No variants added yet.</p>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-slate-100 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                      <th className="py-2.5 pr-4">Color</th>
-                      <th className="py-2.5 pr-4">RAM</th>
-                      <th className="py-2.5 pr-4">Storage</th>
-                      <th className="py-2.5 pr-4">Price</th>
-                      <th className="py-2.5 pr-4">Stock</th>
-                      <th className="py-2.5 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {variants.map((v) => (
-                      <tr key={v.variant_id}>
-                        <td className="py-3 pr-4 font-medium text-slate-900">{v.color}</td>
-                        <td className="py-3 pr-4 text-slate-600">{v.ram_gb ? `${v.ram_gb} GB` : '—'}</td>
-                        <td className="py-3 pr-4 text-slate-600">{v.storage_gb ? `${v.storage_gb} GB` : '—'}</td>
-                        <td className="py-3 pr-4 font-semibold text-slate-900">{formatINR(v.price)}</td>
-                        <td className="py-3 pr-4 text-slate-600">{v.stock_quantity}</td>
-                        <td className="py-3 text-right">
-                          <button
-                            type="button"
-                            onClick={() => openVariantModal('edit', v)}
-                            className="mr-2 text-xs font-semibold text-brand hover:underline"
-                          >
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteVariant(v.variant_id)}
-                            className="text-xs font-semibold text-red-600 hover:underline"
-                          >
-                            Delete
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+            {isEdit && activeTab === 'variants' && (
+              <ProductVariantsTab
+                variants={variants}
+                onAdd={() => openVariantModal('add')}
+                onEdit={(v) => openVariantModal('edit', v)}
+                onDelete={(v) => setDeleteVariantTarget(v)}
+              />
+            )}
+
+            {isEdit && activeTab === 'gallery' && (
+              <ProductGalleryTab
+                variants={variants}
+                images={images}
+                onUploadForVariant={handleUploadGalleryForVariant}
+                onSetThumbnail={handleSetThumbnail}
+                onDeleteImage={(img) => setDeleteImageTarget(img)}
+                uploading={uploadingGallery}
+              />
             )}
           </div>
+        </div>
 
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-6">
-            <h2 className="mb-4 text-lg font-semibold text-slate-900">Product Gallery</h2>
-            {images.length === 0 ? (
-              <p className="py-6 text-center text-sm text-slate-500">No images uploaded yet. Upload images when adding or editing a variant.</p>
-            ) : (
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 md:grid-cols-5">
-                {images.map((img) => (
-                  <div key={img.image_id} className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-                    <div className="aspect-square p-2">
-                      <img src={img.image_src} alt={img.color} className="h-full w-full object-contain" />
-                    </div>
-                    <div className="flex items-center justify-between border-t border-slate-200 bg-white px-2 py-1.5 text-xs">
-                      <span className="truncate font-medium text-slate-600">{img.color}</span>
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => handleSetThumbnail(img.image_id)}
-                          title={img.is_thumbnail ? 'Active thumbnail' : 'Set as thumbnail'}
-                          className={img.is_thumbnail ? 'text-amber-500' : 'text-slate-300 hover:text-amber-500'}
-                        >
-                          <Star className={`h-3.5 w-3.5 ${img.is_thumbnail ? 'fill-amber-400' : ''}`} />
-                        </button>
-                        {!img.is_thumbnail && (
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteImage(img.image_id)}
-                            title="Delete image"
-                            className="text-slate-400 hover:text-red-600"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+        {/* Sticky Live Storefront Preview */}
+        <aside className="hidden h-fit xl:sticky xl:top-24 xl:block">
+          <div className="rounded-[10px] border border-line bg-surface p-5">
+            <p className="mb-4 text-[13px] font-semibold text-ink">Storefront preview</p>
+            <ProductCard product={previewProduct} preview />
           </div>
-        </>
-      )}
+        </aside>
+      </div>
 
+      {/* Variant Modal */}
       <Modal
         open={Boolean(variantModal)}
         onClose={() => setVariantModal(null)}
-        title={variantModal?.mode === 'edit' ? 'Edit Variant' : 'Add Variant'}
+        title={variantModal?.mode === 'edit' ? 'Edit variant' : 'Add variant'}
       >
         <form onSubmit={handleSaveVariant} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2">
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Color</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink">Color</label>
               <input
                 type="text"
                 required
                 value={vColor}
                 onChange={(e) => setVColor(e.target.value)}
-                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
+                className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px]"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">RAM (GB)</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink">RAM (GB)</label>
               <input
                 type="number"
                 value={vRam}
                 onChange={(e) => setVRam(e.target.value)}
-                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
+                className="tabular-nums h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px]"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Storage (GB)</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink">Storage (GB)</label>
               <input
                 type="number"
                 value={vStorage}
                 onChange={(e) => setVStorage(e.target.value)}
-                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
+                className="tabular-nums h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px]"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Price (₹)</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink">Price (₹)</label>
               <input
                 type="number"
                 step="0.01"
                 required
                 value={vPrice}
                 onChange={(e) => setVPrice(e.target.value)}
-                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
+                className="tabular-nums h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px]"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Stock Quantity</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink">Stock</label>
               <input
                 type="number"
                 required
                 value={vStock}
                 onChange={(e) => setVStock(e.target.value)}
-                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
+                className="tabular-nums h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px]"
               />
             </div>
           </div>
 
-          <label className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-xs font-medium text-slate-600 hover:bg-slate-100">
+          <label className="flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-[4px] border border-dashed border-line-strong bg-canvas px-3 text-[13px] font-medium text-ink-muted hover:text-ink">
             <Upload className="h-4 w-4" />
-            {vFiles.length ? `${vFiles.length} image(s) selected` : 'Upload images for this color'}
+            {vFiles.length ? `${vFiles.length} image(s) selected` : 'Upload JPG / PNG / WEBP for this color'}
             <input
               type="file"
               multiple
-              accept="image/*"
+              accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
               onChange={(e) => setVFiles(e.target.files)}
               className="hidden"
             />
           </label>
 
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex justify-end gap-2.5 pt-2">
             <button
               type="button"
               onClick={() => setVariantModal(null)}
-              className="rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700"
+              className="btn-press min-h-[44px] rounded-[10px] border border-line-strong px-4 text-[14px] font-medium text-ink"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={savingVariant}
-              className="rounded-full bg-brand px-5 py-2 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
+              className="btn-press min-h-[44px] rounded-[10px] bg-brand px-5 text-[14px] font-semibold text-white disabled:opacity-60"
             >
-              {savingVariant ? 'Saving...' : 'Save Variant'}
+              {savingVariant ? 'Saving...' : 'Save variant'}
             </button>
           </div>
         </form>
       </Modal>
+
+      <ConfirmModal
+        open={Boolean(deleteVariantTarget)}
+        onClose={() => setDeleteVariantTarget(null)}
+        onConfirm={handleConfirmDeleteVariant}
+        title={`Delete ${deleteVariantTarget?.color || ''} variant?`}
+        description={
+          isLastVariantOfColor
+            ? `This is the last variant in "${deleteVariantTarget?.color}". Deleting it also deletes all gallery images for that color.`
+            : 'This SKU will be permanently removed from the product.'
+        }
+        confirmLabel="Delete variant"
+        tone="danger"
+        busy={deleting}
+      />
+
+      <ConfirmModal
+        open={Boolean(deleteImageTarget)}
+        onClose={() => setDeleteImageTarget(null)}
+        onConfirm={handleConfirmDeleteImage}
+        title="Delete gallery image?"
+        description="This image file will be permanently removed."
+        confirmLabel="Delete image"
+        tone="danger"
+        busy={deleting}
+      />
     </div>
   );
 }

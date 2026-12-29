@@ -1,101 +1,208 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  ArrowUpRight,
   LayoutDashboard,
-  Package,
-  ShoppingBag,
-  RotateCcw,
-  Users,
-  Tags,
   LayoutGrid,
-  MessageSquareQuote,
-  ArrowLeft,
   LogOut,
   Menu,
+  MessageSquareQuote,
+  Package,
+  RotateCcw,
+  ShoppingBag,
+  Tags,
+  Users,
   X,
 } from 'lucide-react';
+import { api } from '../../lib/api';
+import { EASE_DRAWER, EASE_OUT } from '../../lib/animations';
 import { useAuth } from '../../context/AuthContext';
+import { useLenisContext } from '../../context/LenisContext';
 import { useToast } from '../../context/ToastContext';
-import { motionEase } from '../../lib/animations';
+import { BrandMark } from '../ui/BrandMark';
 
 const NAV_ITEMS = [
-  { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
   { to: '/admin/products', label: 'Products', icon: Package },
   { to: '/admin/orders', label: 'Orders', icon: ShoppingBag },
-  { to: '/admin/returns', label: 'Returns', icon: RotateCcw },
+  { to: '/admin/returns', label: 'Returns', icon: RotateCcw, badgeKey: 'pending_returns' },
   { to: '/admin/users', label: 'Users', icon: Users },
   { to: '/admin/brands', label: 'Brands', icon: Tags },
   { to: '/admin/categories', label: 'Categories', icon: LayoutGrid },
-  { to: '/admin/reviews', label: 'Reviews', icon: MessageSquareQuote },
+  { to: '/admin/reviews', label: 'Reviews', icon: MessageSquareQuote, badgeKey: 'pending_reviews' },
 ];
 
+const FOCUSABLE_SELECTOR = [
+  'a[href]',
+  'button:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+].join(', ');
+
+function buildBreadcrumbs(pathname) {
+  const rest = pathname.replace(/^\/admin\/?/, '');
+  if (!rest) return [{ label: 'Overview' }];
+  const parts = rest.split('/').filter(Boolean);
+  if (parts[0] === 'products') {
+    if (parts[1] === 'new') return [{ label: 'Products', to: '/admin/products' }, { label: 'New product' }];
+    if (parts[2] === 'edit') return [{ label: 'Products', to: '/admin/products' }, { label: `Edit #${parts[1]}` }];
+    return [{ label: 'Products' }];
+  }
+  if (parts[0] === 'orders') {
+    if (parts[1]) return [{ label: 'Orders', to: '/admin/orders' }, { label: `Order #${parts[1]}` }];
+    return [{ label: 'Orders' }];
+  }
+  if (parts[0] === 'users') {
+    if (parts[1]) return [{ label: 'Users', to: '/admin/users' }, { label: `User #${parts[1]}` }];
+    return [{ label: 'Users' }];
+  }
+  const map = {
+    returns: 'Returns',
+    brands: 'Brands',
+    categories: 'Categories',
+    reviews: 'Reviews',
+  };
+  return [{ label: map[parts[0]] || parts[0] }];
+}
+
 export function AdminLayout() {
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
+  const { lockScroll } = useLenisContext();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [badges, setBadges] = useState({ pending_returns: 0, pending_reviews: 0 });
+  const drawerRef = useRef(null);
+  const triggerRef = useRef(null);
 
-  const segments = location.pathname
-    .replace(/^\/admin\/?/, '')
-    .split('/')
-    .filter(Boolean);
+  useEffect(() => {
+    let active = true;
+    api
+      .get('/api/admin/dashboard.php')
+      .then((res) => {
+        if (!active || !res?.stats) return;
+        setBadges({
+          pending_returns: Number(res.stats.pending_returns) || 0,
+          pending_reviews: Number(res.stats.pending_reviews) || 0,
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [location.pathname]);
+
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!sidebarOpen) return undefined;
+    triggerRef.current = document.activeElement;
+    const release = lockScroll();
+    const raf = requestAnimationFrame(() => {
+      const first = drawerRef.current?.querySelector(FOCUSABLE_SELECTOR);
+      first?.focus();
+    });
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setSidebarOpen(false);
+        return;
+      }
+      if (e.key !== 'Tab' || !drawerRef.current) return;
+      const focusables = Array.from(drawerRef.current.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
+        (el) => el.offsetParent !== null
+      );
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first || !drawerRef.current.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (document.activeElement === last || !drawerRef.current.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      cancelAnimationFrame(raf);
+      document.removeEventListener('keydown', onKeyDown);
+      release();
+      const prev = triggerRef.current;
+      if (prev && typeof prev.focus === 'function' && document.body.contains(prev)) prev.focus();
+    };
+  }, [sidebarOpen, lockScroll]);
+
+  const crumbs = useMemo(() => buildBreadcrumbs(location.pathname), [location.pathname]);
 
   const handleLogout = async () => {
     await logout();
-    showToast('Signed out.', 'info');
+    showToast('Signed out', 'info');
     navigate('/');
   };
 
   const renderNav = (onClick) => (
-    <nav className="flex-1 space-y-1 px-3 py-4">
-      {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
-        <NavLink
-          key={to}
-          to={to}
-          end={end}
-          onClick={onClick}
-          className={({ isActive }) =>
-            `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
-              isActive
-                ? 'bg-brand-soft text-brand'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-            }`
-          }
-        >
-          <Icon className="h-[18px] w-[18px]" />
-          {label}
-        </NavLink>
-      ))}
+    <nav className="flex-1 space-y-0.5 px-3 py-4" aria-label="Admin sections">
+      {NAV_ITEMS.map(({ to, label, icon: Icon, end, badgeKey }) => {
+        const count = badgeKey ? badges[badgeKey] : 0;
+        return (
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            onClick={onClick}
+            className={({ isActive }) =>
+              `flex min-h-[44px] items-center justify-between gap-2 rounded-[10px] px-3 text-[14px] font-medium transition-colors ${
+                isActive
+                  ? 'bg-brand-soft text-brand'
+                  : 'text-ink-muted hover:bg-surface-sunk hover:text-ink'
+              }`
+            }
+          >
+            <span className="flex items-center gap-3">
+              <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} />
+              {label}
+            </span>
+            {count > 0 && (
+              <span className="tabular-nums rounded-full bg-warn-soft px-2 py-0.5 text-[11px] font-semibold text-warn">
+                {count}
+              </span>
+            )}
+          </NavLink>
+        );
+      })}
     </nav>
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50/70">
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
-        <div className="flex h-16 items-center gap-2.5 border-b border-slate-100 px-5">
-          <Link to="/" className="flex items-center gap-2.5">
-            <img src="/media/logo/logo.png" alt="Logo" className="h-7 w-7 rounded-md" />
-            <span className="font-semibold text-slate-900">The Mobile Store</span>
+    <div className="flex min-h-screen bg-canvas text-ink">
+      <aside className="hidden w-[240px] shrink-0 flex-col border-r border-line bg-surface lg:flex">
+        <div className="flex h-16 items-center gap-2.5 border-b border-line px-5">
+          <Link to="/admin" className="flex min-h-[44px] items-center gap-2.5 text-ink">
+            <BrandMark className="h-5 w-5" />
+            <span className="text-[15px] font-semibold tracking-[-0.02em]">Admin</span>
           </Link>
         </div>
         {renderNav()}
-        <div className="space-y-1 border-t border-slate-100 p-3">
+        <div className="space-y-0.5 border-t border-line p-3">
           <Link
             to="/"
-            className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            className="flex min-h-[44px] items-center justify-between rounded-[10px] px-3 text-[14px] font-medium text-ink-muted hover:bg-surface-sunk hover:text-ink"
           >
-            <ArrowLeft className="h-[18px] w-[18px]" />
-            Back to Store
+            <span>View storefront</span>
+            <ArrowUpRight className="h-4 w-4" />
           </Link>
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50"
+            className="flex min-h-[44px] w-full items-center gap-3 rounded-[10px] px-3 text-[14px] font-medium text-danger hover:bg-danger-soft"
           >
             <LogOut className="h-[18px] w-[18px]" />
-            Sign Out
+            Sign out
           </button>
         </div>
       </aside>
@@ -106,45 +213,54 @@ export function AdminLayout() {
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+              exit={{ opacity: 0, transition: { duration: 0.16, ease: EASE_OUT } }}
+              transition={{ duration: 0.2, ease: EASE_OUT }}
               onClick={() => setSidebarOpen(false)}
-              className="fixed inset-0 z-40 bg-slate-900/40 lg:hidden"
+              className="fixed inset-0 z-40 bg-obsidian/45 lg:hidden"
             />
             <motion.aside
+              ref={drawerRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Admin navigation"
+              data-lenis-prevent
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
-              transition={{ duration: 0.24, ease: motionEase }}
-              className="fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-white shadow-2xl lg:hidden"
+              exit={{ x: '-100%', transition: { duration: 0.2, ease: EASE_OUT } }}
+              transition={{ duration: 0.26, ease: EASE_DRAWER }}
+              className="fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col bg-surface shadow-[var(--shadow-float)] lg:hidden"
             >
-              <div className="flex h-16 items-center justify-between border-b border-slate-100 px-5">
-                <span className="font-semibold text-slate-900">Admin Panel</span>
+              <div className="flex h-16 items-center justify-between border-b border-line px-5">
+                <div className="flex items-center gap-2 text-ink">
+                  <BrandMark className="h-5 w-5" />
+                  <span className="text-[15px] font-semibold">Admin</span>
+                </div>
                 <button
                   type="button"
                   onClick={() => setSidebarOpen(false)}
-                  aria-label="Close sidebar"
-                  className="rounded-full p-1 text-slate-500 hover:bg-slate-100"
+                  aria-label="Close admin menu"
+                  className="btn-press -mr-2 flex h-11 w-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface-sunk hover:text-ink"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-[18px] w-[18px]" />
                 </button>
               </div>
               {renderNav(() => setSidebarOpen(false))}
-              <div className="space-y-1 border-t border-slate-100 p-3">
+              <div className="space-y-0.5 border-t border-line p-3">
                 <Link
                   to="/"
                   onClick={() => setSidebarOpen(false)}
-                  className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100"
+                  className="flex min-h-[44px] items-center justify-between rounded-[10px] px-3 text-[14px] font-medium text-ink-muted hover:bg-surface-sunk"
                 >
-                  <ArrowLeft className="h-[18px] w-[18px]" />
-                  Back to Store
+                  <span>View storefront</span>
+                  <ArrowUpRight className="h-4 w-4" />
                 </Link>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50"
+                  className="flex min-h-[44px] w-full items-center gap-3 rounded-[10px] px-3 text-[14px] font-medium text-danger hover:bg-danger-soft"
                 >
                   <LogOut className="h-[18px] w-[18px]" />
-                  Sign Out
+                  Sign out
                 </button>
               </div>
             </motion.aside>
@@ -153,40 +269,48 @@ export function AdminLayout() {
       </AnimatePresence>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur sm:px-6 lg:px-8">
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(true)}
-            aria-label="Open admin menu"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 lg:hidden"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
-          <div className="flex items-center gap-2 text-sm text-slate-500">
-            <Link to="/admin" className="font-medium text-slate-700 hover:text-brand">
-              Admin
-            </Link>
-            {segments.length === 0 ? (
-              <>
-                <span>/</span>
-                <span className="font-medium text-slate-900">Dashboard</span>
-              </>
-            ) : (
-              segments.map((seg, idx) => (
-                <span key={`${seg}-${idx}`} className="flex items-center gap-2">
-                  <span>/</span>
-                  <span
-                    className={
-                      idx === segments.length - 1
-                        ? 'font-medium capitalize text-slate-900'
-                        : 'capitalize'
-                    }
-                  >
-                    {seg}
-                  </span>
+        <header className="glass-chrome sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line px-4 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open admin menu"
+              className="btn-press flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] text-ink hover:bg-surface-sunk lg:hidden"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-[14px] text-ink-muted">
+              <Link to="/admin" className="hidden font-medium hover:text-ink sm:inline">
+                Admin
+              </Link>
+              {crumbs.map((c, idx) => (
+                <span key={`${c.label}-${idx}`} className="flex min-w-0 items-center gap-2">
+                  <span className="hidden sm:inline">/</span>
+                  {c.to && idx < crumbs.length - 1 ? (
+                    <Link to={c.to} className="truncate font-medium hover:text-ink">
+                      {c.label}
+                    </Link>
+                  ) : (
+                    <span className="truncate font-semibold text-ink">{c.label}</span>
+                  )}
                 </span>
-              ))
-            )}
+              ))}
+            </nav>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-3">
+            <Link
+              to="/"
+              className="hidden min-h-[44px] items-center gap-1 rounded-[10px] px-3 text-[13px] font-medium text-ink-muted hover:bg-surface-sunk hover:text-ink sm:inline-flex"
+            >
+              Storefront <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+            <div
+              title={user?.full_name || 'Admin'}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-obsidian text-[13px] font-semibold text-white"
+            >
+              {(user?.full_name || 'A').slice(0, 1).toUpperCase()}
+            </div>
           </div>
         </header>
 

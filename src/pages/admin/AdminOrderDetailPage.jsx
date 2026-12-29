@@ -6,8 +6,21 @@ import { formatDate, formatINR, formatPaymentMethod, formatVariantLabel } from '
 import { useToast } from '../../context/ToastContext';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { LoadingState } from '../../components/ui/LoadingState';
+import { ConfirmModal } from '../../components/ui/ConfirmModal';
 
-const ORDER_STATUSES = ['Pending', 'Processing', 'Accepted', 'Rejected', 'Shipping', 'Out for Delivery', 'Delivered', 'Cancelled'];
+const ORDER_STATUSES = [
+  'Pending',
+  'Processing',
+  'Accepted',
+  'Rejected',
+  'Shipping',
+  'Out for Delivery',
+  'Delivered',
+  'Cancelled',
+];
+
+const LINEAR_RAIL = ['Pending', 'Processing', 'Accepted', 'Shipping', 'Out for Delivery', 'Delivered'];
+const IRREVERSIBLE_STATUSES = ['Cancelled', 'Rejected'];
 
 export function AdminOrderDetailPage() {
   const { id } = useParams();
@@ -16,6 +29,7 @@ export function AdminOrderDetailPage() {
   const [selectedStatus, setSelectedStatus] = useState('');
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -35,15 +49,15 @@ export function AdminOrderDetailPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  const handleUpdateStatus = async (e) => {
-    e.preventDefault();
+  const executeUpdate = async () => {
     setUpdating(true);
     try {
-      const res = await api.post('/api/admin/orders.php', {
+      await api.post('/api/admin/orders.php', {
         order_id: Number(id),
         status: selectedStatus,
       });
-      showToast(res.message, 'success');
+      showToast('Status updated', 'success');
+      setConfirmOpen(false);
       load();
     } catch (err) {
       showToast(err.message, 'error');
@@ -52,13 +66,22 @@ export function AdminOrderDetailPage() {
     }
   };
 
+  const handleUpdateSubmit = (e) => {
+    e.preventDefault();
+    if (IRREVERSIBLE_STATUSES.includes(selectedStatus)) {
+      setConfirmOpen(true);
+      return;
+    }
+    executeUpdate();
+  };
+
   if (loading) return <LoadingState label="Loading order details..." />;
   if (!order) {
     return (
-      <div className="rounded-2xl bg-white p-10 text-center">
-        <p className="text-slate-600">Order not found.</p>
-        <Link to="/admin/orders" className="mt-4 inline-flex text-sm font-semibold text-brand">
-          Back to Orders
+      <div className="rounded-[10px] border border-line bg-surface p-10 text-center">
+        <p className="text-ink-muted">Order not found.</p>
+        <Link to="/admin/orders" className="mt-4 inline-flex text-[14px] font-semibold text-brand">
+          Back to orders
         </Link>
       </div>
     );
@@ -71,110 +94,171 @@ export function AdminOrderDetailPage() {
         ['Requested', 'Approved', 'Processing', 'Completed'].includes(order.latest_return.status)
     );
 
+  const railIdx = LINEAR_RAIL.indexOf(order.status);
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <Link to="/admin/orders" className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-brand">
-            <ArrowLeft className="h-3.5 w-3.5" /> Back to Orders
+          <Link
+            to="/admin/orders"
+            className="inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-medium text-ink-muted hover:text-ink"
+          >
+            <ArrowLeft className="h-4 w-4" /> Back to orders
           </Link>
-          <div className="mt-1 flex items-center gap-3">
-            <h1 className="text-2xl font-bold text-slate-900">Order #{order.order_id}</h1>
+          <div className="mt-1 flex flex-wrap items-center gap-3">
+            <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-ink tabular-nums">
+              Order #{order.order_id}
+            </h1>
             <StatusBadge status={order.status} />
           </div>
-          <p className="text-xs text-slate-500">Placed on {formatDate(order.order_date, true)}</p>
+          <p className="mt-0.5 text-[13px] text-ink-muted tabular-nums">
+            Placed {formatDate(order.order_date, true)}
+          </p>
         </div>
 
         <Link
           to={`/orders/${order.order_id}/invoice`}
           target="_blank"
-          className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-[10px] border border-line-strong bg-surface px-4 text-[13px] font-medium text-ink hover:bg-surface-sunk"
         >
-          <FileText className="h-4 w-4" /> Open Invoice
+          <FileText className="h-4 w-4" /> Open invoice
         </Link>
       </div>
 
+      {/* Horizontal Order State Rail */}
+      {railIdx >= 0 && (
+        <div className="rounded-[10px] border border-line bg-surface p-5">
+          <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
+            {LINEAR_RAIL.map((step, idx) => (
+              <div key={step}>
+                <div className={`h-1 w-full rounded-full ${idx <= railIdx ? 'bg-brand' : 'bg-surface-sunk'}`} />
+                <p className={`mt-1.5 text-[12px] font-medium ${idx <= railIdx ? 'text-ink' : 'text-ink-subtle'}`}>
+                  {step}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-6">
-            <h2 className="mb-4 text-base font-semibold text-slate-900">Order Items</h2>
-            <div className="divide-y divide-slate-100">
-              {order.items.map((item) => (
-                <div key={item.order_item_id} className="flex items-center justify-between gap-4 py-3 text-sm">
-                  <div>
-                    <p className="font-semibold text-slate-900">{item.product_name}</p>
-                    <p className="text-xs text-slate-500">
-                      {formatVariantLabel(item)} · Qty {item.quantity} × {formatINR(item.price_per_item)}
-                    </p>
-                  </div>
-                  <p className="font-bold text-slate-900">
-                    {formatINR(item.price_per_item * item.quantity)}
-                  </p>
-                </div>
-              ))}
-            </div>
-            <div className="mt-4 space-y-1.5 border-t border-slate-100 pt-4 text-sm">
-              <div className="flex justify-between text-slate-600">
-                <span>Subtotal</span>
-                <span>{formatINR(order.subtotal)}</span>
+        <div className="rounded-[10px] border border-line bg-surface lg:col-span-2">
+          <h2 className="border-b border-line px-5 py-4 text-[16px] font-semibold text-ink">
+            Line items
+          </h2>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-[14px]">
+              <thead className="bg-surface-sunk text-[12px] font-medium text-ink-muted">
+                <tr>
+                  <th className="px-5 py-3">Item</th>
+                  <th className="px-4 py-3 text-center">Qty</th>
+                  <th className="px-4 py-3 text-right">Unit price</th>
+                  <th className="px-5 py-3 text-right">Line total</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {order.items.map((item) => (
+                  <tr key={item.order_item_id}>
+                    <td className="px-5 py-3.5">
+                      <p className="font-medium text-ink">{item.product_name}</p>
+                      <p className="text-[12px] text-ink-muted">{formatVariantLabel(item)}</p>
+                    </td>
+                    <td className="px-4 py-3.5 text-center text-ink tabular-nums">{item.quantity}</td>
+                    <td className="px-4 py-3.5 text-right text-ink-muted tabular-nums">
+                      {formatINR(item.price_per_item)}
+                    </td>
+                    <td className="px-5 py-3.5 text-right font-semibold text-ink tabular-nums">
+                      {formatINR(item.price_per_item * item.quantity)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="flex justify-end border-t border-line px-5 py-4">
+            <dl className="w-full max-w-xs space-y-2 text-[14px]">
+              <div className="flex justify-between text-ink-muted">
+                <dt>Subtotal</dt>
+                <dd className="tabular-nums text-ink">{formatINR(order.subtotal)}</dd>
               </div>
-              <div className="flex justify-between text-slate-600">
-                <span>Shipping</span>
-                <span>{order.shipping_cost === 0 ? 'Free' : formatINR(order.shipping_cost)}</span>
+              <div className="flex justify-between text-ink-muted">
+                <dt>Shipping</dt>
+                <dd className="tabular-nums text-ink">
+                  {Number(order.shipping_cost) === 0 ? 'Free' : formatINR(order.shipping_cost)}
+                </dd>
               </div>
-              <div className="flex justify-between pt-1 text-base font-bold text-slate-900">
-                <span>Total</span>
-                <span>{formatINR(order.total_amount)}</span>
+              <div className="flex justify-between border-t border-line pt-2 text-[16px] font-semibold text-ink">
+                <dt>Total</dt>
+                <dd className="tabular-nums">{formatINR(order.total_amount)}</dd>
               </div>
-            </div>
+            </dl>
           </div>
         </div>
 
         <div className="space-y-6">
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-6">
-            <h2 className="mb-3 text-base font-semibold text-slate-900">Update Status</h2>
+          <div className="rounded-[10px] border border-line bg-surface p-5">
+            <h2 className="mb-3 text-[16px] font-semibold text-ink">Update status</h2>
             {isLocked ? (
-              <div className="flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-800">
+              <div className="flex items-start gap-2.5 rounded-[8px] bg-warn-soft p-3.5 text-[13px] text-warn">
                 <Lock className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>Status changes are locked due to an active return or cancellation.</span>
               </div>
             ) : (
-              <form onSubmit={handleUpdateStatus} className="space-y-3">
+              <form onSubmit={handleUpdateSubmit} className="space-y-3">
                 <select
                   value={selectedStatus}
                   onChange={(e) => setSelectedStatus(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
+                  aria-label="Order status"
+                  className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px] text-ink"
                 >
                   {ORDER_STATUSES.map((st) => (
-                    <option key={st} value={st}>{st}</option>
+                    <option key={st} value={st}>
+                      {st}
+                    </option>
                   ))}
                 </select>
                 <button
                   type="submit"
                   disabled={updating || selectedStatus === order.status}
-                  className="w-full rounded-full bg-brand py-2.5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
+                  className="btn-press inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-brand text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
                 >
-                  {updating ? 'Updating...' : 'Save Status'}
+                  {updating ? 'Saving...' : 'Save status'}
                 </button>
               </form>
             )}
           </div>
 
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-6 text-sm">
-            <h2 className="mb-3 text-base font-semibold text-slate-900">Customer &amp; Shipping</h2>
-            <p className="font-semibold text-slate-900">{order.full_name}</p>
-            <p className="text-slate-600">{order.email}</p>
-            {order.phone_number && <p className="text-slate-600">{order.phone_number}</p>}
-            <p className="mt-3 whitespace-pre-line rounded-xl bg-slate-50 p-3 text-xs text-slate-700">
+          <div className="rounded-[10px] border border-line bg-surface p-5 text-[14px]">
+            <h2 className="mb-3 text-[16px] font-semibold text-ink">Customer &amp; shipping</h2>
+            <p className="font-semibold text-ink">{order.full_name}</p>
+            <p className="text-ink-muted">{order.email}</p>
+            {order.phone_number && <p className="text-ink-muted tabular-nums">{order.phone_number}</p>}
+            <p className="mt-3 whitespace-pre-line rounded-[8px] bg-canvas p-3 text-[13px] text-ink-muted">
               {order.shipping_address}
             </p>
-            <div className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-600">
-              <p>Payment: <strong className="text-slate-900">{formatPaymentMethod(order.payment_method)}</strong></p>
-              <p className="mt-1">Payment Status: <strong className="text-slate-900">{order.payment_status}</strong></p>
+            <div className="mt-3 space-y-1 border-t border-line pt-3 text-[13px] text-ink-muted">
+              <p>
+                Payment: <strong className="text-ink">{formatPaymentMethod(order.payment_method)}</strong>
+              </p>
+              <p>
+                Payment status: <strong className="text-ink">{order.payment_status}</strong>
+              </p>
             </div>
           </div>
         </div>
       </div>
+
+      <ConfirmModal
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={executeUpdate}
+        title={`Mark order #${order.order_id} as ${selectedStatus}?`}
+        description="This status change cannot be undone. Non-COD payments automatically update to Refunded."
+        confirmLabel={`Set ${selectedStatus}`}
+        tone="danger"
+        busy={updating}
+      />
     </div>
   );
 }

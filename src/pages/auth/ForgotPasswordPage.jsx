@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Mail } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { api } from '../../lib/api';
+import { AuthShell } from '../../components/layout/AuthShell';
 
 export function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -28,65 +29,66 @@ export function ForgotPasswordPage() {
   };
 
   return (
-    <div className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-6xl grid-cols-1 items-center gap-12 px-4 py-12 sm:px-6 lg:grid-cols-2 lg:px-8">
-      <div className="hidden justify-center lg:flex">
-        <img src="/media/svg/forms/login.svg" alt="Password reset illustration" className="w-full max-w-md" />
-      </div>
+    <AuthShell headline="Recover access quickly and safely.">
+      <Link
+        to="/login"
+        className="inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-medium text-ink-muted hover:text-ink"
+      >
+        <ArrowLeft className="h-4 w-4" /> Back to sign in
+      </Link>
 
-      <div className="mx-auto w-full max-w-md rounded-3xl border border-slate-200/80 bg-white p-8 shadow-xl shadow-slate-900/5">
-        <Link to="/login" className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-brand">
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to Sign In
-        </Link>
-        <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">Forgot your password?</h1>
-        <p className="mt-1 text-sm text-slate-500">Enter your email and we&apos;ll send a reset link.</p>
+      <h1 className="mt-2 text-[28px] font-semibold tracking-[-0.025em] text-ink">
+        Forgot password?
+      </h1>
+      <p className="mt-1.5 text-[14px] text-ink-muted">
+        Enter your account email and we will send a reset link.
+      </p>
 
-        {error && (
-          <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
-            {error}
-          </div>
-        )}
-        {message && (
-          <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800">
-            <p>{message}</p>
-            {debugLink && (
-              <p className="mt-2 break-all text-xs">
-                Local dev link:{' '}
-                <a href={debugLink} className="font-semibold underline">
-                  Reset Password
-                </a>
-              </p>
-            )}
-          </div>
-        )}
+      {error && (
+        <div role="alert" className="mt-5 rounded-[10px] bg-danger-soft px-3.5 py-3 text-[13px] font-medium text-danger">
+          {error}
+        </div>
+      )}
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label htmlFor="fp-email" className="mb-1.5 block text-xs font-semibold text-slate-700">
-              Email Address
-            </label>
-            <div className="relative">
-              <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                id="fp-email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3.5 text-sm focus:border-brand focus:bg-white focus:outline-none"
-              />
-            </div>
-          </div>
+      {message && (
+        <div role="status" className="mt-5 rounded-[10px] bg-ok-soft px-3.5 py-3 text-[13px] font-medium text-ok">
+          <p>{message}</p>
+          {debugLink && (
+            <p className="mt-2 break-all text-[12px] text-ink">
+              Local development only:{' '}
+              <a href={debugLink} className="font-semibold text-brand underline">
+                Open reset link
+              </a>
+            </p>
+          )}
+        </div>
+      )}
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="h-11 w-full rounded-full bg-brand text-sm font-semibold text-white transition hover:bg-brand-hover disabled:opacity-60"
-          >
-            {submitting ? 'Sending link...' : 'Send Reset Link'}
-          </button>
-        </form>
-      </div>
-    </div>
+      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        <div>
+          <label htmlFor="fp-email" className="mb-1.5 block text-[13px] font-medium text-ink">
+            Email address
+          </label>
+          <input
+            id="fp-email"
+            type="email"
+            required
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3.5 text-[14px] text-ink placeholder:text-ink-subtle focus:border-brand focus:outline-none"
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className="btn-press flex min-h-[48px] w-full items-center justify-center rounded-full bg-brand text-[15px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
+        >
+          {submitting ? 'Sending link...' : 'Send reset link'}
+        </button>
+      </form>
+    </AuthShell>
   );
 }

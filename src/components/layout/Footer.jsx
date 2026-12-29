@@ -1,124 +1,123 @@
-import { Link } from 'react-router-dom';
-import { Globe, Share2, Camera } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
+import { BrandMark } from '../ui/BrandMark';
 
 export function Footer() {
   const { isAuthenticated, logout } = useAuth();
+  const { showToast } = useToast();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await logout();
+    showToast('Signed out', 'info');
+    navigate('/');
+  };
 
   return (
-    <footer className="no-print mt-20 border-t border-slate-200/80 bg-slate-50">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="space-y-4">
-            <div className="flex items-center gap-2.5">
-              <img
-                src="/media/logo/logo.png"
-                alt="The Mobile Store Logo"
-                className="h-8 w-8 rounded-lg object-contain"
-              />
-              <span className="text-base font-semibold text-slate-900">The Mobile Store</span>
+    <footer className="no-print bg-obsidian text-white">
+      <div className="wrap py-16 lg:py-20">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-5">
+            <div className="flex items-center gap-2.5 text-white">
+              <BrandMark className="h-5 w-5" />
+              <span className="font-display text-[16px] font-semibold tracking-[-0.025em]">
+                The Mobile Store
+              </span>
             </div>
-            <p className="text-sm leading-relaxed text-slate-500">
-              Your premier destination for the latest flagship smartphones, smartwatches, and mobile
-              accessories. Cutting-edge technology with seamless design.
+            <p className="max-w-[38ch] text-[14px] leading-relaxed text-white/70">
+              Authorized smartphones, smartwatches, and accessories shipped insured across India with
+              official manufacturer warranty.
             </p>
-            <div className="flex items-center gap-2">
-              {[
-                { label: 'Website', icon: Globe },
-                { label: 'Share', icon: Share2 },
-                { label: 'Instagram', icon: Camera },
-              ].map(({ label, icon: Icon }) => (
-                <a
-                  key={label}
-                  href="#"
-                  onClick={(e) => e.preventDefault()}
-                  aria-label={label}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-brand hover:text-brand"
-                >
-                  <Icon className="h-4 w-4" />
-                </a>
-              ))}
-            </div>
           </div>
 
-          <div>
-            <h4 className="mb-4 text-xs font-semibold uppercase tracking-wider text-slate-900">
-              Shop
-            </h4>
-            <ul className="space-y-2.5 text-sm text-slate-500">
+          <div className="lg:col-span-2">
+            <h4 className="mb-2 text-[13px] font-medium text-white/55">Shop</h4>
+            <ul className="text-[14px] text-white/85">
               <li>
-                <Link to="/products" className="transition hover:text-brand">
-                  All Products
+                <Link to="/products" className="inline-flex min-h-[44px] items-center transition-colors hover:text-white">
+                  All devices
                 </Link>
               </li>
               <li>
-                <Link to="/products?category=phones" className="transition hover:text-brand">
-                  Smartphones
+                <Link to="/products?category=phones" className="inline-flex min-h-[44px] items-center transition-colors hover:text-white">
+                  Phones
                 </Link>
               </li>
               <li>
-                <Link to="/products?category=watches" className="transition hover:text-brand">
+                <Link to="/products?category=watches" className="inline-flex min-h-[44px] items-center transition-colors hover:text-white">
                   Watches &amp; Accessories
                 </Link>
               </li>
             </ul>
           </div>
 
-          <div>
-            <h4 className="mb-4 text-xs font-semibold uppercase tracking-wider text-slate-900">
-              Services
-            </h4>
-            <ul className="space-y-2.5 text-sm text-slate-500">
+          <div className="lg:col-span-3">
+            <h4 className="mb-2 text-[13px] font-medium text-white/55">Customer care</h4>
+            <ul className="text-[14px] text-white/85">
               <li>
-                <Link to="/cart" className="transition hover:text-brand">
-                  Shopping Cart
+                <Link to="/policies#returns" className="inline-flex min-h-[44px] items-center transition-colors hover:text-white">
+                  7-day replacement &amp; returns
                 </Link>
               </li>
               <li>
-                <Link to="/checkout" className="transition hover:text-brand">
-                  Checkout
+                <Link to="/policies#privacy" className="inline-flex min-h-[44px] items-center transition-colors hover:text-white">
+                  Privacy policy
+                </Link>
+              </li>
+              <li>
+                <Link to="/policies#terms" className="inline-flex min-h-[44px] items-center transition-colors hover:text-white">
+                  Terms of service
+                </Link>
+              </li>
+              <li>
+                <Link to="/cart" className="inline-flex min-h-[44px] items-center transition-colors hover:text-white">
+                  Shopping bag
                 </Link>
               </li>
             </ul>
           </div>
 
-          <div>
-            <h4 className="mb-4 text-xs font-semibold uppercase tracking-wider text-slate-900">
-              Account
-            </h4>
-            <ul className="space-y-2.5 text-sm text-slate-500">
+          <div className="lg:col-span-2">
+            <h4 className="mb-2 text-[13px] font-medium text-white/55">Account</h4>
+            <ul className="text-[14px] text-white/85">
               {isAuthenticated ? (
                 <>
                   <li>
-                    <Link to="/profile" className="transition hover:text-brand">
-                      My Profile
+                    <Link to="/profile" className="inline-flex min-h-[44px] items-center transition-colors hover:text-white">
+                      Profile
                     </Link>
                   </li>
                   <li>
-                    <Link to="/profile?tab=orders" className="transition hover:text-brand">
-                      My Orders
+                    <Link to="/profile?tab=orders" className="inline-flex min-h-[44px] items-center transition-colors hover:text-white">
+                      Orders
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/profile?tab=returns" className="inline-flex min-h-[44px] items-center transition-colors hover:text-white">
+                      Returns
                     </Link>
                   </li>
                   <li>
                     <button
                       type="button"
-                      onClick={logout}
-                      className="transition hover:text-red-600"
+                      onClick={handleLogout}
+                      className="inline-flex min-h-[44px] items-center transition-colors hover:text-white"
                     >
-                      Sign Out
+                      Sign out
                     </button>
                   </li>
                 </>
               ) : (
                 <>
                   <li>
-                    <Link to="/login" className="transition hover:text-brand">
-                      Sign In
+                    <Link to="/login" className="inline-flex min-h-[44px] items-center transition-colors hover:text-white">
+                      Sign in
                     </Link>
                   </li>
                   <li>
-                    <Link to="/register" className="transition hover:text-brand">
-                      Register
+                    <Link to="/register" className="inline-flex min-h-[44px] items-center transition-colors hover:text-white">
+                      Create account
                     </Link>
                   </li>
                 </>
@@ -127,18 +126,13 @@ export function Footer() {
           </div>
         </div>
 
-        <hr className="my-10 border-slate-200/80" />
+        <hr className="my-10 border-white/10" />
 
-        <div className="flex flex-col items-center justify-between gap-4 text-xs text-slate-500 sm:flex-row">
+        <div className="flex flex-col gap-3 text-[12px] text-white/60 sm:flex-row sm:items-center sm:justify-between">
           <p>&copy; {new Date().getFullYear()} The Mobile Store. All rights reserved.</p>
-          <div className="flex items-center gap-6">
-            <a href="#" onClick={(e) => e.preventDefault()} className="hover:text-slate-900">
-              Privacy Policy
-            </a>
-            <a href="#" onClick={(e) => e.preventDefault()} className="hover:text-slate-900">
-              Terms of Service
-            </a>
-          </div>
+          <p>
+            Product names, logos, and hardware photography belong to their respective manufacturers.
+          </p>
         </div>
       </div>
     </footer>

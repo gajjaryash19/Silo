@@ -1,27 +1,68 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Google Sans Flex", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --color-brand: #0B57D0;
-  --color-brand-hover: #1068d5;
-  --color-brand-soft: #e8f0fe;
-  --color-ink: #0f172a;
-  --color-ink-muted: #64748b;
-  --color-surface: #f8fafc;
-  --color-border-subtle: rgba(15, 23, 42, 0.08);
-  --color-star: #fbbc04;
-  --radius-xs: 8px;
-  --radius-sm: 16px;
-  --radius-md: 24px;
-  --radius-lg: 32px;
-  --radius-xl: 48px;
+  /* Type — Fontshare General Sans (display, native ₹) + Geist (UI/tabular-nums, native ₹) */
+  --font-display: "General Sans", "Geist", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Geist", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Core Base Palette — Pure Monochrome (Apple 70 / 20 / 10) */
+  /* 70% White & Neutral Light Surfaces */
+  --color-canvas: #F5F5F7;        /* Apple Neutral Mist — gentle figure-ground canvas */
+  --color-surface: #FFFFFF;       /* Pure White — primary cards, plinths, tables, modals */
+  --color-surface-sunk: #EBEBF0;  /* Neutral Tray — recessed wells & chips (zero blue cast) */
+
+  /* 20% True Black & Neutral Charcoal Inks/Surfaces (replaces #0D1321) */
+  --color-ink: #000000;           /* Pure Black — primary headings, prices, active labels */
+  --color-ink-hover: #1D1D1F;     /* Soft Carbon — tactile hover for pure-black buttons */
+  --color-ink-muted: #424245;     /* Charcoal — secondary copy (9.20:1 on canvas, 10.01:1 on white) */
+  --color-ink-subtle: #6E6E73;    /* Neutral Gray — metadata (5.07:1 on white, 4.66:1 on canvas; avoid on sunk) */
+  --color-obsidian: #000000;      /* Pure Black — showcase band, trade-in stage, footer, auth panel */
+
+  /* 10% Single Accent — Signal Blue (WCAG AA on white, canvas, and sunk) */
+  --color-brand: #0066CC;         /* Apple Signal Blue — primary CTAs, focus rings, active states */
+  --color-brand-hover: #0052A3;
+  --color-brand-soft: #EDF4FC;
+
+  /* Hairlines */
+  --color-line: rgba(0, 0, 0, 0.08);
+  --color-line-strong: rgba(0, 0, 0, 0.16);
+
+  /* Functional Semantic Tones (status feedback only — never decorative) */
+  --color-ok: #0B6B3A;
+  --color-ok-soft: #ECFDF3;
+  --color-warn: #92400E;
+  --color-warn-soft: #FEF6E7;
+  --color-danger: #B42318;
+  --color-danger-soft: #FEF3F2;
+  --color-info: #0066CC;
+  --color-info-soft: #EDF4FC;
+  --color-star: #B45309;          /* Amber 700 — 4.61:1 on canvas, 5.02:1 on white */
+
+  /* Differentiated Radii */
+  --radius-tech: 4px;             /* Inputs, spec tiles, table wrappers, invoice */
+  --radius-control: 10px;         /* Secondary buttons, dropdown items, thumbnails */
+  --radius-plinth: 18px;          /* Product image stage, modal, drawer sheet */
+  --radius-stage: 28px;           /* Hero / dark flagship showcase frame */
+  --radius-pill: 9999px;          /* Primary CTAs, swatches, filter pills */
+
+  /* Elevation (pure neutral black shadow — zero navy cast) */
+  --shadow-float: 0 12px 32px -8px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  --shadow-drawer: -12px 0 40px -12px rgba(0, 0, 0, 0.18);
+
+  /* Motion Tokens */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 120ms;
+  --dur-ui: 180ms;
+  --dur-panel: 260ms;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     color: var(--color-ink);
-    background-color: #ffffff;
+    background-color: var(--color-canvas);
   }
 
   html.lenis,
@@ -44,6 +85,15 @@
   body {
     min-height: 100vh;
     overflow-x: clip;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  h1,
+  h2,
+  .font-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
   }
 
   button,
@@ -55,13 +105,306 @@
     outline: 2px solid var(--color-brand);
     outline-offset: 2px;
   }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .wrap {
+      padding-inline: 2rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .wrap {
+      padding-inline: 3rem;
+    }
+  }
+
+  .glass-chrome {
+    background-color: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+  }
+
+  /* Zero-background floating header progressive blur veil */
+  .header-blur-veil {
+    background: transparent;
+    backdrop-filter: blur(14px) saturate(155%);
+    -webkit-backdrop-filter: blur(14px) saturate(155%);
+    -webkit-mask-image: linear-gradient(to bottom, #000000 0%, #000000 38%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000000 0%, #000000 38%, transparent 100%);
+  }
+
+  /* Apple Liquid Glass pills (6.9:1 black-ink contrast even over pure #000000) */
+  .liquid-pill {
+    background-color: rgba(255, 255, 255, 0.58);
+    backdrop-filter: blur(24px) saturate(190%);
+    -webkit-backdrop-filter: blur(24px) saturate(190%);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      inset 0 -0.5px 0 rgba(0, 0, 0, 0.08),
+      0 0 0 0.5px rgba(0, 0, 0, 0.1),
+      0 10px 28px -12px rgba(0, 0, 0, 0.22);
+  }
+
+  /* Liquid Glass elevated surface for expanding search & results */
+  .liquid-glass-panel {
+    background-color: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(30px) saturate(200%);
+    -webkit-backdrop-filter: blur(30px) saturate(200%);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 0 0 0.5px rgba(0, 0, 0, 0.1),
+      0 24px 56px -18px rgba(0, 0, 0, 0.24);
+  }
+
+  /* Full-screen menu translucent frosted glass */
+  .liquid-menu-surface {
+    background-color: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(36px) saturate(185%);
+    -webkit-backdrop-filter: blur(36px) saturate(185%);
+  }
+
+  /* transitions-dev 09-icon-swap (stacked cross-blur icon morph) */
+  .t-icon-swap {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+  }
+
+  .t-icon-swap .t-icon {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    transition:
+      opacity 220ms var(--ease-out),
+      filter 220ms var(--ease-out),
+      transform 220ms var(--ease-out);
+  }
+
+  .t-icon-swap[data-state="a"] .t-icon[data-icon="a"],
+  .t-icon-swap[data-state="b"] .t-icon[data-icon="b"] {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+  }
+
+  .t-icon-swap[data-state="a"] .t-icon[data-icon="b"],
+  .t-icon-swap[data-state="b"] .t-icon[data-icon="a"] {
+    opacity: 0;
+    filter: blur(2px);
+    transform: scale(0.6);
+  }
+
+  /* Pointer-gated sibling dim on full-screen menu */
+  @media (hover: hover) and (pointer: fine) {
+    .menu-primary-list:hover .menu-primary-link:not(:hover) {
+      opacity: 0.36;
+    }
+    .menu-primary-link:hover {
+      color: var(--color-brand);
+      transform: translateX(8px);
+    }
+  }
+
+  .plinth-card {
+    transition: transform var(--dur-ui) var(--ease-out);
+  }
+
+  .plinth-media {
+    transition: transform 360ms var(--ease-out);
+  }
+
+  .link-underline {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .link-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 1px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 160ms var(--ease-out);
+  }
+
+  .link-underline-visible::after {
+    transform: scaleX(1);
+    opacity: 0.35;
+    transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Pointer-gated hover motion (prevents sticky hover on touch devices) */
+  @media (hover: hover) and (pointer: fine) {
+    .plinth-card:hover {
+      transform: translateY(-2px);
+    }
+    .plinth-card:hover .plinth-media {
+      transform: scale(1.025);
+    }
+    .plinth-card:hover .plinth-title {
+      color: var(--color-brand);
+    }
+    .link-underline:hover::after {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+  }
+
+  /* Tactile press feedback — fires on pointer-down */
+  .btn-press {
+    transition:
+      transform var(--dur-press) var(--ease-out),
+      background-color var(--dur-ui) var(--ease-out),
+      color var(--dur-ui) var(--ease-out),
+      border-color var(--dur-ui) var(--ease-out),
+      opacity var(--dur-ui) var(--ease-out);
+  }
+
+  .btn-press:active:not(:disabled) {
+    transform: scale(0.97);
+    transition-duration: 100ms;
+  }
+
+  /* FAQ accordion row animation */
+  .accordion-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 220ms var(--ease-out);
+  }
+
+  .accordion-body[data-open="true"] {
+    grid-template-rows: 1fr;
+  }
+
+  .accordion-inner {
+    overflow: hidden;
+  }
+
+  /* Diagonal strike indicator for incompatible variant pills */
+  .variant-incompatible {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .variant-incompatible::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top left,
+      transparent calc(50% - 0.75px),
+      rgba(0, 0, 0, 0.28) calc(50% - 0.75px),
+      rgba(0, 0, 0, 0.28) calc(50% + 0.75px),
+      transparent calc(50% + 0.75px)
+    );
+    pointer-events: none;
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .plinth-card,
+    .plinth-media,
+    .btn-press,
+    .accordion-body,
+    .t-icon-swap .t-icon,
+    .menu-primary-link {
+      transition-property: opacity, color, background-color, border-color !important;
+      transform: none !important;
+      filter: none !important;
+    }
+    .link-underline::after {
+      transition-duration: 0ms !important;
+    }
+    html.lenis,
+    .lenis.lenis-smooth {
+      scroll-behavior: auto !important;
+    }
+    .animate-pulse {
+      animation: none !important;
+    }
+  }
+
+  /* Reduced transparency */
+  @media (prefers-reduced-transparency: reduce) {
+    .header-blur-veil {
+      display: none !important;
+    }
+    .glass-chrome,
+    .liquid-pill,
+    .liquid-glass-panel,
+    .liquid-menu-surface {
+      background-color: var(--color-surface) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border-color: var(--color-line-strong) !important;
+    }
+  }
+
+  /* High contrast */
+  @media (prefers-contrast: more) {
+    .header-blur-veil {
+      display: none !important;
+    }
+    .glass-chrome,
+    .liquid-pill,
+    .liquid-glass-panel,
+    .liquid-menu-surface,
+    .plinth-surface {
+      background-color: #FFFFFF !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: 1.5px solid #000000 !important;
+    }
+  }
+}
+
+@media (max-width: 1023px) {
+  body[data-sticky-buy="true"] .back-to-top {
+    bottom: 6rem;
+    right: 1rem;
+  }
 }
 
 @media print {
+  @page {
+    margin: 16mm;
+  }
   .no-print {
     display: none !important;
   }
+  html,
   body {
-    background: #ffffff !important;
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }

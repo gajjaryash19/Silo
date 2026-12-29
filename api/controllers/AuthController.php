@@ -209,7 +209,7 @@ class AuthController
                 'expires' => $expires,
             ]);
 
-            $appBase = rtrim(getenv('APP_BASE_URL') ?: 'http://localhost:5173', '/');
+            $appBase = rtrim(envValue('APP_BASE_URL', 'http://localhost:5173') ?: 'http://localhost:5173', '/');
             $resetLink = "{$appBase}/reset-password?selector={$selector}&validator={$validator}";
             sendMockResetEmail($email, $resetLink);
 

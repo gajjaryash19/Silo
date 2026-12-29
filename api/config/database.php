@@ -9,6 +9,7 @@ if (!function_exists('loadEnv')) {
         if ($lines === false) {
             return false;
         }
+        $parsed = $GLOBALS['__TMS_ENV'] ?? [];
         foreach ($lines as $line) {
             $trimmed = trim($line);
             if ($trimmed === '' || str_starts_with($trimmed, '#')) {
@@ -23,14 +24,36 @@ if (!function_exists('loadEnv')) {
                     $val = trim(explode(' #', $val, 2)[0]);
                 }
                 $val = trim($val, "\"'");
+                if (!array_key_exists($key, $parsed)) {
+                    $parsed[$key] = $val;
+                }
+                // Populate per-request superglobals (avoid non-thread-safe putenv races on Windows Apache ZTS)
                 if (!array_key_exists($key, $_SERVER) && !array_key_exists($key, $_ENV)) {
-                    putenv(sprintf('%s=%s', $key, $val));
                     $_ENV[$key] = $val;
                     $_SERVER[$key] = $val;
                 }
             }
         }
+        $GLOBALS['__TMS_ENV'] = $parsed;
         return true;
+    }
+}
+
+if (!function_exists('envValue')) {
+    function envValue(string $key, ?string $default = null): ?string
+    {
+        $parsed = $GLOBALS['__TMS_ENV'] ?? [];
+        if (array_key_exists($key, $parsed)) {
+            return (string)$parsed[$key];
+        }
+        if (array_key_exists($key, $_ENV)) {
+            return (string)$_ENV[$key];
+        }
+        if (array_key_exists($key, $_SERVER)) {
+            return (string)$_SERVER[$key];
+        }
+        $val = getenv($key);
+        return $val !== false ? (string)$val : $default;
     }
 }
 
@@ -40,11 +63,11 @@ function getDatabaseConnection(): PDO
 {
     static $pdo = null;
     if ($pdo === null) {
-        $host = getenv('DB_HOST') ?: (getenv('DB_SERVER') ?: 'localhost');
-        $port = getenv('DB_PORT') ?: '5432';
-        $db   = getenv('DB_NAME') ?: 'mobile_store';
-        $user = getenv('DB_USER') ?: (getenv('DB_USERNAME') ?: 'postgres');
-        $pass = getenv('DB_PASSWORD') !== false ? getenv('DB_PASSWORD') : '';
+        $host = envValue('DB_HOST') ?: (envValue('DB_SERVER') ?: 'localhost');
+        $port = envValue('DB_PORT') ?: '5432';
+        $db   = envValue('DB_NAME') ?: 'mobile_store';
+        $user = envValue('DB_USER') ?: (envValue('DB_USERNAME') ?: 'postgres');
+        $pass = envValue('DB_PASSWORD', '') ?? '';
 
         $dsn = "pgsql:host={$host};port={$port};dbname={$db}";
         $options = [

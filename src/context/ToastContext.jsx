@@ -1,7 +1,7 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { CheckCircle2, AlertCircle, AlertTriangle, Info, X } from 'lucide-react';
-import { motionEase } from '../lib/animations';
+import { EASE_OUT, SPRING_UI } from '../lib/animations';
 
 const ToastContext = createContext(null);
 
@@ -15,27 +15,99 @@ const ICONS = {
 };
 
 const TONES = {
-  success: 'text-emerald-600',
-  error: 'text-red-500',
-  warning: 'text-amber-600',
-  info: 'text-blue-600',
+  success: 'text-ok',
+  error: 'text-danger',
+  warning: 'text-warn',
+  info: 'text-brand',
 };
 
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
+  const timersRef = useRef(new Map());
 
-  const removeToast = useCallback((id) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
+  const clearTimer = useCallback((id) => {
+    const entry = timersRef.current.get(id);
+    if (entry) {
+      clearTimeout(entry.timerId);
+      timersRef.current.delete(id);
+    }
   }, []);
 
-  const showToast = useCallback((message, type = 'info', duration = 3600) => {
-    const id = ++toastIdCounter;
-    setToasts((prev) => [...prev, { id, message, type }]);
-    if (duration > 0) {
-      setTimeout(() => removeToast(id), duration);
-    }
-    return id;
-  }, [removeToast]);
+  const removeToast = useCallback(
+    (id) => {
+      clearTimer(id);
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    },
+    [clearTimer]
+  );
+
+  const scheduleRemoval = useCallback(
+    (id, ms) => {
+      const existing = timersRef.current.get(id);
+      if (existing?.timerId) clearTimeout(existing.timerId);
+      if (ms <= 0) return;
+      const timerId = setTimeout(() => removeToast(id), ms);
+      timersRef.current.set(id, {
+        timerId,
+        remaining: ms,
+        startedAt: Date.now(),
+        hovered: existing?.hovered || false,
+        focused: existing?.focused || false,
+      });
+    },
+    [removeToast]
+  );
+
+  const pauseToast = useCallback((id, source) => {
+    const entry = timersRef.current.get(id);
+    if (!entry) return;
+    entry[source] = true;
+    if (entry.timerId === null) return;
+    clearTimeout(entry.timerId);
+    const elapsed = entry.startedAt ? Date.now() - entry.startedAt : 0;
+    entry.timerId = null;
+    entry.remaining = Math.max(800, entry.remaining - elapsed);
+    entry.startedAt = null;
+  }, []);
+
+  const resumeToast = useCallback(
+    (id, source) => {
+      const entry = timersRef.current.get(id);
+      if (!entry) return;
+      entry[source] = false;
+      if (entry.hovered || entry.focused || entry.timerId !== null) return;
+      scheduleRemoval(id, entry.remaining);
+    },
+    [scheduleRemoval]
+  );
+
+  const showToast = useCallback(
+    (message, type = 'info', durationOrOptions = 3800) => {
+      const opts =
+        typeof durationOrOptions === 'object' && durationOrOptions !== null
+          ? durationOrOptions
+          : { duration: durationOrOptions };
+      const duration = opts.duration ?? (opts.action ? 5500 : 3800);
+      const id = ++toastIdCounter;
+
+      setToasts((prev) => [...prev.slice(-3), { id, message, type, action: opts.action || null }]);
+      if (duration > 0) {
+        scheduleRemoval(id, duration);
+      }
+      return id;
+    },
+    [scheduleRemoval]
+  );
+
+  useEffect(() => {
+    const map = timersRef.current;
+    return () => {
+      map.forEach((entry) => {
+        if (entry.timerId) clearTimeout(entry.timerId);
+      });
+      map.clear();
+    };
+  }, []);
 
   const value = useMemo(() => ({ showToast, removeToast }), [showToast, removeToast]);
 
@@ -43,7 +115,7 @@ export function ToastProvider({ children }) {
     <ToastContext.Provider value={value}>
       {children}
       <div
-        className="no-print pointer-events-none fixed right-4 top-4 z-[1000] flex max-w-[380px] flex-col gap-2.5 sm:right-6 sm:top-6"
+        className="no-print pointer-events-none fixed inset-x-4 top-[76px] z-[1000] flex flex-col gap-2 sm:left-auto sm:right-5 sm:top-[80px] sm:w-full sm:max-w-[380px]"
         aria-live="polite"
       >
         <AnimatePresence initial={false}>
@@ -52,19 +124,41 @@ export function ToastProvider({ children }) {
             return (
               <motion.div
                 key={toast.id}
-                initial={{ opacity: 0, x: 32, scale: 0.96 }}
-                animate={{ opacity: 1, x: 0, scale: 1 }}
-                exit={{ opacity: 0, x: 24, scale: 0.96 }}
-                transition={{ duration: 0.24, ease: motionEase }}
-                className="pointer-events-auto flex items-center gap-3 rounded-xl border border-slate-200/80 bg-white/95 px-4 py-3 text-sm font-medium text-slate-900 shadow-lg backdrop-blur"
+                layout
+                initial={{ opacity: 0, y: -12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12, transition: { duration: 0.16, ease: EASE_OUT } }}
+                transition={SPRING_UI}
+                onPointerEnter={() => pauseToast(toast.id, 'hovered')}
+                onPointerLeave={() => resumeToast(toast.id, 'hovered')}
+                onFocus={() => pauseToast(toast.id, 'focused')}
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget)) {
+                    resumeToast(toast.id, 'focused');
+                  }
+                }}
+                className="pointer-events-auto flex items-center gap-2.5 rounded-[14px] border border-line bg-surface pl-3.5 pr-1 py-1.5 text-[14px] font-medium text-ink shadow-[var(--shadow-float)]"
               >
-                <Icon className={`h-5 w-5 shrink-0 ${TONES[toast.type] || TONES.info}`} />
-                <span className="flex-1 leading-snug">{toast.message}</span>
+                <Icon className={`h-[18px] w-[18px] shrink-0 ${TONES[toast.type] || TONES.info}`} />
+                <span className="min-w-0 flex-1 py-1.5 leading-snug">{toast.message}</span>
+                {toast.action && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const fn = toast.action.onClick;
+                      removeToast(toast.id);
+                      fn?.();
+                    }}
+                    className="btn-press inline-flex min-h-[44px] shrink-0 items-center rounded-[8px] px-3 text-[13px] font-semibold text-brand hover:bg-brand-soft"
+                  >
+                    {toast.action.label}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => removeToast(toast.id)}
                   aria-label="Dismiss notification"
-                  className="rounded-full p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                  className="btn-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-surface-sunk hover:text-ink"
                 >
                   <X className="h-4 w-4" />
                 </button>

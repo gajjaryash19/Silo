@@ -1,54 +1,94 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
-  Truck,
-  BadgeCheck,
-  CreditCard,
-  Smartphone,
-  Watch,
-  LayoutGrid,
-  CheckCircle2,
-  ShieldCheck,
-  RefreshCw,
   ChevronDown,
+  CreditCard,
   PackageOpen,
+  RefreshCw,
+  ShieldCheck,
+  Smartphone,
   Star,
+  Truck,
 } from 'lucide-react';
 import { api } from '../lib/api';
-import { gsap, useGSAP, prefersReducedMotion, motionEase } from '../lib/animations';
+import { EASE_OUT, SPRING_TAB, ScrollTrigger, gsap, useGSAP } from '../lib/animations';
+import { formatINRCompact } from '../lib/format';
 import { ProductCard } from '../components/ui/ProductCard';
+import { SkeletonCard } from '../components/ui/SkeletonCard';
+import { SmartProductImage } from '../components/ui/SmartProductImage';
+import { FlagshipShowcase } from '../components/home/FlagshipShowcase';
+
+const STATIC_BRAND_LOGOS = [
+  { name: 'Apple', src: '/media/logo/Apple.webp' },
+  { name: 'Samsung', src: '/media/logo/Samsung.webp' },
+  { name: 'Google', src: '/media/logo/Google.webp' },
+];
+
+const TRUST_ITEMS = [
+  {
+    icon: Truck,
+    title: 'Insured express delivery',
+    desc: 'Free on orders of ₹1,999 or more (₹150 below); dispatched within 24 hours.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Factory-sealed authenticity',
+    desc: 'Direct from authorized distributors with an itemized GST invoice.',
+  },
+  {
+    icon: RefreshCw,
+    title: '7-day replacement',
+    desc: 'Free doorstep pickup for transit damage or manufacturing faults.',
+  },
+  {
+    icon: CreditCard,
+    title: 'Flexible payment',
+    desc: 'UPI, cards, Cash on Delivery, and up to 12 months no-cost EMI.',
+  },
+];
 
 const FAQ_ITEMS = [
   {
-    q: 'Are all products 100% genuine with official warranty?',
-    a: 'Yes, absolutely. We source all smartphones, smartwatches, and accessories directly from authorized manufacturers. Every item is delivered brand new in original sealed packaging with full manufacturer warranty coverage.',
+    q: 'Are all devices genuine with official manufacturer warranty?',
+    a: 'Every smartphone, watch, and accessory ships factory-sealed from authorized distributors with full manufacturer warranty coverage inside India.',
   },
   {
-    q: 'What is your delivery timeframe?',
-    a: 'Orders are dispatched within 24 hours. Express shipping typically takes 2–4 business days depending on your location, with tracking details sent automatically via email.',
+    q: 'What is the delivery fee and timeframe?',
+    a: 'Orders of ₹1,999 or more ship free; orders below ₹1,999 carry a flat ₹150 insured delivery fee. Dispatches leave within 24 hours and arrive in 2–4 business days.',
   },
   {
     q: 'How does the 7-day replacement policy work?',
-    a: 'If your device arrives damaged or has a manufacturing fault within 7 days of delivery, contact our support team. We will arrange a free doorstep return pick-up and issue an immediate replacement.',
+    a: 'If a device arrives damaged or develops a manufacturing fault within 7 days of delivery, open a return request from your Orders tab for free pickup and replacement.',
   },
   {
-    q: 'Do you support No-Cost EMI payment options?',
-    a: 'Yes! We support 3, 6, 9, and 12-month No-Cost EMI options on major credit cards and partner financial services during checkout.',
+    q: 'Are no-cost EMI plans available?',
+    a: 'Yes. Indicative 3, 6, 9, and 12-month plans are shown on every product page; final bank eligibility is confirmed at payment.',
   },
 ];
+
+/** Equalize optical logo weight — Samsung.webp holds ~20.4% opaque height vs Apple ~74% / Google ~62%. */
+function brandLogoSizeClass(name = '', context = 'hero') {
+  const n = String(name).toLowerCase();
+  if (context === 'list') {
+    if (n.includes('samsung')) return 'h-12 w-auto max-w-none object-contain';
+    return 'h-5 w-auto max-w-full object-contain';
+  }
+  if (n.includes('samsung')) return 'h-[50px] w-auto max-w-none object-contain';
+  return 'h-5 sm:h-[22px] w-auto max-w-[72px] object-contain';
+}
 
 export function HomePage() {
   const containerRef = useRef(null);
   const [brands, setBrands] = useState([]);
   const [featured, setFeatured] = useState([]);
+  const [showcasePhones, setShowcasePhones] = useState([]);
   const [reviews, setReviews] = useState([]);
   const [wishlistIds, setWishlistIds] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [heroIdx, setHeroIdx] = useState(0);
   const [openFaq, setOpenFaq] = useState(0);
-  const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [newsletterMsg, setNewsletterMsg] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -58,6 +98,7 @@ export function HomePage() {
         if (!active) return;
         setBrands(res.brands || []);
         setFeatured(res.featured_products || []);
+        setShowcasePhones(res.showcase_phones || []);
         setReviews(res.reviews || []);
         setWishlistIds(res.wishlist_ids || []);
       })
@@ -65,10 +106,14 @@ export function HomePage() {
         if (!active) return;
         setBrands([]);
         setFeatured([]);
+        setShowcasePhones([]);
         setReviews([]);
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active) {
+          setLoading(false);
+          requestAnimationFrame(() => ScrollTrigger.refresh());
+        }
       });
     return () => {
       active = false;
@@ -77,92 +122,91 @@ export function HomePage() {
 
   useGSAP(
     () => {
-      if (prefersReducedMotion()) return;
+      const mm = gsap.matchMedia();
 
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-      tl.fromTo('.hero-badge', { y: -12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, clearProps: 'transform,opacity' })
-        .fromTo('.hero-title', { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, clearProps: 'transform,opacity' }, '-=0.25')
-        .fromTo('.hero-desc', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, clearProps: 'transform,opacity' }, '-=0.35')
-        .fromTo('.hero-action', { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, stagger: 0.08, clearProps: 'transform,opacity' }, '-=0.35')
-        .fromTo('.hero-pill', { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, stagger: 0.07, clearProps: 'transform,opacity' }, '-=0.28')
-        .fromTo('.hero-visual', { scale: 0.94, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.75, clearProps: 'transform,opacity' }, '-=0.55');
-
-      const reveal = (trigger, targets, y = 24, stagger = 0.08) => {
-        const el = containerRef.current?.querySelector(trigger);
-        if (!el) return;
-        gsap.fromTo(
-          targets,
-          { y, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.55,
-            stagger,
-            ease: 'power2.out',
-            clearProps: 'transform,opacity',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 88%',
-              once: true,
-            },
+      mm.add(
+        {
+          reduceMotion: '(prefers-reduced-motion: reduce)',
+        },
+        (context) => {
+          if (context.conditions.reduceMotion) {
+            gsap.set('[data-hero-headline], [data-hero-meta], [data-hero-stage], [data-hero-item]', {
+              clearProps: 'transform,opacity,visibility',
+            });
+            return;
           }
-        );
-      };
 
-      reveal('.categories-grid', '.categories-grid > a');
-      reveal('.brands-grid', '.brands-grid > a', 18, 0.05);
-      reveal('.promo-card', '.promo-card', 28, 0);
-      reveal('.trust-grid', '.trust-grid > div', 22, 0.08);
-      reveal('.faq-list', '.faq-list > div', 14, 0.06);
-      reveal('.newsletter-box', '.newsletter-box', 24, 0);
+          // Single mount timeline <= 0.76s total
+          const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+          tl.from(
+            '[data-hero-headline]',
+            { y: 18, autoAlpha: 0, duration: 0.5, clearProps: 'transform,opacity,visibility' },
+            0
+          )
+            .from(
+              '[data-hero-meta]',
+              {
+                y: 10,
+                autoAlpha: 0,
+                duration: 0.38,
+                stagger: 0.05,
+                clearProps: 'transform,opacity,visibility',
+              },
+              0.14
+            )
+            .from(
+              '[data-hero-stage]',
+              { scale: 0.96, autoAlpha: 0, duration: 0.58, clearProps: 'transform,opacity,visibility' },
+              0.18
+            );
+        }
+      );
+
+      return () => mm.revert();
     },
     { scope: containerRef }
   );
 
-  useGSAP(
-    () => {
-      if (loading || prefersReducedMotion()) return;
-      if (featured.length > 0) {
-        gsap.fromTo(
-          '.featured-grid .product-item-card',
-          { y: 22, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.5,
-            stagger: 0.06,
-            ease: 'power2.out',
-            clearProps: 'transform,opacity',
-            scrollTrigger: {
-              trigger: '.featured-grid',
-              start: 'top 88%',
-              once: true,
-            },
-          }
-        );
-      }
-      if (reviews.length > 0) {
-        gsap.fromTo(
-          '.reviews-grid > div',
-          { y: 22, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.5,
-            stagger: 0.08,
-            ease: 'power2.out',
-            clearProps: 'transform,opacity',
-            scrollTrigger: {
-              trigger: '.reviews-grid',
-              start: 'top 88%',
-              once: true,
-            },
-          }
-        );
-      }
-    },
-    { scope: containerRef, dependencies: [loading, featured.length, reviews.length] }
-  );
+  // Curate up to 3 flagship slides for the interactive Hero Stage
+  const heroSlides = useMemo(() => {
+    const withMedia = featured.filter((p) => Boolean(p.image_src));
+    if (withMedia.length === 0) return [];
+    const phones = withMedia.filter((p) =>
+      String(p.category_name || '').toLowerCase().includes('phone')
+    );
+    // Prefer Samsung transparent flagship first (cool cobalt-slate tone harmonizes with Sapphire Cobalt),
+    // then Apple burgundy macro, then Google Pixel full-bleed macro.
+    const ranked = [...phones].sort((a, b) => {
+      const order = (name) => {
+        const l = String(name || '').toLowerCase();
+        if (l.includes('samsung')) return 0;
+        if (l.includes('apple')) return 1;
+        if (l.includes('google')) return 2;
+        return 3;
+      };
+      return order(a.brand_name) - order(b.brand_name);
+    });
+    const picks = ranked.length > 0 ? ranked.slice(0, 3) : withMedia.slice(0, 3);
+    return picks;
+  }, [featured]);
+
+  const activeHero = heroSlides[heroIdx] || heroSlides[0] || null;
+  const heroIds = useMemo(() => heroSlides.map((s) => s.product_id), [heroSlides]);
+  const showcasePool = useMemo(() => {
+    const seen = new Set();
+    return [...featured, ...showcasePhones].filter((p) => {
+      if (!p || seen.has(p.product_id)) return false;
+      seen.add(p.product_id);
+      return true;
+    });
+  }, [featured, showcasePhones]);
+
+  const lowestStartingPrice = useMemo(() => {
+    const prices = featured
+      .map((p) => Number(p.starting_price))
+      .filter((n) => Number.isFinite(n) && n > 0);
+    return prices.length > 0 ? Math.min(...prices) : null;
+  }, [featured]);
 
   const handleWishlistChange = (productId, added) => {
     setWishlistIds((prev) =>
@@ -170,469 +214,464 @@ export function HomePage() {
     );
   };
 
-  const handleNewsletter = (e) => {
-    e.preventDefault();
-    if (!newsletterEmail.trim()) return;
-    setNewsletterMsg('Thanks for subscribing! Exclusive mobile deals will hit your inbox soon.');
-    setNewsletterEmail('');
-  };
+  const heroLogos =
+    brands.filter((b) => b.logo_src).length > 0
+      ? brands.filter((b) => b.logo_src).slice(0, 4).map((b) => ({ name: b.brand_name, src: b.logo_src }))
+      : STATIC_BRAND_LOGOS;
+
+  const brandRows =
+    brands.length > 0
+      ? brands
+      : STATIC_BRAND_LOGOS.map((b, i) => ({
+          brand_id: i,
+          brand_name: b.name,
+          logo_src: b.src,
+          product_count: null,
+        }));
+
+  const hasReviews = reviews.length > 0;
 
   return (
     <div ref={containerRef}>
-      {/* Hero */}
-      <section className="overflow-hidden bg-gradient-to-b from-slate-50 via-white to-white">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-24">
-          <div className="lg:col-span-6">
-            <div className="hero-badge inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-slate-600 shadow-xs">
-              Google &middot; Samsung &middot; Apple
-            </div>
-
-            <h1 className="hero-title mt-6 text-4xl font-bold leading-[1.08] tracking-tight text-slate-900 sm:text-5xl lg:text-[3.5rem]">
-              Experience the future of{' '}
-              <span className="text-brand">Mobile Tech</span>
-            </h1>
-
-            <p className="hero-desc mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-              Discover next-generation flagship smartphones, smartwatches, and premium accessories.
-              Enjoy up to 12 months no-cost EMI, free express delivery, and official warranty.
-            </p>
-
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link
-                to="/products?category=phones"
-                className="hero-action inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 text-sm font-semibold text-white shadow-md shadow-brand/25 transition hover:bg-brand-hover active:scale-[0.98]"
+      {/* Screen 1 — Hero (full 100svh flowing cleanly beneath zero-bg floating pills) */}
+      <section className="bg-canvas">
+        <div className="wrap flex min-h-[100svh] flex-col justify-between pb-5 pt-[80px] sm:pb-10 sm:pt-28 lg:pb-12">
+          <div className="grid flex-1 grid-cols-1 items-center gap-5 sm:gap-10 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-6">
+              <h1
+                data-hero-headline
+                data-hero-item
+                className="text-[clamp(2.1rem,5.2vw,4.6rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-ink [text-wrap:balance]"
               >
-                Shop Flagships
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/products?category=watches"
-                className="hero-action inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-800 transition hover:border-slate-900 hover:bg-slate-50"
-              >
-                Explore Accessories
-              </Link>
-            </div>
+                Unlocked flagship phones, watches, and essentials.
+              </h1>
 
-            <div className="mt-8 flex flex-wrap gap-3">
-              {[
-                { icon: Truck, label: 'Free Express Shipping' },
-                { icon: BadgeCheck, label: 'Official Brand Warranty' },
-                { icon: CreditCard, label: 'No-Cost EMI Options' },
-              ].map(({ icon: Icon, label }) => (
-                <div
-                  key={label}
-                  className="hero-pill inline-flex items-center gap-2 rounded-full bg-slate-100/80 px-3.5 py-1.5 text-xs font-medium text-slate-700"
+              <p
+                data-hero-meta
+                data-hero-item
+                className="mt-3 max-w-[48ch] text-[14.5px] leading-[1.48] tracking-[-0.005em] text-ink-muted sm:mt-5 sm:text-[17px] sm:leading-[1.55]"
+              >
+                Factory-sealed devices from authorized distributors. Insured express shipping on
+                orders of ₹1,999 or more, GST invoices, and up to 12 months no-cost EMI.
+              </p>
+
+              <div data-hero-meta data-hero-item className="mt-4 flex flex-col gap-2 sm:mt-8 sm:flex-row sm:items-center sm:gap-3">
+                <Link
+                  to="/products?category=phones"
+                  className="btn-press inline-flex min-h-[48px] items-center justify-center rounded-full bg-brand px-7 text-[15px] font-semibold text-white hover:bg-brand-hover"
                 >
-                  <Icon className="h-3.5 w-3.5 text-brand" />
-                  <span>{label}</span>
+                  Shop phones
+                </Link>
+                <Link
+                  to="/products?category=watches"
+                  className="btn-press inline-flex min-h-[48px] items-center justify-center rounded-full border border-line-strong bg-surface px-7 text-[15px] font-medium text-ink hover:bg-surface-sunk"
+                >
+                  Browse accessories
+                </Link>
+              </div>
+            </div>
+
+            {/* Interactive Flagship Stage */}
+            <div data-hero-stage data-hero-item className="lg:col-span-6">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[28px] bg-surface shadow-[0_24px_48px_-28px_rgba(0,0,0,0.16)] ring-1 ring-black/[0.06]">
+                {activeHero ? (
+                  <>
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={activeHero.product_id}
+                        initial={{ opacity: 0.25, scale: 0.985 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0.25, scale: 1.015 }}
+                        transition={{ duration: 0.28, ease: EASE_OUT }}
+                        className="relative h-full w-full"
+                      >
+                        <SmartProductImage
+                          src={activeHero.image_src}
+                          alt={activeHero.product_name}
+                          loading="eager"
+                          fetchPriority="high"
+                          paddingClass="p-5 pb-20 sm:p-10 sm:pb-24"
+                        />
+                      </motion.div>
+                    </AnimatePresence>
+
+                    {/* Frosted Hardware Plaque */}
+                    <Link
+                      to={`/products/${activeHero.product_id}`}
+                      className="btn-press absolute bottom-4 left-4 right-4 z-10 flex min-h-[56px] items-center justify-between gap-4 rounded-[16px] border border-black/[0.07] bg-white/88 px-4 py-2.5 text-ink shadow-[0_10px_28px_-10px_rgba(0,0,0,0.16)] backdrop-blur-[16px] backdrop-saturate-[180%] transition-colors hover:bg-white sm:bottom-5 sm:left-5 sm:right-5 sm:px-5"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-[14px] font-semibold tracking-[-0.01em] text-ink">
+                          {activeHero.product_name}
+                        </p>
+                        <p className="text-[12px] font-medium text-ink-muted tabular-nums">
+                          From {formatINRCompact(activeHero.starting_price)}
+                        </p>
+                      </div>
+                      <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-semibold text-brand">
+                        Inspect
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
+                    </Link>
+                  </>
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center text-center">
+                    <Smartphone className="h-24 w-24 text-ink-muted/35" strokeWidth={1} />
+                    <p className="mt-5 text-[15px] font-medium text-ink-muted">
+                      Authorized flagship hardware showroom
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {heroSlides.length > 1 && (
+                <div
+                  className="mt-3 flex flex-wrap items-center gap-2"
+                  role="tablist"
+                  aria-label="Featured flagship preview"
+                >
+                  {heroSlides.map((slide, idx) => {
+                    const active = idx === heroIdx;
+                    return (
+                      <button
+                        key={slide.product_id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setHeroIdx(idx)}
+                        className={`btn-press relative inline-flex min-h-[44px] items-center gap-2 rounded-full px-3.5 text-[13px] font-medium transition-colors ${
+                          active ? 'text-ink' : 'text-ink-muted hover:text-ink'
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="hero-slide-pill"
+                            transition={SPRING_TAB}
+                            aria-hidden="true"
+                            className="absolute inset-0 rounded-full bg-surface ring-1 ring-black/[0.08]"
+                          />
+                        )}
+                        <span className="relative z-10 tabular-nums text-[11px] text-ink-subtle">
+                          0{idx + 1}
+                        </span>
+                        <span className="relative z-10">{slide.brand_name}</span>
+                      </button>
+                    );
+                  })}
                 </div>
+              )}
+            </div>
+          </div>
+
+          <div
+            data-hero-meta
+            data-hero-item
+            className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4 sm:mt-8 sm:gap-6 sm:pt-5"
+          >
+            <div className="flex flex-wrap items-center gap-6 sm:gap-8">
+              <span className="text-[13px] font-medium text-ink-muted">Authorized seller</span>
+              <div className="flex flex-wrap items-center gap-6 sm:gap-7">
+                {heroLogos.map((b) => (
+                  <span key={b.name} className="inline-flex h-6 items-center overflow-hidden">
+                    <img
+                      src={b.src}
+                      alt={b.name}
+                      className={`${brandLogoSizeClass(b.name, 'hero')} opacity-85 transition-opacity hover:opacity-100`}
+                    />
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {lowestStartingPrice !== null && (
+              <p className="text-[14px] font-medium text-ink-muted tabular-nums">
+                Devices from <strong className="font-semibold text-ink">{formatINRCompact(lowestStartingPrice)}</strong>
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Screen 2 — Signature Awwwards Moment: Pinned Flagship Showcase */}
+      <FlagshipShowcase featured={showcasePool} excludeHeroIds={heroIds} />
+
+      {/* Screen 3 — Latest Arrivals */}
+      <section className="bg-canvas py-16 md:py-24 lg:py-28">
+        <div className="wrap">
+          <div className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <h2 className="text-[clamp(1.75rem,3vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.025em] text-ink">
+              Latest arrivals
+            </h2>
+            <Link
+              to="/products"
+              className="link-underline link-underline-visible inline-flex min-h-[44px] w-fit items-center text-[15px] font-medium text-ink"
+            >
+              View full catalog
+            </Link>
+          </div>
+
+          {loading ? (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {[1, 2, 3, 4].map((n) => (
+                <SkeletonCard key={n} />
               ))}
             </div>
-          </div>
+          ) : featured.length > 0 ? (
+            <div className="grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-6">
+              {featured.map((prod) => (
+                <ProductCard
+                  key={prod.product_id}
+                  product={prod}
+                  isWishlisted={wishlistIds.includes(prod.product_id)}
+                  onWishlistChange={handleWishlistChange}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center rounded-[18px] bg-surface-sunk px-6 py-16 text-center">
+              <PackageOpen className="h-10 w-10 text-ink-muted/60" strokeWidth={1.5} />
+              <p className="mt-3 text-[15px] font-medium text-ink-muted">
+                No active devices yet. Add products and variants in the admin panel.
+              </p>
+            </div>
+          )}
+        </div>
+      </section>
 
-          <div className="hero-visual relative flex items-center justify-center lg:col-span-6">
-            <div className="absolute inset-6 -z-10 rounded-full bg-brand/10 blur-3xl" />
-            <img
-              src="/media/svg/hero.svg"
-              alt="Flagship Devices"
-              className="w-full max-w-lg drop-shadow-2xl"
+      {/* Screen 4 — Trade-In & Brand Authority Split */}
+      <section className="bg-surface py-16 md:py-24 lg:py-28">
+        <div className="wrap grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
+          <div className="relative flex flex-col justify-between overflow-hidden rounded-[28px] bg-obsidian p-8 text-white sm:p-12 lg:col-span-7">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full opacity-25"
+              style={{
+                background:
+                  'radial-gradient(circle, rgba(255,255,255,0.24) 0%, rgba(0,0,0,0) 70%)',
+              }}
             />
-          </div>
-        </div>
-      </section>
-
-      {/* Categories */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="mb-10 text-center">
-          <span className="text-xs font-semibold uppercase tracking-widest text-brand">
-            Explore Categories
-          </span>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
-            Shop by Category
-          </h2>
-          <p className="mt-2 text-sm text-slate-500">
-            Find the perfect device tailored to your lifestyle and needs
-          </p>
-        </div>
-
-        <div className="categories-grid grid grid-cols-1 gap-6 md:grid-cols-3">
-          {[
-            {
-              to: '/products?category=phones',
-              icon: Smartphone,
-              title: 'Smartphones',
-              desc: 'Next-generation camera systems and lightning-fast processors.',
-              cta: 'Browse Phones',
-            },
-            {
-              to: '/products?category=watches',
-              icon: Watch,
-              title: 'Smart Wearables',
-              desc: 'Track your health, workouts, and stay connected seamlessly.',
-              cta: 'Browse Watches',
-            },
-            {
-              to: '/products',
-              icon: LayoutGrid,
-              title: 'All Accessories',
-              desc: 'Ultra-fast chargers, magnetic stands, and protective cases.',
-              cta: 'Explore All',
-            },
-          ].map(({ to, icon: Icon, title, desc, cta }) => (
-            <Link
-              key={title}
-              to={to}
-              className="group flex flex-col rounded-3xl border border-slate-200/80 bg-white p-7 transition duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-xl hover:shadow-slate-900/5"
-            >
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-brand transition group-hover:bg-brand group-hover:text-white">
-                <Icon className="h-6 w-6" />
-              </div>
-              <h3 className="mt-5 text-xl font-semibold text-slate-900">{title}</h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-500">{desc}</p>
-              <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
-                {cta}
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Brands */}
-      {brands.length > 0 && (
-        <section className="bg-slate-50/70 py-16">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mb-10 text-center">
-              <span className="text-xs font-semibold uppercase tracking-widest text-brand">
-                Top Manufacturers
-              </span>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
-                Shop by Brand
+            <div className="relative">
+              <p className="font-display text-[clamp(3rem,6vw,5.25rem)] font-semibold leading-none tracking-[-0.04em] text-white tabular-nums">
+                ₹15,000
+              </p>
+              <h2 className="mt-4 max-w-[18ch] text-[clamp(1.6rem,2.6vw,2.25rem)] font-semibold leading-[1.12] tracking-[-0.025em] text-white">
+                Save up to ₹15,000 when you trade in your current phone
               </h2>
-              <p className="mt-2 text-sm text-slate-500">
-                Discover smartphones and accessories from world-leading brands
+              <p className="mt-4 max-w-[46ch] text-[15px] leading-relaxed text-white/75">
+                Instant exchange valuation plus bank cashback and up to 12 months no-cost EMI on
+                eligible flagship devices.
               </p>
             </div>
 
-            <div className="brands-grid grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-              {brands.map((brand) => (
-                <Link
-                  key={brand.brand_id}
-                  to={`/products?brand=${encodeURIComponent(brand.brand_name)}`}
-                  className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-6 text-center transition duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-lg hover:shadow-slate-900/5"
-                >
-                  {brand.logo_src ? (
-                    <img
-                      src={brand.logo_src}
-                      alt={brand.brand_name}
-                      loading="lazy"
-                      className="h-10 w-24 object-contain"
-                    />
-                  ) : (
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-soft text-lg font-bold text-brand">
-                      {brand.brand_name.slice(0, 1).toUpperCase()}
-                    </span>
-                  )}
-                  <span className="text-sm font-medium text-slate-700">{brand.brand_name}</span>
-                </Link>
+            <div className="relative mt-10 flex flex-wrap items-center gap-4">
+              <Link
+                to="/products?category=phones"
+                className="btn-press inline-flex min-h-[48px] items-center justify-center rounded-full bg-white px-7 text-[15px] font-semibold text-obsidian hover:bg-canvas"
+              >
+                Explore eligible phones
+              </Link>
+              <span className="text-[13px] text-white/60">Final eligibility shown at checkout.</span>
+            </div>
+          </div>
+
+          <div className="flex flex-col rounded-[28px] bg-canvas p-8 sm:p-10 lg:col-span-5">
+            <div>
+              <h2 className="text-[clamp(1.5rem,2.2vw,1.875rem)] font-semibold leading-[1.12] tracking-[-0.025em] text-ink">
+                Authorized brands
+              </h2>
+              <p className="mt-2 text-[14px] text-ink-muted">
+                Browse factory-sealed devices directly by manufacturer.
+              </p>
+            </div>
+
+            <ul className="mt-7 divide-y divide-line border-y border-line">
+              {brandRows.map((brand) => (
+                <li key={brand.brand_id}>
+                  <Link
+                    to={`/products?brand=${encodeURIComponent(brand.brand_name)}`}
+                    className="group flex min-h-[68px] items-center justify-between gap-4 py-3 text-ink transition-colors hover:text-brand"
+                  >
+                    <div className="flex min-w-0 items-center gap-4">
+                      {brand.logo_src ? (
+                        <div className="flex h-10 w-16 shrink-0 items-center justify-center overflow-hidden">
+                          <img
+                            src={brand.logo_src}
+                            alt={brand.brand_name}
+                            loading="lazy"
+                            className={`${brandLogoSizeClass(brand.brand_name, 'list')} opacity-90 transition-opacity group-hover:opacity-100`}
+                          />
+                        </div>
+                      ) : (
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface text-[13px] font-semibold text-ink ring-1 ring-black/[0.06]">
+                          {brand.brand_name.slice(0, 1).toUpperCase()}
+                        </span>
+                      )}
+                      <div className="min-w-0">
+                        <span className="block truncate text-[16px] font-semibold">
+                          {brand.brand_name}
+                        </span>
+                        {brand.product_count !== null && brand.product_count !== undefined && (
+                          <span className="text-[12px] font-medium text-ink-muted tabular-nums">
+                            {brand.product_count} device{Number(brand.product_count) === 1 ? '' : 's'}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-ink-muted transition-transform duration-150 group-hover:translate-x-1 group-hover:text-brand" />
+                  </Link>
+                </li>
               ))}
-            </div>
-          </div>
-        </section>
-      )}
+            </ul>
 
-      {/* Featured Products */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <span className="text-xs font-semibold uppercase tracking-widest text-brand">
-              Curated Selection
-            </span>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
-              Featured Products
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Our top recommendations and latest arrival flagships
-            </p>
-          </div>
-          <Link
-            to="/products"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"
-          >
-            View All Products
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-
-        {loading ? (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {[1, 2, 3, 4].map((n) => (
-              <div key={n} className="h-80 animate-pulse rounded-2xl bg-slate-100" />
-            ))}
-          </div>
-        ) : featured.length > 0 ? (
-          <div className="featured-grid grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {featured.map((prod) => (
-              <ProductCard
-                key={prod.product_id}
-                product={prod}
-                isWishlisted={wishlistIds.includes(prod.product_id)}
-                onWishlistChange={handleWishlistChange}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-slate-200 bg-slate-50/70 px-6 py-16 text-center">
-            <PackageOpen className="h-12 w-12 text-slate-300" />
-            <p className="mt-3 text-sm font-medium text-slate-600">
-              No featured products available right now. Connect PostgreSQL and add products in Admin.
-            </p>
-          </div>
-        )}
-      </section>
-
-      {/* Promo Banner */}
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="promo-card grid grid-cols-1 items-center gap-8 overflow-hidden rounded-[32px] bg-slate-900 px-8 py-12 text-white lg:grid-cols-12 lg:px-14">
-          <div className="lg:col-span-7">
-            <span className="inline-block rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-blue-300">
-              Special Promotion
-            </span>
-            <h2 className="mt-4 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-              Upgrade to Next-Gen Mobile Technology
-            </h2>
-            <p className="mt-4 max-w-lg text-sm leading-relaxed text-slate-300 sm:text-base">
-              Trade in your eligible smartphone and unlock instant exchange discounts up to ₹15,000
-              plus no-cost EMI on flagship devices.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-200">
-              <span className="inline-flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                Up to 12 Months No-Cost EMI
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                Instant Bank Cashback
-              </span>
-            </div>
             <Link
               to="/products"
-              className="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-slate-900 transition hover:bg-blue-50"
+              className="link-underline link-underline-visible mt-auto inline-flex min-h-[44px] w-fit items-center pt-5 text-[14px] font-medium text-ink"
             >
-              Explore Flagships
-              <ArrowRight className="h-4 w-4" />
+              See all brands in catalog
             </Link>
           </div>
-          <div className="flex justify-center lg:col-span-5">
-            <img
-              src="/media/svg/hero.svg"
-              alt="Promotional Flagship"
-              className="w-full max-w-sm opacity-95 drop-shadow-2xl"
-            />
+        </div>
+      </section>
+
+      {/* Screen 5 — Included With Every Order */}
+      <section className="bg-canvas py-16 md:py-24 lg:py-28">
+        <div className="wrap">
+          <h2 className="text-[clamp(1.75rem,3vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.025em] text-ink">
+            Included with every order
+          </h2>
+
+          <div className="mt-12 grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            {TRUST_ITEMS.map(({ icon: Icon, title, desc }) => (
+              <div key={title} className="border-t border-line-strong pt-6">
+                <Icon className="h-5 w-5 text-ink" strokeWidth={1.6} />
+                <h3 className="mt-4 text-[17px] font-semibold tracking-[-0.015em] text-ink">
+                  {title}
+                </h3>
+                <p className="mt-2 text-[14px] leading-relaxed text-ink-muted">{desc}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Trust */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="mb-10 text-center">
-          <span className="text-xs font-semibold uppercase tracking-widest text-brand">
-            Why Choose Us
-          </span>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
-            The Mobile Store Promise
-          </h2>
-          <p className="mt-2 text-sm text-slate-500">
-            An uncompromised mobile buying experience backed by official support
-          </p>
-        </div>
-        <div className="trust-grid grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            {
-              icon: Truck,
-              title: 'Free Express Shipping',
-              desc: 'Free, insured shipping on all orders above ₹1,999 delivered straight to your doorstep.',
-            },
-            {
-              icon: ShieldCheck,
-              title: '100% Genuine Guarantee',
-              desc: 'Directly sourced from authorized brand manufacturers with official seal intact.',
-            },
-            {
-              icon: RefreshCw,
-              title: '7-Day Easy Replacement',
-              desc: 'Hassle-free 7-day replacement policy for manufacturing defects or damage.',
-            },
-            {
-              icon: CreditCard,
-              title: 'Flexible Payment Plans',
-              desc: 'Convenient EMI schemes, credit card cashback, UPI, and secure COD options.',
-            },
-          ].map(({ icon: Icon, title, desc }) => (
-            <div
-              key={title}
-              className="rounded-2xl border border-slate-200/80 bg-white p-6"
-            >
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-soft text-brand">
-                <Icon className="h-5 w-5" />
-              </div>
-              <h3 className="mt-4 text-base font-semibold text-slate-900">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-500">{desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Reviews */}
-      {reviews.length > 0 && (
-        <section className="bg-slate-50/70 py-16">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mb-10 text-center">
-              <span className="text-xs font-semibold uppercase tracking-widest text-brand">
-                Customer Reviews
-              </span>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
-                What Our Customers Say
-              </h2>
-            </div>
-            <div className="reviews-grid grid grid-cols-1 gap-6 md:grid-cols-3">
+      {/* Screen 6 — Customer Reviews (conditional, zero fake quotes, zero unverified badge) */}
+      {hasReviews && (
+        <section className="bg-surface py-16 md:py-24 lg:py-28">
+          <div className="wrap">
+            <h2 className="text-[clamp(1.75rem,3vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.025em] text-ink">
+              From buyers
+            </h2>
+            <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3">
               {reviews.map((rev) => (
-                <div
+                <article
                   key={rev.review_id}
-                  className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-6"
+                  className="flex flex-col justify-between border-t border-line-strong pt-6"
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-0.5">
-                        {[1, 2, 3, 4, 5].map((n) => (
-                          <Star
-                            key={n}
-                            className={`h-4 w-4 ${
-                              n <= rev.rating ? 'fill-amber-400 text-amber-400' : 'text-slate-200'
-                            }`}
-                          />
-                        ))}
-                      </div>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
-                        <BadgeCheck className="h-3.5 w-3.5" /> Verified
-                      </span>
+                    <div className="flex items-center gap-0.5" aria-label={`${rev.rating} out of 5 stars`}>
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <Star
+                          key={n}
+                          className={`h-4 w-4 ${
+                            n <= rev.rating ? 'fill-star text-star' : 'text-line-strong'
+                          }`}
+                        />
+                      ))}
                     </div>
-                    <p className="mt-4 text-sm leading-relaxed text-slate-600">
-                      &ldquo;{rev.comment.slice(0, 160)}
-                      {rev.comment.length > 160 ? '...' : ''}&rdquo;
+                    <p className="mt-4 text-[15px] leading-[1.6] text-ink">
+                      &ldquo;{rev.comment.slice(0, 180)}
+                      {rev.comment.length > 180 ? '...' : ''}&rdquo;
                     </p>
                   </div>
-                  <div className="mt-6 flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-soft font-semibold text-brand">
-                      {rev.full_name.slice(0, 1).toUpperCase()}
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-slate-900">{rev.full_name}</p>
-                      <p className="text-xs text-slate-500">
-                        Purchased <strong className="text-slate-700">{rev.product_name}</strong>
-                      </p>
-                    </div>
+                  <div className="mt-6">
+                    <p className="text-[14px] font-semibold text-ink">{rev.full_name}</p>
+                    <p className="text-[13px] text-ink-muted">{rev.product_name}</p>
                   </div>
-                </div>
+                </article>
               ))}
             </div>
           </div>
         </section>
       )}
 
-      {/* FAQ */}
-      <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="mb-10 text-center">
-          <span className="text-xs font-semibold uppercase tracking-widest text-brand">
-            Got Questions?
-          </span>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
-            Frequently Asked Questions
-          </h2>
-        </div>
+      {/* Screen 7 — FAQ & Honest Alerts (flips to surface when reviews hidden) */}
+      <section className={`${hasReviews ? 'bg-canvas' : 'bg-surface'} py-16 md:py-24 lg:py-28`}>
+        <div className="wrap grid grid-cols-1 gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <div className="lg:sticky lg:top-24">
+              <h2 className="text-[clamp(1.75rem,3vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.025em] text-ink">
+                Before you order
+              </h2>
+              <p className="mt-3 max-w-[38ch] text-[15px] leading-relaxed text-ink-muted">
+                Warranty, delivery timelines, replacement coverage, and EMI terms.
+              </p>
 
-        <div className="faq-list space-y-3">
-          {FAQ_ITEMS.map((item, idx) => {
-            const isOpen = openFaq === idx;
-            return (
-              <div
-                key={item.q}
-                className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white"
-              >
-                <button
-                  type="button"
-                  onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                  aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-semibold text-slate-900 transition hover:bg-slate-50"
-                >
-                  <span>{item.q}</span>
-                  <motion.span
-                    animate={{ rotate: isOpen ? 180 : 0 }}
-                    transition={{ duration: 0.22, ease: motionEase }}
-                    className="shrink-0 text-slate-400"
+              <div className="mt-10 border-t border-line pt-6">
+                <p className="text-[14px] font-semibold text-ink">Restock email alerts</p>
+                <p className="mt-1 text-[13px] text-ink-muted">
+                  Coming soon. Newsletter subscriptions are not active yet.
+                </p>
+                <div className="mt-4 flex gap-2">
+                  <input
+                    type="email"
+                    disabled
+                    placeholder="Alerts launching soon"
+                    aria-label="Restock email alerts (coming soon)"
+                    className="h-11 flex-1 cursor-not-allowed rounded-[4px] border border-line bg-surface-sunk px-3.5 text-[14px] text-ink-muted placeholder:text-ink-muted"
+                  />
+                  <button
+                    type="button"
+                    disabled
+                    className="h-11 cursor-not-allowed rounded-[10px] bg-surface-sunk px-4 text-[14px] font-medium text-ink-muted"
                   >
-                    <ChevronDown className="h-5 w-5" />
-                  </motion.span>
-                </button>
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.24, ease: motionEase }}
-                      className="overflow-hidden"
-                    >
-                      <p className="border-t border-slate-100 px-5 py-4 text-sm leading-relaxed text-slate-600">
-                        {item.a}
-                      </p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                    Notify me
+                  </button>
+                </div>
               </div>
-            );
-          })}
-        </div>
-      </section>
+            </div>
+          </div>
 
-      {/* Newsletter */}
-      <section className="mx-auto max-w-5xl px-4 pb-8 sm:px-6 lg:px-8">
-        <div className="newsletter-box rounded-[32px] border border-brand/15 bg-gradient-to-br from-brand-soft via-white to-slate-50 px-6 py-12 text-center sm:px-12">
-          <span className="text-xs font-semibold uppercase tracking-widest text-brand">
-            Stay Updated
-          </span>
-          <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Subscribe to Exclusive Mobile Deals
-          </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">
-            Be the first to hear about flagship product launches, price drops, and member-only
-            discounts.
-          </p>
-          <form
-            onSubmit={handleNewsletter}
-            className="mx-auto mt-6 flex max-w-md flex-col gap-2.5 sm:flex-row"
-          >
-            <input
-              type="email"
-              required
-              value={newsletterEmail}
-              onChange={(e) => setNewsletterEmail(e.target.value)}
-              placeholder="Enter your email address"
-              aria-label="Email address for newsletter"
-              className="h-11 flex-1 rounded-full border border-slate-300 bg-white px-5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="h-11 rounded-full bg-brand px-6 text-sm font-semibold text-white transition hover:bg-brand-hover active:scale-[0.98]"
-            >
-              Subscribe
-            </button>
-          </form>
-          {newsletterMsg && (
-            <p className="mt-3 text-sm font-medium text-emerald-700" role="status">
-              {newsletterMsg}
-            </p>
-          )}
+          <div className="lg:col-span-7">
+            <div className="divide-y divide-line border-y border-line">
+              {FAQ_ITEMS.map((item, idx) => {
+                const isOpen = openFaq === idx;
+                const buttonId = `faq-btn-${idx}`;
+                const panelId = `faq-panel-${idx}`;
+                return (
+                  <div key={item.q}>
+                    <button
+                      id={buttonId}
+                      type="button"
+                      onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      className="flex min-h-[60px] w-full items-center justify-between gap-6 py-4 text-left text-[16px] font-semibold text-ink transition-colors hover:text-brand"
+                    >
+                      <span>{item.q}</span>
+                      <ChevronDown
+                        className={`h-5 w-5 shrink-0 text-ink-muted transition-transform duration-200 ease-[var(--ease-out)] ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                    <div
+                      id={panelId}
+                      role="region"
+                      aria-labelledby={buttonId}
+                      className="accordion-body"
+                      data-open={isOpen}
+                    >
+                      <div className="accordion-inner">
+                        <p className="pb-5 pr-8 text-[15px] leading-relaxed text-ink-muted">
+                          {item.a}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </section>
     </div>

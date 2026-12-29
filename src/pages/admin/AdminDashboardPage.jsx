@@ -1,24 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Package,
-  ShoppingBag,
-  Users,
-  Tags,
-  IndianRupee,
-  RotateCcw,
-  MessageSquareQuote,
-  ArrowRight,
-  Eye,
-} from 'lucide-react';
+import { ArrowRight, Eye } from 'lucide-react';
 import { api } from '../../lib/api';
 import { formatDate, formatINR } from '../../lib/format';
-import { gsap, useGSAP, prefersReducedMotion } from '../../lib/animations';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { LoadingState } from '../../components/ui/LoadingState';
 
 export function AdminDashboardPage() {
-  const scopeRef = useRef(null);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -31,27 +19,10 @@ export function AdminDashboardPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  useGSAP(
-    () => {
-      if (loading || prefersReducedMotion()) return;
-      gsap.fromTo(
-        '.admin-stat',
-        { y: 12, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.35, stagger: 0.05, ease: 'power2.out', clearProps: 'transform,opacity' }
-      );
-      gsap.fromTo(
-        '.admin-panel',
-        { y: 16, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.4, stagger: 0.08, delay: 0.1, ease: 'power2.out', clearProps: 'transform,opacity' }
-      );
-    },
-    { scope: scopeRef, dependencies: [loading] }
-  );
-
-  if (loading) return <LoadingState label="Loading dashboard..." />;
+  if (loading) return <LoadingState label="Loading overview..." />;
   if (error) {
     return (
-      <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
+      <div role="alert" className="rounded-[10px] bg-danger-soft p-5 text-[14px] text-danger">
         {error}
       </div>
     );
@@ -59,121 +30,133 @@ export function AdminDashboardPage() {
 
   const stats = data?.stats || {};
   const recentOrders = data?.recent_orders || [];
+  const pendingReturns = Number(stats.pending_returns) || 0;
+  const pendingReviews = Number(stats.pending_reviews) || 0;
 
   return (
-    <div ref={scopeRef} className="space-y-6">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Overview</h1>
-        <p className="mt-0.5 text-sm text-slate-500">Welcome to your mobile store administration panel.</p>
+        <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-ink">Overview</h1>
+        <p className="mt-0.5 text-[14px] text-ink-muted">Live catalog, order, and moderation counts.</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Primary KPI Row */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="rounded-[10px] border border-line bg-surface p-6 lg:col-span-6">
+          <p className="text-[13px] font-medium text-ink-muted">Net revenue</p>
+          <p className="mt-2 text-[clamp(1.85rem,3vw,2.5rem)] font-semibold leading-none tracking-[-0.03em] text-ink tabular-nums">
+            {formatINR(stats.revenue)}
+          </p>
+          <p className="mt-2 text-[12px] text-ink-subtle">
+            Excludes cancelled, rejected, and returned orders.
+          </p>
+        </div>
+
+        <Link
+          to="/admin/returns"
+          className={`flex flex-col justify-between rounded-[10px] border p-6 transition-colors lg:col-span-3 ${
+            pendingReturns > 0
+              ? 'border-warn/35 bg-warn-soft hover:border-warn'
+              : 'border-line bg-surface hover:border-line-strong'
+          }`}
+        >
+          <p className="text-[13px] font-medium text-ink-muted">Pending returns</p>
+          <p className="mt-3 text-[28px] font-semibold leading-none text-ink tabular-nums">
+            {pendingReturns}
+          </p>
+          <span className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-ink">
+            Review queue <ArrowRight className="h-3.5 w-3.5" />
+          </span>
+        </Link>
+
+        <Link
+          to="/admin/reviews"
+          className={`flex flex-col justify-between rounded-[10px] border p-6 transition-colors lg:col-span-3 ${
+            pendingReviews > 0
+              ? 'border-brand/35 bg-brand-soft hover:border-brand'
+              : 'border-line bg-surface hover:border-line-strong'
+          }`}
+        >
+          <p className="text-[13px] font-medium text-ink-muted">Pending reviews</p>
+          <p className="mt-3 text-[28px] font-semibold leading-none text-ink tabular-nums">
+            {pendingReviews}
+          </p>
+          <span className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-ink">
+            Moderate <ArrowRight className="h-3.5 w-3.5" />
+          </span>
+        </Link>
+      </div>
+
+      {/* Inline Secondary Metric Bar */}
+      <div className="grid grid-cols-2 divide-y divide-line overflow-hidden rounded-[10px] border border-line bg-surface sm:grid-cols-4 sm:divide-x sm:divide-y-0">
         {[
-          { label: 'Products', value: stats.products ?? 0, icon: Package, tone: 'bg-blue-50 text-blue-600' },
-          { label: 'Orders', value: stats.orders ?? 0, icon: ShoppingBag, tone: 'bg-emerald-50 text-emerald-600' },
-          { label: 'Users', value: stats.users ?? 0, icon: Users, tone: 'bg-amber-50 text-amber-700' },
-          { label: 'Brands', value: stats.brands ?? 0, icon: Tags, tone: 'bg-rose-50 text-rose-600' },
-        ].map(({ label, value, icon: Icon, tone }) => (
-          <div
-            key={label}
-            className="admin-stat flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-5"
+          { label: 'Products', value: stats.products ?? 0, to: '/admin/products' },
+          { label: 'Orders', value: stats.orders ?? 0, to: '/admin/orders' },
+          { label: 'Users', value: stats.users ?? 0, to: '/admin/users' },
+          { label: 'Brands', value: stats.brands ?? 0, to: '/admin/brands' },
+        ].map((item) => (
+          <Link
+            key={item.label}
+            to={item.to}
+            className="block min-h-[44px] px-5 py-4 transition-colors hover:bg-canvas/70"
           >
-            <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${tone}`}>
-              <Icon className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-xs font-medium text-slate-500">{label}</p>
-              <p className="text-2xl font-bold text-slate-900">{Number(value).toLocaleString('en-IN')}</p>
-            </div>
-          </div>
+            <span className="block text-[12px] font-medium text-ink-muted">{item.label}</span>
+            <span className="mt-1 block text-[20px] font-semibold text-ink tabular-nums">
+              {Number(item.value).toLocaleString('en-IN')}
+            </span>
+          </Link>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="admin-stat flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-            <IndianRupee className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-xs text-slate-500">Total Revenue</p>
-            <p className="text-lg font-bold text-slate-900">{formatINR(stats.revenue)}</p>
-          </div>
-        </div>
-        <Link
-          to="/admin/returns"
-          className="admin-stat flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-5 transition hover:border-brand/30"
-        >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
-            <RotateCcw className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-xs text-slate-500">Pending Returns</p>
-            <p className="text-lg font-bold text-slate-900">{stats.pending_returns ?? 0}</p>
-          </div>
-        </Link>
-        <Link
-          to="/admin/reviews"
-          className="admin-stat flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-5 transition hover:border-brand/30"
-        >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-            <MessageSquareQuote className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-xs text-slate-500">Pending Reviews</p>
-            <p className="text-lg font-bold text-slate-900">{stats.pending_reviews ?? 0}</p>
-          </div>
-        </Link>
-      </div>
-
-      <div className="admin-panel rounded-2xl border border-slate-200/80 bg-white p-6">
-        <div className="mb-5 flex items-center justify-between gap-4">
-          <div>
-            <h2 className="text-lg font-semibold text-slate-900">Recent Orders</h2>
-            <p className="text-xs text-slate-500">Latest order activity on your store.</p>
-          </div>
+      {/* Recent Orders */}
+      <section className="rounded-[10px] border border-line bg-surface">
+        <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
+          <h2 className="text-[16px] font-semibold text-ink">Recent orders</h2>
           <Link
             to="/admin/orders"
-            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="inline-flex min-h-[44px] items-center gap-1 text-[13px] font-medium text-brand hover:underline"
           >
-            View All <ArrowRight className="h-3.5 w-3.5" />
+            View all <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
 
         {recentOrders.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-200 py-12 text-center text-sm text-slate-500">
-            No orders placed yet.
-          </div>
+          <p className="py-12 text-center text-[14px] text-ink-muted">No orders placed yet.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-100 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  <th className="py-3 pr-4">Order</th>
-                  <th className="py-3 pr-4">Customer</th>
-                  <th className="py-3 pr-4">Date</th>
-                  <th className="py-3 pr-4">Amount</th>
-                  <th className="py-3 pr-4">Status</th>
-                  <th className="py-3 text-center">View</th>
+            <table className="w-full text-left text-[14px]">
+              <thead className="bg-surface-sunk text-[12px] font-medium text-ink-muted">
+                <tr>
+                  <th className="px-5 py-3">Order</th>
+                  <th className="px-4 py-3">Customer</th>
+                  <th className="px-4 py-3">Date</th>
+                  <th className="px-4 py-3 text-right">Amount</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-5 py-3 text-right">Open</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {recentOrders.map((ord) => (
-                  <tr key={ord.order_id} className="hover:bg-slate-50/70">
-                    <td className="py-3 pr-4 font-semibold text-slate-900">#{ord.order_id}</td>
-                    <td className="py-3 pr-4">
-                      <p className="font-medium text-slate-900">{ord.full_name}</p>
-                      <p className="text-xs text-slate-500">{ord.email}</p>
+                  <tr key={ord.order_id} className="hover:bg-canvas/70">
+                    <td className="px-5 py-3 font-semibold text-ink tabular-nums">#{ord.order_id}</td>
+                    <td className="px-4 py-3">
+                      <p className="font-medium text-ink">{ord.full_name}</p>
+                      <p className="text-[12px] text-ink-muted">{ord.email}</p>
                     </td>
-                    <td className="py-3 pr-4 text-slate-600">{formatDate(ord.order_date, true)}</td>
-                    <td className="py-3 pr-4 font-semibold text-slate-900">{formatINR(ord.total_amount)}</td>
-                    <td className="py-3 pr-4">
+                    <td className="px-4 py-3 text-ink-muted tabular-nums">
+                      {formatDate(ord.order_date, true)}
+                    </td>
+                    <td className="px-4 py-3 text-right font-semibold text-ink tabular-nums">
+                      {formatINR(ord.total_amount)}
+                    </td>
+                    <td className="px-4 py-3">
                       <StatusBadge status={ord.status} />
                     </td>
-                    <td className="py-3 text-center">
+                    <td className="px-5 py-3 text-right">
                       <Link
                         to={`/admin/orders/${ord.order_id}`}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-brand"
-                        title="View order"
+                        aria-label={`View order ${ord.order_id}`}
+                        className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface-sunk hover:text-brand"
                       >
                         <Eye className="h-4 w-4" />
                       </Link>
@@ -184,7 +167,7 @@ export function AdminDashboardPage() {
             </table>
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }

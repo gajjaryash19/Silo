@@ -3,10 +3,12 @@ import { api } from '../../lib/api';
 import { formatDate, formatINR } from '../../lib/format';
 import { useToast } from '../../context/ToastContext';
 import { StatusBadge } from '../../components/ui/StatusBadge';
-import { LoadingState } from '../../components/ui/LoadingState';
+import { SkeletonTableRows } from '../../components/ui/SkeletonCard';
 import { Modal } from '../../components/ui/Modal';
+import { ConfirmModal } from '../../components/ui/ConfirmModal';
 
 const STATUSES = ['all', 'Requested', 'Approved', 'Processing', 'Completed', 'Rejected', 'Cancelled'];
+const TERMINAL_STATES = ['Completed', 'Rejected'];
 
 export function AdminReturnsPage() {
   const { showToast } = useToast();
@@ -18,6 +20,7 @@ export function AdminReturnsPage() {
   const [newStatus, setNewStatus] = useState('Approved');
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const load = async (s = filter) => {
     setLoading(true);
@@ -43,16 +46,17 @@ export function AdminReturnsPage() {
     setNotes(ret.admin_notes || '');
   };
 
-  const handleSave = async (e) => {
-    e.preventDefault();
+  const executeSave = async () => {
+    if (!selected) return;
     setSaving(true);
     try {
-      const res = await api.post('/api/admin/returns.php', {
+      await api.post('/api/admin/returns.php', {
         return_id: selected.return_id,
         status: newStatus,
         admin_notes: notes,
       });
-      showToast(res.message, 'success');
+      showToast('Return updated', 'success');
+      setConfirmOpen(false);
       setSelected(null);
       load(filter);
     } catch (err) {
@@ -62,133 +66,188 @@ export function AdminReturnsPage() {
     }
   };
 
+  const handleSaveSubmit = (e) => {
+    e.preventDefault();
+    if (TERMINAL_STATES.includes(newStatus)) {
+      setConfirmOpen(true);
+      return;
+    }
+    executeSave();
+  };
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Returns</h1>
-          <p className="text-sm text-slate-500">Approve, process, or decline customer return claims.</p>
-        </div>
-        <select
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700"
-        >
-          {STATUSES.map((s) => (
-            <option key={s} value={s}>{s === 'all' ? 'All Statuses' : s}</option>
-          ))}
-        </select>
+      <div>
+        <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-ink">Returns</h1>
+        <p className="text-[14px] text-ink-muted">Approve, process, or reject customer return claims.</p>
       </div>
 
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-5">
-        {loading ? (
-          <LoadingState label="Loading return requests..." />
-        ) : returns.length === 0 ? (
-          <p className="py-12 text-center text-sm text-slate-500">No return requests found.</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-100 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  <th className="py-3 pr-4">Return / Order</th>
-                  <th className="py-3 pr-4">Customer</th>
-                  <th className="py-3 pr-4">Reason</th>
-                  <th className="py-3 pr-4">Amount</th>
-                  <th className="py-3 pr-4">Status</th>
-                  <th className="py-3 text-right">Action</th>
+      <div className="rounded-[10px] border border-line bg-surface">
+        <div className="no-scrollbar flex gap-1.5 overflow-x-auto border-b border-line p-4">
+          {STATUSES.map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => setFilter(s)}
+              className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors ${
+                filter === s ? 'bg-ink text-white' : 'bg-canvas text-ink-muted hover:text-ink'
+              }`}
+            >
+              {s === 'all' ? 'All' : s}
+            </button>
+          ))}
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-[14px]">
+            <thead className="bg-surface-sunk text-[12px] font-medium text-ink-muted">
+              <tr>
+                <th className="px-5 py-3">Return / Order</th>
+                <th className="px-4 py-3">Customer</th>
+                <th className="px-4 py-3">Reason</th>
+                <th className="px-4 py-3 text-right">Amount</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-5 py-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {loading ? (
+                <SkeletonTableRows rows={4} cols={6} />
+              ) : returns.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-5 py-12 text-center text-[14px] text-ink-muted">
+                    No return requests found.
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {returns.map((r) => (
-                  <tr key={r.return_id} className="hover:bg-slate-50/70">
-                    <td className="py-3 pr-4">
-                      <p className="font-semibold text-slate-900">#{r.return_id}</p>
-                      <p className="text-xs text-slate-500">Order #{r.order_id}</p>
+              ) : (
+                returns.map((r) => (
+                  <tr key={r.return_id} className="hover:bg-canvas/70">
+                    <td className="px-5 py-3 tabular-nums">
+                      <p className="font-semibold text-ink">#{r.return_id}</p>
+                      <p className="text-[12px] text-ink-muted">Order #{r.order_id}</p>
                     </td>
-                    <td className="py-3 pr-4">
-                      <p className="font-medium text-slate-900">{r.user_name}</p>
-                      <p className="text-xs text-slate-500">{formatDate(r.created_at)}</p>
+                    <td className="px-4 py-3">
+                      <p className="font-medium text-ink">{r.user_name}</p>
+                      <p className="text-[12px] text-ink-muted tabular-nums">{formatDate(r.created_at)}</p>
                     </td>
-                    <td className="max-w-xs py-3 pr-4 text-slate-600">{r.reason}</td>
-                    <td className="py-3 pr-4 font-semibold text-slate-900">{formatINR(r.total_amount)}</td>
-                    <td className="py-3 pr-4"><StatusBadge status={r.status} /></td>
-                    <td className="py-3 text-right">
+                    <td className="max-w-xs px-4 py-3 text-ink-muted">
+                      <p className="truncate font-medium text-ink">{r.reason}</p>
+                      {r.comments && <p className="truncate text-[12px]">{r.comments}</p>}
+                    </td>
+                    <td className="px-4 py-3 text-right font-semibold text-ink tabular-nums">
+                      {formatINR(r.total_amount)}
+                    </td>
+                    <td className="px-4 py-3">
+                      <StatusBadge status={r.status} />
+                    </td>
+                    <td className="px-5 py-3 text-right">
                       <button
                         type="button"
                         onClick={() => openModal(r)}
-                        className="rounded-full border border-slate-200 px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        className="btn-press inline-flex min-h-[44px] items-center rounded-[10px] border border-line-strong bg-surface px-4 text-[13px] font-medium text-ink hover:bg-surface-sunk"
                       >
                         Manage
                       </button>
                     </td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <Modal
-        open={Boolean(selected)}
+        open={Boolean(selected) && !confirmOpen}
         onClose={() => setSelected(null)}
         title={`Return #${selected?.return_id} (Order #${selected?.order_id})`}
+        maxWidth="max-w-xl"
       >
         {selected && (
-          <form onSubmit={handleSave} className="space-y-4">
-            <div className="rounded-xl bg-slate-50 p-3.5 text-xs text-slate-700">
-              <p><strong>Reason:</strong> {selected.reason}</p>
-              {selected.comments && <p className="mt-1"><strong>Customer note:</strong> {selected.comments}</p>}
+          <form onSubmit={handleSaveSubmit} className="space-y-4">
+            <div className="rounded-[10px] bg-canvas p-4 text-[13px] text-ink-muted">
+              <p>
+                <strong className="text-ink">Reason:</strong> {selected.reason}
+              </p>
+              {selected.comments && (
+                <p className="mt-1">
+                  <strong className="text-ink">Customer note:</strong> {selected.comments}
+                </p>
+              )}
             </div>
 
             {['Completed', 'Rejected', 'Cancelled'].includes(selected.status) ? (
-              <p className="text-sm text-slate-600">
-                This return request is <strong>{selected.status}</strong> and locked.
+              <p className="text-[14px] text-ink-muted">
+                This return request is <strong className="text-ink">{selected.status}</strong> and
+                locked.
               </p>
             ) : (
-              <>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Status</label>
+                  <label htmlFor="ar-status" className="mb-1.5 block text-[13px] font-medium text-ink">
+                    Status
+                  </label>
                   <select
+                    id="ar-status"
                     value={newStatus}
                     onChange={(e) => setNewStatus(e.target.value)}
-                    className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
+                    className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px] text-ink"
                   >
                     {['Requested', 'Approved', 'Processing', 'Completed', 'Rejected'].map((st) => (
-                      <option key={st} value={st}>{st}</option>
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
                     ))}
                   </select>
                 </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Admin Notes</label>
+                <div className="sm:col-span-2">
+                  <label htmlFor="ar-notes" className="mb-1.5 block text-[13px] font-medium text-ink">
+                    Store notes
+                  </label>
                   <textarea
+                    id="ar-notes"
                     rows={3}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm"
+                    className="w-full rounded-[4px] border border-line-strong bg-surface p-3 text-[14px] text-ink"
                   />
                 </div>
-                <div className="flex justify-end gap-2">
+                <div className="flex justify-end gap-2.5 sm:col-span-2">
                   <button
                     type="button"
                     onClick={() => setSelected(null)}
-                    className="rounded-full border border-slate-200 px-4 py-2 text-sm"
+                    className="btn-press min-h-[44px] rounded-[10px] border border-line-strong px-4 text-[14px] font-medium text-ink"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={saving}
-                    className="rounded-full bg-brand px-5 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                    className="btn-press min-h-[44px] rounded-[10px] bg-brand px-5 text-[14px] font-semibold text-white disabled:opacity-60"
                   >
-                    {saving ? 'Saving...' : 'Update Return'}
+                    {saving ? 'Saving...' : 'Update return'}
                   </button>
                 </div>
-              </>
+              </div>
             )}
           </form>
         )}
       </Modal>
+
+      <ConfirmModal
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={executeSave}
+        title={`Mark return #${selected?.return_id} as ${newStatus}?`}
+        description={
+          newStatus === 'Completed'
+            ? 'Finalizes the return, updates the order status to Returned, and marks the payment as Refunded.'
+            : 'Rejecting closes this return request permanently.'
+        }
+        confirmLabel={`Confirm ${newStatus}`}
+        tone="danger"
+        busy={saving}
+      />
     </div>
   );
 }

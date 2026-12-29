@@ -5,7 +5,8 @@ if (!function_exists('secureSessionStart')) {
         if (session_status() === PHP_SESSION_NONE) {
             $isSecure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
                 || (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443);
-            $sessionName = getenv('SESSION_NAME') ?: 'MOBILE_STORE_SESSID';
+            require_once dirname(__DIR__) . '/config/database.php';
+            $sessionName = envValue('SESSION_NAME', 'MOBILE_STORE_SESSID') ?: 'MOBILE_STORE_SESSID';
             session_set_cookie_params([
                 'lifetime' => 0,
                 'path' => '/',

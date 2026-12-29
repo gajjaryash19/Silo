@@ -17,5 +17,26 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('react-router') || id.includes('react-dom') || /node_modules[\\/]react[\\/]/.test(id)) {
+              return 'vendor-react';
+            }
+            if (id.includes('gsap') || id.includes('lenis')) {
+              return 'vendor-gsap';
+            }
+            if (id.includes('framer-motion') || id.includes('node_modules/motion') || id.includes('node_modules\\motion')) {
+              return 'vendor-motion';
+            }
+            if (id.includes('lucide-react')) {
+              return 'vendor-icons';
+            }
+          }
+          return undefined;
+        },
+      },
+    },
   },
 });

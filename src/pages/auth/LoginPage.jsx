@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import { AuthShell } from '../../components/layout/AuthShell';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -11,6 +12,8 @@ export function LoginPage() {
   const location = useLocation();
   const redirectTo = location.state?.from || '/';
 
+  const emailRef = useRef(null);
+  const passwordRef = useRef(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
@@ -21,10 +24,20 @@ export function LoginPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    if (!email.trim()) {
+      setError('Enter your email address.');
+      emailRef.current?.focus();
+      return;
+    }
+    if (!password) {
+      setError('Enter your password.');
+      passwordRef.current?.focus();
+      return;
+    }
     setSubmitting(true);
     try {
-      const res = await login(email, password, rememberMe);
-      showToast(res.message, 'success');
+      await login(email, password, rememberMe);
+      showToast('Signed in', 'success');
       navigate(redirectTo, { replace: true });
     } catch (err) {
       setError(err.message);
@@ -34,96 +47,96 @@ export function LoginPage() {
   };
 
   return (
-    <div className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-6xl grid-cols-1 items-center gap-12 px-4 py-12 sm:px-6 lg:grid-cols-2 lg:px-8">
-      <div className="hidden justify-center lg:flex">
-        <img src="/media/svg/forms/login.svg" alt="Sign in illustration" className="w-full max-w-md" />
-      </div>
+    <AuthShell headline="Welcome back to the showroom.">
+      <h1 className="text-[28px] font-semibold tracking-[-0.025em] text-ink">Sign in</h1>
+      <p className="mt-1.5 text-[14px] text-ink-muted">
+        Manage orders, returns, and checkout details.
+      </p>
 
-      <div className="mx-auto w-full max-w-md rounded-3xl border border-slate-200/80 bg-white p-8 shadow-xl shadow-slate-900/5">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Welcome back</h1>
-        <p className="mt-1 text-sm text-slate-500">Sign in to manage orders, wishlist, and checkout faster.</p>
+      {error && (
+        <div
+          role="alert"
+          className="mt-5 rounded-[10px] bg-danger-soft px-3.5 py-3 text-[13px] font-medium text-danger transition-opacity duration-150"
+        >
+          {error}
+        </div>
+      )}
 
-        {error && (
-          <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label htmlFor="login-email" className="mb-1.5 block text-xs font-semibold text-slate-700">
-              Email Address
-            </label>
-            <input
-              id="login-email"
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm focus:border-brand focus:bg-white focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <div className="mb-1.5 flex items-center justify-between">
-              <label htmlFor="login-password" className="text-xs font-semibold text-slate-700">
-                Password
-              </label>
-              <Link to="/forgot-password" className="text-xs font-medium text-brand hover:underline">
-                Forgot password?
-              </Link>
-            </div>
-            <div className="relative">
-              <input
-                id="login-password"
-                type={showPassword ? 'text' : 'password'}
-                required
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
-                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-3.5 pr-11 text-sm focus:border-brand focus:bg-white focus:outline-none"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((v) => !v)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-200/70 hover:text-slate-700"
-              >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
-          </div>
-
-          <label className="flex items-center gap-2 text-sm text-slate-600">
-            <input
-              type="checkbox"
-              checked={rememberMe}
-              onChange={(e) => setRememberMe(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-brand focus:ring-brand"
-            />
-            Keep me signed in for 30 days
+      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+        <div>
+          <label htmlFor="login-email" className="mb-1.5 block text-[13px] font-medium text-ink">
+            Email address
           </label>
+          <input
+            ref={emailRef}
+            id="login-email"
+            type="email"
+            required
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3.5 text-[14px] text-ink placeholder:text-ink-subtle focus:border-brand focus:outline-none"
+          />
+        </div>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-brand text-sm font-semibold text-white transition hover:bg-brand-hover disabled:opacity-60"
-          >
-            {submitting ? 'Signing in...' : 'Sign In'}
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </form>
+        <div>
+          <div className="mb-1.5 flex items-center justify-between">
+            <label htmlFor="login-password" className="text-[13px] font-medium text-ink">
+              Password
+            </label>
+            <Link to="/forgot-password" className="inline-flex min-h-[44px] items-center -my-3 text-[13px] font-medium text-brand hover:underline">
+              Forgot password?
+            </Link>
+          </div>
+          <div className="relative">
+            <input
+              ref={passwordRef}
+              id="login-password"
+              type={showPassword ? 'text' : 'password'}
+              required
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter your password"
+              className="h-11 w-full rounded-[4px] border border-line-strong bg-surface pl-3.5 pr-12 text-[14px] text-ink placeholder:text-ink-subtle focus:border-brand focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="btn-press absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-r-[4px] text-ink-muted hover:text-ink"
+            >
+              {showPassword ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
+            </button>
+          </div>
+        </div>
 
-        <p className="mt-6 text-center text-sm text-slate-500">
-          Don&apos;t have an account?{' '}
-          <Link to="/register" className="font-semibold text-brand hover:underline">
-            Create one
-          </Link>
-        </p>
-      </div>
-    </div>
+        <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-[14px] text-ink-muted">
+          <input
+            type="checkbox"
+            checked={rememberMe}
+            onChange={(e) => setRememberMe(e.target.checked)}
+            className="h-4 w-4 rounded-[4px] border-line-strong accent-brand"
+          />
+          Keep me signed in for 30 days
+        </label>
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className="btn-press flex min-h-[48px] w-full items-center justify-center rounded-full bg-brand text-[15px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
+        >
+          {submitting ? 'Signing in...' : 'Sign in'}
+        </button>
+      </form>
+
+      <p className="mt-6 text-center text-[14px] text-ink-muted">
+        New here?{' '}
+        <Link to="/register" className="font-semibold text-brand hover:underline">
+          Create an account
+        </Link>
+      </p>
+    </AuthShell>
   );
 }

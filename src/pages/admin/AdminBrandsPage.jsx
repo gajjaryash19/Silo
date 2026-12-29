@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Plus, Pencil, Trash2, Upload } from 'lucide-react';
+import { Pencil, Plus, Trash2, Upload } from 'lucide-react';
 import { api } from '../../lib/api';
 import { useToast } from '../../context/ToastContext';
 import { LoadingState } from '../../components/ui/LoadingState';
 import { Modal } from '../../components/ui/Modal';
+import { ConfirmModal } from '../../components/ui/ConfirmModal';
 
 export function AdminBrandsPage() {
   const { showToast } = useToast();
@@ -12,7 +13,10 @@ export function AdminBrandsPage() {
   const [modal, setModal] = useState(null);
   const [name, setName] = useState('');
   const [logoFile, setLogoFile] = useState(null);
+  const [logoPreview, setLogoPreview] = useState('');
   const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -31,6 +35,16 @@ export function AdminBrandsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    if (!logoFile) {
+      setLogoPreview('');
+      return undefined;
+    }
+    const url = URL.createObjectURL(logoFile);
+    setLogoPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [logoFile]);
+
   const openModal = (mode, brand = null) => {
     setName(brand?.brand_name || '');
     setLogoFile(null);
@@ -46,8 +60,8 @@ export function AdminBrandsPage() {
       if (modal.mode === 'edit') fd.append('brand_id', String(modal.brand.brand_id));
       fd.append('brand_name', name.trim());
       if (logoFile) fd.append('brand_logo', logoFile);
-      const res = await api.postForm('/api/admin/brands.php', fd);
-      showToast(res.message, 'success');
+      await api.postForm('/api/admin/brands.php', fd);
+      showToast(modal.mode === 'edit' ? 'Changes saved' : 'Brand added', 'success');
       setModal(null);
       load();
     } catch (err) {
@@ -57,70 +71,85 @@ export function AdminBrandsPage() {
     }
   };
 
-  const handleDelete = async (brand) => {
-    if (!window.confirm(`Delete brand "${brand.brand_name}"?`)) return;
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      const res = await api.post('/api/admin/brands.php', { action: 'delete', brand_id: brand.brand_id });
-      showToast(res.message, 'info');
-      setBrands((prev) => prev.filter((b) => b.brand_id !== brand.brand_id));
+      await api.post('/api/admin/brands.php', {
+        action: 'delete',
+        brand_id: deleteTarget.brand_id,
+      });
+      setBrands((prev) => prev.filter((b) => b.brand_id !== deleteTarget.brand_id));
+      showToast('Brand deleted', 'info');
+      setDeleteTarget(null);
     } catch (err) {
       showToast(err.message, 'error');
+    } finally {
+      setDeleting(false);
     }
   };
 
+  const currentLogoSrc = logoPreview || modal?.brand?.logo_src || '';
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Brands</h1>
-          <p className="text-sm text-slate-500">Manage device manufacturers and logos.</p>
+          <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-ink">Brands</h1>
+          <p className="text-[14px] text-ink-muted">Manage device manufacturers and logos.</p>
         </div>
         <button
           type="button"
           onClick={() => openModal('add')}
-          className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover"
+          className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-full bg-brand px-5 text-[14px] font-semibold text-white hover:bg-brand-hover"
         >
-          <Plus className="h-4 w-4" /> Add Brand
+          <Plus className="h-4 w-4" /> Add brand
         </button>
       </div>
 
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-5">
+      <div className="rounded-[10px] border border-line bg-surface p-5">
         {loading ? (
           <LoadingState label="Loading brands..." />
         ) : brands.length === 0 ? (
-          <p className="py-10 text-center text-sm text-slate-500">No brands yet.</p>
+          <p className="py-10 text-center text-[14px] text-ink-muted">No brands yet.</p>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {brands.map((b) => (
               <div
                 key={b.brand_id}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 p-4"
+                className="flex items-center justify-between gap-3 rounded-[10px] border border-line p-4"
               >
-                <div className="flex items-center gap-3">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-50 p-1.5">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[8px] bg-surface-sunk p-1.5">
                     {b.logo_src ? (
                       <img src={b.logo_src} alt={b.brand_name} className="h-full w-full object-contain" />
                     ) : (
-                      <span className="text-lg font-bold text-brand">{b.brand_name.slice(0, 1)}</span>
+                      <span className="text-[17px] font-semibold text-ink">
+                        {b.brand_name.slice(0, 1)}
+                      </span>
                     )}
                   </div>
-                  <div>
-                    <p className="font-semibold text-slate-900">{b.brand_name}</p>
-                    <p className="text-xs text-slate-500">{b.product_count} products</p>
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-ink">{b.brand_name}</p>
+                    <p className="text-[12px] text-ink-muted tabular-nums">
+                      {b.product_count} product{Number(b.product_count) === 1 ? '' : 's'}
+                    </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="flex shrink-0 items-center gap-1">
                   <button
                     type="button"
                     onClick={() => openModal('edit', b)}
-                    className="flex h-8 w-8 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-brand"
+                    aria-label={`Edit ${b.brand_name}`}
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface-sunk hover:text-brand"
                   >
                     <Pencil className="h-4 w-4" />
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleDelete(b)}
-                    className="flex h-8 w-8 items-center justify-center rounded-full text-slate-500 hover:bg-red-50 hover:text-red-600"
+                    onClick={() => setDeleteTarget(b)}
+                    aria-label={`Delete ${b.brand_name}`}
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-muted hover:bg-danger-soft hover:text-danger"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -131,33 +160,76 @@ export function AdminBrandsPage() {
         )}
       </div>
 
-      <Modal open={Boolean(modal)} onClose={() => setModal(null)} title={modal?.mode === 'edit' ? 'Edit Brand' : 'Add Brand'}>
+      <Modal
+        open={Boolean(modal)}
+        onClose={() => setModal(null)}
+        title={modal?.mode === 'edit' ? 'Edit brand' : 'Add brand'}
+      >
         <form onSubmit={handleSave} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">Brand Name</label>
+            <label htmlFor="br-name" className="mb-1.5 block text-[13px] font-medium text-ink">
+              Brand name
+            </label>
             <input
+              id="br-name"
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
+              className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px]"
             />
           </div>
-          <label className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-xs font-medium text-slate-600">
+
+          {currentLogoSrc && (
+            <div className="flex items-center gap-3 rounded-[8px] bg-canvas p-3">
+              <div className="flex h-14 w-14 items-center justify-center rounded-[8px] bg-surface p-2">
+                <img src={currentLogoSrc} alt="Logo preview" className="h-full w-full object-contain" />
+              </div>
+              <p className="text-[12px] text-ink-muted">
+                {logoFile ? logoFile.name : 'Current brand logo'}
+              </p>
+            </div>
+          )}
+
+          <label className="flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-[4px] border border-dashed border-line-strong bg-canvas px-3 text-[13px] font-medium text-ink-muted hover:text-ink">
             <Upload className="h-4 w-4" />
-            {logoFile ? logoFile.name : 'Upload logo (optional)'}
-            <input type="file" accept="image/*" onChange={(e) => setLogoFile(e.target.files?.[0] || null)} className="hidden" />
+            {logoFile ? 'Replace selected logo' : 'Upload logo (JPG, PNG, WEBP, SVG, GIF, AVIF)'}
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => setLogoFile(e.target.files?.[0] || null)}
+              className="hidden"
+            />
           </label>
-          <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setModal(null)} className="rounded-full border border-slate-200 px-4 py-2 text-sm">
+          <div className="flex justify-end gap-2.5">
+            <button
+              type="button"
+              onClick={() => setModal(null)}
+              className="btn-press min-h-[44px] rounded-[10px] border border-line-strong px-4 text-[14px] font-medium text-ink"
+            >
               Cancel
             </button>
-            <button type="submit" disabled={saving} className="rounded-full bg-brand px-5 py-2 text-sm font-semibold text-white">
-              {saving ? 'Saving...' : 'Save Brand'}
+            <button
+              type="submit"
+              disabled={saving}
+              className="btn-press min-h-[44px] rounded-[10px] bg-brand px-5 text-[14px] font-semibold text-white"
+            >
+              {saving ? 'Saving...' : 'Save changes'}
             </button>
           </div>
         </form>
       </Modal>
+
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleConfirmDelete}
+        title={`Delete "${deleteTarget?.brand_name}"?`}
+        description={`Unassigns ${deleteTarget?.product_count ?? 0} product(s) from this brand.`}
+        confirmLabel="Delete brand"
+        tone="danger"
+        busy={deleting}
+      />
     </div>
   );
 }

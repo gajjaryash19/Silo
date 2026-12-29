@@ -23,3 +23,5 @@ api/uploads/brands/*
 Thumbs.db
 .vscode/
 .idea/
+
+plans/

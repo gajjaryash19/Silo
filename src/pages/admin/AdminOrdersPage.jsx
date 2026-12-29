@@ -1,16 +1,29 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Eye, Search } from 'lucide-react';
 import { api } from '../../lib/api';
 import { formatDate, formatINR, formatPaymentMethod } from '../../lib/format';
 import { useToast } from '../../context/ToastContext';
 import { StatusBadge } from '../../components/ui/StatusBadge';
-import { LoadingState } from '../../components/ui/LoadingState';
+import { SkeletonTableRows } from '../../components/ui/SkeletonCard';
 
-const STATUSES = ['All', 'Pending', 'Processing', 'Accepted', 'Shipping', 'Out for Delivery', 'Delivered', 'Return Processing', 'Returned', 'Cancelled', 'Rejected'];
+const STATUSES = [
+  'All',
+  'Pending',
+  'Processing',
+  'Accepted',
+  'Rejected',
+  'Shipping',
+  'Out for Delivery',
+  'Delivered',
+  'Cancelled',
+  'Return Processing',
+  'Returned',
+];
 
 export function AdminOrdersPage() {
   const { showToast } = useToast();
+  const navigate = useNavigate();
   const [orders, setOrders] = useState([]);
   const [status, setStatus] = useState('All');
   const [search, setSearch] = useState('');
@@ -32,94 +45,110 @@ export function AdminOrdersPage() {
   };
 
   useEffect(() => {
-    load(status, search);
+    const timer = setTimeout(() => load(status, search), 250);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status]);
+  }, [status, search]);
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Orders</h1>
-        <p className="text-sm text-slate-500">Review customer purchases and update fulfillment status.</p>
+        <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-ink">Orders</h1>
+        <p className="text-[14px] text-ink-muted">Review customer purchases and update fulfillment.</p>
       </div>
 
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-5">
-        <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              load(status, search);
-            }}
-            className="relative max-w-xs flex-1"
-          >
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+      <div className="rounded-[10px] border border-line bg-surface">
+        <div className="space-y-3 border-b border-line p-4">
+          <div className="relative max-w-sm">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
             <input
-              type="text"
+              type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search order ID or customer..."
-              className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm focus:border-brand focus:bg-white focus:outline-none"
+              aria-label="Search orders"
+              className="h-11 w-full rounded-[4px] border border-line-strong bg-surface pl-9 pr-3 text-[14px] text-ink focus:border-brand focus:outline-none"
             />
-          </form>
+          </div>
 
-          <select
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-            className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700"
-          >
+          <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
             {STATUSES.map((st) => (
-              <option key={st} value={st}>{st}</option>
+              <button
+                key={st}
+                type="button"
+                onClick={() => setStatus(st)}
+                className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors ${
+                  status === st ? 'bg-ink text-white' : 'bg-canvas text-ink-muted hover:text-ink'
+                }`}
+              >
+                {st}
+              </button>
             ))}
-          </select>
+          </div>
         </div>
 
-        {loading ? (
-          <LoadingState label="Loading orders..." />
-        ) : orders.length === 0 ? (
-          <p className="py-12 text-center text-sm text-slate-500">No orders found.</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-100 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  <th className="py-3 pr-4">Order ID</th>
-                  <th className="py-3 pr-4">Customer</th>
-                  <th className="py-3 pr-4">Date</th>
-                  <th className="py-3 pr-4">Payment</th>
-                  <th className="py-3 pr-4">Total</th>
-                  <th className="py-3 pr-4">Status</th>
-                  <th className="py-3 text-center">Action</th>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-[14px]">
+            <thead className="bg-surface-sunk text-[12px] font-medium text-ink-muted">
+              <tr>
+                <th className="px-5 py-3">Order</th>
+                <th className="px-4 py-3">Customer</th>
+                <th className="px-4 py-3">Date</th>
+                <th className="px-4 py-3">Payment</th>
+                <th className="px-4 py-3 text-right">Total</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-5 py-3 text-right">Open</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {loading ? (
+                <SkeletonTableRows rows={5} cols={7} />
+              ) : orders.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="px-5 py-12 text-center text-[14px] text-ink-muted">
+                    No orders found.
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {orders.map((o) => (
-                  <tr key={o.order_id} className="hover:bg-slate-50/70">
-                    <td className="py-3 pr-4 font-semibold text-slate-900">#{o.order_id}</td>
-                    <td className="py-3 pr-4">
-                      <p className="font-medium text-slate-900">{o.full_name}</p>
-                      <p className="text-xs text-slate-500">{o.email}</p>
+              ) : (
+                orders.map((o) => (
+                  <tr
+                    key={o.order_id}
+                    onClick={() => navigate(`/admin/orders/${o.order_id}`)}
+                    className="cursor-pointer hover:bg-canvas/70"
+                  >
+                    <td className="px-5 py-3 font-semibold text-ink tabular-nums">#{o.order_id}</td>
+                    <td className="px-4 py-3">
+                      <p className="font-medium text-ink">{o.full_name}</p>
+                      <p className="text-[12px] text-ink-muted">{o.email}</p>
                     </td>
-                    <td className="py-3 pr-4 text-slate-600">{formatDate(o.order_date, true)}</td>
-                    <td className="py-3 pr-4 text-slate-600">
-                      <p>{formatPaymentMethod(o.payment_method)}</p>
-                      <p className="text-xs text-slate-400">{o.payment_status}</p>
+                    <td className="px-4 py-3 text-ink-muted tabular-nums">
+                      {formatDate(o.order_date, true)}
                     </td>
-                    <td className="py-3 pr-4 font-semibold text-slate-900">{formatINR(o.total_amount)}</td>
-                    <td className="py-3 pr-4"><StatusBadge status={o.status} /></td>
-                    <td className="py-3 text-center">
+                    <td className="px-4 py-3">
+                      <p className="text-ink">{formatPaymentMethod(o.payment_method)}</p>
+                      <p className="text-[12px] text-ink-muted">{o.payment_status}</p>
+                    </td>
+                    <td className="px-4 py-3 text-right font-semibold text-ink tabular-nums">
+                      {formatINR(o.total_amount)}
+                    </td>
+                    <td className="px-4 py-3">
+                      <StatusBadge status={o.status} />
+                    </td>
+                    <td className="px-5 py-3 text-right" onClick={(e) => e.stopPropagation()}>
                       <Link
                         to={`/admin/orders/${o.order_id}`}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-brand"
+                        aria-label={`Open order ${o.order_id}`}
+                        className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface-sunk hover:text-brand"
                       >
                         <Eye className="h-4 w-4" />
                       </Link>
                     </td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

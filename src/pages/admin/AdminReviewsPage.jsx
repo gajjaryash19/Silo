@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Check, X, Trash2, Star, BadgeCheck } from 'lucide-react';
+import { BadgeCheck, Star } from 'lucide-react';
 import { api } from '../../lib/api';
 import { formatDate } from '../../lib/format';
 import { useToast } from '../../context/ToastContext';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { LoadingState } from '../../components/ui/LoadingState';
+import { ConfirmModal } from '../../components/ui/ConfirmModal';
 
 const FILTERS = ['all', 'pending', 'approved', 'rejected'];
 
@@ -13,6 +14,8 @@ export function AdminReviewsPage() {
   const [reviews, setReviews] = useState([]);
   const [filter, setFilter] = useState('all');
   const [loading, setLoading] = useState(true);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const load = async (s = filter) => {
     setLoading(true);
@@ -33,13 +36,27 @@ export function AdminReviewsPage() {
   }, [filter]);
 
   const act = async (reviewId, action) => {
-    if (action === 'delete' && !window.confirm('Delete this review permanently?')) return;
     try {
-      const res = await api.post('/api/admin/reviews.php', { review_id: reviewId, action });
-      showToast(res.message, 'success');
+      await api.post('/api/admin/reviews.php', { review_id: reviewId, action });
+      showToast(action === 'approve' ? 'Review approved' : 'Review rejected', 'success');
       load(filter);
     } catch (err) {
       showToast(err.message, 'error');
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await api.post('/api/admin/reviews.php', { review_id: deleteTarget.review_id, action: 'delete' });
+      showToast('Review deleted', 'info');
+      setDeleteTarget(null);
+      load(filter);
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -47,17 +64,17 @@ export function AdminReviewsPage() {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Reviews</h1>
-          <p className="text-sm text-slate-500">Moderate customer ratings and feedback.</p>
+          <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-ink">Reviews</h1>
+          <p className="text-[14px] text-ink-muted">Moderate customer ratings and comments.</p>
         </div>
-        <div className="flex gap-1.5">
+        <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
           {FILTERS.map((f) => (
             <button
               key={f}
               type="button"
               onClick={() => setFilter(f)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold capitalize transition ${
-                filter === f ? 'bg-brand text-white' : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+              className={`min-h-[44px] shrink-0 rounded-full px-4 text-[13px] font-medium capitalize transition-colors ${
+                filter === f ? 'bg-ink text-white' : 'bg-surface border border-line text-ink-muted hover:text-ink'
               }`}
             >
               {f}
@@ -70,22 +87,22 @@ export function AdminReviewsPage() {
         {loading ? (
           <LoadingState label="Loading reviews..." />
         ) : reviews.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200/80 bg-white py-14 text-center text-sm text-slate-500">
+          <div className="rounded-[10px] border border-line bg-surface py-14 text-center text-[14px] text-ink-muted">
             No reviews found.
           </div>
         ) : (
           reviews.map((r) => (
-            <div
+            <article
               key={r.review_id}
-              className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 sm:flex-row sm:items-start"
+              className="flex flex-col justify-between gap-4 rounded-[10px] border border-line bg-surface p-5 sm:flex-row sm:items-start"
             >
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <strong className="text-slate-900">{r.product_name}</strong>
+                  <strong className="text-[15px] text-ink">{r.product_name}</strong>
                   <StatusBadge status={r.status} />
                   {r.verified_purchase && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
-                      <BadgeCheck className="h-3 w-3" /> Verified
+                    <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2.5 py-0.5 text-[12px] font-medium text-ok">
+                      <BadgeCheck className="h-3.5 w-3.5" /> Verified purchase
                     </span>
                   )}
                 </div>
@@ -93,49 +110,57 @@ export function AdminReviewsPage() {
                   {[1, 2, 3, 4, 5].map((n) => (
                     <Star
                       key={n}
-                      className={`h-4 w-4 ${n <= r.rating ? 'fill-amber-400 text-amber-400' : 'text-slate-200'}`}
+                      className={`h-4 w-4 ${n <= r.rating ? 'fill-star text-star' : 'text-line-strong'}`}
                     />
                   ))}
                 </div>
-                <p className="text-sm text-slate-600">{r.comment}</p>
-                <p className="text-xs text-slate-400">
-                  By {r.full_name} ({r.email}) · {formatDate(r.created_at, true)}
+                <p className="max-w-[68ch] text-[14px] text-ink-muted">{r.comment}</p>
+                <p className="text-[12px] text-ink-subtle tabular-nums">
+                  {r.full_name} ({r.email}), {formatDate(r.created_at, true)}
                 </p>
               </div>
-              <div className="flex shrink-0 items-center gap-1.5">
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
                 {r.status !== 'approved' && (
                   <button
                     type="button"
                     onClick={() => act(r.review_id, 'approve')}
-                    title="Approve"
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                    className="btn-press inline-flex min-h-[44px] items-center rounded-[10px] bg-ok-soft px-4 text-[13px] font-semibold text-ok hover:bg-ok/15"
                   >
-                    <Check className="h-4 w-4" />
+                    Approve
                   </button>
                 )}
                 {r.status !== 'rejected' && (
                   <button
                     type="button"
                     onClick={() => act(r.review_id, 'reject')}
-                    title="Reject"
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-50 text-amber-700 hover:bg-amber-100"
+                    className="btn-press inline-flex min-h-[44px] items-center rounded-[10px] bg-warn-soft px-4 text-[13px] font-semibold text-warn hover:bg-warn/15"
                   >
-                    <X className="h-4 w-4" />
+                    Reject
                   </button>
                 )}
                 <button
                   type="button"
-                  onClick={() => act(r.review_id, 'delete')}
-                  title="Delete"
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-red-50 text-red-600 hover:bg-red-100"
+                  onClick={() => setDeleteTarget(r)}
+                  className="btn-press inline-flex min-h-[44px] items-center rounded-[10px] bg-danger-soft px-4 text-[13px] font-semibold text-danger hover:bg-danger/15"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  Delete
                 </button>
               </div>
-            </div>
+            </article>
           ))
         )}
       </div>
+
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleConfirmDelete}
+        title="Delete review permanently?"
+        description={`Removes ${deleteTarget?.full_name || 'this customer'}'s review for ${deleteTarget?.product_name || 'this product'}.`}
+        confirmLabel="Delete review"
+        tone="danger"
+        busy={deleting}
+      />
     </div>
   );
 }

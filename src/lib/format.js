@@ -1,11 +1,17 @@
-export function formatINR(amount) {
+export function formatINR(amount, { decimals = 2 } = {}) {
   const value = Number(amount) || 0;
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
   }).format(value);
+}
+
+export function formatINRCompact(amount) {
+  const value = Number(amount) || 0;
+  const hasFraction = Math.abs(value - Math.round(value)) >= 0.005;
+  return formatINR(value, { decimals: hasFraction ? 2 : 0 });
 }
 
 export function formatDate(dateString, includeTime = false) {
@@ -23,10 +29,10 @@ export function getStatusTone(status) {
   if (['delivered', 'approved', 'accepted', 'completed', 'active', 'admin'].includes(st)) {
     return 'success';
   }
-  if (['pending', 'requested'].includes(st)) {
-    return 'warning';
+  if (['pending', 'requested', 'out of stock'].includes(st)) {
+    return st === 'out of stock' ? 'error' : 'warning';
   }
-  if (['declined', 'cancelled', 'rejected', 'inactive', 'out of stock'].includes(st)) {
+  if (['declined', 'cancelled', 'rejected', 'inactive', 'refunded'].includes(st)) {
     return 'error';
   }
   return 'info';
@@ -35,9 +41,11 @@ export function getStatusTone(status) {
 export function formatVariantLabel(item) {
   const parts = [];
   if (item.color) parts.push(item.color);
-  if (item.ram_gb) parts.push(`${item.ram_gb}GB RAM`);
-  if (item.storage_gb) parts.push(`${item.storage_gb}GB`);
-  return parts.join(' • ') || 'Standard';
+  const spec = [];
+  if (item.ram_gb) spec.push(`${item.ram_gb}GB`);
+  if (item.storage_gb) spec.push(`${item.storage_gb}GB`);
+  if (spec.length) parts.push(spec.join(' / '));
+  return parts.join(', ') || 'Standard';
 }
 
 export function formatPaymentMethod(method) {
@@ -48,3 +56,6 @@ export function formatPaymentMethod(method) {
   };
   return map[String(method || '').toLowerCase()] || method || '—';
 }
+
+export const FREE_SHIPPING_THRESHOLD = 1999;
+export const FLAT_SHIPPING_FEE = 150;

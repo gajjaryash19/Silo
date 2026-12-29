@@ -47,14 +47,16 @@ class ProductModel
             $params['brand'] = $filters['brand'];
         }
         if (!empty($filters['category'])) {
-            $cat = $filters['category'];
+            $cat = trim($filters['category']);
             if (strtolower($cat) === 'phones') {
-                $cat = 'Smart Phones';
+                $sql .= ' AND LOWER(c.category_name) = LOWER(:category)';
+                $params['category'] = 'Smart Phones';
             } elseif (strtolower($cat) === 'watches') {
-                $cat = 'Accessories';
+                $sql .= " AND LOWER(c.category_name) IN ('smartwatches', 'accessories')";
+            } else {
+                $sql .= ' AND LOWER(c.category_name) = LOWER(:category)';
+                $params['category'] = $cat;
             }
-            $sql .= ' AND LOWER(c.category_name) = LOWER(:category)';
-            $params['category'] = $cat;
         }
         if (!empty($filters['min_price'])) {
             $sql .= ' AND pv.price >= :min_price';

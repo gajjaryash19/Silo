@@ -10,7 +10,9 @@ secureSessionStart();
 try {
     $db = getDatabaseConnection();
     $brands = (new BrandModel())->getAll(12);
-    $featured = (new ProductModel())->getCatalog(['limit' => 8, 'sort' => 'newest']);
+    $productModel = new ProductModel();
+    $featured = $productModel->getCatalog(['limit' => 8, 'sort' => 'newest']);
+    $showcasePhones = $productModel->getCatalog(['limit' => 6, 'category' => 'phones', 'sort' => 'newest']);
 
     $revStmt = $db->query("
         SELECT r.review_id, r.comment, r.rating, r.created_at, u.full_name, p.product_name
@@ -40,6 +42,7 @@ try {
     jsonResponse(true, 'Home data retrieved.', [
         'brands' => $brands,
         'featured_products' => $featured,
+        'showcase_phones' => $showcasePhones,
         'reviews' => $reviews,
         'wishlist_ids' => $wishlistIds,
     ]);
