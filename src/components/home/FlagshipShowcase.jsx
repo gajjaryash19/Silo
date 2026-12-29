@@ -62,16 +62,16 @@ export function FlagshipShowcase({ featured = [], excludeHeroIds = [] }) {
       },
       {
         num: '02',
-        title: 'Watches & Accessories',
-        body: 'Smart wearables, certified fast chargers, and fitted protection matched directly to flagship hardware.',
-        cta: 'Browse accessories',
-        to: '/products?category=watches',
+        title: 'Watches & Trackers',
+        body: 'Smart wearables, precision item trackers, and everyday audio matched directly to flagship hardware.',
+        cta: 'Browse smartwatches',
+        to: '/products?category=smartwatches',
         icon: Watch,
         media: pickChapterImage(
           featured,
           (p) => {
             const cat = String(p.category_name || '').toLowerCase();
-            return cat.includes('watch') || cat.includes('accessor');
+            return cat.includes('watch') || cat.includes('tag') || cat.includes('tracker');
           },
           usedIds
         ),

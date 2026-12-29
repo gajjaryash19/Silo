@@ -1,36 +1,51 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowUpRight,
+  BarChart3,
+  FileText,
   LayoutDashboard,
   LayoutGrid,
+  LifeBuoy,
   LogOut,
   Menu,
   MessageSquareQuote,
   Package,
+  Percent,
   RotateCcw,
+  Settings,
   ShoppingBag,
+  Tag,
   Tags,
   Users,
+  Warehouse,
   X,
 } from 'lucide-react';
 import { api } from '../../lib/api';
-import { EASE_DRAWER, EASE_OUT } from '../../lib/animations';
+import { EASE_DRAWER, EASE_OUT, SPRING_PAGE } from '../../lib/animations';
 import { useAuth } from '../../context/AuthContext';
 import { useLenisContext } from '../../context/LenisContext';
+import { useTransitionNavigate } from '../../context/RouteTransitionContext';
 import { useToast } from '../../context/ToastContext';
 import { BrandMark } from '../ui/BrandMark';
 
 const NAV_ITEMS = [
-  { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
-  { to: '/admin/products', label: 'Products', icon: Package },
-  { to: '/admin/orders', label: 'Orders', icon: ShoppingBag },
-  { to: '/admin/returns', label: 'Returns', icon: RotateCcw, badgeKey: 'pending_returns' },
-  { to: '/admin/users', label: 'Users', icon: Users },
-  { to: '/admin/brands', label: 'Brands', icon: Tags },
-  { to: '/admin/categories', label: 'Categories', icon: LayoutGrid },
-  { to: '/admin/reviews', label: 'Reviews', icon: MessageSquareQuote, badgeKey: 'pending_reviews' },
+  { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true, permission: 'dashboard.view' },
+  { to: '/admin/products', label: 'Products', icon: Package, permission: 'products.manage' },
+  { to: '/admin/inventory', label: 'Inventory', icon: Warehouse, badgeKey: 'low_stock_count', permission: 'inventory.manage' },
+  { to: '/admin/orders', label: 'Orders', icon: ShoppingBag, permission: 'orders.manage' },
+  { to: '/admin/returns', label: 'Returns', icon: RotateCcw, badgeKey: 'pending_returns', permission: 'returns.manage' },
+  { to: '/admin/promotions', label: 'Promotions', icon: Tag, permission: 'promotions.manage' },
+  { to: '/admin/emi', label: 'EMI Plans', icon: Percent, permission: 'emi.manage' },
+  { to: '/admin/gst', label: 'GST & Invoices', icon: FileText, permission: 'gst.manage' },
+  { to: '/admin/support', label: 'Support & Warranty', icon: LifeBuoy, permission: 'support.manage' },
+  { to: '/admin/reports', label: 'Reports & CSV', icon: BarChart3, permission: 'reports.export' },
+  { to: '/admin/users', label: 'Users & Staff', icon: Users, permission: 'users.view' },
+  { to: '/admin/brands', label: 'Brands', icon: Tags, permission: 'brands.manage' },
+  { to: '/admin/categories', label: 'Categories', icon: LayoutGrid, permission: 'categories.manage' },
+  { to: '/admin/reviews', label: 'Reviews', icon: MessageSquareQuote, badgeKey: 'pending_reviews', permission: 'reviews.moderate' },
+  { to: '/admin/settings', label: 'Settings & RBAC', icon: Settings, permission: 'settings.manage' },
 ];
 
 const FOCUSABLE_SELECTOR = [
@@ -57,26 +72,40 @@ function buildBreadcrumbs(pathname) {
     return [{ label: 'Users' }];
   }
   const map = {
+    inventory: 'Inventory',
     returns: 'Returns',
+    promotions: 'Promotions',
+    emi: 'EMI Plans',
+    gst: 'GST & Invoices',
+    support: 'Support & Warranty',
+    reports: 'Reports & CSV',
     brands: 'Brands',
     categories: 'Categories',
     reviews: 'Reviews',
+    settings: 'Settings & RBAC',
   };
   return [{ label: map[parts[0]] || parts[0] }];
 }
 
 export function AdminLayout() {
-  const { user, logout } = useAuth();
+  const { user, roleName, hasPermission, logout } = useAuth();
   const { lockScroll } = useLenisContext();
   const { showToast } = useToast();
-  const navigate = useNavigate();
+  const navigate = useTransitionNavigate();
   const location = useLocation();
+  const reduceMotion = useReducedMotion();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [badges, setBadges] = useState({ pending_returns: 0, pending_reviews: 0 });
+  const [badges, setBadges] = useState({ pending_returns: 0, pending_reviews: 0, low_stock_count: 0 });
   const drawerRef = useRef(null);
   const triggerRef = useRef(null);
 
+  const visibleNavItems = useMemo(
+    () => NAV_ITEMS.filter((item) => !item.permission || hasPermission(item.permission)),
+    [hasPermission]
+  );
+
   useEffect(() => {
+    if (!hasPermission('dashboard.view')) return undefined;
     let active = true;
     api
       .get('/api/admin/dashboard.php')
@@ -85,13 +114,14 @@ export function AdminLayout() {
         setBadges({
           pending_returns: Number(res.stats.pending_returns) || 0,
           pending_reviews: Number(res.stats.pending_reviews) || 0,
+          low_stock_count: Number(res.stats.low_stock_count) || 0,
         });
       })
       .catch(() => {});
     return () => {
       active = false;
     };
-  }, [location.pathname]);
+  }, [location.pathname, hasPermission]);
 
   useEffect(() => {
     setSidebarOpen(false);
@@ -147,7 +177,7 @@ export function AdminLayout() {
 
   const renderNav = (onClick) => (
     <nav className="flex-1 space-y-0.5 px-3 py-4" aria-label="Admin sections">
-      {NAV_ITEMS.map(({ to, label, icon: Icon, end, badgeKey }) => {
+      {visibleNavItems.map(({ to, label, icon: Icon, end, badgeKey }) => {
         const count = badgeKey ? badges[badgeKey] : 0;
         return (
           <NavLink
@@ -299,6 +329,9 @@ export function AdminLayout() {
           </div>
 
           <div className="flex shrink-0 items-center gap-3">
+            <span className="hidden rounded-full bg-surface-sunk px-2.5 py-1 text-[12px] font-medium text-ink-muted md:inline-flex">
+              {roleName}
+            </span>
             <Link
               to="/"
               className="hidden min-h-11 items-center gap-1 rounded-control px-3 text-[13px] font-medium text-ink-muted hover:bg-surface-sunk hover:text-ink sm:inline-flex"
@@ -314,8 +347,15 @@ export function AdminLayout() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
-          <Outlet />
+        <main data-route-scene className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+          <motion.div
+            key={location.pathname}
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.996 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={reduceMotion ? { duration: 0.14 } : SPRING_PAGE}
+          >
+            <Outlet />
+          </motion.div>
         </main>
       </div>
     </div>

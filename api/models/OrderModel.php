@@ -1,6 +1,7 @@
 <?php
 require_once dirname(__DIR__) . '/config/database.php';
 require_once dirname(__DIR__) . '/helpers/utils.php';
+require_once dirname(__DIR__) . '/models/CommerceModel.php';
 
 class OrderModel
 {
@@ -133,6 +134,25 @@ class OrderModel
             $subtotal += $it['price_per_item'] * $it['quantity'];
         }
         $totalAmount = (float)$order['total_amount'];
+        $discountAmount = (float)($order['discount_amount'] ?? 0);
+        $shippingCost = isset($order['shipping_cost']) && $order['shipping_cost'] !== null
+            ? (float)$order['shipping_cost']
+            : max(0.0, $totalAmount - $subtotal + $discountAmount);
+        $emiSummary = null;
+        if (!empty($order['emi_summary'])) {
+            $emiSummary = is_array($order['emi_summary'])
+                ? $order['emi_summary']
+                : (json_decode((string)$order['emi_summary'], true) ?: null);
+        }
+        $invoice = (new CommerceModel($this->db))->getInvoiceByOrderId($orderId) ?: null;
+
+        $histStmt = $this->db->prepare('SELECT status, note, created_at FROM order_status_history WHERE order_id = :id ORDER BY created_at ASC, history_id ASC');
+        $histStmt->execute(['id' => $orderId]);
+        $statusHistory = $histStmt->fetchAll();
+
+        $shipStmt = $this->db->prepare('SELECT carrier_name, tracking_number, tracking_url, estimated_delivery, shipment_status, shipped_at, delivered_at FROM shipments WHERE order_id = :id');
+        $shipStmt->execute(['id' => $orderId]);
+        $shipment = $shipStmt->fetch() ?: null;
 
         return [
             'order_id' => (int)$order['order_id'],
@@ -143,7 +163,17 @@ class OrderModel
             'order_date' => $order['order_date'],
             'total_amount' => $totalAmount,
             'subtotal' => $subtotal,
-            'shipping_cost' => max(0.0, $totalAmount - $subtotal),
+            'discount_amount' => $discountAmount,
+            'coupon_code' => $order['coupon_code'] ?? null,
+            'shipping_cost' => $shippingCost,
+            'gst_requested' => (bool)($order['gst_requested'] ?? false),
+            'buyer_gstin' => $order['buyer_gstin'] ?? null,
+            'buyer_business_name' => $order['buyer_business_name'] ?? null,
+            'buyer_state_code' => $order['buyer_state_code'] ?? null,
+            'emi_summary' => $emiSummary,
+            'invoice' => $invoice,
+            'status_history' => $statusHistory,
+            'shipment' => $shipment,
             'status' => $order['status'],
             'shipping_address' => $order['shipping_address'],
             'payment_method' => $order['payment_method'],

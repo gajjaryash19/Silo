@@ -1,13 +1,14 @@
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import { api } from '../../lib/api';
+import { useTransitionNavigate } from '../../context/RouteTransitionContext';
 import { useToast } from '../../context/ToastContext';
 import { AuthShell } from '../../components/layout/AuthShell';
 
 export function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
+  const navigate = useTransitionNavigate();
   const { showToast } = useToast();
 
   const selector = searchParams.get('selector') || '';

@@ -1,15 +1,129 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { CustomEase } from 'gsap/CustomEase';
 import { useGSAP } from '@gsap/react';
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
-gsap.defaults({ duration: 0.5, ease: 'power3.out' });
+gsap.registerPlugin(ScrollTrigger, CustomEase, useGSAP);
+gsap.defaults({ duration: 0.55, ease: 'power3.out' });
 
-export { gsap, ScrollTrigger, useGSAP };
+// Signature Silo motion curves (architectural release, weighted settle)
+if (typeof window !== 'undefined') {
+  CustomEase.create('silo-reveal', 'M0,0 C0.14,0.82 0.2,1 1,1');
+  CustomEase.create('silo-curtain', 'M0,0 C0.76,0 0.24,1 1,1');
+  CustomEase.create('silo-snap', 'M0,0 C0.22,1 0.36,1 1,1');
+}
+
+export { gsap, ScrollTrigger, CustomEase, useGSAP };
 
 export function prefersReducedMotion() {
   if (typeof window === 'undefined' || !window.matchMedia) return false;
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/**
+ * Scroll-reveal helper that plays smoothly on entry and guarantees elements
+ * never remain stuck at opacity: 0 when users jump past a section or reload mid-page.
+ */
+export function safeScrollReveal(targets, fromVars, toVars, triggerOpts = {}) {
+  const els = gsap.utils.toArray(targets).filter((el) => el.dataset?.siloRevealed !== 'true');
+  if (els.length === 0) return () => {};
+  const triggerEl =
+    typeof triggerOpts.trigger === 'string'
+      ? document.querySelector(triggerOpts.trigger)
+      : triggerOpts.trigger || els[0];
+  if (!triggerEl) return () => {};
+
+  const markRevealed = () => {
+    els.forEach((el) => {
+      if (el.dataset) el.dataset.siloRevealed = 'true';
+    });
+  };
+
+  const { start = 'top 82%' } = triggerOpts;
+  const rect = triggerEl.getBoundingClientRect();
+  const vh = window.innerHeight || 900;
+
+  // Already scrolled past or well inside the viewport on creation -> show immediately
+  if (rect.top < vh * 0.88) {
+    markRevealed();
+    gsap.set(els, { clearProps: 'transform,opacity,visibility' });
+    return () => {};
+  }
+
+  let played = false;
+  let settled = false;
+
+  const tween = gsap.fromTo(els, fromVars, {
+    ...toVars,
+    paused: true,
+    onComplete: () => {
+      settled = true;
+      markRevealed();
+      toVars.onComplete?.();
+    },
+  });
+
+  const play = () => {
+    if (played || settled) return;
+    played = true;
+    markRevealed();
+    tween.play();
+  };
+
+  const settle = () => {
+    if (settled) return;
+    played = true;
+    settled = true;
+    markRevealed();
+    tween.progress(1);
+    gsap.set(els, { clearProps: 'transform,opacity,visibility' });
+  };
+
+  const st = ScrollTrigger.create({
+    trigger: triggerEl,
+    start,
+    onEnter: play,
+    onEnterBack: settle,
+    onLeave: settle,
+    onRefresh: (self) => {
+      if (self.progress > 0 || self.scroll() >= self.start) settle();
+    },
+  });
+
+  // Fail-safe IntersectionObserver so instant jumps, Lenis momentum, or pin refreshes can never strand opacity: 0
+  let io = null;
+  if (typeof IntersectionObserver !== 'undefined') {
+    io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            play();
+            io?.disconnect();
+            break;
+          }
+          if (entry.boundingClientRect.bottom < 0) {
+            settle();
+            io?.disconnect();
+            break;
+          }
+        }
+      },
+      { threshold: 0.01, rootMargin: '0px 0px -6% 0px' }
+    );
+    io.observe(triggerEl);
+  }
+
+  if (st.progress >= 1 || st.scroll() >= st.start + 40) {
+    settle();
+  } else if (st.progress > 0 || st.scroll() >= st.start) {
+    play();
+  }
+
+  return () => {
+    io?.disconnect();
+    st.kill();
+    tween.kill();
+  };
 }
 
 // CSS-mirrored cubic-beziers (matches @theme in src/index.css)

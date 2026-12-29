@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Eye, ShieldCheck, Star } from 'lucide-react';
+import { ArrowLeft, Eye, ShieldCheck, Star, UserX, UserCheck } from 'lucide-react';
 import { api } from '../../lib/api';
 import { formatDate, formatINR } from '../../lib/format';
 import { useAuth } from '../../context/AuthContext';
@@ -11,18 +11,23 @@ import { ConfirmModal } from '../../components/ui/ConfirmModal';
 
 export function AdminUserDetailPage() {
   const { id } = useParams();
-  const { user: currentUser } = useAuth();
+  const { user: currentUser, hasPermission } = useAuth();
   const { showToast } = useToast();
+  const canManageRoles = hasPermission('roles.manage');
+
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [toggling, setToggling] = useState(false);
-  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [pendingRole, setPendingRole] = useState('');
+  const [roleBusy, setRoleBusy] = useState(false);
+  const [confirmActiveOpen, setConfirmActiveOpen] = useState(false);
+  const [activeBusy, setActiveBusy] = useState(false);
 
   const load = async () => {
     setLoading(true);
     try {
       const res = await api.get(`/api/admin/users.php?id=${encodeURIComponent(id)}`);
       setData(res);
+      setPendingRole(res.user?.role_key || 'customer');
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
@@ -35,22 +40,41 @@ export function AdminUserDetailPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  const handleConfirmToggleAdmin = async () => {
-    const nextAdmin = !data.user.is_admin;
-    setToggling(true);
+  const handleSaveRole = async () => {
+    if (!pendingRole || pendingRole === data.user.role_key) return;
+    setRoleBusy(true);
+    try {
+      const res = await api.post('/api/admin/users.php', {
+        action: 'set_role',
+        user_id: data.user.id,
+        role_key: pendingRole,
+      });
+      showToast(res.message || 'Role updated', 'success');
+      load();
+    } catch (err) {
+      showToast(err.message, 'error');
+      setPendingRole(data.user.role_key);
+    } finally {
+      setRoleBusy(false);
+    }
+  };
+
+  const handleConfirmActiveToggle = async () => {
+    const nextActive = !(data.user.is_active !== false);
+    setActiveBusy(true);
     try {
       await api.post('/api/admin/users.php', {
-        action: 'toggle_admin',
+        action: 'toggle_active',
         user_id: data.user.id,
-        is_admin: nextAdmin,
+        is_active: nextActive,
       });
-      showToast(nextAdmin ? 'Admin access granted' : 'Admin access revoked', 'success');
-      setConfirmOpen(false);
+      showToast(nextActive ? 'Account reactivated' : 'Account deactivated', 'success');
+      setConfirmActiveOpen(false);
       load();
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
-      setToggling(false);
+      setActiveBusy(false);
     }
   };
 
@@ -66,12 +90,14 @@ export function AdminUserDetailPage() {
     );
   }
 
-  const { user, stats, orders, reviews, wishlist } = data;
+  const { user, stats, orders, reviews, wishlist, roles = [] } = data;
+  const assignableRoles = roles.filter((r) => r.role_key !== 'guest');
   const isSelf = currentUser?.id === user.id;
+  const isActive = user.is_active !== false;
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <Link
             to="/admin/users"
@@ -79,25 +105,61 @@ export function AdminUserDetailPage() {
           >
             <ArrowLeft className="h-4 w-4" /> Back to users
           </Link>
-          <div className="mt-1 flex flex-wrap items-center gap-3">
+          <div className="mt-1 flex flex-wrap items-center gap-2.5">
             <h1 className="text-[24px] font-semibold tracking-tight text-ink">{user.full_name}</h1>
-            <StatusBadge status={user.is_admin ? 'Admin' : 'Customer'} />
+            <StatusBadge status={user.role_name || (user.is_admin ? 'Admin' : 'Customer')} />
+            {!isActive && <StatusBadge status="Inactive" />}
           </div>
           <p className="mt-0.5 text-[13px] text-ink-muted tabular-nums">
             User #{user.id}, joined {formatDate(user.created_at, true)}
           </p>
         </div>
 
-        <button
-          type="button"
-          disabled={toggling || isSelf}
-          onClick={() => setConfirmOpen(true)}
-          title={isSelf ? 'Cannot modify your own admin role' : ''}
-          className="btn-press inline-flex min-h-11 items-center gap-2 rounded-control border border-line-strong bg-surface px-4 text-[13px] font-medium text-ink hover:bg-surface-sunk disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <ShieldCheck className="h-4 w-4 text-brand" />
-          {user.is_admin ? 'Revoke admin' : 'Make admin'}
-        </button>
+        {canManageRoles && (
+          <div className="flex flex-wrap items-center gap-2">
+            <label htmlFor="user-role-select" className="sr-only">
+              Assigned role
+            </label>
+            <select
+              id="user-role-select"
+              value={pendingRole}
+              disabled={isSelf || roleBusy}
+              onChange={(e) => setPendingRole(e.target.value)}
+              className="h-11 rounded-control border border-line-strong bg-surface px-3 text-[13.5px] text-ink focus:border-brand focus:outline-none disabled:opacity-50"
+            >
+              {assignableRoles.map((r) => (
+                <option key={r.role_key} value={r.role_key}>
+                  {r.role_name}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              disabled={isSelf || roleBusy || pendingRole === user.role_key}
+              onClick={handleSaveRole}
+              className="btn-press inline-flex min-h-11 items-center gap-2 rounded-control bg-ink px-4 text-[13px] font-semibold text-white hover:bg-ink-hover disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <ShieldCheck className="h-4 w-4" />
+              {roleBusy ? 'Saving...' : 'Save role'}
+            </button>
+            <button
+              type="button"
+              disabled={isSelf || activeBusy}
+              onClick={() => setConfirmActiveOpen(true)}
+              className="btn-press inline-flex min-h-11 items-center gap-2 rounded-control border border-line-strong bg-surface px-4 text-[13px] font-medium text-ink hover:bg-surface-sunk disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              {isActive ? (
+                <>
+                  <UserX className="h-4 w-4 text-danger" /> Deactivate
+                </>
+              ) : (
+                <>
+                  <UserCheck className="h-4 w-4 text-ok" /> Reactivate
+                </>
+              )}
+            </button>
+          </div>
+        )}
       </div>
 
       <dl className="grid grid-cols-2 divide-y divide-line rounded-control border border-line bg-surface sm:grid-cols-4 sm:divide-x sm:divide-y-0">
@@ -151,13 +213,15 @@ export function AdminUserDetailPage() {
                           <StatusBadge status={o.status} />
                         </td>
                         <td className="px-5 py-3 text-right">
-                          <Link
-                            to={`/admin/orders/${o.order_id}`}
-                            aria-label={`View order ${o.order_id}`}
-                            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface-sunk hover:text-brand"
-                          >
-                            <Eye className="h-4 w-4" />
-                          </Link>
+                          {hasPermission('orders.manage') && (
+                            <Link
+                              to={`/admin/orders/${o.order_id}`}
+                              aria-label={`View order ${o.order_id}`}
+                              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface-sunk hover:text-brand"
+                            >
+                              <Eye className="h-4 w-4" />
+                            </Link>
+                          )}
                         </td>
                       </tr>
                     ))}
@@ -214,22 +278,18 @@ export function AdminUserDetailPage() {
       </div>
 
       <ConfirmModal
-        open={confirmOpen}
-        onClose={() => setConfirmOpen(false)}
-        onConfirm={handleConfirmToggleAdmin}
-        title={
-          user.is_admin
-            ? `Revoke admin access for ${user.full_name}?`
-            : `Grant admin access to ${user.full_name}?`
-        }
+        open={confirmActiveOpen}
+        onClose={() => setConfirmActiveOpen(false)}
+        onConfirm={handleConfirmActiveToggle}
+        title={isActive ? `Deactivate ${user.full_name}?` : `Reactivate ${user.full_name}?`}
         description={
-          user.is_admin
-            ? 'They will lose access to the admin panel, orders management, and catalog controls.'
-            : 'Admins can view all orders, manage products, moderate reviews, and edit user roles.'
+          isActive
+            ? 'They will be unable to sign in or access the store or admin workspace until reactivated.'
+            : 'They will regain access based on their assigned role.'
         }
-        confirmLabel={user.is_admin ? 'Revoke admin' : 'Grant admin'}
-        tone={user.is_admin ? 'danger' : 'brand'}
-        busy={toggling}
+        confirmLabel={isActive ? 'Deactivate' : 'Reactivate'}
+        tone={isActive ? 'danger' : 'brand'}
+        busy={activeBusy}
       />
     </div>
   );

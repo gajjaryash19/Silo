@@ -2,12 +2,14 @@
 require_once dirname(__DIR__) . '/middleware/AuthMiddleware.php';
 require_once dirname(__DIR__) . '/config/database.php';
 require_once dirname(__DIR__) . '/models/ProductModel.php';
+require_once dirname(__DIR__) . '/models/InventoryModel.php';
 
 AuthMiddleware::requireMethod(['GET', 'POST']);
-AuthMiddleware::requireAdmin();
+$actorId = AuthMiddleware::requirePermission('products.manage');
 
 $db = getDatabaseConnection();
 $model = new ProductModel();
+$inventoryModel = new InventoryModel($db);
 $productUploadRoot = dirname(__DIR__) . '/uploads/products';
 
 function saveVariantImages(PDO $db, int $productId, string $color, string $brandName, string $productName, string $uploadRoot): void
@@ -149,17 +151,39 @@ try {
         $color = sanitizeText((string)($data['color'] ?? ''));
         $price = (float)($data['price'] ?? 0);
         if ($color !== '' && $price > 0) {
-            $db->prepare('
-                INSERT INTO product_variants (product_id, color, storage_gb, ram_gb, price, stock_quantity)
-                VALUES (:pid, :color, :storage, :ram, :price, :stock)
-            ')->execute([
+            $mrpRaw = isset($data['mrp']) && $data['mrp'] !== '' ? (float)$data['mrp'] : null;
+            if ($mrpRaw !== null && $mrpRaw > 0 && $mrpRaw < $price) {
+                $db->rollBack();
+                jsonResponse(false, 'MRP cannot be lower than the selling price.', [], 400);
+            }
+            $stock = max(0, (int)($data['stock_quantity'] ?? 0));
+            $threshold = max(0, (int)($data['low_stock_threshold'] ?? 5));
+            $sku = strtoupper(sanitizeText((string)($data['sku'] ?? '')));
+
+            $vStmt = $db->prepare('
+                INSERT INTO product_variants (product_id, color, storage_gb, ram_gb, sku, mrp, price, stock_quantity, low_stock_threshold)
+                VALUES (:pid, :color, :storage, :ram, NULLIF(:sku, \'\'), :mrp, :price, :stock, :thresh)
+                RETURNING variant_id
+            ');
+            $vStmt->execute([
                 'pid' => $productId,
                 'color' => $color,
                 'storage' => (int)($data['storage_gb'] ?? 0),
                 'ram' => (int)($data['ram_gb'] ?? 0),
+                'sku' => $sku,
+                'mrp' => ($mrpRaw !== null && $mrpRaw > 0) ? $mrpRaw : null,
                 'price' => $price,
-                'stock' => max(0, (int)($data['stock_quantity'] ?? 0)),
+                'stock' => $stock,
+                'thresh' => $threshold,
             ]);
+            $vid = (int)$vStmt->fetchColumn();
+            if ($sku === '') {
+                $db->prepare('UPDATE product_variants SET sku = :sku WHERE variant_id = :vid')->execute([
+                    'sku' => "SILO-{$productId}-{$vid}",
+                    'vid' => $vid,
+                ]);
+            }
+            $inventoryModel->recordMovement($vid, 'initial', $stock, 0, $stock, 'product_create', $productId, 'Initial variant stock', $actorId);
             $bStmt = $db->prepare('SELECT brand_name FROM brands WHERE brand_id = :id');
             $bStmt->execute(['id' => $brandId]);
             $brandName = (string)($bStmt->fetchColumn() ?: 'Generic');
@@ -213,13 +237,21 @@ try {
         $productId = (int)($data['product_id'] ?? 0);
         $color = sanitizeText((string)($data['color'] ?? ''));
         $price = (float)($data['price'] ?? 0);
+        $mrpRaw = isset($data['mrp']) && $data['mrp'] !== '' ? (float)$data['mrp'] : null;
         if ($productId <= 0 || $color === '' || $price <= 0) {
             jsonResponse(false, 'Product ID, color, and positive price are required.', [], 400);
         }
+        if ($mrpRaw !== null && $mrpRaw > 0 && $mrpRaw < $price) {
+            jsonResponse(false, 'MRP cannot be lower than the selling price.', [], 400);
+        }
+        $stock = max(0, (int)($data['stock_quantity'] ?? 0));
+        $threshold = max(0, (int)($data['low_stock_threshold'] ?? 5));
+        $sku = strtoupper(sanitizeText((string)($data['sku'] ?? '')));
+
         $db->beginTransaction();
         $vStmt = $db->prepare('
-            INSERT INTO product_variants (product_id, color, storage_gb, ram_gb, price, stock_quantity)
-            VALUES (:pid, :color, :storage, :ram, :price, :stock)
+            INSERT INTO product_variants (product_id, color, storage_gb, ram_gb, sku, mrp, price, stock_quantity, low_stock_threshold)
+            VALUES (:pid, :color, :storage, :ram, NULLIF(:sku, \'\'), :mrp, :price, :stock, :thresh)
             RETURNING variant_id
         ');
         $vStmt->execute([
@@ -227,10 +259,20 @@ try {
             'color' => $color,
             'storage' => (int)($data['storage_gb'] ?? 0),
             'ram' => (int)($data['ram_gb'] ?? 0),
+            'sku' => $sku,
+            'mrp' => ($mrpRaw !== null && $mrpRaw > 0) ? $mrpRaw : null,
             'price' => $price,
-            'stock' => max(0, (int)($data['stock_quantity'] ?? 0)),
+            'stock' => $stock,
+            'thresh' => $threshold,
         ]);
         $variantId = (int)$vStmt->fetchColumn();
+        if ($sku === '') {
+            $db->prepare('UPDATE product_variants SET sku = :sku WHERE variant_id = :vid')->execute([
+                'sku' => "SILO-{$productId}-{$variantId}",
+                'vid' => $variantId,
+            ]);
+        }
+        $inventoryModel->recordMovement($variantId, 'initial', $stock, 0, $stock, 'variant_create', $variantId, 'Variant added', $actorId);
 
         $infoStmt = $db->prepare('SELECT p.product_name, b.brand_name FROM products p LEFT JOIN brands b ON p.brand_id = b.brand_id WHERE p.product_id = :id');
         $infoStmt->execute(['id' => $productId]);
@@ -247,13 +289,29 @@ try {
         $productId = (int)($data['product_id'] ?? 0);
         $color = sanitizeText((string)($data['color'] ?? ''));
         $price = (float)($data['price'] ?? 0);
+        $mrpRaw = isset($data['mrp']) && $data['mrp'] !== '' ? (float)$data['mrp'] : null;
         if ($variantId <= 0 || $productId <= 0 || $color === '' || $price <= 0) {
             jsonResponse(false, 'Variant ID, Product ID, color, and price are required.', [], 400);
         }
+        if ($mrpRaw !== null && $mrpRaw > 0 && $mrpRaw < $price) {
+            jsonResponse(false, 'MRP cannot be lower than the selling price.', [], 400);
+        }
+        $newStock = max(0, (int)($data['stock_quantity'] ?? 0));
+        $sku = strtoupper(sanitizeText((string)($data['sku'] ?? '')));
+
         $db->beginTransaction();
-        $oldStmt = $db->prepare('SELECT color FROM product_variants WHERE variant_id = :vid AND product_id = :pid');
+        $oldStmt = $db->prepare('SELECT color, stock_quantity, reserved_quantity, low_stock_threshold, sku, mrp FROM product_variants WHERE variant_id = :vid AND product_id = :pid FOR UPDATE');
         $oldStmt->execute(['vid' => $variantId, 'pid' => $productId]);
-        $oldColor = $oldStmt->fetchColumn();
+        $oldRow = $oldStmt->fetch();
+        if (!$oldRow) {
+            $db->rollBack();
+            jsonResponse(false, 'Variant not found.', [], 404);
+        }
+        if ($newStock < (int)$oldRow['reserved_quantity']) {
+            $db->rollBack();
+            jsonResponse(false, "Cannot set stock below {$oldRow['reserved_quantity']} reserved unit(s).", [], 400);
+        }
+        $oldColor = $oldRow['color'];
         if ($oldColor && $oldColor !== $color) {
             $db->prepare('UPDATE product_color_images SET color = :newc WHERE product_id = :pid AND color = :oldc')->execute([
                 'newc' => $color,
@@ -261,19 +319,47 @@ try {
                 'oldc' => $oldColor,
             ]);
         }
+        $nextThreshold = isset($data['low_stock_threshold']) && $data['low_stock_threshold'] !== ''
+            ? max(0, (int)$data['low_stock_threshold'])
+            : (int)$oldRow['low_stock_threshold'];
+        $nextSku = $sku !== '' ? $sku : ($oldRow['sku'] ?: "SILO-{$productId}-{$variantId}");
+        $nextMrp = array_key_exists('mrp', $data)
+            ? (($mrpRaw !== null && $mrpRaw > 0) ? $mrpRaw : null)
+            : $oldRow['mrp'];
+
         $db->prepare('
             UPDATE product_variants
-            SET color = :color, storage_gb = :storage, ram_gb = :ram, price = :price, stock_quantity = :stock
+            SET color = :color, storage_gb = :storage, ram_gb = :ram, sku = :sku, mrp = :mrp,
+                price = :price, stock_quantity = :stock, low_stock_threshold = :thresh
             WHERE variant_id = :vid AND product_id = :pid
         ')->execute([
             'color' => $color,
             'storage' => (int)($data['storage_gb'] ?? 0),
             'ram' => (int)($data['ram_gb'] ?? 0),
+            'sku' => $nextSku,
+            'mrp' => $nextMrp,
             'price' => $price,
-            'stock' => max(0, (int)($data['stock_quantity'] ?? 0)),
+            'stock' => $newStock,
+            'thresh' => $nextThreshold,
             'vid' => $variantId,
             'pid' => $productId,
         ]);
+
+        $oldStock = (int)$oldRow['stock_quantity'];
+        if ($newStock !== $oldStock) {
+            $delta = $newStock - $oldStock;
+            $inventoryModel->recordMovement(
+                $variantId,
+                $delta > 0 ? 'restock' : 'adjustment',
+                $delta,
+                $oldStock,
+                $newStock,
+                'variant_edit',
+                $variantId,
+                'Updated via product editor',
+                $actorId
+            );
+        }
         $infoStmt = $db->prepare('SELECT p.product_name, b.brand_name FROM products p LEFT JOIN brands b ON p.brand_id = b.brand_id WHERE p.product_id = :id');
         $infoStmt->execute(['id' => $productId]);
         $info = $infoStmt->fetch();
@@ -365,5 +451,8 @@ try {
         $db->rollBack();
     }
     error_log('Admin products error: ' . $e->getMessage());
+    if ($e->getCode() === '23505') {
+        jsonResponse(false, 'That SKU is already assigned to another variant.', [], 400);
+    }
     jsonResponse(false, 'Database error while managing products.', [], 500);
 }

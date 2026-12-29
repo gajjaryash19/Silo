@@ -135,10 +135,20 @@ export function ProductsPage() {
   const categoryLabel = useMemo(() => {
     if (!category) return '';
     const lower = category.toLowerCase();
-    if (lower === 'phones') return 'Phones';
-    if (lower === 'watches') return 'Watches & Accessories';
-    const found = categories.find((c) => c.category_name.toLowerCase() === lower);
-    return found ? found.category_name : category;
+    const aliasMap = {
+      phones: 'Smartphones',
+      'smart-phones': 'Smartphones',
+      'smart phones': 'Smartphones',
+      watches: 'Smartwatches',
+      accessories: 'Smart Tags and Trackers',
+      'audio & earbuds': 'Earbuds and Headphones',
+    };
+    const found = categories.find(
+      (c) =>
+        c.category_name.toLowerCase() === lower ||
+        String(c.slug || '').toLowerCase() === lower
+    );
+    return found ? found.category_name : aliasMap[lower] || category;
   }, [category, categories]);
 
   const activeChips = useMemo(() => {

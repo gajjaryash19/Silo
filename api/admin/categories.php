@@ -4,7 +4,7 @@ require_once dirname(__DIR__) . '/config/database.php';
 require_once dirname(__DIR__) . '/models/CategoryModel.php';
 
 AuthMiddleware::requireMethod(['GET', 'POST', 'DELETE']);
-AuthMiddleware::requireAdmin();
+$actorId = AuthMiddleware::requirePermission('categories.manage');
 
 $model = new CategoryModel();
 $db = getDatabaseConnection();
@@ -36,8 +36,10 @@ try {
         if ($check->fetchColumn()) {
             jsonResponse(false, 'A category with this name already exists.', [], 400);
         }
-        $id = $model->create($name, $desc);
-        jsonResponse(true, 'Category created successfully!', ['category_id' => $id], 201);
+        $slug = slugify($name);
+        $id = $model->create($name, $desc, $slug);
+        logActivity($actorId, 'category.created', 'category', $id, ['category_name' => $name, 'slug' => $slug]);
+        jsonResponse(true, 'Category created successfully!', ['category_id' => $id, 'slug' => $slug], 201);
     }
 
     if ($action === 'edit') {
@@ -52,8 +54,10 @@ try {
         if ($check->fetchColumn()) {
             jsonResponse(false, 'Another category with this name already exists.', [], 400);
         }
-        $model->update($id, $name, $desc);
-        jsonResponse(true, 'Category updated successfully!');
+        $slug = slugify($name);
+        $model->update($id, $name, $desc, $slug);
+        logActivity($actorId, 'category.updated', 'category', $id, ['category_name' => $name, 'slug' => $slug]);
+        jsonResponse(true, 'Category updated successfully!', ['slug' => $slug]);
     }
 
     if ($action === 'delete') {
@@ -62,6 +66,7 @@ try {
             jsonResponse(false, 'Invalid category ID.', [], 400);
         }
         $model->delete($id);
+        logActivity($actorId, 'category.deleted', 'category', $id);
         jsonResponse(true, 'Category deleted successfully.');
     }
 

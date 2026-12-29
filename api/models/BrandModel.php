@@ -26,6 +26,7 @@ class BrandModel
         return array_map(fn($row) => [
             'brand_id' => (int)$row['brand_id'],
             'brand_name' => $row['brand_name'],
+            'slug' => $row['slug'] ?? '',
             'brand_logo_url' => $row['brand_logo_url'],
             'logo_src' => resolveBrandLogoUrl($row['brand_logo_url']),
             'product_count' => (int)($row['product_count'] ?? 0),
@@ -45,28 +46,28 @@ class BrandModel
         return $row;
     }
 
-    public function create(string $name, ?string $logoUrl = null): int
+    public function create(string $name, ?string $logoUrl = null, ?string $slug = null): int
     {
         $stmt = $this->db->prepare('
-            INSERT INTO brands (brand_name, brand_logo_url)
-            VALUES (:name, :logo)
+            INSERT INTO brands (brand_name, slug, brand_logo_url)
+            VALUES (:name, :slug, :logo)
             RETURNING brand_id
         ');
-        $stmt->execute(['name' => $name, 'logo' => $logoUrl]);
+        $stmt->execute(['name' => $name, 'slug' => $slug, 'logo' => $logoUrl]);
         return (int)$stmt->fetchColumn();
     }
 
-    public function update(int $id, string $name, ?string $logoUrl = null, bool $updateLogo = false): bool
+    public function update(int $id, string $name, ?string $logoUrl = null, bool $updateLogo = false, ?string $slug = null): bool
     {
         if ($updateLogo) {
             $stmt = $this->db->prepare('
-                UPDATE brands SET brand_name = :name, brand_logo_url = :logo
+                UPDATE brands SET brand_name = :name, slug = COALESCE(:slug, slug), brand_logo_url = :logo
                 WHERE brand_id = :id
             ');
-            return $stmt->execute(['name' => $name, 'logo' => $logoUrl, 'id' => $id]);
+            return $stmt->execute(['name' => $name, 'slug' => $slug, 'logo' => $logoUrl, 'id' => $id]);
         }
-        $stmt = $this->db->prepare('UPDATE brands SET brand_name = :name WHERE brand_id = :id');
-        return $stmt->execute(['name' => $name, 'id' => $id]);
+        $stmt = $this->db->prepare('UPDATE brands SET brand_name = :name, slug = COALESCE(:slug, slug) WHERE brand_id = :id');
+        return $stmt->execute(['name' => $name, 'slug' => $slug, 'id' => $id]);
     }
 
     public function delete(int $id): bool

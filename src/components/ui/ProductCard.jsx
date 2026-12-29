@@ -1,18 +1,19 @@
 import { useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import { Heart, Smartphone, Star } from 'lucide-react';
 import { api } from '../../lib/api';
 import { SPRING_GLASS_BOUNCE } from '../../lib/animations';
 import { formatINRCompact } from '../../lib/format';
 import { useAuth } from '../../context/AuthContext';
+import { useTransitionNavigate } from '../../context/RouteTransitionContext';
 import { useToast } from '../../context/ToastContext';
 import { SmartProductImage } from './SmartProductImage';
 
 export function ProductCard({ product, isWishlisted = false, onWishlistChange, preview = false }) {
   const { isAuthenticated } = useAuth();
   const { showToast } = useToast();
-  const navigate = useNavigate();
+  const navigate = useTransitionNavigate();
   const cardRef = useRef(null);
   const reduceMotion = useReducedMotion();
   const [busy, setBusy] = useState(false);
@@ -147,9 +148,21 @@ export function ProductCard({ product, isWishlisted = false, onWishlistChange, p
           )}
         </div>
 
-        <p className="mt-auto pt-1.5 text-[15px] font-semibold text-ink tabular-nums">
-          {hasRange ? `From ${formatINRCompact(starting)}` : formatINRCompact(starting)}
-        </p>
+        <div className="mt-auto flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pt-1.5 tabular-nums">
+          <p className="text-[15px] font-semibold text-ink">
+            {hasRange ? `From ${formatINRCompact(starting)}` : formatINRCompact(starting)}
+          </p>
+          {Number(product.discount_percent) > 0 && product.mrp && (
+            <>
+              <span className="text-[12.5px] text-ink-subtle line-through">
+                {formatINRCompact(product.mrp)}
+              </span>
+              <span className="text-[12px] font-semibold text-ok">
+                {product.discount_percent}% off
+              </span>
+            </>
+          )}
+        </div>
       </div>
     </>
   );

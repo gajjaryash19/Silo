@@ -30,6 +30,12 @@ export function AdminOrderDetailPage() {
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [shipCarrier, setShipCarrier] = useState('Blue Dart Express');
+  const [shipTracking, setShipTracking] = useState('');
+  const [shipUrl, setShipUrl] = useState('');
+  const [shipEta, setShipEta] = useState('');
+  const [shipStatus, setShipStatus] = useState('In Transit');
+  const [savingShip, setSavingShip] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -37,10 +43,39 @@ export function AdminOrderDetailPage() {
       const res = await api.get(`/api/admin/orders.php?id=${encodeURIComponent(id)}`);
       setOrder(res.order);
       setSelectedStatus(res.order.status);
+      if (res.order.shipment) {
+        setShipCarrier(res.order.shipment.carrier_name || 'Blue Dart Express');
+        setShipTracking(res.order.shipment.tracking_number || '');
+        setShipUrl(res.order.shipment.tracking_url || '');
+        setShipEta(res.order.shipment.estimated_delivery || '');
+        setShipStatus(res.order.shipment.shipment_status || 'In Transit');
+      }
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleSaveShipment = async (e) => {
+    e.preventDefault();
+    setSavingShip(true);
+    try {
+      await api.post('/api/admin/orders.php', {
+        action: 'save_shipment',
+        order_id: Number(id),
+        carrier_name: shipCarrier,
+        tracking_number: shipTracking,
+        tracking_url: shipUrl,
+        estimated_delivery: shipEta,
+        shipment_status: shipStatus,
+      });
+      showToast('Shipment tracking saved', 'success');
+      load();
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      setSavingShip(false);
     }
   };
 
@@ -245,6 +280,58 @@ export function AdminOrderDetailPage() {
                 Payment status: <strong className="text-ink">{order.payment_status}</strong>
               </p>
             </div>
+          </div>
+
+          <div className="rounded-control border border-line bg-surface p-5">
+            <h2 className="mb-3 text-[16px] font-semibold text-ink">Shipment tracking</h2>
+            <form onSubmit={handleSaveShipment} className="space-y-3">
+              <input
+                type="text"
+                placeholder="Carrier (e.g. Blue Dart Express)"
+                value={shipCarrier}
+                onChange={(e) => setShipCarrier(e.target.value)}
+                className="h-10 w-full rounded-[4px] border border-line-strong px-3 text-[13.5px]"
+              />
+              <input
+                type="text"
+                placeholder="Tracking / AWB number"
+                value={shipTracking}
+                onChange={(e) => setShipTracking(e.target.value)}
+                className="h-10 w-full rounded-[4px] border border-line-strong px-3 font-mono text-[13px]"
+              />
+              <input
+                type="url"
+                placeholder="Courier tracking URL (optional)"
+                value={shipUrl}
+                onChange={(e) => setShipUrl(e.target.value)}
+                className="h-10 w-full rounded-[4px] border border-line-strong px-3 text-[13px]"
+              />
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="date"
+                  value={shipEta}
+                  onChange={(e) => setShipEta(e.target.value)}
+                  className="h-10 rounded-[4px] border border-line-strong px-2.5 text-[12.5px]"
+                />
+                <select
+                  value={shipStatus}
+                  onChange={(e) => setShipStatus(e.target.value)}
+                  className="h-10 rounded-[4px] border border-line-strong px-2.5 text-[12.5px]"
+                >
+                  <option value="Pending Dispatch">Pending Dispatch</option>
+                  <option value="In Transit">In Transit</option>
+                  <option value="Out for Delivery">Out for Delivery</option>
+                  <option value="Delivered">Delivered</option>
+                </select>
+              </div>
+              <button
+                type="submit"
+                disabled={savingShip}
+                className="btn-press inline-flex min-h-10 w-full items-center justify-center rounded-full bg-ink text-[13px] font-semibold text-white disabled:opacity-50"
+              >
+                {savingShip ? 'Saving...' : 'Save shipment'}
+              </button>
+            </form>
           </div>
         </div>
       </div>

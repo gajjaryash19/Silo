@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowDown,
@@ -81,8 +81,8 @@ const HERO_ITEMS = [
   },
   {
     id: 'cases',
-    label: 'Cases',
-    to: '/products?category=Accessories',
+    label: 'Trackers',
+    to: '/products?category=smart-tags-and-trackers',
     icon: Shield,
     kind: 'custom',
     Component: CaseHairline,
@@ -92,7 +92,7 @@ const HERO_ITEMS = [
   {
     id: 'headphones',
     label: 'Headphones',
-    to: '/products?category=Audio%20%26%20Earbuds',
+    to: '/products?category=earbuds-and-headphones',
     icon: Headphones,
     kind: 'custom',
     Component: HeadphonesHairline,
@@ -101,8 +101,8 @@ const HERO_ITEMS = [
   },
   {
     id: 'chargers',
-    label: 'Chargers',
-    to: '/products?category=Accessories',
+    label: 'Smart Tags',
+    to: '/products?category=smart-tags-and-trackers',
     icon: Zap,
     kind: 'hairline',
     Component: Plug,
@@ -114,7 +114,7 @@ const HERO_ITEMS = [
   {
     id: 'tablets',
     label: 'Tablets',
-    to: '/products?category=Tablets',
+    to: '/products?category=tablets',
     icon: Tablet,
     kind: 'custom',
     Component: TabletHairline,
@@ -124,7 +124,7 @@ const HERO_ITEMS = [
   {
     id: 'smarttags',
     label: 'Smart tags',
-    to: '/products?category=Accessories',
+    to: '/products?category=smart-tags-and-trackers',
     icon: Tag,
     kind: 'custom',
     Component: SmartTagHairline,
@@ -133,8 +133,8 @@ const HERO_ITEMS = [
   },
   {
     id: 'airpods',
-    label: 'AirPods',
-    to: '/products?category=Audio%20%26%20Earbuds',
+    label: 'Earbuds',
+    to: '/products?category=earbuds-and-headphones',
     icon: Speaker,
     kind: 'custom',
     Component: EarbudsHairline,
@@ -163,11 +163,11 @@ const EXTRA_PILLS = [
 ];
 
 const ICON_ORBS = [
-  { id: 'orb-phone', label: 'Smartphones', icon: Smartphone, to: '/products?category=phones', estW: 34 },
-  { id: 'orb-watch', label: 'Smartwatches', icon: Watch, to: '/products?category=Smartwatches', estW: 34 },
-  { id: 'orb-audio', label: 'Audio & Earbuds', icon: Headphones, to: '/products?category=Audio%20%26%20Earbuds', estW: 34 },
-  { id: 'orb-laptop', label: 'Laptops', icon: LaptopIcon, to: '/products?category=Laptops', estW: 34 },
-  { id: 'orb-charger', label: 'Accessories', icon: Zap, to: '/products?category=Accessories', estW: 34 },
+  { id: 'orb-phone', label: 'Smartphones', icon: Smartphone, to: '/products?category=smartphones', estW: 34 },
+  { id: 'orb-watch', label: 'Smartwatches', icon: Watch, to: '/products?category=smartwatches', estW: 34 },
+  { id: 'orb-audio', label: 'Earbuds and Headphones', icon: Headphones, to: '/products?category=earbuds-and-headphones', estW: 34 },
+  { id: 'orb-laptop', label: 'Laptops', icon: LaptopIcon, to: '/products?category=laptops', estW: 34 },
+  { id: 'orb-charger', label: 'Smart Tags and Trackers', icon: Zap, to: '/products?category=smart-tags-and-trackers', estW: 34 },
 ];
 
 const PILL_OFFSETS = ['bottom', 'bottom-left', 'bottom-right', 'top'];
@@ -492,6 +492,7 @@ function HeroNode({ item, active, onEnter, onLeave, compact = false, pillSide = 
   return (
     <div
       data-hero-node={item.id}
+      data-pill-side={pillSide}
       data-active={active ? 'true' : 'false'}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
@@ -536,15 +537,17 @@ function StandalonePill({ pill, cartCount, onSearch, compact = false }) {
       }`;
 
   if (pill.kind === 'brand') {
+    const isSamsung = String(pill.name).toLowerCase().includes('samsung');
     return (
       <Link
         to={`/products?brand=${encodeURIComponent(pill.name)}`}
         aria-label={`Browse ${pill.name} devices`}
-        className={`${baseClass} h-8.5 overflow-hidden`}
+        className={`${baseClass} h-8.5 overflow-hidden ${isSamsung ? 'min-w-[81px]' : 'min-w-[52px]'}`}
       >
         <img
           src={pill.src}
           alt={pill.name}
+          fetchPriority="high"
           className={brandPillLogoClass(pill.name)}
         />
       </Link>
@@ -580,35 +583,63 @@ function StandalonePill({ pill, cartCount, onSearch, compact = false }) {
 
 export function ConstellationHero({
   logos = [],
-  reveal = false,
+  reveal = true,
   onScrollNext,
 }) {
   const heroRef = useRef(null);
   const centerStageRef = useRef(null);
-  const revealedOnceRef = useRef(false);
   const { cartCount } = useAuth();
   const [hoveredId, setHoveredId] = useState(null);
   const [desktopLayout, setDesktopLayout] = useState(null);
+  const [layoutReady, setLayoutReady] = useState(false);
+  const [heroInView, setHeroInView] = useState(true);
+
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(
+      ([entry]) => setHeroInView(Boolean(entry?.isIntersecting)),
+      { threshold: 0.01 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const openSearchOverlay = () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true }));
   };
 
+  // Stable key so parent re-renders with identical brand logos never trigger a re-layout.
+  const logosKey = useMemo(
+    () =>
+      logos
+        .slice(0, 4)
+        .map((b) => `${b.name}:${b.src}`)
+        .sort()
+        .join('|'),
+    [logos]
+  );
+
   // Combine utility pills + brand logo pills + quiet trust/nav pills + compact icon orbs (NO price pill)
   const { corePills, standalonePills } = useMemo(() => {
-    const brandPills = logos.slice(0, 4).map((b) => ({
-      id: `brand-${String(b.name).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
-      kind: 'brand',
-      name: b.name,
-      src: b.src,
-      estW: String(b.name).toLowerCase().includes('samsung') ? 102 : 66,
-    }));
+    const brandPills = logos
+      .slice(0, 4)
+      .slice()
+      .sort((a, b) => String(a.name).localeCompare(String(b.name)))
+      .map((b) => ({
+        id: `brand-${String(b.name).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+        kind: 'brand',
+        name: b.name,
+        src: b.src,
+        estW: String(b.name).toLowerCase().includes('samsung') ? 102 : 66,
+      }));
     const orbNodes = ICON_ORBS.map((o) => ({ ...o, kind: 'orb' }));
     return {
       corePills: [...UTILITY_PILLS, ...brandPills],
       standalonePills: [...UTILITY_PILLS, ...brandPills, ...EXTRA_PILLS, ...orbNodes],
     };
-  }, [logos]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [logosKey]);
 
   // Seeded organic order, pill anchor side, and tablet jitter (stays identical every reload)
   const { shuffledItems, pillSides, mobileJitter } = useMemo(() => {
@@ -623,8 +654,9 @@ export function ConstellationHero({
     return { shuffledItems: order, pillSides: sides, mobileJitter: jitter };
   }, []);
 
-  // Measure real middle-section bounds and place desktop hairlines + pills randomly across all 4 sides
-  useEffect(() => {
+  // Measure real middle-section bounds synchronously before first paint so desktop
+  // icons and pills mount in time for frame-0 opening choreography (zero pop-in).
+  useLayoutEffect(() => {
     const hero = heroRef.current;
     const center = centerStageRef.current;
     if (!hero || !center) return undefined;
@@ -636,6 +668,7 @@ export function ConstellationHero({
       const heroRect = hero.getBoundingClientRect();
       if (heroRect.width < 1024) {
         setDesktopLayout(null);
+        setLayoutReady(true);
         lastWidth = heroRect.width;
         lastHeight = heroRect.height;
         return;
@@ -651,18 +684,17 @@ export function ConstellationHero({
         .filter((r) => r.width > 0 && r.height > 0);
       const measuredPillWidths = {};
       hero.querySelectorAll('[data-hero-node]').forEach((node) => {
-        const pr = node.querySelector('.hero-node-pill')?.getBoundingClientRect();
-        if (pr && pr.width > 0 && heroRect.width >= 1024) {
+        const pillEl = node.querySelector('.hero-node-pill');
+        if (pillEl && pillEl.offsetWidth > 0 && heroRect.width >= 1024) {
           const id = node.dataset.heroNode;
-          if (id) measuredPillWidths[id] = Math.ceil(pr.width) + 4;
+          if (id) measuredPillWidths[id] = Math.ceil(pillEl.offsetWidth) + 4;
         }
       });
       const measuredStandaloneWidths = {};
       hero.querySelectorAll('[data-hero-pill]').forEach((node) => {
-        const r = node.getBoundingClientRect();
-        if (r.width > 0 && heroRect.width >= 1024) {
+        if (node.offsetWidth > 0 && heroRect.width >= 1024) {
           const id = node.dataset.heroPill;
-          if (id) measuredStandaloneWidths[id] = Math.ceil(r.width) + 4;
+          if (id) measuredStandaloneWidths[id] = Math.ceil(node.offsetWidth) + 4;
         }
       });
       setDesktopLayout(
@@ -677,152 +709,279 @@ export function ConstellationHero({
           measuredStandaloneWidths
         )
       );
+      setLayoutReady(true);
     };
 
-    const raf = requestAnimationFrame(() => layout(true));
-    let cancelled = false;
-    document.fonts?.ready?.then(() => {
-      if (!cancelled) layout(true);
-    });
+    layout(true);
     const onResize = () => layout(false);
     window.addEventListener('resize', onResize, { passive: true });
     return () => {
-      cancelled = true;
-      cancelAnimationFrame(raf);
       window.removeEventListener('resize', onResize);
     };
   }, [shuffledItems, pillSides, standalonePills]);
 
-  // Hold initial hidden pose until preloader iris fires `reveal`
+  // Unified no-preloader opening choreography (~1.05s, compositor-safe):
+  // compass locks in -> descender-safe masked headline rises -> subcopy & buttons settle
+  // with studio light sheen -> icons, paired pills, glass pills, and orbs bloom radially.
   useGSAP(
     () => {
-      const mm = gsap.matchMedia();
-
-      mm.add(
-        {
-          reduceMotion: '(prefers-reduced-motion: reduce)',
-        },
-        (context) => {
-          if (context.conditions.reduceMotion) {
-            gsap.set(
-              '[data-hero-line], [data-hero-copy], [data-hero-float], [data-hero-cue], [data-hero-compass]',
-              { clearProps: 'transform,opacity,visibility' }
-            );
-            return;
-          }
-
-          if (!revealedOnceRef.current && !reveal) {
-            gsap.set('[data-hero-line]', { yPercent: 112, autoAlpha: 0 });
-            gsap.set('[data-hero-copy]', { y: 14, autoAlpha: 0 });
-            gsap.set('[data-hero-cue]', { y: 8, autoAlpha: 0 });
-            gsap.set('[data-hero-float]', { scale: 0.9, autoAlpha: 0 });
-            gsap.set('[data-hero-compass]', { scale: 0.93, autoAlpha: 0 });
-          }
-        }
-      );
-
-      return () => mm.revert();
-    },
-    { scope: heroRef }
-  );
-
-  // Synced radial iris bloom when preloader aperture expands outward
-  useGSAP(
-    () => {
-      if (!reveal || revealedOnceRef.current) return;
-      revealedOnceRef.current = true;
+      if (!reveal || !layoutReady) return;
+      const hero = heroRef.current;
+      const center = centerStageRef.current;
+      if (!hero || !center) return;
 
       const mm = gsap.matchMedia();
-      mm.add(
-        {
-          reduceMotion: '(prefers-reduced-motion: reduce)',
-        },
-        (context) => {
-          if (context.conditions.reduceMotion) {
-            gsap.set(
-              '[data-hero-line], [data-hero-copy], [data-hero-float], [data-hero-cue], [data-hero-compass]',
-              { clearProps: 'transform,opacity,visibility' }
-            );
-            return;
-          }
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const heroRect = hero.getBoundingClientRect();
+        const centerRect = center.getBoundingClientRect();
+        const originX = centerRect.left - heroRect.left + centerRect.width / 2;
+        const originY = centerRect.top - heroRect.top + centerRect.height / 2;
 
-          const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+        const isVisible = (el) => el.getClientRects().length > 0;
+        const floats = Array.from(hero.querySelectorAll('[data-hero-float]')).filter(isVisible);
 
-          tl.fromTo(
-            '[data-hero-compass]',
-            { scale: 0.9, autoAlpha: 0 },
+        hero.dataset.heroAnimating = 'true';
+        const tl = gsap.timeline({
+          onComplete: () => {
+            delete hero.dataset.heroAnimating;
+          },
+        });
+
+        // 1. Optical drafting compass aperture
+        tl.fromTo(
+          '[data-hero-ring-outer]',
+          { scale: 0.86, autoAlpha: 0 },
+          {
+            scale: 1,
+            autoAlpha: 1,
+            duration: 0.94,
+            ease: 'silo-reveal',
+            clearProps: 'transform,opacity,visibility',
+          },
+          0
+        )
+          .fromTo(
+            '[data-hero-tick]',
+            { scale: 0, autoAlpha: 0 },
             {
               scale: 1,
               autoAlpha: 1,
-              duration: 0.88,
-              ease: 'power3.out',
+              duration: 0.46,
+              stagger: 0.04,
+              ease: 'silo-snap',
               clearProps: 'transform,opacity,visibility',
             },
-            0
+            0.16
           )
-            .fromTo(
-              '[data-hero-line]',
-              { yPercent: 112, autoAlpha: 0 },
+          .fromTo(
+            '[data-hero-ring-inner]',
+            { scale: 0.8, rotate: -28, autoAlpha: 0 },
+            {
+              scale: 1,
+              rotate: 0,
+              autoAlpha: 1,
+              duration: 0.98,
+              ease: 'silo-reveal',
+              clearProps: 'transform,opacity,visibility',
+            },
+            0.02
+          )
+          .fromTo(
+            '[data-hero-ring-bead]',
+            { scale: 0.72, autoAlpha: 0 },
+            {
+              scale: 1,
+              autoAlpha: 1,
+              duration: 0.68,
+              ease: 'silo-snap',
+              clearProps: 'transform,opacity,visibility',
+            },
+            0.28
+          );
+
+        // 2. Descender-safe masked display headline
+        tl.fromTo(
+          '[data-hero-line]',
+          {
+            yPercent: 112,
+            rotateZ: 1.2,
+            transformOrigin: '0% 100%',
+            autoAlpha: 0.001,
+          },
+          {
+            yPercent: 0,
+            rotateZ: 0,
+            autoAlpha: 1,
+            duration: 0.82,
+            stagger: 0.085,
+            ease: 'silo-reveal',
+            clearProps: 'transform,opacity,visibility',
+          },
+          0.04
+        );
+
+        // 3. Subcopy & individual pill action buttons
+        tl.fromTo(
+          '[data-hero-copy]',
+          { y: 16, autoAlpha: 0 },
+          {
+            y: 0,
+            autoAlpha: 1,
+            duration: 0.62,
+            ease: 'silo-reveal',
+            clearProps: 'transform,opacity,visibility',
+          },
+          0.18
+        ).fromTo(
+          '[data-hero-btn]',
+          { y: 14, scale: 0.92, autoAlpha: 0 },
+          {
+            y: 0,
+            scale: 1,
+            autoAlpha: 1,
+            duration: 0.56,
+            stagger: 0.075,
+            ease: 'silo-snap',
+            clearProps: 'transform,opacity,visibility',
+          },
+          0.25
+        );
+
+        // 4. Radial bloom for icons, paired label pills, glass pills & circular orbs
+        const meta = floats.map((el) => {
+          const r = el.getBoundingClientRect();
+          const cx = r.left - heroRect.left + r.width / 2;
+          const cy = r.top - heroRect.top + r.height / 2;
+          const dx = cx - originX;
+          const dy = cy - originY;
+          const dist = Math.hypot(dx, dy);
+          return { el, dx, dy, dist, kind: el.dataset.heroKind || 'pill' };
+        });
+        const maxDist = Math.max(1, ...meta.map((m) => m.dist));
+
+        meta.forEach(({ el, dx, dy, dist, kind }) => {
+          const norm = dist / maxDist;
+          const ux = dist > 1 ? dx / dist : 0;
+          const uy = dist > 1 ? dy / dist : -1;
+          const delay = 0.14 + norm * 0.3;
+
+          if (kind === 'figure') {
+            const drift = 26 + norm * 14;
+            tl.fromTo(
+              el,
               {
-                yPercent: 0,
-                autoAlpha: 1,
-                duration: 0.72,
-                stagger: 0.07,
-                clearProps: 'transform,opacity,visibility',
+                x: -ux * drift,
+                y: -uy * drift * 0.85,
+                scale: 0.85,
+                autoAlpha: 0,
               },
-              0.05
-            )
-            .fromTo(
-              '[data-hero-copy]',
-              { y: 14, autoAlpha: 0 },
               {
+                x: 0,
                 y: 0,
-                autoAlpha: 1,
-                duration: 0.5,
-                stagger: 0.05,
-                ease: 'power3.out',
-                clearProps: 'transform,opacity,visibility',
-              },
-              0.19
-            )
-            .fromTo(
-              '[data-hero-float]',
-              { scale: 0.88, autoAlpha: 0 },
-              {
                 scale: 1,
                 autoAlpha: 1,
-                duration: 0.64,
-                stagger: { amount: 0.4, from: 'random' },
-                ease: 'power3.out',
+                duration: 0.72,
+                ease: 'silo-reveal',
                 clearProps: 'transform,opacity,visibility',
               },
-              0.18
-            )
-            .fromTo(
-              '[data-hero-cue]',
-              { y: 8, autoAlpha: 0 },
-              {
-                y: 0,
-                autoAlpha: 1,
-                duration: 0.42,
-                ease: 'power3.out',
-                clearProps: 'transform,opacity,visibility',
-              },
-              0.38
+              delay
             );
+
+            // Paired label pill locks onto its hairline figure right after arrival
+            const labelPill = el.querySelector('.hero-node-pill');
+            if (labelPill) {
+              const pillSide = el.querySelector('[data-hero-node]')?.dataset.pillSide || 'bottom';
+              tl.fromTo(
+                labelPill,
+                {
+                  y: pillSide === 'top' ? -7 : 7,
+                  scale: 0.88,
+                  autoAlpha: 0,
+                },
+                {
+                  y: 0,
+                  scale: 1,
+                  autoAlpha: 1,
+                  duration: 0.46,
+                  ease: 'silo-snap',
+                  overwrite: 'auto',
+                  clearProps: 'transform,opacity,visibility',
+                },
+                delay + 0.085
+              );
+            }
+          } else if (kind === 'orb') {
+            const drift = 16 + norm * 10;
+            tl.fromTo(
+              el,
+              {
+                x: -ux * drift,
+                y: -uy * drift,
+                scale: 0.62,
+                autoAlpha: 0,
+              },
+              {
+                x: 0,
+                y: 0,
+                scale: 1,
+                autoAlpha: 1,
+                duration: 0.52,
+                ease: 'back.out(1.45)',
+                clearProps: 'transform,opacity,visibility',
+              },
+              delay + 0.03
+            );
+          } else {
+            const drift = 20 + norm * 12;
+            tl.fromTo(
+              el,
+              {
+                x: -ux * drift,
+                y: -uy * drift * 0.85,
+                scale: 0.86,
+                autoAlpha: 0,
+              },
+              {
+                x: 0,
+                y: 0,
+                scale: 1,
+                autoAlpha: 1,
+                duration: 0.56,
+                ease: 'silo-snap',
+                clearProps: 'transform,opacity,visibility',
+              },
+              delay
+            );
+          }
+        });
+
+        // 5. Scroll cue rises smoothly into its resting seat
+        const cue = hero.querySelector('[data-hero-cue]');
+        if (cue && isVisible(cue)) {
+          tl.fromTo(
+            cue,
+            { y: 12, scale: 0.88, autoAlpha: 0 },
+            {
+              y: 0,
+              scale: 1,
+              autoAlpha: 1,
+              duration: 0.46,
+              ease: 'silo-snap',
+              clearProps: 'transform,opacity,visibility',
+            },
+            0.56
+          );
         }
-      );
+
+        return () => {
+          delete hero.dataset.heroAnimating;
+        };
+      });
 
       return () => mm.revert();
     },
-    { dependencies: [reveal], scope: heroRef }
+    { dependencies: [reveal, layoutReady], scope: heroRef }
   );
-
-  useEffect(() => {
-    if (reveal) {
-      window.dispatchEvent(new Event('resize'));
-    }
-  }, [reveal]);
 
   const tabletTop = shuffledItems.slice(0, 4);
   const tabletBottom = shuffledItems.slice(4);
@@ -835,26 +994,39 @@ export function ConstellationHero({
   return (
     <section
       ref={heroRef}
+      data-hero-in-view={heroInView ? 'true' : 'false'}
       aria-label="Silo showroom introduction"
       className="relative flex min-h-svh flex-col justify-between overflow-x-clip bg-canvas"
     >
-      {/* Architectural drafting compass rings (aligned 1:1 with Preloader) */}
+      {/* Architectural drafting compass rings */}
       <div
-        data-hero-compass
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <div className="absolute left-1/2 top-1/2 h-[min(78vw,720px)] w-[min(78vw,720px)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-black/[0.05]">
-          <span className="absolute left-1/2 -top-1.5 h-3 w-px -translate-x-1/2 bg-black/15" />
-          <span className="absolute -bottom-1.5 left-1/2 h-3 w-px -translate-x-1/2 bg-black/15" />
-          <span className="absolute -left-1.5 top-1/2 h-px w-3 -translate-y-1/2 bg-black/15" />
-          <span className="absolute -right-1.5 top-1/2 h-px w-3 -translate-y-1/2 bg-black/15" />
+        <div
+          data-hero-ring-outer
+          className="absolute left-1/2 top-1/2 h-[min(78vw,720px)] w-[min(78vw,720px)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-black/[0.05]"
+        >
+          <span data-hero-tick className="absolute left-1/2 -top-1.5 h-3 w-px -translate-x-1/2 bg-black/15" />
+          <span data-hero-tick className="absolute -bottom-1.5 left-1/2 h-3 w-px -translate-x-1/2 bg-black/15" />
+          <span data-hero-tick className="absolute -left-1.5 top-1/2 h-px w-3 -translate-y-1/2 bg-black/15" />
+          <span data-hero-tick className="absolute -right-1.5 top-1/2 h-px w-3 -translate-y-1/2 bg-black/15" />
         </div>
 
-        <div className="hero-compass-spin absolute left-1/2 top-1/2 h-[min(52vw,460px)] w-[min(52vw,460px)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-black/[0.065]" />
+        <div
+          data-hero-ring-inner
+          className="absolute left-1/2 top-1/2 h-[min(52vw,460px)] w-[min(52vw,460px)] -translate-x-1/2 -translate-y-1/2"
+        >
+          <div className="hero-compass-spin h-full w-full rounded-full border border-dashed border-black/[0.065]" />
+        </div>
 
-        <div className="hero-compass-bead hidden sm:block absolute left-1/2 top-1/2 h-[min(52vw,460px)] w-[min(52vw,460px)] -translate-x-1/2 -translate-y-1/2">
-          <span className="absolute left-1/2 -top-[3px] h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-brand/55" />
+        <div
+          data-hero-ring-bead
+          className="hidden sm:block absolute left-1/2 top-1/2 h-[min(52vw,460px)] w-[min(52vw,460px)] -translate-x-1/2 -translate-y-1/2"
+        >
+          <div className="hero-compass-bead h-full w-full">
+            <span className="absolute left-1/2 -top-[3px] h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-brand/55" />
+          </div>
         </div>
       </div>
 
@@ -868,6 +1040,7 @@ export function ConstellationHero({
               <div
                 key={item.id}
                 data-hero-float
+                data-hero-kind="figure"
                 style={{
                   left: `${pos.left}px`,
                   top: `${pos.top}px`,
@@ -897,6 +1070,7 @@ export function ConstellationHero({
               <div
                 key={pill.id}
                 data-hero-float
+                data-hero-kind={pill.kind === 'orb' ? 'orb' : 'pill'}
                 data-hero-pill={pill.id}
                 style={{
                   left: `${pos.left}px`,
@@ -922,7 +1096,7 @@ export function ConstellationHero({
         <div className="pointer-events-auto mb-6 hidden w-full max-w-[700px] flex-col items-center gap-4 sm:flex lg:hidden">
           <div className="grid w-full grid-cols-4 items-end justify-items-center gap-4">
             {tabletTop.map((item) => (
-              <div key={item.id} data-hero-float className="w-full max-w-[116px]">
+              <div key={item.id} data-hero-float data-hero-kind="figure" className="w-full max-w-[116px]">
                 <div style={{ transform: `translateY(${mobileJitter[item.id]}px)` }}>
                   <div className={item.floatClass}>
                     <HeroNode
@@ -938,14 +1112,18 @@ export function ConstellationHero({
               </div>
             ))}
           </div>
-          <div data-hero-float className="flex flex-wrap items-center justify-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2">
             {tabletTrustPills.map((pill) => (
-              <StandalonePill key={pill.id} pill={pill} cartCount={cartCount} onSearch={openSearchOverlay} compact />
+              <div key={pill.id} data-hero-float data-hero-kind="pill">
+                <StandalonePill pill={pill} cartCount={cartCount} onSearch={openSearchOverlay} compact />
+              </div>
             ))}
           </div>
-          <div data-hero-float className="flex flex-wrap items-center justify-center gap-2.5">
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
             {topUtilityPills.map((pill) => (
-              <StandalonePill key={pill.id} pill={pill} cartCount={cartCount} onSearch={openSearchOverlay} compact />
+              <div key={pill.id} data-hero-float data-hero-kind="pill">
+                <StandalonePill pill={pill} cartCount={cartCount} onSearch={openSearchOverlay} compact />
+              </div>
             ))}
           </div>
         </div>
@@ -954,7 +1132,7 @@ export function ConstellationHero({
         <div className="pointer-events-auto flex w-full max-w-[390px] flex-col items-center gap-2 sm:hidden">
           <div className="grid w-full grid-cols-3 items-end justify-items-center gap-1.5">
             {mobileTop.map((item) => (
-              <div key={item.id} data-hero-float className="w-full max-w-[78px]">
+              <div key={item.id} data-hero-float data-hero-kind="figure" className="w-full max-w-[78px]">
                 <div className={item.floatClass}>
                   <HeroNode
                     item={item}
@@ -967,9 +1145,11 @@ export function ConstellationHero({
               </div>
             ))}
           </div>
-          <div data-hero-float className="flex flex-wrap items-center justify-center gap-1.5">
+          <div className="flex flex-wrap items-center justify-center gap-1.5">
             {topUtilityPills.map((pill) => (
-              <StandalonePill key={pill.id} pill={pill} cartCount={cartCount} onSearch={openSearchOverlay} compact />
+              <div key={pill.id} data-hero-float data-hero-kind="pill">
+                <StandalonePill pill={pill} cartCount={cartCount} onSearch={openSearchOverlay} compact />
+              </div>
             ))}
           </div>
         </div>
@@ -979,13 +1159,13 @@ export function ConstellationHero({
           ref={centerStageRef}
           className="hero-center-copy pointer-events-auto mx-auto my-auto max-w-[38rem] py-2 sm:py-4 lg:py-0 xl:max-w-[42rem]"
         >
-          <h1 className="font-display text-[clamp(2rem,4.9vw,4.9rem)] font-semibold leading-[0.98] tracking-[-0.04em] text-ink [text-wrap:balance]">
-            <span className="block overflow-hidden pb-[0.06em]">
+          <h1 className="font-display text-[clamp(2rem,4.9vw,4.9rem)] font-semibold leading-[1.01] tracking-[-0.04em] text-ink [text-wrap:balance]">
+            <span className="silo-line-mask block">
               <span data-hero-line className="block">
                 Precision hardware,
               </span>
             </span>
-            <span className="block overflow-hidden pb-[0.06em]">
+            <span className="silo-line-mask block">
               <span data-hero-line className="block">
                 delivered sealed
               </span>
@@ -1000,18 +1180,18 @@ export function ConstellationHero({
             itemized GST invoices and insured delivery across India.
           </p>
 
-          <div
-            data-hero-copy
-            className="mt-3.5 flex flex-row flex-wrap items-center justify-center gap-2 sm:mt-6 sm:gap-3"
-          >
+          <div className="mt-3.5 flex flex-row flex-wrap items-center justify-center gap-2 sm:mt-6 sm:gap-3">
             <Link
               to="/products"
-              className="btn-press inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-5 text-[13.5px] font-semibold text-white hover:bg-brand-hover sm:min-h-12 sm:px-8 sm:text-[15px]"
+              data-hero-btn
+              data-sheen="true"
+              className="hero-cta-sheen btn-press inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-5 text-[13.5px] font-semibold text-white hover:bg-brand-hover sm:min-h-12 sm:px-8 sm:text-[15px]"
             >
               Shop catalog
             </Link>
             <Link
               to="/products?category=phones"
+              data-hero-btn
               className="btn-press inline-flex min-h-11 items-center justify-center rounded-full border border-line-strong bg-surface/90 px-5 text-[13.5px] font-medium text-ink hover:bg-surface sm:min-h-12 sm:px-8 sm:text-[15px]"
             >
               Browse phones
@@ -1021,14 +1201,16 @@ export function ConstellationHero({
 
         {/* Tablet (sm..md) bottom pills + 5 randomized hairlines */}
         <div className="pointer-events-auto mt-6 hidden w-full max-w-[740px] flex-col items-center gap-4 sm:flex lg:hidden">
-          <div data-hero-float className="flex flex-wrap items-center justify-center gap-2.5">
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
             {bottomUtilityPills.map((pill) => (
-              <StandalonePill key={pill.id} pill={pill} cartCount={cartCount} onSearch={openSearchOverlay} compact />
+              <div key={pill.id} data-hero-float data-hero-kind="pill">
+                <StandalonePill pill={pill} cartCount={cartCount} onSearch={openSearchOverlay} compact />
+              </div>
             ))}
           </div>
           <div className="grid w-full grid-cols-5 items-end justify-items-center gap-3">
             {tabletBottom.map((item) => (
-              <div key={item.id} data-hero-float className="w-full max-w-[114px]">
+              <div key={item.id} data-hero-float data-hero-kind="figure" className="w-full max-w-[114px]">
                 <div style={{ transform: `translateY(${mobileJitter[item.id]}px)` }}>
                   <div className={item.floatClass}>
                     <HeroNode
@@ -1048,14 +1230,16 @@ export function ConstellationHero({
 
         {/* Mobile (<sm) bottom pills + remaining 6 hairlines */}
         <div className="pointer-events-auto flex w-full max-w-[390px] flex-col items-center gap-2 sm:hidden">
-          <div data-hero-float className="flex flex-wrap items-center justify-center gap-1.5">
+          <div className="flex flex-wrap items-center justify-center gap-1.5">
             {bottomUtilityPills.map((pill) => (
-              <StandalonePill key={pill.id} pill={pill} cartCount={cartCount} onSearch={openSearchOverlay} compact />
+              <div key={pill.id} data-hero-float data-hero-kind="pill">
+                <StandalonePill pill={pill} cartCount={cartCount} onSearch={openSearchOverlay} compact />
+              </div>
             ))}
           </div>
           <div className="grid w-full grid-cols-3 items-end justify-items-center gap-x-1.5 gap-y-1.5">
             {mobileBottom.map((item) => (
-              <div key={item.id} data-hero-float className="w-full max-w-[78px]">
+              <div key={item.id} data-hero-float data-hero-kind="figure" className="w-full max-w-[78px]">
                 <div className={item.floatClass}>
                   <HeroNode
                     item={item}

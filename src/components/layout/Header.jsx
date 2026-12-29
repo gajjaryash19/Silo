@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowUpRight,
@@ -29,6 +29,7 @@ import { formatINRCompact } from '../../lib/format';
 import { useAuth } from '../../context/AuthContext';
 import { useLenisContext } from '../../context/LenisContext';
 import { useMiniCart } from '../../context/MiniCartContext';
+import { useTransitionNavigate } from '../../context/RouteTransitionContext';
 import { useToast } from '../../context/ToastContext';
 import { BrandMark } from '../ui/BrandMark';
 import { SmartProductImage } from '../ui/SmartProductImage';
@@ -93,11 +94,11 @@ function samplePointIsDark(el) {
 
 const PRIMARY_NAV = [
   { to: '/', label: 'Home', desc: 'Featured showroom', match: 'home' },
-  { to: '/products?category=phones', label: 'Phones', desc: 'Unlocked flagship smartphones', match: 'phones' },
+  { to: '/products?category=smartphones', label: 'Smartphones', desc: 'Unlocked flagship smartphones', match: 'phones' },
   {
-    to: '/products?category=watches',
-    label: 'Watches & Accessories',
-    desc: 'Wearables, audio, and charging',
+    to: '/products?category=smartwatches',
+    label: 'Wearables & Trackers',
+    desc: 'Smartwatches, audio, and smart tags',
     match: 'watches',
   },
   { to: '/products', label: 'All devices', desc: 'Full catalog with filters', match: 'all' },
@@ -142,16 +143,16 @@ function MorphingMenuBars({ open, reduceMotion }) {
   return (
     <span className="relative block h-4 w-4" aria-hidden="true">
       <motion.span
-        animate={open ? { y: 0, rotate: 45, width: 15 } : { y: -2.75, rotate: 0, width: 16 }}
+        animate={open ? { y: 0, rotate: 45, scaleX: 0.9375 } : { y: -2.75, rotate: 0, scaleX: 1 }}
         transition={spring}
         style={{ top: '50%', left: '50%', x: '-50%', marginTop: '-0.75px' }}
-        className="absolute block h-[1.5px] rounded-full bg-current"
+        className="absolute block h-[1.5px] w-4 rounded-full bg-current"
       />
       <motion.span
-        animate={open ? { y: 0, rotate: -45, width: 15 } : { y: 2.75, rotate: 0, width: 16 }}
+        animate={open ? { y: 0, rotate: -45, scaleX: 0.9375 } : { y: 2.75, rotate: 0, scaleX: 1 }}
         transition={spring}
         style={{ top: '50%', left: '50%', x: '-50%', marginTop: '-0.75px' }}
-        className="absolute block h-[1.5px] rounded-full bg-current"
+        className="absolute block h-[1.5px] w-4 rounded-full bg-current"
       />
     </span>
   );
@@ -187,12 +188,14 @@ function MorphingSearchIcon({ open, reduceMotion }) {
   );
 }
 
+let hasPlayedHeaderIntro = false;
+
 export function Header() {
-  const { user, isAuthenticated, isAdmin, cartCount, logout } = useAuth();
+  const { user, isAuthenticated, isAdmin, isStaff, roleName, cartCount, logout } = useAuth();
   const { openCart } = useMiniCart();
   const { lockScroll } = useLenisContext();
   const { showToast } = useToast();
-  const navigate = useNavigate();
+  const navigate = useTransitionNavigate();
   const location = useLocation();
   const reduceMotion = useReducedMotion();
 
@@ -246,10 +249,14 @@ export function Header() {
 
   useEffect(() => {
     let rafId = 0;
+    let trailingTimer = 0;
+    let lastRun = 0;
+    const SAMPLE_INTERVAL_MS = 64;
     const sameObj = (a, b) => Object.keys(b).every((k) => a[k] === b[k]);
 
     const updateContrast = () => {
       rafId = 0;
+      lastRun = performance.now();
       setScrolled(window.scrollY > 8);
       if (isDesktop) {
         const next = {
@@ -274,7 +281,15 @@ export function Header() {
       }
     };
     const schedule = () => {
-      if (!rafId) rafId = requestAnimationFrame(updateContrast);
+      const elapsed = performance.now() - lastRun;
+      if (elapsed >= SAMPLE_INTERVAL_MS) {
+        if (!rafId) rafId = requestAnimationFrame(updateContrast);
+      } else {
+        clearTimeout(trailingTimer);
+        trailingTimer = setTimeout(() => {
+          if (!rafId) rafId = requestAnimationFrame(updateContrast);
+        }, SAMPLE_INTERVAL_MS - elapsed);
+      }
     };
     updateContrast();
     const settleTimer = setTimeout(updateContrast, 120);
@@ -282,25 +297,40 @@ export function Header() {
     window.addEventListener('resize', schedule, { passive: true });
     const handleHeroReveal = () => {
       schedule();
-      if (navRef.current && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-        navRef.current.animate(
-          [
-            { transform: 'translateY(-10px)', opacity: 0.2 },
-            { transform: 'translateY(0px)', opacity: 1 },
-          ],
-          { duration: 540, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'none' }
-        );
-      }
     };
     window.addEventListener('silo:hero-reveal', handleHeroReveal);
     return () => {
       clearTimeout(settleTimer);
+      clearTimeout(trailingTimer);
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
       window.removeEventListener('silo:hero-reveal', handleHeroReveal);
     };
   }, [location.pathname, location.search, isDesktop]);
+
+  // Run desktop header opening choreography before first paint on "/" to eliminate 1-frame flash
+  useLayoutEffect(() => {
+    if (hasPlayedHeaderIntro) return;
+    if (!isDesktop || location.pathname !== '/') return;
+    hasPlayedHeaderIntro = true;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const targets = [leftPillRef.current, rightPillRef.current].filter(Boolean);
+    targets.forEach((el, i) => {
+      el.animate(
+        [
+          { transform: 'translateY(-14px) scale(0.94)', opacity: 0 },
+          { transform: 'translateY(0px) scale(1)', opacity: 1 },
+        ],
+        {
+          duration: 620,
+          delay: i * 70,
+          easing: 'cubic-bezier(0.14, 0.82, 0.2, 1)',
+          fill: 'backwards',
+        }
+      );
+    });
+  }, [isDesktop, location.pathname]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return undefined;
@@ -563,10 +593,8 @@ export function Header() {
           {results.map((item, idx) => (
             <motion.li
               key={item.product_id}
-              initial={
-                reduceMotion ? { opacity: 0 } : { opacity: 0, y: 6, filter: 'blur(3px)' }
-              }
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{
                 duration: 0.24,
                 delay: reduceMotion ? 0 : idx * 0.03,
@@ -723,9 +751,9 @@ export function Header() {
                           initial={
                             reduceMotion
                               ? { opacity: 0 }
-                              : { opacity: 0, y: 16, filter: 'blur(4px)' }
+                              : { opacity: 0, y: 16 }
                           }
-                          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                          animate={{ opacity: 1, y: 0 }}
                           exit={
                             reduceMotion
                               ? { opacity: 0, transition: { duration: 0.1 } }
@@ -830,14 +858,14 @@ export function Header() {
                         </div>
 
                         <div className="flex flex-wrap gap-2">
-                          {isAdmin && (
+                          {(isStaff || isAdmin) && (
                             <Link
                               to="/admin"
                               onClick={() => setMenuOpen(false)}
                               className="btn-press inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-4 text-[14px] font-semibold text-white hover:bg-brand-hover"
                             >
                               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                              Admin panel
+                              {isAdmin ? 'Admin panel' : roleName || 'Staff panel'}
                             </Link>
                           )}
                           <Link

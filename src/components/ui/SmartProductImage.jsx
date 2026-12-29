@@ -9,7 +9,7 @@ function analyzeImageElement(img) {
     return { mode: 'studio', scale: 1, tx: 0, ty: 0 };
   }
 
-  const maxSide = 128;
+  const maxSide = 64;
   const ratio = Math.min(1, maxSide / Math.max(natW, natH));
   const cw = Math.max(16, Math.round(natW * ratio));
   const ch = Math.max(16, Math.round(natH * ratio));
@@ -115,21 +115,39 @@ export function SmartProductImage({
   const [info, setInfo] = useState(cached || { mode: 'studio', scale: 1, tx: 0, ty: 0 });
 
   useEffect(() => {
-    if (!src) return;
+    if (!src) return undefined;
     const hit = analysisCache.get(src);
     if (hit) {
       setInfo(hit);
       onModeDetected?.(hit.mode);
-      return;
+      return undefined;
     }
-    if (imgRef.current && imgRef.current.complete && imgRef.current.naturalWidth > 0) {
-      const result = analyzeImageElement(imgRef.current);
-      analysisCache.set(src, result);
-      setInfo(result);
-      onModeDetected?.(result.mode);
-      return;
+    const imgEl = imgRef.current;
+    if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+      let cancelled = false;
+      const run = () => {
+        if (cancelled || !imgEl.complete || !imgEl.naturalWidth) return;
+        const cachedHit = analysisCache.get(src);
+        const result = cachedHit || analyzeImageElement(imgEl);
+        if (!cachedHit) analysisCache.set(src, result);
+        setInfo(result);
+        onModeDetected?.(result.mode);
+      };
+      if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+        const idleId = window.requestIdleCallback(run, { timeout: 250 });
+        return () => {
+          cancelled = true;
+          window.cancelIdleCallback?.(idleId);
+        };
+      }
+      const timerId = window.setTimeout(run, 0);
+      return () => {
+        cancelled = true;
+        window.clearTimeout(timerId);
+      };
     }
     setInfo({ mode: 'studio', scale: 1, tx: 0, ty: 0 });
+    return undefined;
   }, [src, onModeDetected]);
 
   const handleLoad = (e) => {
@@ -140,10 +158,20 @@ export function SmartProductImage({
       onModeDetected?.(existing.mode);
       return;
     }
-    const result = analyzeImageElement(e.currentTarget);
-    analysisCache.set(src, result);
-    setInfo(result);
-    onModeDetected?.(result.mode);
+    const imgEl = e.currentTarget;
+    const run = () => {
+      if (!imgEl.complete || !imgEl.naturalWidth) return;
+      const hit = analysisCache.get(src);
+      const result = hit || analyzeImageElement(imgEl);
+      if (!hit) analysisCache.set(src, result);
+      setInfo(result);
+      onModeDetected?.(result.mode);
+    };
+    if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(run, { timeout: 250 });
+    } else {
+      window.setTimeout(run, 0);
+    }
   };
 
   const isFullbleed = info.mode === 'fullbleed';

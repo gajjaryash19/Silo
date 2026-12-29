@@ -76,13 +76,17 @@ export function FilterControls({
             All categories
           </button>
           {categories.map((cat) => {
-            const key = cat.category_name;
+            const key = cat.slug || cat.category_name;
+            const catLower = category.toLowerCase();
+            const catSlug = String(cat.slug || '').toLowerCase();
+            const catName = String(cat.category_name || '').toLowerCase();
             const active =
-              category.toLowerCase() === cat.category_name.toLowerCase() ||
-              (category.toLowerCase() === 'phones' &&
-                cat.category_name.toLowerCase() === 'smart phones') ||
-              (category.toLowerCase() === 'watches' &&
-                ['smartwatches', 'accessories'].includes(cat.category_name.toLowerCase()));
+              catLower === catName ||
+              catLower === catSlug ||
+              (catLower === 'phones' && catSlug === 'smartphones') ||
+              (catLower === 'watches' && catSlug === 'smartwatches') ||
+              (catLower === 'accessories' && catSlug === 'smart-tags-and-trackers') ||
+              (['audio', 'audio & earbuds'].includes(catLower) && catSlug === 'earbuds-and-headphones');
             return (
               <button
                 key={cat.category_id}

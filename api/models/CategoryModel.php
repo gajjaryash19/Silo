@@ -21,6 +21,7 @@ class CategoryModel
         return array_map(fn($row) => [
             'category_id' => (int)$row['category_id'],
             'category_name' => $row['category_name'],
+            'slug' => $row['slug'] ?? '',
             'description' => $row['description'] ?? '',
             'product_count' => (int)($row['product_count'] ?? 0),
         ], $rows);
@@ -38,19 +39,26 @@ class CategoryModel
         return $row;
     }
 
-    public function create(string $name, ?string $description = null): int
+    public function create(string $name, ?string $description = null, ?string $slug = null): int
     {
         $stmt = $this->db->prepare('
-            INSERT INTO categories (category_name, description)
-            VALUES (:name, :description)
+            INSERT INTO categories (category_name, slug, description)
+            VALUES (:name, :slug, :description)
             RETURNING category_id
         ');
-        $stmt->execute(['name' => $name, 'description' => $description]);
+        $stmt->execute(['name' => $name, 'slug' => $slug, 'description' => $description]);
         return (int)$stmt->fetchColumn();
     }
 
-    public function update(int $id, string $name, ?string $description = null): bool
+    public function update(int $id, string $name, ?string $description = null, ?string $slug = null): bool
     {
+        if ($slug !== null && $slug !== '') {
+            $stmt = $this->db->prepare('
+                UPDATE categories SET category_name = :name, slug = :slug, description = :description
+                WHERE category_id = :id
+            ');
+            return $stmt->execute(['name' => $name, 'slug' => $slug, 'description' => $description, 'id' => $id]);
+        }
         $stmt = $this->db->prepare('
             UPDATE categories SET category_name = :name, description = :description
             WHERE category_id = :id

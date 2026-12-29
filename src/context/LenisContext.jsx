@@ -32,6 +32,7 @@ export function LenisProvider({ children }) {
       if (lenisRef.current) {
         lenisRef.current.destroy();
         lenisRef.current = null;
+        if (window.__siloLenis) delete window.__siloLenis;
         setLenisInstance(null);
       }
     };
@@ -54,6 +55,7 @@ export function LenisProvider({ children }) {
         syncTouch: false,
       });
       lenisRef.current = lenis;
+      window.__siloLenis = lenis;
       setLenisInstance(lenis);
 
       lenis.on('scroll', ScrollTrigger.update);
@@ -88,8 +90,14 @@ export function LenisProvider({ children }) {
     };
   }, []);
 
-  // Scroll to hash anchor or top on route change
+  // Scroll to hash anchor or top on route change (skip when curtain transition handles reset while covered)
   useEffect(() => {
+    if (window.__siloTransitionActive) {
+      requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+      });
+      return;
+    }
     const hash = location.hash ? location.hash.slice(1) : '';
     if (hash) {
       requestAnimationFrame(() => {

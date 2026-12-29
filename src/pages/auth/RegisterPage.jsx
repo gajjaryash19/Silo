@@ -1,7 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useTransitionNavigate } from '../../context/RouteTransitionContext';
 import { useToast } from '../../context/ToastContext';
 import { AuthShell } from '../../components/layout/AuthShell';
 
@@ -19,7 +20,7 @@ function getStrength(pw) {
 export function RegisterPage() {
   const { register } = useAuth();
   const { showToast } = useToast();
-  const navigate = useNavigate();
+  const navigate = useTransitionNavigate();
 
   const nameRef = useRef(null);
   const emailRef = useRef(null);
@@ -28,6 +29,7 @@ export function RegisterPage() {
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -63,9 +65,9 @@ export function RegisterPage() {
     }
     setSubmitting(true);
     try {
-      await register(fullName, email, password);
-      showToast('Account created', 'success');
-      navigate('/', { replace: true });
+      await register(fullName, email, password, phone.trim());
+      showToast('Account created — verify your email or phone via OTP in your profile.', 'success');
+      navigate('/profile?verify=email', { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -123,6 +125,22 @@ export function RegisterPage() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
             className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3.5 text-[14px] text-ink placeholder:text-ink-subtle focus:border-brand focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="reg-phone" className="mb-1.5 block text-[13px] font-medium text-ink">
+            Phone number <span className="font-normal text-ink-muted">(optional)</span>
+          </label>
+          <input
+            id="reg-phone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="9876543210"
+            className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3.5 text-[14px] text-ink tabular-nums placeholder:text-ink-subtle focus:border-brand focus:outline-none"
           />
         </div>
 

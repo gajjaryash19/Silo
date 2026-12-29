@@ -19,16 +19,16 @@ function MorphingDockMenuBars({ open, reduceMotion }) {
   return (
     <span className="relative block h-4 w-4" aria-hidden="true">
       <motion.span
-        animate={open ? { y: 0, rotate: 45, width: 15 } : { y: -2.75, rotate: 0, width: 16 }}
+        animate={open ? { y: 0, rotate: 45, scaleX: 0.9375 } : { y: -2.75, rotate: 0, scaleX: 1 }}
         transition={spring}
         style={{ top: '50%', left: '50%', x: '-50%', marginTop: '-0.75px' }}
-        className="absolute block h-[1.6px] rounded-full bg-current"
+        className="absolute block h-[1.6px] w-4 rounded-full bg-current"
       />
       <motion.span
-        animate={open ? { y: 0, rotate: -45, width: 15 } : { y: 2.75, rotate: 0, width: 16 }}
+        animate={open ? { y: 0, rotate: -45, scaleX: 0.9375 } : { y: 2.75, rotate: 0, scaleX: 1 }}
         transition={spring}
         style={{ top: '50%', left: '50%', x: '-50%', marginTop: '-0.75px' }}
-        className="absolute block h-[1.6px] rounded-full bg-current"
+        className="absolute block h-[1.6px] w-4 rounded-full bg-current"
       />
     </span>
   );
@@ -144,11 +144,7 @@ export function MobileDock({
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add({ reduce: '(prefers-reduced-motion: reduce)' }, (ctx) => {
-        if (ctx.conditions.reduce) {
-          gsap.set('[data-dock-enter]', { clearProps: 'transform,opacity,visibility' });
-          return;
-        }
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.fromTo(
           '[data-dock-enter]',
           { y: 22, scale: 0.94, autoAlpha: 0 },
@@ -162,6 +158,9 @@ export function MobileDock({
             clearProps: 'transform,opacity,visibility',
           }
         );
+      });
+      mm.add('(prefers-reduced-motion: reduce)', () => {
+        gsap.set('[data-dock-enter]', { clearProps: 'transform,opacity,visibility' });
       });
       return () => mm.revert();
     },
@@ -191,17 +190,17 @@ export function MobileDock({
   const bagDark = dockTone.bag && !menuOpen;
   const menuCircleDark = dockTone.menu && !menuOpen;
 
-  const bottomStyle =
-    keyboardInset > 0
-      ? { bottom: `${keyboardInset + 10}px` }
-      : { bottom: 'max(12px, env(safe-area-inset-bottom))' };
+  const bottomStyle = {
+    bottom: 'max(12px, env(safe-area-inset-bottom))',
+    transform: keyboardInset > 0 ? `translate3d(0, -${keyboardInset}px, 0)` : 'translate3d(0, 0, 0)',
+  };
 
   return (
     <div
       ref={rootRef}
       data-surface-sample-ignore
       style={bottomStyle}
-      className="no-print pointer-events-none fixed inset-x-0 z-150 px-3 transition-[bottom] duration-200 ease-out sm:hidden"
+      className="no-print pointer-events-none fixed inset-x-0 z-150 px-3 transition-transform duration-200 ease-out sm:hidden"
     >
       {/* Mobile Bottom-Anchored Liquid Glass Results Sheet (rises ABOVE the dock, zero page blur!) */}
       <AnimatePresence>

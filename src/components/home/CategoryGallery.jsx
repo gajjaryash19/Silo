@@ -22,20 +22,20 @@ function countByCat(catalog, name) {
  */
 export function CategoryGallery({ catalog = [] }) {
   const tiles = useMemo(() => {
-    const phones = findByCat(catalog, 'Smart Phones', 2);
+    const phones = findByCat(catalog, 'Smartphones', 2);
     const laptops = findByCat(catalog, 'Laptops', 1);
-    const audio = findByCat(catalog, 'Audio & Earbuds', 1);
+    const audio = findByCat(catalog, 'Earbuds and Headphones', 1);
     const watches = findByCat(catalog, 'Smartwatches', 1);
     const tablets = findByCat(catalog, 'Tablets', 1);
-    const accessories = findByCat(catalog, 'Accessories', 2);
+    const trackers = findByCat(catalog, 'Smart Tags and Trackers', 2);
 
     return {
-      phones: { imgs: phones, count: countByCat(catalog, 'Smart Phones') },
+      phones: { imgs: phones, count: countByCat(catalog, 'Smartphones') },
       laptops: { imgs: laptops, count: countByCat(catalog, 'Laptops') },
-      audio: { imgs: audio, count: countByCat(catalog, 'Audio & Earbuds') },
+      audio: { imgs: audio, count: countByCat(catalog, 'Earbuds and Headphones') },
       watches: { imgs: watches, count: countByCat(catalog, 'Smartwatches') },
       tablets: { imgs: tablets, count: countByCat(catalog, 'Tablets') },
-      accessories: { imgs: accessories, count: countByCat(catalog, 'Accessories') },
+      trackers: { imgs: trackers, count: countByCat(catalog, 'Smart Tags and Trackers') },
     };
   }, [catalog]);
 
@@ -65,7 +65,7 @@ export function CategoryGallery({ catalog = [] }) {
         <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
           {/* Row 1 Left: Smartphones hero tile (7 cols) */}
           <Link
-            to="/products?category=phones"
+            to="/products?category=smartphones"
             className="block rounded-[28px] bg-canvas p-7 ring-1 ring-black/[0.06] active:scale-[0.99] sm:min-h-[380px] sm:p-9 lg:col-span-7"
           >
             <div className="flex h-full flex-col justify-between">
@@ -108,7 +108,7 @@ export function CategoryGallery({ catalog = [] }) {
 
           {/* Row 1 Right: Laptops (5 cols) */}
           <Link
-            to="/products?category=Laptops"
+            to="/products?category=laptops"
             className="block rounded-[28px] bg-obsidian p-7 text-white ring-1 ring-white/10 active:scale-[0.99] sm:min-h-[380px] sm:p-9 lg:col-span-5"
           >
             <div className="flex h-full flex-col justify-between">
@@ -142,22 +142,22 @@ export function CategoryGallery({ catalog = [] }) {
           {[
             {
               key: 'audio',
-              title: 'Audio & Earbuds',
-              to: '/products?category=Audio%20%26%20Earbuds',
+              title: 'Earbuds and Headphones',
+              to: '/products?category=earbuds-and-headphones',
               data: tiles.audio,
               sub: 'AirPods, Buds & over-ear',
             },
             {
               key: 'watches',
               title: 'Smartwatches',
-              to: '/products?category=Smartwatches',
+              to: '/products?category=smartwatches',
               data: tiles.watches,
               sub: 'Titanium & health wearables',
             },
             {
               key: 'tablets',
               title: 'Tablets',
-              to: '/products?category=Tablets',
+              to: '/products?category=tablets',
               data: tiles.tablets,
               sub: 'Pro displays & stylus kits',
             },
@@ -195,27 +195,27 @@ export function CategoryGallery({ catalog = [] }) {
             </Link>
           ))}
 
-          {/* Row 3: Wide Accessories & essentials strip (12 cols) */}
+          {/* Row 3: Wide Smart Tags and Trackers strip (12 cols) */}
           <Link
-            to="/products?category=Accessories"
+            to="/products?category=smart-tags-and-trackers"
             className="block rounded-[28px] bg-surface-sunk p-7 ring-1 ring-black/[0.06] active:scale-[0.995] sm:px-10 sm:py-8 lg:col-span-12"
           >
             <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-12">
               <div className="md:col-span-5">
                 <h3 className="font-display text-[clamp(1.45rem,2.2vw,1.9rem)] font-semibold tracking-[-0.03em] text-ink">
-                  Accessories &amp; essentials
+                  Smart Tags and Trackers
                 </h3>
                 <p className="mt-1.5 max-w-[40ch] text-[14.5px] leading-relaxed text-ink-muted">
-                  Smart tags, home audio, fast chargers, and fitted everyday protection.
+                  Precision item trackers and connected home essentials matched to your devices.
                 </p>
                 <span className="mt-5 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-obsidian px-5 text-[13.5px] font-semibold text-white">
-                  Browse accessories
+                  Browse trackers
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </span>
               </div>
 
               <div className="flex items-center justify-start gap-6 md:col-span-7 md:justify-end">
-                {tiles.accessories.imgs.map((acc) => (
+                {tiles.trackers.imgs.map((acc) => (
                   <div
                     key={acc.product_id}
                     className="relative h-28 w-28 shrink-0 rounded-[20px] bg-surface p-2 ring-1 ring-black/[0.05] sm:h-32 sm:w-32"

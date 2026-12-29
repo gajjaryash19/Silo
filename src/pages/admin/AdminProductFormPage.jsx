@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Upload } from 'lucide-react';
 import { api } from '../../lib/api';
 import { useToast } from '../../context/ToastContext';
+import { useTransitionNavigate } from '../../context/RouteTransitionContext';
 import { LoadingState } from '../../components/ui/LoadingState';
 import { Modal } from '../../components/ui/Modal';
 import { ConfirmModal } from '../../components/ui/ConfirmModal';
@@ -22,7 +23,7 @@ const EDITOR_TABS = [
 export function AdminProductFormPage() {
   const { id } = useParams();
   const isEdit = Boolean(id);
-  const navigate = useNavigate();
+  const navigate = useTransitionNavigate();
   const { showToast } = useToast();
 
   const [activeTab, setActiveTab] = useState('details');
@@ -53,10 +54,13 @@ export function AdminProductFormPage() {
 
   const [variantModal, setVariantModal] = useState(null);
   const [vColor, setVColor] = useState('');
+  const [vSku, setVSku] = useState('');
   const [vRam, setVRam] = useState('');
   const [vStorage, setVStorage] = useState('');
+  const [vMrp, setVMrp] = useState('');
   const [vPrice, setVPrice] = useState('');
   const [vStock, setVStock] = useState('0');
+  const [vThreshold, setVThreshold] = useState('5');
   const [vFiles, setVFiles] = useState([]);
   const [savingVariant, setSavingVariant] = useState(false);
   const [uploadingGallery, setUploadingGallery] = useState(false);
@@ -171,10 +175,19 @@ export function AdminProductFormPage() {
 
   const openVariantModal = (mode, variant = null) => {
     setVColor(variant?.color || '');
+    setVSku(variant?.sku || '');
     setVRam(variant?.ram_gb ? String(variant.ram_gb) : '');
     setVStorage(variant?.storage_gb ? String(variant.storage_gb) : '');
+    setVMrp(variant?.mrp ? String(variant.mrp) : '');
     setVPrice(variant?.price ? String(variant.price) : '');
-    setVStock(variant?.stock_quantity !== undefined ? String(variant.stock_quantity) : '0');
+    setVStock(
+      variant?.physical_stock !== undefined
+        ? String(variant.physical_stock)
+        : variant?.stock_quantity !== undefined
+          ? String(variant.stock_quantity)
+          : '0'
+    );
+    setVThreshold(variant?.low_stock_threshold !== undefined ? String(variant.low_stock_threshold) : '5');
     setVFiles([]);
     setVariantModal({ mode, variant });
   };
@@ -190,10 +203,13 @@ export function AdminProductFormPage() {
         fd.append('variant_id', String(variantModal.variant.variant_id));
       }
       fd.append('color', vColor.trim());
+      fd.append('sku', vSku.trim());
       fd.append('ram_gb', vRam || '0');
       fd.append('storage_gb', vStorage || '0');
+      fd.append('mrp', vMrp);
       fd.append('price', vPrice);
       fd.append('stock_quantity', vStock || '0');
+      fd.append('low_stock_threshold', vThreshold || '5');
       Array.from(vFiles).forEach((file) => fd.append('variant_images[]', file));
 
       await api.postForm('/api/admin/products.php', fd);
@@ -215,10 +231,13 @@ export function AdminProductFormPage() {
       fd.append('product_id', id);
       fd.append('variant_id', String(variant.variant_id));
       fd.append('color', variant.color);
+      fd.append('sku', variant.sku || '');
       fd.append('ram_gb', String(variant.ram_gb || 0));
       fd.append('storage_gb', String(variant.storage_gb || 0));
+      fd.append('mrp', variant.mrp ? String(variant.mrp) : '');
       fd.append('price', String(variant.price));
-      fd.append('stock_quantity', String(variant.stock_quantity));
+      fd.append('stock_quantity', String(variant.physical_stock ?? variant.stock_quantity));
+      fd.append('low_stock_threshold', String(variant.low_stock_threshold ?? 5));
       files.forEach((f) => fd.append('variant_images[]', f));
       await api.postForm('/api/admin/products.php', fd);
       showToast('Images uploaded', 'success');
@@ -442,6 +461,26 @@ export function AdminProductFormPage() {
               />
             </div>
             <div>
+              <label className="mb-1 block text-[13px] font-medium text-ink">SKU (auto if blank)</label>
+              <input
+                type="text"
+                value={vSku}
+                onChange={(e) => setVSku(e.target.value.toUpperCase())}
+                placeholder="SILO-SKU-001"
+                className="h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 font-mono text-[13.5px]"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-[13px] font-medium text-ink">Low-stock alert (&le;)</label>
+              <input
+                type="number"
+                min={0}
+                value={vThreshold}
+                onChange={(e) => setVThreshold(e.target.value)}
+                className="tabular-nums h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px]"
+              />
+            </div>
+            <div>
               <label className="mb-1 block text-[13px] font-medium text-ink">RAM (GB)</label>
               <input
                 type="number"
@@ -460,7 +499,7 @@ export function AdminProductFormPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-[13px] font-medium text-ink">Price (₹)</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink">Selling price (₹)</label>
               <input
                 type="number"
                 step="0.01"
@@ -471,9 +510,21 @@ export function AdminProductFormPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-[13px] font-medium text-ink">Stock</label>
+              <label className="mb-1 block text-[13px] font-medium text-ink">MRP (₹, optional)</label>
               <input
                 type="number"
+                step="0.01"
+                value={vMrp}
+                onChange={(e) => setVMrp(e.target.value)}
+                placeholder=">= selling price"
+                className="tabular-nums h-11 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-[14px]"
+              />
+            </div>
+            <div className="col-span-2">
+              <label className="mb-1 block text-[13px] font-medium text-ink">Physical stock</label>
+              <input
+                type="number"
+                min={0}
                 required
                 value={vStock}
                 onChange={(e) => setVStock(e.target.value)}

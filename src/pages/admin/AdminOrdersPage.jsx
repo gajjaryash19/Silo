@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Eye, Search } from 'lucide-react';
 import { api } from '../../lib/api';
 import { formatDate, formatINR, formatPaymentMethod } from '../../lib/format';
 import { useToast } from '../../context/ToastContext';
+import { useTransitionNavigate } from '../../context/RouteTransitionContext';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { SkeletonTableRows } from '../../components/ui/SkeletonCard';
 
@@ -23,7 +24,7 @@ const STATUSES = [
 
 export function AdminOrdersPage() {
   const { showToast } = useToast();
-  const navigate = useNavigate();
+  const navigate = useTransitionNavigate();
   const [orders, setOrders] = useState([]);
   const [status, setStatus] = useState('All');
   const [search, setSearch] = useState('');

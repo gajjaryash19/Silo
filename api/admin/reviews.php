@@ -3,7 +3,7 @@ require_once dirname(__DIR__) . '/middleware/AuthMiddleware.php';
 require_once dirname(__DIR__) . '/models/ReviewModel.php';
 
 AuthMiddleware::requireMethod(['GET', 'POST']);
-AuthMiddleware::requireAdmin();
+AuthMiddleware::requirePermission('reviews.moderate');
 
 $model = new ReviewModel();
 

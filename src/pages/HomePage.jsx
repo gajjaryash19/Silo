@@ -1,67 +1,50 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../lib/api';
-import { ScrollTrigger } from '../lib/animations';
+import { gsap, ScrollTrigger, useGSAP } from '../lib/animations';
 import { useLenisContext } from '../context/LenisContext';
-import { Preloader } from '../components/ui/Preloader';
 import { ConstellationHero } from '../components/home/ConstellationHero';
-import { FlagshipComparator } from '../components/home/FlagshipComparator';
-import { CategoryGallery } from '../components/home/CategoryGallery';
-import { BudgetFinder } from '../components/home/BudgetFinder';
-import { BrandShowcases } from '../components/home/BrandShowcases';
-import { DeliveryPipeline } from '../components/home/DeliveryPipeline';
-import { BuyerEditorial } from '../components/home/BuyerEditorial';
-import { OrderConciergeFaq } from '../components/home/OrderConciergeFaq';
-
-// Replay the preloader on every full browser load / refresh, skip on SPA back-navigations.
-let hasPlayedHeroIntro = false;
+import { HomeShoppingSections } from '../components/home/HomeShoppingSections';
 
 const STATIC_BRAND_LOGOS = [
   { name: 'Apple', src: '/media/logo/Apple.webp' },
-  { name: 'Samsung', src: '/media/logo/Samsung.webp' },
   { name: 'Google', src: '/media/logo/Google.webp' },
+  { name: 'Samsung', src: '/media/logo/Samsung.webp' },
 ];
 
 export function HomePage() {
-  const sectionTwoAnchorRef = useRef(null);
+  const pageRef = useRef(null);
+  const heroStageRef = useRef(null);
+  const categoriesRef = useRef(null);
   const { scrollTo } = useLenisContext();
+
   const [brands, setBrands] = useState([]);
   const [featured, setFeatured] = useState([]);
-  const [showcasePhones, setShowcasePhones] = useState([]);
   const [catalog, setCatalog] = useState([]);
-  const [reviews, setReviews] = useState([]);
   const [wishlistIds, setWishlistIds] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [showPreloader, setShowPreloader] = useState(() => !hasPlayedHeroIntro);
-  const [heroReveal, setHeroReveal] = useState(() => hasPlayedHeroIntro);
 
-  const handleRevealStart = useCallback(() => {
-    setHeroReveal(true);
-  }, []);
-
-  const handlePreloaderComplete = useCallback(() => {
-    hasPlayedHeroIntro = true;
-    setShowPreloader(false);
-    requestAnimationFrame(() => ScrollTrigger.refresh());
+  // Trigger the existing header and hero opening choreography without a preloader.
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => {
+      window.dispatchEvent(new Event('silo:hero-reveal'));
+    });
+    return () => cancelAnimationFrame(raf);
   }, []);
 
   const handleScrollNext = useCallback(() => {
-    if (sectionTwoAnchorRef.current) {
-      scrollTo(sectionTwoAnchorRef.current, { offset: 0 });
-    }
+    if (categoriesRef.current) scrollTo(categoriesRef.current, { offset: 0 });
   }, [scrollTo]);
 
   useEffect(() => {
     let active = true;
     Promise.all([
       api.get('/api/home.php'),
-      api.get('/api/products.php?limit=36&sort=newest').catch(() => ({ products: [] })),
+      api.get('/api/products.php?limit=50&sort=newest').catch(() => ({ products: [] })),
     ])
       .then(([homeRes, prodRes]) => {
         if (!active) return;
         setBrands(homeRes.brands || []);
         setFeatured(homeRes.featured_products || []);
-        setShowcasePhones(homeRes.showcase_phones || []);
-        setReviews(homeRes.reviews || []);
         setWishlistIds(homeRes.wishlist_ids || []);
         setCatalog(prodRes.products || []);
       })
@@ -69,9 +52,7 @@ export function HomePage() {
         if (!active) return;
         setBrands([]);
         setFeatured([]);
-        setShowcasePhones([]);
         setCatalog([]);
-        setReviews([]);
       })
       .finally(() => {
         if (active) {
@@ -84,92 +65,78 @@ export function HomePage() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!loading) {
+      const timer = window.setTimeout(() => ScrollTrigger.refresh(), 160);
+      return () => window.clearTimeout(timer);
+    }
+    return undefined;
+  }, [loading, catalog.length]);
+
+  // Keep the current hero depth transition and the site's existing Lenis/ScrollTrigger pairing.
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+        if (!heroStageRef.current || !categoriesRef.current) return undefined;
+        const tween = gsap.to(heroStageRef.current, {
+          scale: 0.96,
+          y: 48,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: categoriesRef.current,
+            start: 'top bottom',
+            end: 'top top',
+            scrub: true,
+          },
+        });
+        return () => tween.kill();
+      });
+      return () => mm.revert();
+    },
+    { scope: pageRef }
+  );
+
   const fullCatalog = useMemo(() => {
     const seen = new Set();
-    return [...catalog, ...featured, ...showcasePhones].filter((p) => {
-      if (!p || seen.has(p.product_id)) return false;
-      seen.add(p.product_id);
+    return [...catalog, ...featured].filter((product) => {
+      if (!product || seen.has(product.product_id)) return false;
+      seen.add(product.product_id);
       return true;
     });
-  }, [catalog, featured, showcasePhones]);
+  }, [catalog, featured]);
 
-  const lowestStartingPrice = useMemo(() => {
-    const prices = fullCatalog
-      .map((p) => Number(p.starting_price))
-      .filter((n) => Number.isFinite(n) && n > 0);
-    return prices.length > 0 ? Math.min(...prices) : null;
-  }, [fullCatalog]);
+  const heroLogos = useMemo(() => {
+    const withLogos = brands.filter((brand) => brand.logo_src).slice(0, 4);
+    if (withLogos.length === 0) return STATIC_BRAND_LOGOS;
+    return withLogos
+      .map((brand) => ({ name: brand.brand_name, src: brand.logo_src }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [brands]);
 
-  const handleWishlistChange = (productId, added) => {
-    setWishlistIds((prev) =>
-      added ? [...new Set([...prev, productId])] : prev.filter((id) => id !== productId)
+  const handleWishlistChange = useCallback((productId, added) => {
+    setWishlistIds((current) =>
+      added
+        ? [...new Set([...current, productId])]
+        : current.filter((id) => id !== productId)
     );
-  };
-
-  const heroLogos =
-    brands.filter((b) => b.logo_src).length > 0
-      ? brands.filter((b) => b.logo_src).slice(0, 4).map((b) => ({ name: b.brand_name, src: b.logo_src }))
-      : STATIC_BRAND_LOGOS;
-
-  const brandRows =
-    brands.length > 0
-      ? brands
-      : STATIC_BRAND_LOGOS.map((b, i) => ({
-          brand_id: i,
-          brand_name: b.name,
-          logo_src: b.src,
-          product_count: null,
-        }));
-
-  const hasReviews = reviews.length > 0;
+  }, []);
 
   return (
-    <div className="bg-canvas">
-      {showPreloader && (
-        <Preloader
-          ready={!loading}
-          onRevealStart={handleRevealStart}
-          onComplete={handlePreloaderComplete}
-        />
-      )}
+    <div ref={pageRef} className="relative bg-canvas">
+      <div aria-hidden="true" data-surface-sample-ignore className="silo-grain" />
 
-      {/* Band 1 — Hero (preserved untouched) */}
-      <ConstellationHero
-        logos={heroLogos}
-        lowestStartingPrice={lowestStartingPrice}
-        reveal={heroReveal}
-        onScrollNext={handleScrollNext}
-      />
-
-      {/* Band 2 — Head-to-head flagship comparison studio with live finish swatches */}
-      <div ref={sectionTwoAnchorRef} className="bg-canvas">
-        <FlagshipComparator catalog={fullCatalog} />
+      <div ref={heroStageRef} className="relative z-0 origin-top">
+        <ConstellationHero logos={heroLogos} reveal onScrollNext={handleScrollNext} />
       </div>
 
-      {/* Band 3 — Quiet static department bento (zero hover animations) */}
-      <CategoryGallery catalog={fullCatalog} />
-
-      {/* Band 4 — Interactive budget finder & price distribution chart (defaults Under ₹50k) */}
-      <BudgetFinder
+      <HomeShoppingSections
+        categoriesRef={categoriesRef}
         products={fullCatalog}
         loading={loading}
         wishlistIds={wishlistIds}
         onWishlistChange={handleWishlistChange}
       />
-
-      {/* Band 5 — Bold 3-card authorized brand showcases + interactive EMI estimator */}
-      <div className="bg-canvas px-0 sm:px-3 lg:px-4">
-        <BrandShowcases brands={brandRows} catalog={fullCatalog} />
-      </div>
-
-      {/* Band 6 — Compact 4-stage checkout-to-doorstep fulfillment pipeline */}
-      <DeliveryPipeline />
-
-      {/* Band 7 — Auto-advancing verified buyer quote spotlight (6s + pause/play) */}
-      <BuyerEditorial reviews={reviews} catalog={fullCatalog} />
-
-      {/* Band 8 — Open-sheet FAQ + honest restock alerts bar */}
-      <OrderConciergeFaq hasReviews={hasReviews} />
     </div>
   );
 }

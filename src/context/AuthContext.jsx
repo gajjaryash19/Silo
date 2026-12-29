@@ -38,11 +38,12 @@ export function AuthProvider({ children }) {
     return data;
   }, []);
 
-  const register = useCallback(async (fullName, email, password) => {
+  const register = useCallback(async (fullName, email, password, phoneNumber = '') => {
     const data = await api.post('/api/auth/register.php', {
       full_name: fullName,
       email,
       password,
+      phone_number: phoneNumber,
     });
     if (data.csrf_token) setCsrfToken(data.csrf_token);
     setUser(data.user);
@@ -60,11 +61,30 @@ export function AuthProvider({ children }) {
     }
   }, [refreshSession]);
 
+  const hasPermission = useCallback(
+    (permission) => {
+      if (!user) return false;
+      if (user.is_admin || user.role_key === 'admin') return true;
+      return Array.isArray(user.permissions) && user.permissions.includes(permission);
+    },
+    [user]
+  );
+
   const value = useMemo(
     () => ({
       user,
       isAuthenticated: Boolean(user),
-      isAdmin: Boolean(user?.is_admin),
+      roleKey: user?.role_key || (user ? 'customer' : 'guest'),
+      roleName: user?.role_name || (user ? 'Customer' : 'Guest'),
+      permissions: Array.isArray(user?.permissions) ? user.permissions : [],
+      isAdmin: Boolean(user?.is_admin || user?.role_key === 'admin'),
+      isStaff: Boolean(
+        user?.is_staff ||
+          user?.is_admin ||
+          user?.role_key === 'admin' ||
+          (Array.isArray(user?.permissions) && user.permissions.includes('admin.access'))
+      ),
+      hasPermission,
       cartCount,
       setCartCount,
       loading,
@@ -74,7 +94,7 @@ export function AuthProvider({ children }) {
       refreshSession,
       setUser,
     }),
-    [user, cartCount, loading, login, register, logout, refreshSession]
+    [user, hasPermission, cartCount, loading, login, register, logout, refreshSession]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

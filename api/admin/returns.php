@@ -4,7 +4,7 @@ require_once dirname(__DIR__) . '/config/database.php';
 require_once dirname(__DIR__) . '/models/ReturnModel.php';
 
 AuthMiddleware::requireMethod(['GET', 'POST']);
-AuthMiddleware::requireAdmin();
+AuthMiddleware::requirePermission('returns.manage');
 
 $db = getDatabaseConnection();
 $model = new ReturnModel();

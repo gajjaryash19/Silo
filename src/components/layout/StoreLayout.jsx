@@ -1,13 +1,52 @@
 import { useEffect, useRef } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Link, Outlet, useLocation } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
-import { SPRING_PAGE } from '../../lib/animations';
+import { useTransitionNavigate } from '../../context/RouteTransitionContext';
+import { BrandMark } from '../ui/BrandMark';
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { BackToTop } from '../ui/BackToTop';
 import { MiniCartDrawer } from './MiniCartDrawer';
 
 const FULL_BLEED_PATHS = new Set(['/', '/login', '/register', '/forgot-password', '/reset-password']);
+
+function BackBar({ fallback = '/' }) {
+  const navigate = useTransitionNavigate();
+
+  const handleBack = () => {
+    const idx = typeof window !== 'undefined' ? window.history.state?.idx : 0;
+    if (typeof idx === 'number' && idx > 0) {
+      navigate(-1);
+    } else {
+      navigate(fallback);
+    }
+  };
+
+  return (
+    <header className="no-print sticky top-0 z-40 border-b border-black/[0.06] bg-canvas/85 backdrop-blur-md">
+      <div className="wrap flex h-16 items-center justify-between gap-4">
+        <button
+          type="button"
+          onClick={handleBack}
+          className="btn-press inline-flex min-h-10 items-center gap-2 rounded-full border border-black/10 bg-surface px-4 text-[13.5px] font-medium text-ink transition-colors hover:border-black/25 hover:bg-surface"
+        >
+          <ArrowLeft className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+          <span>Back</span>
+        </button>
+
+        <Link
+          to="/"
+          aria-label="Silo home"
+          className="brand-mark-trigger btn-press inline-flex min-h-10 items-center gap-2 text-ink"
+        >
+          <BrandMark className="h-5.5 w-5.5" />
+          <span className="font-display text-[16px] font-semibold tracking-[-0.03em]">Silo</span>
+        </Link>
+      </div>
+    </header>
+  );
+}
 
 function ScrollProgressRail() {
   const barRef = useRef(null);
@@ -21,19 +60,28 @@ function ScrollProgressRail() {
       return undefined;
     }
 
+    let maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+
     const update = () => {
       if (!barRef.current) return;
-      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = scrollable > 0 ? Math.max(0, Math.min(1, window.scrollY / scrollable)) : 0;
+      const pct = maxScroll > 0 ? Math.max(0, Math.min(1, window.scrollY / maxScroll)) : 0;
       barRef.current.style.transform = `scaleX(${pct})`;
     };
 
-    update();
+    const measure = () => {
+      maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      update();
+    };
+
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(document.documentElement);
     window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update, { passive: true });
+    window.addEventListener('resize', measure, { passive: true });
     return () => {
+      ro?.disconnect();
       window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
+      window.removeEventListener('resize', measure);
     };
   }, []);
 
@@ -51,11 +99,17 @@ function ScrollProgressRail() {
   );
 }
 
-export function StoreLayout() {
+export function StoreLayout({
+  showHeader = true,
+  showBackBar = false,
+  backFallback = '/',
+  showFooter = true,
+  allowMiniCart = false,
+}) {
   const { pathname } = useLocation();
   const reduceMotion = useReducedMotion();
-  const fullBleed = FULL_BLEED_PATHS.has(pathname);
-  // Keep initial "/" load instant for the synced Preloader iris reveal; animate subsequent route switches.
+  const fullBleed = FULL_BLEED_PATHS.has(pathname) || !showHeader || showBackBar;
+  // Let "/" play its own instant hero opening choreography; animate subsequent route switches.
   const isInitialHomeRef = useRef(pathname === '/');
   const animateEnter = !reduceMotion && !(isInitialHomeRef.current && pathname === '/');
 
@@ -67,22 +121,35 @@ export function StoreLayout() {
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas">
-      <ScrollProgressRail />
-      <Header />
-      <main id="main-content" className={`flex-1 ${fullBleed ? '' : 'pt-4 sm:pt-20'}`}>
+      {showHeader && <ScrollProgressRail />}
+      {showHeader && <Header />}
+      {!showHeader && showBackBar && <BackBar fallback={backFallback} />}
+      <main
+        id="main-content"
+        data-route-scene
+        className={`flex-1 ${fullBleed ? '' : 'pt-4 sm:pt-20'} ${showFooter ? '' : 'pb-12 sm:pb-14'}`}
+      >
         <motion.div
           key={pathname}
-          initial={animateEnter ? { opacity: 0, y: 12, scale: 0.994 } : false}
+          initial={animateEnter ? { opacity: 0, y: 18, scale: 0.99 } : false}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={reduceMotion ? { duration: 0.14 } : SPRING_PAGE}
+          transition={
+            reduceMotion
+              ? { duration: 0.16 }
+              : { duration: 0.62, ease: [0.16, 1, 0.3, 1], delay: animateEnter ? 0.04 : 0 }
+          }
           className="h-full"
         >
           <Outlet />
         </motion.div>
       </main>
-      <Footer />
-      <MiniCartDrawer />
-      <BackToTop />
+      {showFooter && (
+        <div data-route-scene>
+          <Footer />
+        </div>
+      )}
+      {(showHeader || allowMiniCart) && <MiniCartDrawer />}
+      {showFooter && <BackToTop />}
     </div>
   );
 }

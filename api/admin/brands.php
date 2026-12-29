@@ -4,7 +4,7 @@ require_once dirname(__DIR__) . '/config/database.php';
 require_once dirname(__DIR__) . '/models/BrandModel.php';
 
 AuthMiddleware::requireMethod(['GET', 'POST', 'DELETE']);
-AuthMiddleware::requireAdmin();
+$actorId = AuthMiddleware::requirePermission('brands.manage');
 
 $model = new BrandModel();
 $db = getDatabaseConnection();
@@ -75,8 +75,10 @@ try {
             jsonResponse(false, 'A brand with this name already exists.', [], 400);
         }
         $logo = uploadBrandLogo($name, $uploadDir);
-        $id = $model->create($name, $logo);
-        jsonResponse(true, 'Brand created successfully!', ['brand_id' => $id], 201);
+        $slug = slugify($name);
+        $id = $model->create($name, $logo, $slug);
+        logActivity($actorId, 'brand.created', 'brand', $id, ['brand_name' => $name, 'slug' => $slug]);
+        jsonResponse(true, 'Brand created successfully!', ['brand_id' => $id, 'slug' => $slug], 201);
     }
 
     if ($action === 'edit') {
@@ -95,13 +97,15 @@ try {
             jsonResponse(false, 'Another brand with this name already exists.', [], 400);
         }
         $logo = uploadBrandLogo($name, $uploadDir);
+        $slug = slugify($name);
         if ($logo !== null) {
             removeUploadedFile($uploadDir, $existing['brand_logo_url']);
-            $model->update($id, $name, $logo, true);
+            $model->update($id, $name, $logo, true, $slug);
         } else {
-            $model->update($id, $name);
+            $model->update($id, $name, null, false, $slug);
         }
-        jsonResponse(true, 'Brand updated successfully!');
+        logActivity($actorId, 'brand.updated', 'brand', $id, ['brand_name' => $name, 'slug' => $slug]);
+        jsonResponse(true, 'Brand updated successfully!', ['slug' => $slug]);
     }
 
     if ($action === 'delete') {
@@ -114,6 +118,7 @@ try {
             removeUploadedFile($uploadDir, $existing['brand_logo_url']);
         }
         $model->delete($id);
+        logActivity($actorId, 'brand.deleted', 'brand', $id);
         jsonResponse(true, 'Brand deleted successfully.');
     }
 

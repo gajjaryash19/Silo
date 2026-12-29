@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { FileText } from 'lucide-react';
+import { ArrowRight, FileText } from 'lucide-react';
 import { api } from '../lib/api';
 import { gsap, useGSAP } from '../lib/animations';
 import { formatDate, formatINR, formatPaymentMethod } from '../lib/format';
+import { BrandMark } from '../components/ui/BrandMark';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { LoadingState } from '../components/ui/LoadingState';
 
@@ -74,11 +75,29 @@ export function OrderSuccessPage() {
     String(order.payment_status || '').toLowerCase() === 'pending';
 
   return (
-    <div ref={scopeRef} className="bg-canvas px-5 py-16 lg:py-24">
-      <div
-        data-success-card
-        className="mx-auto max-w-xl rounded-3xl bg-surface p-8 text-center sm:p-10"
-      >
+    <div ref={scopeRef} className="flex min-h-svh flex-col bg-canvas">
+      <header className="flex items-center justify-between px-5 py-5 sm:px-8 sm:py-6">
+        <Link
+          to="/"
+          className="brand-mark-trigger btn-press inline-flex min-h-10 items-center gap-2 text-ink"
+        >
+          <BrandMark className="h-6 w-6" />
+          <span className="font-display text-[17px] font-semibold tracking-[-0.03em]">Silo</span>
+        </Link>
+        <Link
+          to="/products"
+          className="btn-press inline-flex min-h-10 items-center gap-1.5 rounded-full border border-line-strong bg-surface px-4 text-[13px] font-medium text-ink hover:bg-surface-sunk"
+        >
+          <span>Continue shopping</span>
+          <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
+        </Link>
+      </header>
+
+      <div className="flex flex-1 items-center justify-center px-5 pb-16 pt-6 lg:pb-24">
+        <div
+          data-success-card
+          className="mx-auto w-full max-w-xl rounded-3xl bg-surface p-8 text-center sm:p-10"
+        >
         <div
           data-success-badge
           className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-ok-soft text-ok"
@@ -118,6 +137,26 @@ export function OrderSuccessPage() {
               <dt className="text-ink-muted">Payment</dt>
               <dd className="text-ink">{formatPaymentMethod(order.payment_method)}</dd>
             </div>
+            {order.invoice?.invoice_number && (
+              <div className="flex items-center justify-between py-3.5">
+                <dt className="text-ink-muted">GST Invoice</dt>
+                <dd className="font-mono text-[13px] font-medium text-ink">{order.invoice.invoice_number}</dd>
+              </div>
+            )}
+            {order.coupon_code && order.discount_amount > 0 && (
+              <div className="flex items-center justify-between py-3.5 text-ok">
+                <dt>Coupon ({order.coupon_code})</dt>
+                <dd className="tabular-nums">−{formatINR(order.discount_amount)}</dd>
+              </div>
+            )}
+            {order.emi_summary && (
+              <div className="flex items-center justify-between py-3.5">
+                <dt className="text-ink-muted">EMI plan</dt>
+                <dd className="text-right text-[13px] text-ink tabular-nums">
+                  {order.emi_summary.provider_name} · {order.emi_summary.tenure_months} mo ({formatINR(order.emi_summary.monthly_emi)}/mo)
+                </dd>
+              </div>
+            )}
             <div className="flex items-center justify-between py-3.5">
               <dt className="text-ink-muted">Status</dt>
               <dd>
@@ -148,6 +187,7 @@ export function OrderSuccessPage() {
             Track in orders
           </Link>
         </div>
+      </div>
       </div>
     </div>
   );

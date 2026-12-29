@@ -29,10 +29,13 @@ export function getStatusTone(status) {
   if (['delivered', 'approved', 'accepted', 'completed', 'active', 'admin'].includes(st)) {
     return 'success';
   }
+  if (['product manager', 'order & support staff'].includes(st)) {
+    return 'info';
+  }
   if (['pending', 'requested', 'out of stock'].includes(st)) {
     return st === 'out of stock' ? 'error' : 'warning';
   }
-  if (['declined', 'cancelled', 'rejected', 'inactive', 'refunded'].includes(st)) {
+  if (['declined', 'cancelled', 'rejected', 'inactive', 'deactivated', 'refunded'].includes(st)) {
     return 'error';
   }
   return 'info';

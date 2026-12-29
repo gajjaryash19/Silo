@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ChevronDown,
@@ -23,6 +23,7 @@ import { formatDate, formatINR, formatINRCompact } from '../lib/format';
 import { useAuth } from '../context/AuthContext';
 import { useLenisContext } from '../context/LenisContext';
 import { useMiniCart } from '../context/MiniCartContext';
+import { useTransitionNavigate } from '../context/RouteTransitionContext';
 import { useToast } from '../context/ToastContext';
 import { LoadingState } from '../components/ui/LoadingState';
 import { SpecIcon } from '../components/ui/SpecIcon';
@@ -33,7 +34,7 @@ const EMI_MONTHS = [3, 6, 9, 12];
 
 export function ProductDetailPage() {
   const { id } = useParams();
-  const navigate = useNavigate();
+  const navigate = useTransitionNavigate();
   const { isAuthenticated, setCartCount } = useAuth();
   const { openCart } = useMiniCart();
   const { lockScroll } = useLenisContext();
@@ -54,6 +55,7 @@ export function ProductDetailPage() {
   const [zoomed, setZoomed] = useState(false);
   const [emiOpen, setEmiOpen] = useState(false);
   const [emiMonths, setEmiMonths] = useState(12);
+  const [emiPlans, setEmiPlans] = useState([]);
   const [quantity, setQuantity] = useState(1);
   const [adding, setAdding] = useState(false);
   const [showStickyBuy, setShowStickyBuy] = useState(false);
@@ -639,21 +641,41 @@ export function ProductDetailPage() {
               {activeVariant && (
                 <div className="border-y border-line py-5">
                   <div className="flex flex-wrap items-baseline justify-between gap-3">
-                    <p className="text-[clamp(1.75rem,2.6vw,2.125rem)] font-semibold tracking-tight text-ink tabular-nums">
-                      {formatINRCompact(activeVariant.price)}
-                    </p>
+                    <div className="flex flex-wrap items-baseline gap-2.5 tabular-nums">
+                      <p className="text-[clamp(1.75rem,2.6vw,2.125rem)] font-semibold tracking-tight text-ink">
+                        {formatINRCompact(activeVariant.price)}
+                      </p>
+                      {Number(activeVariant.discount_percent) > 0 && activeVariant.mrp && (
+                        <>
+                          <span className="text-[16px] text-ink-subtle line-through">
+                            {formatINRCompact(activeVariant.mrp)}
+                          </span>
+                          <span className="rounded-full bg-ok-soft px-2.5 py-0.5 text-[12px] font-semibold text-ok">
+                            Save {formatINRCompact(activeVariant.savings)} ({activeVariant.discount_percent}% off)
+                          </span>
+                        </>
+                      )}
+                    </div>
                     <span
                       className={`inline-flex items-center gap-2 text-[13px] font-medium tabular-nums ${
-                        stock > 5 ? 'text-ok' : stock > 0 ? 'text-warn' : 'text-danger'
+                        stock > Number(activeVariant.low_stock_threshold ?? 5)
+                          ? 'text-ok'
+                          : stock > 0
+                            ? 'text-warn'
+                            : 'text-danger'
                       }`}
                     >
                       <span
                         aria-hidden="true"
                         className={`h-2 w-2 rounded-full ${
-                          stock > 5 ? 'bg-ok' : stock > 0 ? 'bg-warn' : 'bg-danger'
+                          stock > Number(activeVariant.low_stock_threshold ?? 5)
+                            ? 'bg-ok'
+                            : stock > 0
+                              ? 'bg-warn'
+                              : 'bg-danger'
                         }`}
                       />
-                      {stock > 5
+                      {stock > Number(activeVariant.low_stock_threshold ?? 5)
                         ? `In stock (${stock})`
                         : stock > 0
                           ? `Low stock (${stock} left)`
@@ -665,7 +687,18 @@ export function ProductDetailPage() {
                   <div className="mt-3">
                     <button
                       type="button"
-                      onClick={() => setEmiOpen((o) => !o)}
+                      onClick={() => {
+                        setEmiOpen((o) => {
+                          const next = !o;
+                          if (next && emiPlans.length === 0) {
+                            api
+                              .get(`/api/emi.php?amount=${encodeURIComponent(activeVariant.price)}`)
+                              .then((res) => setEmiPlans(res.plans || []))
+                              .catch(() => {});
+                          }
+                          return next;
+                        });
+                      }}
                       aria-expanded={emiOpen}
                       className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-ink-muted hover:text-ink"
                     >
@@ -682,14 +715,14 @@ export function ProductDetailPage() {
 
                     <div className="accordion-body" data-open={emiOpen}>
                       <div className="accordion-inner">
-                        <div className="mt-2.5 rounded-xl bg-surface p-4">
+                        <div className="mt-2.5 space-y-3 rounded-xl bg-surface p-4">
                           <div className="flex flex-wrap gap-2">
                             {EMI_MONTHS.map((m) => (
                               <button
                                 key={m}
                                 type="button"
                                 onClick={() => setEmiMonths(m)}
-                                className={`btn-press min-h-11 rounded-full border px-4 text-[13px] font-medium tabular-nums ${
+                                className={`btn-press min-h-10 rounded-full border px-3.5 text-[13px] font-medium tabular-nums ${
                                   emiMonths === m
                                     ? 'border-brand bg-brand-soft text-brand'
                                     : 'border-line-strong bg-surface text-ink-muted hover:text-ink'
@@ -699,13 +732,48 @@ export function ProductDetailPage() {
                               </button>
                             ))}
                           </div>
-                          <p className="mt-3 text-[15px] font-semibold text-ink tabular-nums">
-                            {formatINR(Math.round(activeVariant.price / emiMonths), { decimals: 0 })}
-                            /month for {emiMonths} months
-                          </p>
-                          <p className="mt-1 text-[12px] text-ink-subtle">
-                            Indicative calculation; bank eligibility shown at payment.
-                          </p>
+                          {emiPlans.filter((p) => p.tenure_months === emiMonths).length > 0 ? (
+                            <ul className="divide-y divide-line text-[13px]">
+                              {emiPlans
+                                .filter((p) => p.tenure_months === emiMonths)
+                                .slice(0, 4)
+                                .map((p) => (
+                                  <li key={p.plan_id} className="flex items-center justify-between gap-2 py-2">
+                                    <div>
+                                      <span className="font-medium text-ink">{p.provider_name}</span>
+                                      <span className="ml-1.5 text-[11.5px] text-ink-muted">
+                                        {p.is_no_cost ? 'No-cost' : `${p.annual_interest_rate}% p.a.`} · Fee {formatINR(p.processing_fee, { decimals: 0 })}
+                                      </span>
+                                    </div>
+                                    <strong className="tabular-nums text-ink">
+                                      {formatINR(p.monthly_emi, { decimals: 0 })}/mo
+                                    </strong>
+                                  </li>
+                                ))}
+                            </ul>
+                          ) : (
+                            <p className="text-[14px] font-semibold text-ink tabular-nums">
+                              {formatINR(Math.round(activeVariant.price / emiMonths), { decimals: 0 })}
+                              /month for {emiMonths} months
+                            </p>
+                          )}
+                          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2.5 text-[12px]">
+                            <span className="text-ink-subtle">Select eligible bank plan at card checkout.</span>
+                            <div className="flex items-center gap-3">
+                              <Link
+                                to={`/compare?ids=${product.product_id}`}
+                                className="font-medium text-ink-muted hover:text-ink"
+                              >
+                                Compare specs
+                              </Link>
+                              <Link
+                                to={`/emi?amount=${Math.round(activeVariant.price)}`}
+                                className="font-semibold text-brand hover:underline"
+                              >
+                                View all bank plans
+                              </Link>
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </div>

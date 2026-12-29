@@ -1,25 +1,27 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ShoppingBag } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useTransitionNavigate } from '../../context/RouteTransitionContext';
 import { useToast } from '../../context/ToastContext';
 import { BrandMark } from '../ui/BrandMark';
 import { FooterCart } from './FooterCart';
 
 const SHOP_LINKS = [
   { label: 'All devices', to: '/products', cartGroup: null },
-  { label: 'Smartphones', to: '/products?category=phones', cartGroup: 'phones' },
-  { label: 'Smartwatches', to: '/products?category=Smartwatches', cartGroup: null },
-  { label: 'AirPods and audio', to: '/products?category=Audio%20%26%20Earbuds', cartGroup: null },
-  { label: 'Laptops', to: '/products?category=Laptops', cartGroup: 'laptops' },
-  { label: 'Tablets', to: '/products?category=Tablets', cartGroup: null },
-  { label: 'Accessories and chargers', to: '/products?category=Accessories', cartGroup: 'chargers' },
+  { label: 'Smartphones', to: '/products?category=smartphones', cartGroup: 'phones' },
+  { label: 'Smartwatches', to: '/products?category=smartwatches', cartGroup: null },
+  { label: 'Tablets', to: '/products?category=tablets', cartGroup: null },
+  { label: 'Laptops', to: '/products?category=laptops', cartGroup: 'laptops' },
+  { label: 'Smart Tags and Trackers', to: '/products?category=smart-tags-and-trackers', cartGroup: 'chargers' },
+  { label: 'Earbuds and Headphones', to: '/products?category=earbuds-and-headphones', cartGroup: null },
+  { label: 'EMI & No-Cost EMI', to: '/emi', cartGroup: null },
+  { label: 'Compare devices', to: '/compare', cartGroup: null },
 ];
 
 export function Footer() {
-  const { isAuthenticated, cartCount, logout } = useAuth();
+  const { isAuthenticated, logout } = useAuth();
   const { showToast } = useToast();
-  const navigate = useNavigate();
+  const navigate = useTransitionNavigate();
   const [cartGroup, setCartGroup] = useState(null);
 
   const handleLogout = async () => {
@@ -59,19 +61,6 @@ export function Footer() {
           {/* Center Cart appears first on mobile for immediate impact, centered col 4..9 on desktop */}
           <div className="order-1 flex flex-col items-center sm:col-span-2 lg:order-2 lg:col-span-6">
             <FooterCart activeGroup={cartGroup} onActiveGroupChange={setCartGroup} />
-
-            <Link
-              to="/cart"
-              className="btn-press mt-6 inline-flex min-h-11.5 items-center justify-center gap-2 rounded-full bg-white px-6 text-[14px] font-semibold text-obsidian hover:bg-canvas"
-            >
-              <ShoppingBag className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
-              <span>Open shopping bag</span>
-              {cartCount > 0 && (
-                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-obsidian px-1.5 text-[11px] font-semibold text-white tabular-nums">
-                  {cartCount}
-                </span>
-              )}
-            </Link>
           </div>
 
           {/* Left column — Shop categories (hovering Laptops / Smartphones / Accessories lifts matching boxes inside cart!) */}
@@ -116,6 +105,46 @@ export function Footer() {
             <nav aria-label="Customer care">
               <h2 className="mb-2.5 text-[13px] font-medium leading-[1.3] text-white/55">Customer care</h2>
               <ul className="space-y-1 text-[14.5px] leading-[1.35] text-white/85">
+                <li>
+                  <Link
+                    to="/imei-checker"
+                    className="inline-flex items-center py-1.5 leading-[1.3] transition-colors hover:text-white sm:py-1"
+                  >
+                    IMEI &amp; Warranty Checker
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/track-order"
+                    className="inline-flex items-center py-1.5 leading-[1.3] transition-colors hover:text-white sm:py-1"
+                  >
+                    Track order
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/contact"
+                    className="inline-flex items-center py-1.5 leading-[1.3] transition-colors hover:text-white sm:py-1"
+                  >
+                    Contact support
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/faq"
+                    className="inline-flex items-center py-1.5 leading-[1.3] transition-colors hover:text-white sm:py-1"
+                  >
+                    FAQ
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/about"
+                    className="inline-flex items-center py-1.5 leading-[1.3] transition-colors hover:text-white sm:py-1"
+                  >
+                    About Silo
+                  </Link>
+                </li>
                 <li>
                   <Link
                     to="/policies#returns"

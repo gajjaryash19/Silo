@@ -26,31 +26,50 @@ export function ProductVariantsTab({ variants, onAdd, onEdit, onDelete }) {
           <table className="w-full text-left text-[14px]">
             <thead className="bg-surface-sunk text-[12px] font-medium text-ink-muted">
               <tr>
-                <th className="px-4 py-3">Color</th>
+                <th className="px-4 py-3">SKU / Color</th>
                 <th className="px-4 py-3">RAM</th>
                 <th className="px-4 py-3">Storage</th>
-                <th className="px-4 py-3 text-right">Price</th>
-                <th className="px-4 py-3 text-right">Stock</th>
+                <th className="px-4 py-3 text-right">Price / MRP</th>
+                <th className="px-4 py-3 text-right">Available / Total</th>
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line bg-surface">
               {variants.map((v) => {
-                const stock = Number(v.stock_quantity) || 0;
+                const avail = Number(v.stock_quantity) || 0;
+                const physical = v.physical_stock !== undefined ? Number(v.physical_stock) : avail;
+                const reserved = Number(v.reserved_quantity) || 0;
+                const threshold = Number(v.low_stock_threshold ?? 5);
                 return (
                   <tr key={v.variant_id}>
-                    <td className="px-4 py-3 font-medium text-ink">{v.color}</td>
+                    <td className="px-4 py-3">
+                      <p className="font-medium text-ink">{v.color}</p>
+                      <p className="font-mono text-[11.5px] text-ink-muted">{v.sku || `VAR-${v.variant_id}`}</p>
+                    </td>
                     <td className="px-4 py-3 text-ink-muted tabular-nums">
                       {v.ram_gb ? `${v.ram_gb} GB` : '—'}
                     </td>
                     <td className="px-4 py-3 text-ink-muted tabular-nums">
                       {v.storage_gb ? `${v.storage_gb} GB` : '—'}
                     </td>
-                    <td className="px-4 py-3 text-right font-semibold text-ink tabular-nums">
-                      {formatINR(v.price)}
+                    <td className="px-4 py-3 text-right tabular-nums">
+                      <span className="font-semibold text-ink">{formatINR(v.price)}</span>
+                      {v.discount_percent > 0 && v.mrp && (
+                        <span className="block text-[11.5px] text-ink-muted">
+                          <span className="line-through">{formatINR(v.mrp)}</span>{' '}
+                          <span className="font-medium text-ok">{v.discount_percent}% off</span>
+                        </span>
+                      )}
                     </td>
-                    <td className={`px-4 py-3 text-right font-medium tabular-nums ${stock <= 5 ? (stock === 0 ? 'text-danger' : 'text-warn') : 'text-ink'}`}>
-                      {stock}
+                    <td
+                      className={`px-4 py-3 text-right font-medium tabular-nums ${
+                        avail === 0 ? 'text-danger' : avail <= threshold ? 'text-warn' : 'text-ink'
+                      }`}
+                    >
+                      <span>{avail}</span>
+                      <span className="block text-[11.5px] font-normal text-ink-subtle">
+                        {physical} total{reserved > 0 ? `, ${reserved} held` : ''}
+                      </span>
                     </td>
                     <td className="px-4 py-3 text-right">
                       <div className="inline-flex items-center gap-1">

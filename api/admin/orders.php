@@ -4,7 +4,7 @@ require_once dirname(__DIR__) . '/config/database.php';
 require_once dirname(__DIR__) . '/models/OrderModel.php';
 
 AuthMiddleware::requireMethod(['GET', 'POST']);
-AuthMiddleware::requireAdmin();
+$actorId = AuthMiddleware::requirePermission('orders.manage');
 
 $db = getDatabaseConnection();
 $model = new OrderModel();
@@ -27,7 +27,61 @@ try {
 
     AuthMiddleware::checkCSRF();
     $data = getRequestData();
+    $action = trim((string)($data['action'] ?? 'update_status'));
     $orderId = (int)($data['order_id'] ?? 0);
+
+    if ($action === 'save_shipment') {
+        $carrier = sanitizeText((string)($data['carrier_name'] ?? 'Blue Dart Express')) ?: 'Blue Dart Express';
+        $trackingNo = sanitizeText((string)($data['tracking_number'] ?? ''));
+        $trackingUrl = sanitizeText((string)($data['tracking_url'] ?? ''));
+        $eta = !empty($data['estimated_delivery']) ? trim((string)$data['estimated_delivery']) : null;
+        $shipStatus = sanitizeText((string)($data['shipment_status'] ?? 'In Transit')) ?: 'In Transit';
+        if ($orderId <= 0) {
+            jsonResponse(false, 'Valid order ID is required.', [], 400);
+        }
+        $oStmt = $db->prepare('SELECT user_id FROM orders WHERE order_id = :id');
+        $oStmt->execute(['id' => $orderId]);
+        $ownerUid = $oStmt->fetchColumn();
+        if (!$ownerUid) {
+            jsonResponse(false, 'Order not found.', [], 404);
+        }
+        $db->prepare('
+            INSERT INTO shipments (order_id, carrier_name, tracking_number, tracking_url, estimated_delivery, shipment_status, shipped_at)
+            VALUES (:oid, :carrier, NULLIF(:tnum, \'\'), NULLIF(:turl, \'\'), :eta, :sst, CURRENT_TIMESTAMP)
+            ON CONFLICT (order_id) DO UPDATE SET
+                carrier_name = EXCLUDED.carrier_name,
+                tracking_number = EXCLUDED.tracking_number,
+                tracking_url = EXCLUDED.tracking_url,
+                estimated_delivery = EXCLUDED.estimated_delivery,
+                shipment_status = EXCLUDED.shipment_status,
+                shipped_at = COALESCE(shipments.shipped_at, CURRENT_TIMESTAMP),
+                delivered_at = CASE WHEN EXCLUDED.shipment_status = \'Delivered\' THEN CURRENT_TIMESTAMP ELSE shipments.delivered_at END
+        ')->execute([
+            'oid' => $orderId,
+            'carrier' => $carrier,
+            'tnum' => $trackingNo,
+            'turl' => $trackingUrl,
+            'eta' => $eta,
+            'sst' => $shipStatus,
+        ]);
+        $db->prepare('INSERT INTO order_status_history (order_id, status, note, changed_by) VALUES (:oid, :st, :note, :actor)')
+            ->execute([
+                'oid' => $orderId,
+                'st' => $shipStatus,
+                'note' => trim("Carrier: {$carrier}" . ($trackingNo ? " · Tracking: {$trackingNo}" : '')),
+                'actor' => $actorId,
+            ]);
+        createNotification(
+            (int)$ownerUid,
+            'order',
+            "Shipment updated — Order #{$orderId}",
+            $trackingNo ? "Shipped via {$carrier} (Tracking: {$trackingNo})." : "Shipment status: {$shipStatus}.",
+            "/track-order?order_id={$orderId}"
+        );
+        logActivity($actorId, 'shipment.updated', 'order', $orderId, ['carrier' => $carrier, 'tracking' => $trackingNo]);
+        jsonResponse(true, 'Shipment tracking saved.');
+    }
+
     $status = trim((string)($data['status'] ?? ''));
 
     $validStatuses = ['Pending', 'Processing', 'Accepted', 'Rejected', 'Shipping', 'Out for Delivery', 'Delivered', 'Cancelled'];
@@ -36,7 +90,7 @@ try {
     }
 
     $db->beginTransaction();
-    $stmt = $db->prepare('SELECT status, payment_method FROM orders WHERE order_id = :id FOR UPDATE');
+    $stmt = $db->prepare('SELECT user_id, status, payment_method FROM orders WHERE order_id = :id FOR UPDATE');
     $stmt->execute(['id' => $orderId]);
     $order = $stmt->fetch();
     if (!$order) {
@@ -57,6 +111,13 @@ try {
         'status' => $status,
         'id' => $orderId,
     ]);
+    $db->prepare('INSERT INTO order_status_history (order_id, status, note, changed_by) VALUES (:oid, :st, :note, :actor)')
+        ->execute([
+            'oid' => $orderId,
+            'st' => $status,
+            'note' => sanitizeText((string)($data['note'] ?? "Status changed to {$status}.")),
+            'actor' => $actorId,
+        ]);
 
     if ($status === 'Delivered') {
         $db->prepare("UPDATE payments SET payment_status = 'Completed' WHERE order_id = :id")->execute(['id' => $orderId]);
@@ -69,6 +130,14 @@ try {
     }
 
     $db->commit();
+    createNotification(
+        (int)$order['user_id'],
+        'order',
+        "Order #{$orderId} is now {$status}",
+        "Your order status was updated to {$status}.",
+        "/track-order?order_id={$orderId}"
+    );
+    logActivity($actorId, 'order.status_updated', 'order', $orderId, ['status' => $status]);
     jsonResponse(true, "Order status updated to '{$status}'.", ['status' => $status]);
 } catch (PDOException $e) {
     if ($db->inTransaction()) {

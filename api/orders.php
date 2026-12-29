@@ -4,7 +4,6 @@ require_once __DIR__ . '/models/OrderModel.php';
 
 AuthMiddleware::requireMethod('GET');
 $userId = AuthMiddleware::requireAuth();
-$isAdmin = !empty($_SESSION['is_admin']);
 
 try {
     $model = new OrderModel();
@@ -14,7 +13,7 @@ try {
             jsonResponse(false, 'Invalid order ID.', [], 400);
         }
         $order = $model->findById($orderId);
-        if (!$order || ($order['user_id'] !== $userId && !$isAdmin)) {
+        if (!$order || ($order['user_id'] !== $userId && !AuthMiddleware::hasPermission('orders.manage'))) {
             jsonResponse(false, 'Order not found or unauthorized.', [], 404);
         }
         jsonResponse(true, 'Order retrieved.', ['order' => $order]);

@@ -24,7 +24,14 @@ export function ArrivalsShelf({
   const [scrollState, setScrollState] = useState({ pct: 0, canPrev: false, canNext: true });
 
   const categories = useMemo(() => {
-    const order = ['Smart Phones', 'Laptops', 'Audio & Earbuds', 'Smartwatches', 'Tablets', 'Accessories'];
+    const order = [
+      'Smartphones',
+      'Laptops',
+      'Earbuds and Headphones',
+      'Smartwatches',
+      'Tablets',
+      'Smart Tags and Trackers',
+    ];
     const present = new Set(products.map((p) => p.category_name).filter(Boolean));
     const ordered = order.filter((c) => present.has(c));
     present.forEach((c) => {

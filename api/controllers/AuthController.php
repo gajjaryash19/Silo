@@ -1,14 +1,43 @@
 <?php
 require_once dirname(__DIR__) . '/config/database.php';
 require_once dirname(__DIR__) . '/helpers/utils.php';
+require_once dirname(__DIR__) . '/models/RoleModel.php';
 
 class AuthController
 {
     private PDO $db;
+    private RoleModel $roleModel;
 
     public function __construct()
     {
         $this->db = getDatabaseConnection();
+        $this->roleModel = new RoleModel();
+    }
+
+    private function applySessionRole(array $user): array
+    {
+        $roleKey = $user['role_key'] ?? (!empty($user['is_admin']) ? 'admin' : 'customer');
+        $roleName = $user['role_name'] ?? match ($roleKey) {
+            'admin' => 'Admin',
+            'product_manager' => 'Product Manager',
+            'order_support_staff' => 'Order & Support Staff',
+            default => 'Customer',
+        };
+        $permissions = $this->roleModel->getPermissionsByRoleKey((string)$roleKey);
+
+        $_SESSION['user_id'] = (int)$user['id'];
+        $_SESSION['email'] = $user['email'];
+        $_SESSION['full_name'] = $user['full_name'];
+        $_SESSION['role_id'] = isset($user['role_id']) && $user['role_id'] !== null ? (int)$user['role_id'] : null;
+        $_SESSION['role_key'] = $roleKey;
+        $_SESSION['role_name'] = $roleName;
+        $_SESSION['permissions'] = $permissions;
+        $_SESSION['is_admin'] = $roleKey === 'admin';
+
+        $user['role_key'] = $roleKey;
+        $user['role_name'] = $roleName;
+        $user['permissions'] = $permissions;
+        return $user;
     }
 
     public function me(): array
@@ -24,11 +53,21 @@ class AuthController
             ];
         }
 
-        $stmt = $this->db->prepare('SELECT id, full_name, email, phone_number, address, is_admin, created_at FROM users WHERE id = :id');
+        $stmt = $this->db->prepare('
+            SELECT u.id, u.full_name, u.email, u.phone_number, u.address,
+                   u.role_id, u.is_admin, u.is_active,
+                   u.email_verified, u.email_verified_at, u.phone_verified, u.phone_verified_at,
+                   u.created_at,
+                   COALESCE(r.role_key, CASE WHEN u.is_admin THEN \'admin\' ELSE \'customer\' END) AS role_key,
+                   COALESCE(r.role_name, CASE WHEN u.is_admin THEN \'Admin\' ELSE \'Customer\' END) AS role_name
+            FROM users u
+            LEFT JOIN roles r ON r.role_id = u.role_id
+            WHERE u.id = :id
+        ');
         $stmt->execute(['id' => (int)$_SESSION['user_id']]);
         $user = $stmt->fetch();
 
-        if (!$user) {
+        if (!$user || !($user['is_active'] ?? true)) {
             $_SESSION = [];
             return [
                 'authenticated' => false,
@@ -42,9 +81,7 @@ class AuthController
         $cartStmt->execute(['user_id' => (int)$user['id']]);
         $cartCount = (int)$cartStmt->fetchColumn();
 
-        $_SESSION['is_admin'] = (bool)$user['is_admin'];
-        $_SESSION['full_name'] = $user['full_name'];
-        $_SESSION['email'] = $user['email'];
+        $user = $this->applySessionRole($user);
 
         return [
             'authenticated' => true,
@@ -54,10 +91,11 @@ class AuthController
         ];
     }
 
-    public function register(string $fullName, string $email, string $password): array
+    public function register(string $fullName, string $email, string $password, string $phone = ''): array
     {
         $fullName = sanitizeText($fullName);
         $email = strtolower(sanitizeText($email));
+        $phone = sanitizeText($phone);
 
         if ($fullName === '' || $email === '' || $password === '') {
             return ['success' => false, 'message' => 'All fields are required.'];
@@ -76,25 +114,30 @@ class AuthController
                 return ['success' => false, 'message' => 'An account with this email address already exists.'];
             }
 
+            $customerRole = $this->roleModel->findByKey('customer');
+            $customerRoleId = $customerRole ? (int)$customerRole['role_id'] : null;
+
             $hash = password_hash($password, PASSWORD_DEFAULT);
             $stmt = $this->db->prepare('
-                INSERT INTO users (full_name, email, password, is_admin)
-                VALUES (:full_name, :email, :password, FALSE)
-                RETURNING id, full_name, email, phone_number, address, is_admin, created_at
+                INSERT INTO users (full_name, email, password, phone_number, role_id, is_admin, is_active)
+                VALUES (:full_name, :email, :password, NULLIF(:phone, \'\'), :role_id, FALSE, TRUE)
+                RETURNING id, full_name, email, phone_number, address, role_id, is_admin, is_active,
+                          email_verified, email_verified_at, phone_verified, phone_verified_at, created_at
             ');
             $stmt->execute([
                 'full_name' => $fullName,
                 'email' => $email,
                 'password' => $hash,
+                'phone' => $phone,
+                'role_id' => $customerRoleId,
             ]);
             $user = $stmt->fetch();
+            $user['role_key'] = 'customer';
+            $user['role_name'] = 'Customer';
 
             secureSessionStart();
             session_regenerate_id(true);
-            $_SESSION['user_id'] = (int)$user['id'];
-            $_SESSION['email'] = $user['email'];
-            $_SESSION['full_name'] = $user['full_name'];
-            $_SESSION['is_admin'] = false;
+            $user = $this->applySessionRole($user);
 
             return [
                 'success' => true,
@@ -116,20 +159,27 @@ class AuthController
         }
 
         try {
-            $stmt = $this->db->prepare('SELECT * FROM users WHERE LOWER(email) = LOWER(:email)');
+            $stmt = $this->db->prepare('
+                SELECT u.*,
+                       COALESCE(r.role_key, CASE WHEN u.is_admin THEN \'admin\' ELSE \'customer\' END) AS role_key,
+                       COALESCE(r.role_name, CASE WHEN u.is_admin THEN \'Admin\' ELSE \'Customer\' END) AS role_name
+                FROM users u
+                LEFT JOIN roles r ON r.role_id = u.role_id
+                WHERE LOWER(u.email) = LOWER(:email)
+            ');
             $stmt->execute(['email' => $email]);
             $user = $stmt->fetch();
 
             if (!$user || !password_verify($password, $user['password'])) {
                 return ['success' => false, 'message' => 'Invalid email address or password.'];
             }
+            if (!($user['is_active'] ?? true)) {
+                return ['success' => false, 'message' => 'This account has been deactivated. Please contact support.'];
+            }
 
             secureSessionStart();
             session_regenerate_id(true);
-            $_SESSION['user_id'] = (int)$user['id'];
-            $_SESSION['email'] = $user['email'];
-            $_SESSION['full_name'] = $user['full_name'];
-            $_SESSION['is_admin'] = (bool)$user['is_admin'];
+            $user = $this->applySessionRole($user);
 
             if ($rememberMe) {
                 $selector = generateSecureToken(8);
