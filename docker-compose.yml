@@ -1,0 +1,59 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-mobile_store}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./api/database/schema.sql:/docker-entrypoint-initdb.d/00-schema.sql:ro
+      - ./api/database/migrations/001_phase1_rbac_categories_settings.sql:/docker-entrypoint-initdb.d/01-phase1.sql:ro
+      - ./api/database/migrations/002_phase2_inventory_pricing_otp.sql:/docker-entrypoint-initdb.d/02-phase2.sql:ro
+      - ./api/database/migrations/003_phase3_gst_emi_coupons.sql:/docker-entrypoint-initdb.d/03-phase3.sql:ro
+      - ./api/database/migrations/004_phase4_device_warranty_compare_support.sql:/docker-entrypoint-initdb.d/04-phase4.sql:ro
+      - ./api/database/migrations/005_phase5_addresses_shipping_notifications.sql:/docker-entrypoint-initdb.d/05-phase5.sql:ro
+      - ./api/database/seed.sql:/docker-entrypoint-initdb.d/98-seed.sql:ro
+      - ./docker/align-categories.sql:/docker-entrypoint-initdb.d/99-align-categories.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-mobile_store}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      APP_ENV: ${APP_ENV:-production}
+      APP_DEBUG: ${APP_DEBUG:-false}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
+      API_BASE_URL: ${API_BASE_URL:-http://localhost:8080/api}
+      SESSION_NAME: ${SESSION_NAME:-MOBILE_STORE_SESSID}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-noreply@mobile-store.local}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Silo}
+    volumes:
+      - ./api/uploads:/var/www/html/api/uploads
+      - api_logs:/var/www/html/api/logs
+
+volumes:
+  pgdata:
+  api_logs:
