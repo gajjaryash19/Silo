@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -7,19 +7,18 @@ import {
   PackageOpen,
   Pencil,
   Plus,
-  Search,
   Smartphone,
   Trash2,
-  X,
 } from 'lucide-react';
 import { api } from '@/services/apiClient';
 import { formatINR } from '@/utils/format';
-import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD, SPRING_SETTLE } from '@/utils/animations';
+import { SPRING_SETTLE } from '@/utils/animations';
 import { useToast } from '@/contexts/ToastContext';
 import { useAdminWorkspace } from '@/features/admin/AdminWorkspaceContext';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ConfirmModal } from '@/components/ui/ConfirmDialog';
 import { SmartProductImage } from '@/components/ui/ProductImage';
+import { SearchField } from '@/components/ui/SearchField';
 
 const STATUS_FILTERS = ['All', 'Active', 'Low Stock', 'Inactive', 'Out of Stock'];
 
@@ -148,35 +147,32 @@ export function AdminProductsPage() {
           </p>
         </div>
 
-        <motion.button
+        <button
           type="button"
           onClick={() => ws?.openProductEditor(null)}
-          whileHover={reduceMotion ? undefined : { y: -1, scale: 1.02 }}
-          whileTap={reduceMotion ? undefined : { scale: 0.95 }}
-          transition={SPRING_GLASS_BOUNCE}
-          className="inline-flex min-h-10.5 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-brand px-5 text-[14px] font-semibold text-white transition-colors hover:bg-brand-hover"
+          className="btn-primary"
         >
           <Plus className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
           Add product
-        </motion.button>
+        </button>
       </motion.div>
 
       {/* Summary Bento Strip */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+          initial={reduceMotion ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={SPRING_SETTLE}
-          className="rounded-plinth bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)]"
+          className="rounded-plinth bg-obsidian p-5 text-white"
         >
-          <span className="flex items-center justify-between text-[12px] font-medium text-white/55">
+          <span className="flex items-center justify-between text-[12px] font-medium text-white/68">
             <span>Catalog inventory</span>
-            <Package className="h-4 w-4 text-white/40" strokeWidth={1.75} aria-hidden="true" />
+            <Package className="h-4 w-4 text-white/60" strokeWidth={1.75} aria-hidden="true" />
           </span>
           <p className="mt-3 font-display text-[clamp(1.5rem,2.4vw,1.9rem)] font-semibold leading-none tracking-[-0.035em] text-white tabular-nums">
             {loading ? '—' : `${counts.totalStock.toLocaleString('en-IN')} units`}
           </p>
-          <p className="mt-2 text-[12px] text-white/42 tabular-nums">
+          <p className="mt-2 text-[12px] text-white/62 tabular-nums">
             {loading ? 'Loading...' : `${counts.All} products · ${counts.totalVariants} variants`}
           </p>
         </motion.div>
@@ -215,16 +211,11 @@ export function AdminProductsPage() {
               onClick={() =>
                 setStatusFilter((prev) => (prev === item.filterKey ? 'All' : item.filterKey))
               }
-              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+              initial={reduceMotion ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              whileHover={reduceMotion ? undefined : { y: -2, scale: 1.01 }}
-              whileTap={reduceMotion ? undefined : { scale: 0.975 }}
-              transition={{
-                opacity: { ...SPRING_SETTLE, delay: 0.05 + idx * 0.045 },
-                y: { ...SPRING_SETTLE, delay: 0.05 + idx * 0.045 },
-                scale: SPRING_GLASS_BOUNCE,
-              }}
-              className="flex cursor-pointer flex-col items-start justify-between rounded-plinth border border-black/[0.06] bg-surface p-5 text-left shadow-(--shadow-card) transition-colors hover:border-black/[0.14]"
+              whileTap={reduceMotion ? undefined : { scale: 0.985 }}
+              transition={{ ...SPRING_SETTLE, delay: 0.04 + idx * 0.035 }}
+              className="flex cursor-pointer flex-col items-start justify-between rounded-plinth border border-line bg-surface p-5 text-left transition-colors hover:border-line-strong"
             >
               <span className="flex w-full items-center justify-between text-[12px] font-medium text-ink-muted">
                 <span>{item.label}</span>
@@ -241,12 +232,12 @@ export function AdminProductsPage() {
 
       {/* Filter & Catalog Ledger */}
       <motion.section
-        initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+        initial={reduceMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ ...SPRING_GLASS_CARD, delay: 0.14 }}
-        className="overflow-hidden rounded-plinth border border-black/[0.06] bg-surface shadow-(--shadow-card)"
+        transition={{ ...SPRING_SETTLE, delay: 0.1 }}
+        className="overflow-hidden rounded-plinth border border-line bg-surface"
       >
-        <div className="flex flex-col gap-3 border-b border-black/[0.06] p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 border-b border-line p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
           <div
             role="tablist"
             aria-label="Product status filter"
@@ -262,23 +253,23 @@ export function AdminProductsPage() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setStatusFilter(st)}
-                  className={`relative flex min-h-8.5 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12px] font-medium transition-colors ${
-                    active ? 'text-white' : 'bg-canvas/85 text-ink-muted hover:bg-canvas hover:text-ink'
+                  className={`relative flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12px] font-medium transition-colors ${
+                    active ? 'text-white' : 'bg-canvas text-ink-muted hover:bg-surface-sunk hover:text-ink'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="products-status-pill"
-                      transition={reduceMotion ? { duration: 0.14 } : SPRING_GLASS_BOUNCE}
+                      transition={reduceMotion ? { duration: 0.12 } : SPRING_SETTLE}
                       aria-hidden="true"
-                      className="absolute inset-0 rounded-full bg-black shadow-sm"
+                      className="absolute inset-0 rounded-full bg-obsidian"
                     />
                   )}
                   <span className="relative z-10">{st}</span>
-                  {(st === 'All' || count > 0) && (
+                  {!loading && (st === 'All' || count > 0) && (
                     <span
-                      className={`relative z-10 rounded-full px-1.5 py-0.5 text-[10.5px] font-semibold leading-none tabular-nums ${
-                        active ? 'bg-white/20 text-white' : 'bg-black/[0.06] text-ink-muted'
+                      className={`relative z-10 rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-none tabular-nums ${
+                        active ? 'bg-white/20 text-white' : 'bg-black/[0.07] text-ink-muted'
                       }`}
                     >
                       {count}
@@ -289,36 +280,15 @@ export function AdminProductsPage() {
             })}
           </div>
 
-          <div className="relative w-full lg:w-72">
-            <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search device, brand, category..."
-              aria-label="Search products"
-              className="h-10.5 w-full rounded-full border border-black/[0.08] bg-canvas pl-10 pr-10 text-[14px] text-ink placeholder:text-ink-subtle transition-[background-color,border-color,box-shadow] focus:border-brand focus:bg-white focus:outline-none focus:ring-3 focus:ring-brand/12"
-            />
-            <AnimatePresence>
-              {search && (
-                <motion.button
-                  type="button"
-                  onClick={() => setSearch('')}
-                  aria-label="Clear search"
-                  initial={reduceMotion ? false : { opacity: 0, scale: 0.7 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={reduceMotion ? false : { opacity: 0, scale: 0.7 }}
-                  transition={SPRING_GLASS_BOUNCE}
-                  className="absolute right-2 top-1/2 flex h-6.5 w-6.5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/[0.08] text-ink-muted hover:bg-black hover:text-white"
-                >
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
-                </motion.button>
-              )}
-            </AnimatePresence>
-          </div>
+          <SearchField
+            id="admin-products-search"
+            name="products_search"
+            value={search}
+            onChange={setSearch}
+            placeholder="Search device or brand..."
+            ariaLabel="Search products"
+            className="w-full lg:w-72"
+          />
         </div>
 
         {loading ? (
@@ -515,10 +485,21 @@ export function AdminProductsPage() {
                       >
                         {stock} in stock · {p.variant_count} var
                       </span>
-                      <div className="flex items-center gap-2">
-                        <span className="font-display text-[14px] font-semibold text-ink tabular-nums">
+                      <div className="flex items-center gap-1.5">
+                        <span className="mr-1 font-display text-[14px] font-semibold text-ink tabular-nums">
                           {p.min_price === null ? '—' : formatINR(p.min_price)}
                         </span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            ws?.openProductEditor(p.product_id);
+                          }}
+                          aria-label={`Edit ${p.product_name}`}
+                          className="flex h-8.5 w-8.5 items-center justify-center rounded-full bg-canvas text-ink-muted hover:bg-obsidian hover:text-white"
+                        >
+                          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
                         <button
                           type="button"
                           onClick={(e) => {
@@ -526,7 +507,7 @@ export function AdminProductsPage() {
                             setDeleteTarget(p);
                           }}
                           aria-label={`Delete ${p.product_name}`}
-                          className="flex h-8 w-8 items-center justify-center rounded-full bg-canvas text-ink-muted hover:bg-danger-soft hover:text-danger"
+                          className="flex h-8.5 w-8.5 items-center justify-center rounded-full bg-canvas text-ink-muted hover:bg-danger-soft hover:text-danger"
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>

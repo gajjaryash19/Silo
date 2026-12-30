@@ -307,6 +307,7 @@ export function AdminSettingsPage() {
                 </label>
                 <input
                   id="gst-rate"
+                  name="default_gst_rate"
                   type="number"
                   min={0}
                   max={28}
@@ -315,7 +316,7 @@ export function AdminSettingsPage() {
                   onChange={(e) =>
                     setGstForm((s) => ({ ...s, default_gst_rate: Number(e.target.value) }))
                   }
-                  className={`${inputCls} max-w-40 tabular-nums`}
+                  className={`${inputCls} tabular-nums`}
                 />
               </div>
 
@@ -347,42 +348,42 @@ export function AdminSettingsPage() {
 
           {/* Live Black Invoice Preview */}
           <motion.aside
-            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ ...SPRING_SETTLE, delay: 0.08 }}
-            className="rounded-plinth bg-black p-5 text-white shadow-[0_24px_56px_-30px_rgba(0,0,0,0.6)] lg:sticky lg:top-6"
+            transition={{ ...SPRING_SETTLE, delay: 0.06 }}
+            className="rounded-plinth bg-obsidian p-5 text-white lg:sticky lg:top-6"
           >
-            <p className="text-[11px] font-medium tracking-[0.01em] text-white/45">
+            <p className="text-[11px] font-medium tracking-[0.02em] text-white/62">
               Invoice header preview
             </p>
             <p className="mt-3 font-display text-[20px] font-semibold tracking-[-0.025em]">
               {gstForm.legal_entity_name || storeForm.store_name || 'Silo'}
             </p>
-            <p className="mt-1 font-mono text-[12px] text-white/65">
+            <p className="mt-1 font-mono text-[12px] text-white/75">
               {gstForm.seller_gstin || 'GSTIN NOT SET'}
             </p>
-            <div className="mt-5 space-y-2.5 border-t border-white/10 pt-4 text-[13px]">
+            <div className="mt-5 space-y-2.5 border-t border-white/12 pt-4 text-[13px]">
               <div className="flex justify-between gap-2">
-                <span className="text-white/45">Sample #</span>
+                <span className="text-white/65">Sample #</span>
                 <span className="font-mono font-semibold">
                   {(gstForm.invoice_prefix || 'SILO')}/26-27/0001
                 </span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-white/45">Origin</span>
+                <span className="text-white/65">Origin</span>
                 <span className="tabular-nums">
                   {gstForm.registered_state || '—'}
                   {gstForm.registered_state_code ? ` (${gstForm.registered_state_code})` : ''}
                 </span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-white/45">Tax rate</span>
+                <span className="text-white/65">Tax rate</span>
                 <span className="tabular-nums">
                   {gstForm.default_gst_rate}% {gstForm.prices_include_gst ? '(incl.)' : '(excl.)'}
                 </span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-white/45">Status</span>
+                <span className="text-white/65">Status</span>
                 <span>{gstForm.gst_enabled ? 'Enabled' : 'Disabled'}</span>
               </div>
             </div>
@@ -476,23 +477,23 @@ export function AdminSettingsPage() {
           </motion.form>
 
           <motion.aside
-            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ ...SPRING_SETTLE, delay: 0.08 }}
-            className="rounded-plinth bg-black p-5 text-white shadow-[0_24px_56px_-30px_rgba(0,0,0,0.6)]"
+            transition={{ ...SPRING_SETTLE, delay: 0.06 }}
+            className="rounded-plinth bg-obsidian p-5 text-white"
           >
-            <Building2 className="h-5 w-5 text-white/45" aria-hidden="true" />
+            <Building2 className="h-5 w-5 text-white/65" aria-hidden="true" />
             <p className="mt-4 font-display text-[22px] font-semibold tracking-[-0.03em]">
               {storeForm.store_name || 'Silo'}
             </p>
-            <p className="mt-1 text-[13px] text-white/55">
+            <p className="mt-1 text-[13px] text-white/68">
               {storeForm.tagline || 'Store tagline appears on headers and invoices.'}
             </p>
-            <div className="mt-5 space-y-1.5 border-t border-white/10 pt-4 text-[12px] text-white/65">
+            <div className="mt-5 space-y-1.5 border-t border-white/12 pt-4 text-[12px] text-white/75">
               <p>{storeForm.support_email || 'No support email set'}</p>
               <p className="tabular-nums">{storeForm.support_phone || 'No support phone set'}</p>
               {storeForm.registered_address && (
-                <p className="whitespace-pre-line pt-1 text-white/45">
+                <p className="whitespace-pre-line pt-1 text-white/62">
                   {storeForm.registered_address}
                 </p>
               )}
@@ -583,24 +584,24 @@ export function AdminSettingsPage() {
           </motion.form>
 
           <motion.aside
-            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ ...SPRING_SETTLE, delay: 0.08 }}
-            className="rounded-plinth bg-black p-5 text-white shadow-[0_24px_56px_-30px_rgba(0,0,0,0.6)]"
+            transition={{ ...SPRING_SETTLE, delay: 0.06 }}
+            className="rounded-plinth bg-obsidian p-5 text-white"
           >
-            <p className="text-[11px] font-medium tracking-[0.01em] text-white/45">
+            <p className="text-[11px] font-medium tracking-[0.02em] text-white/62">
               Policy summary
             </p>
             <p className="mt-3 font-display text-[20px] font-semibold tabular-nums">
               Free over {formatINR(shippingForm.free_shipping_threshold)}
             </p>
-            <div className="mt-4 space-y-2 border-t border-white/10 pt-4 text-[13px] text-white/65 tabular-nums">
+            <div className="mt-4 space-y-2 border-t border-white/12 pt-4 text-[13px] text-white/75 tabular-nums">
               <div className="flex justify-between">
-                <span className="text-white/45">Below threshold</span>
+                <span className="text-white/65">Below threshold</span>
                 <span>{formatINR(shippingForm.flat_shipping_fee)} flat</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-white/45">Returns / replace</span>
+                <span className="text-white/65">Returns / replace</span>
                 <span>{shippingForm.return_window_days} days</span>
               </div>
             </div>
@@ -728,10 +729,22 @@ export function AdminSettingsPage() {
                           {l.entity_type}
                           {l.entity_id ? ` #${l.entity_id}` : ''}
                         </td>
-                        <td className="px-6 py-3 font-mono text-[12px] text-ink-muted">
-                          {Object.keys(l.metadata || {}).length
-                            ? JSON.stringify(l.metadata)
-                            : '—'}
+                        <td className="px-6 py-3 text-[12px] text-ink-muted">
+                          {Object.keys(l.metadata || {}).length > 0 ? (
+                            <div className="flex flex-wrap gap-1.5">
+                              {Object.entries(l.metadata).map(([k, v]) => (
+                                <span
+                                  key={k}
+                                  className="inline-flex items-center gap-1 rounded-[6px] bg-canvas px-2 py-0.5 font-mono text-[11px] text-ink"
+                                >
+                                  <span className="text-ink-subtle">{k}:</span>
+                                  <span>{typeof v === 'object' ? JSON.stringify(v) : String(v)}</span>
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            '—'
+                          )}
                         </td>
                       </tr>
                     ))}

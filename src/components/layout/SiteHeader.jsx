@@ -20,7 +20,7 @@ import { BrandMark } from '@/components/ui/BrandMark';
 import { MobileDock } from '@/components/layout/MobileBottomDock';
 import {
   FOCUSABLE_SELECTOR,
-  measureMenuOrigin,
+  measureElementSamplePoint,
   samplePointIsDark,
 } from '@/components/layout/header/headerHelpers';
 import { MorphingMenuBars, MorphingSearchIcon } from '@/components/layout/header/HeaderIcons';
@@ -55,7 +55,6 @@ export function Header() {
   });
   const [menuOpen, setMenuOpen] = useState(false);
   const [hoveredNav, setHoveredNav] = useState('home');
-  const [menuOrigin, setMenuOrigin] = useState({ x: 'calc(100% - 74px)', y: '42px', r: 1800 });
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchInstant, setSearchInstant] = useState(false);
   const [desktopOrbTravelPx, setDesktopOrbTravelPx] = useState(400);
@@ -71,7 +70,6 @@ export function Header() {
   const rightPillRef = useRef(null);
   const desktopSearchBtnRef = useRef(null);
   const desktopSearchSheenRef = useRef(null);
-  const desktopMenuPulseRef = useRef(null);
   const desktopBagBtnRef = useRef(null);
   const dockRefsRef = useRef({});
   const searchSlotRef = useRef(null);
@@ -83,7 +81,6 @@ export function Header() {
   const menuRef = useRef(null);
   const menuBtnRef = useRef(null);
   const menuPrevFocusRef = useRef(null);
-  const didMountMenuRef = useRef(false);
 
   const registerDockRefs = useCallback((refs) => {
     dockRefsRef.current = refs;
@@ -93,31 +90,73 @@ export function Header() {
     let rafId = 0;
     let trailingTimer = 0;
     let lastRun = 0;
+    let lastScrolled = window.scrollY > 8;
     const SAMPLE_INTERVAL_MS = 64;
     const sameObj = (a, b) => Object.keys(b).every((k) => a[k] === b[k]);
+    let cachedPoints = null;
 
-    const updateContrast = () => {
+    const refreshPoints = () => {
+      if (isDesktop) {
+        cachedPoints = {
+          leftPill: measureElementSamplePoint(leftPillRef.current),
+          rightPill: measureElementSamplePoint(rightPillRef.current),
+          search: measureElementSamplePoint(desktopSearchBtnRef.current),
+          bag: measureElementSamplePoint(desktopBagBtnRef.current),
+          menu: measureElementSamplePoint(menuBtnRef.current),
+        };
+      } else {
+        const d = dockRefsRef.current;
+        cachedPoints = {
+          dockPill: measureElementSamplePoint(d.dockPill),
+          home: measureElementSamplePoint(d.home),
+          catalog: measureElementSamplePoint(d.catalog),
+          bag: measureElementSamplePoint(d.bag),
+          menu: measureElementSamplePoint(d.menu || menuBtnRef.current),
+          searchOrb: measureElementSamplePoint(d.searchOrb),
+        };
+      }
+    };
+
+    const updateContrast = (remeasure = false) => {
       rafId = 0;
       lastRun = performance.now();
-      setScrolled(window.scrollY > 8);
+      const nextScrolled = window.scrollY > 8;
+      if (nextScrolled !== lastScrolled) {
+        lastScrolled = nextScrolled;
+        setScrolled(nextScrolled);
+      }
+      if (remeasure || !cachedPoints) {
+        refreshPoints();
+      }
       if (isDesktop) {
-        const next = {
-          leftPill: samplePointIsDark(leftPillRef.current),
-          rightPill: samplePointIsDark(rightPillRef.current),
-          search: samplePointIsDark(desktopSearchBtnRef.current),
-          bag: samplePointIsDark(desktopBagBtnRef.current),
-          menu: samplePointIsDark(menuBtnRef.current),
-        };
+        const leftDark = samplePointIsDark(leftPillRef.current, cachedPoints?.leftPill);
+        const rightDark = samplePointIsDark(rightPillRef.current, cachedPoints?.rightPill);
+        const next =
+          !remeasure && leftDark === rightDark
+            ? {
+                leftPill: leftDark,
+                rightPill: rightDark,
+                search: rightDark,
+                bag: rightDark,
+                menu: rightDark,
+              }
+            : {
+                leftPill: leftDark,
+                rightPill: rightDark,
+                search: samplePointIsDark(desktopSearchBtnRef.current, cachedPoints?.search),
+                bag: samplePointIsDark(desktopBagBtnRef.current, cachedPoints?.bag),
+                menu: samplePointIsDark(menuBtnRef.current, cachedPoints?.menu),
+              };
         setDesktopTone((prev) => (sameObj(prev, next) ? prev : next));
       } else {
         const d = dockRefsRef.current;
         const next = {
-          dockPill: samplePointIsDark(d.dockPill),
-          home: samplePointIsDark(d.home),
-          catalog: samplePointIsDark(d.catalog),
-          bag: samplePointIsDark(d.bag),
-          menu: samplePointIsDark(d.menu || menuBtnRef.current),
-          searchOrb: samplePointIsDark(d.searchOrb),
+          dockPill: samplePointIsDark(d.dockPill, cachedPoints?.dockPill),
+          home: samplePointIsDark(d.home, cachedPoints?.home),
+          catalog: samplePointIsDark(d.catalog, cachedPoints?.catalog),
+          bag: samplePointIsDark(d.bag, cachedPoints?.bag),
+          menu: samplePointIsDark(d.menu || menuBtnRef.current, cachedPoints?.menu),
+          searchOrb: samplePointIsDark(d.searchOrb, cachedPoints?.searchOrb),
         };
         setDockTone((prev) => (sameObj(prev, next) ? prev : next));
       }
@@ -125,26 +164,31 @@ export function Header() {
     const schedule = () => {
       const elapsed = performance.now() - lastRun;
       if (elapsed >= SAMPLE_INTERVAL_MS) {
-        if (!rafId) rafId = requestAnimationFrame(updateContrast);
+        if (!rafId) rafId = requestAnimationFrame(() => updateContrast(false));
       } else {
         clearTimeout(trailingTimer);
         trailingTimer = setTimeout(() => {
-          if (!rafId) rafId = requestAnimationFrame(updateContrast);
+          if (!rafId) rafId = requestAnimationFrame(() => updateContrast(false));
         }, SAMPLE_INTERVAL_MS - elapsed);
       }
     };
-    updateContrast();
-    const settleTimer = setTimeout(updateContrast, 120);
+    const scheduleRemeasure = () => {
+      cachedPoints = null;
+      if (!rafId) rafId = requestAnimationFrame(() => updateContrast(true));
+    };
+    setScrolled(lastScrolled);
+    updateContrast(true);
+    const settleTimer = setTimeout(() => updateContrast(true), 120);
     window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule, { passive: true });
-    window.addEventListener('silo:hero-reveal', schedule);
+    window.addEventListener('resize', scheduleRemeasure, { passive: true });
+    window.addEventListener('silo:hero-reveal', scheduleRemeasure);
     return () => {
       clearTimeout(settleTimer);
       clearTimeout(trailingTimer);
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-      window.removeEventListener('silo:hero-reveal', schedule);
+      window.removeEventListener('resize', scheduleRemeasure);
+      window.removeEventListener('silo:hero-reveal', scheduleRemeasure);
     };
   }, [location.pathname, location.search, isDesktop]);
 
@@ -193,23 +237,6 @@ export function Header() {
     );
   }, [searchOpen, isDesktop, reduceMotion, searchInstant]);
 
-  useEffect(() => {
-    if (!didMountMenuRef.current) {
-      didMountMenuRef.current = true;
-      return;
-    }
-    if (!isDesktop || reduceMotion) return;
-    const el = desktopMenuPulseRef.current;
-    if (!el || typeof el.animate !== 'function') return;
-    el.animate(
-      [
-        { opacity: 0.42, transform: 'scale(0.8)' },
-        { opacity: 0, transform: 'scale(1.95)' },
-      ],
-      { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
-    );
-  }, [menuOpen, isDesktop, reduceMotion]);
-
   const restoreSearchFocus = useCallback(() => {
     const prev = searchPrevFocusRef.current;
     searchPrevFocusRef.current = null;
@@ -234,7 +261,6 @@ export function Header() {
       return;
     }
     setSearchOpen(false);
-    setMenuOrigin(measureMenuOrigin(menuBtnRef.current));
     setMenuOpen(true);
   }, [menuOpen]);
 
@@ -453,7 +479,7 @@ export function Header() {
             exit={{ opacity: 0, transition: { duration: 0.2, ease: EASE_OUT } }}
             transition={{ duration: instantSearch ? 0 : 0.24, ease: EASE_OUT }}
             onClick={() => closeSearch(true)}
-            className="no-print fixed inset-0 z-105 bg-black/10"
+            className="no-print fixed inset-0 z-105 bg-black/18 backdrop-blur-[4px]"
           />
         )}
       </AnimatePresence>
@@ -461,7 +487,7 @@ export function Header() {
       <HeaderMenuOverlay
         menuOpen={menuOpen}
         menuRef={menuRef}
-        menuOrigin={menuOrigin}
+        isDesktop={isDesktop}
         hoveredNav={hoveredNav}
         setHoveredNav={setHoveredNav}
         isNavActive={isNavActive}
@@ -603,7 +629,7 @@ export function Header() {
                       }
                       transition={reduceMotion ? { duration: 0.14 } : SPRING_LIQUID_POP}
                       data-lenis-prevent
-                      className="liquid-glass-panel origin-top-right absolute -right-1 top-14.5 max-h-[calc(100dvh-96px)] w-[min(460px,calc(100vw-396px))] overflow-y-auto rounded-3xl p-3"
+                      className="liquid-glass-panel origin-top-right absolute -right-1 top-14.5 max-h-[calc(100dvh-96px)] w-[min(520px,calc(100vw-336px))] overflow-y-auto rounded-3xl p-3"
                     >
                       {renderSearchResults()}
                     </motion.div>
@@ -661,13 +687,6 @@ export function Header() {
               </button>
 
               <div className="relative z-20 flex h-11 w-11 items-center justify-center">
-                <span
-                  ref={desktopMenuPulseRef}
-                  aria-hidden="true"
-                  className={`pointer-events-none absolute inset-0 rounded-full opacity-0 ${
-                    menuCircleDark ? 'bg-white' : 'bg-ink'
-                  }`}
-                />
                 <motion.button
                   ref={menuBtnRef}
                   type="button"

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowUpRight,
+  FileText,
   Heart,
   Lock,
   LogOut,
@@ -10,13 +11,16 @@ import {
   ShieldCheck,
   User,
 } from 'lucide-react';
-import { EASE_DRAWER, EASE_OUT, SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD } from '@/utils/animations';
-import { MENU_FIGURES, PRIMARY_NAV } from '@/components/layout/header/headerHelpers';
+import { MENU_FIGURES, MENU_TOOLS, PRIMARY_NAV } from '@/components/layout/header/headerHelpers';
+
+// Pure GPU-composited curtain curves (Apple Fluid Interfaces / Silk architectural settle — zero bounce, zero clip-path)
+const CURTAIN_EASE_OPEN = [0.19, 1, 0.22, 1];
+const CURTAIN_EASE_CLOSE = [0.32, 0.72, 0, 1];
 
 export function HeaderMenuOverlay({
   menuOpen,
   menuRef,
-  menuOrigin,
+  isDesktop = true,
   hoveredNav,
   setHoveredNav,
   isNavActive,
@@ -33,8 +37,12 @@ export function HeaderMenuOverlay({
   const activeFigure = MENU_FIGURES[hoveredNav] || MENU_FIGURES.home;
   const ActiveHairline = activeFigure.Component;
 
+  const hiddenSheetY = isDesktop ? '-100%' : '100%';
+  const contentExitY = isDesktop ? -10 : 12;
+
   return (
     <>
+      {/* Soft neutral dim veil behind the descending/rising curtain */}
       <AnimatePresence>
         {menuOpen && (
           <motion.div
@@ -42,14 +50,21 @@ export function HeaderMenuOverlay({
             data-surface-sample-ignore
             aria-hidden="true"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: reduceMotion ? 0.14 : 0.28, ease: EASE_OUT } }}
-            transition={{ duration: reduceMotion ? 0.14 : 0.32, ease: EASE_OUT }}
-            className="no-print pointer-events-none fixed inset-0 z-125 bg-black/14"
+            animate={{
+              opacity: 1,
+              transition: { duration: reduceMotion ? 0.14 : 0.36, ease: CURTAIN_EASE_OPEN },
+            }}
+            exit={{
+              opacity: 0,
+              transition: { duration: reduceMotion ? 0.14 : 0.3, ease: CURTAIN_EASE_CLOSE },
+            }}
+            onClick={onClose}
+            className="no-print fixed inset-0 z-125 bg-black/22"
           />
         )}
       </AnimatePresence>
 
+      {/* Origin-aware GPU-composited full-screen menu sheet */}
       <AnimatePresence>
         {menuOpen && (
           <motion.div
@@ -61,89 +76,60 @@ export function HeaderMenuOverlay({
             aria-label="Full screen menu"
             tabIndex={-1}
             data-lenis-prevent
+            style={{ willChange: reduceMotion ? 'opacity' : 'transform' }}
             initial={
               reduceMotion
                 ? { opacity: 0 }
-                : { clipPath: `circle(22px at ${menuOrigin.x} ${menuOrigin.y})`, opacity: 1 }
+                : { y: hiddenSheetY }
             }
             animate={
               reduceMotion
-                ? { opacity: 1 }
-                : { clipPath: `circle(${menuOrigin.r}px at ${menuOrigin.x} ${menuOrigin.y})`, opacity: 1 }
+                ? { opacity: 1, transition: { duration: 0.16, ease: 'easeOut' } }
+                : {
+                    y: '0%',
+                    transition: { duration: 0.56, ease: CURTAIN_EASE_OPEN },
+                  }
             }
             exit={
               reduceMotion
-                ? { opacity: 0, transition: { duration: 0.14, ease: EASE_OUT } }
+                ? { opacity: 0, transition: { duration: 0.14, ease: 'easeOut' } }
                 : {
-                    clipPath: `circle(22px at ${menuOrigin.x} ${menuOrigin.y})`,
-                    opacity: [1, 1, 0],
-                    transition: {
-                      clipPath: { duration: 0.38, ease: [0.52, 0.04, 0.78, 0.22] },
-                      opacity: { duration: 0.38, times: [0, 0.74, 1], ease: 'linear' },
-                    },
+                    y: hiddenSheetY,
+                    transition: { duration: 0.42, delay: 0.05, ease: CURTAIN_EASE_CLOSE },
                   }
             }
-            transition={
-              reduceMotion
-                ? { duration: 0.16, ease: EASE_OUT }
-                : {
-                    clipPath: { duration: 0.56, ease: [0.32, 0.72, 0, 1] },
-                    opacity: { duration: 0.18, ease: EASE_OUT },
-                  }
-            }
-            className="liquid-menu-surface no-print no-scrollbar fixed inset-0 z-130 flex flex-col overflow-hidden pb-20 pt-5 text-ink outline-none sm:pb-0 sm:pt-20"
+            className="liquid-menu-surface no-print no-scrollbar fixed inset-0 z-130 flex flex-col overflow-y-auto text-ink shadow-[0_24px_60px_-20px_rgba(20,20,22,0.18)] outline-none sm:justify-between sm:pt-19"
           >
+            {/* Inner editorial canvas — fades/lifts softly as one calm unit on close */}
             <motion.div
-              initial={reduceMotion ? false : { scale: 1.032 }}
-              animate={{ scale: 1 }}
+              initial={reduceMotion ? false : { opacity: 0 }}
+              animate={{
+                opacity: 1,
+                transition: { duration: reduceMotion ? 0.12 : 0.28, delay: reduceMotion ? 0 : 0.06, ease: 'easeOut' },
+              }}
               exit={
                 reduceMotion
-                  ? undefined
-                  : { scale: 0.96, transition: { duration: 0.3, ease: [0.4, 0, 0.8, 0.2] } }
+                  ? { opacity: 0, transition: { duration: 0.1 } }
+                  : {
+                      opacity: 0,
+                      y: contentExitY,
+                      transition: { duration: 0.2, ease: CURTAIN_EASE_CLOSE },
+                    }
               }
-              transition={reduceMotion ? { duration: 0 } : SPRING_GLASS_CARD}
-              className="wrap flex flex-1 flex-col justify-between py-3 sm:justify-center sm:py-6 lg:py-8"
+              className="wrap flex flex-1 flex-col justify-between gap-6 pb-6 pt-5 sm:justify-center sm:gap-0 sm:pb-6 sm:pt-4 lg:py-6"
             >
-              <div className="grid grid-cols-1 items-start gap-4 sm:gap-7 lg:grid-cols-12 lg:items-center lg:gap-12">
-                {/* Col 1–7: Structured Hairline Page Directory */}
+              <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:items-center lg:gap-12">
+                {/* Left: Baseline-masked editorial directory */}
                 <div className="lg:col-span-7">
-                  <div className="relative">
-                    <motion.span
-                      aria-hidden="true"
-                      initial={reduceMotion ? { scaleX: 1 } : { scaleX: 0 }}
-                      animate={{ scaleX: 1 }}
-                      exit={reduceMotion ? { opacity: 0 } : { scaleX: 0, transition: { duration: 0.18, ease: EASE_OUT } }}
-                      transition={{ duration: reduceMotion ? 0.1 : 0.42, delay: reduceMotion ? 0 : 0.04, ease: [0.22, 1, 0.36, 1] }}
-                      className="pointer-events-none absolute inset-x-0 top-0 h-px origin-left bg-black/10"
-                    />
+                  <div className="border-t border-black/10">
                     <ul className="menu-primary-list" onMouseLeave={() => setHoveredNav('home')}>
                       {PRIMARY_NAV.map((item, idx) => {
                         const active = isNavActive(item.match);
                         const isCartRow = item.match === 'cart';
-                        const reverseDelay = (PRIMARY_NAV.length - 1 - idx) * 0.022;
                         return (
-                          <motion.li
+                          <li
                             key={item.to}
-                            className="relative"
-                            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={
-                              reduceMotion
-                                ? { opacity: 0, transition: { duration: 0.1 } }
-                                : {
-                                    opacity: 0,
-                                    y: -10,
-                                    transition: { duration: 0.18, delay: reverseDelay, ease: EASE_OUT },
-                                  }
-                            }
-                            transition={
-                              reduceMotion
-                                ? { duration: 0.14 }
-                                : {
-                                    y: { ...SPRING_GLASS_CARD, delay: 0.06 + idx * 0.045 },
-                                    opacity: { duration: 0.28, delay: 0.06 + idx * 0.045, ease: EASE_OUT },
-                                  }
-                            }
+                            className="relative border-b border-black/10"
                           >
                             <Link
                               to={item.to}
@@ -151,25 +137,48 @@ export function HeaderMenuOverlay({
                               onMouseEnter={() => setHoveredNav(item.match)}
                               onFocus={() => setHoveredNav(item.match)}
                               aria-current={active ? 'page' : undefined}
-                              className="menu-primary-row group flex min-h-14.5 items-center justify-between gap-4 py-2.5 transition-opacity duration-200 ease-out sm:min-h-19 sm:gap-5 sm:py-3.5 lg:min-h-21 lg:py-4"
+                              className="menu-primary-row group flex min-h-13 items-center justify-between gap-4 py-2 transition-opacity duration-200 ease-out sm:min-h-16 sm:gap-5 sm:py-2.5 lg:min-h-17.5"
                             >
                               <div className="min-w-0">
-                                <span
-                                  className={`menu-primary-title font-display inline-flex items-center gap-2.5 text-[clamp(1.35rem,3.4vw,3.05rem)] font-semibold leading-[1.06] tracking-[-0.03em] transition-[color,transform] duration-200 ease-out sm:gap-3 ${
-                                    active ? 'text-brand' : 'text-ink'
-                                  }`}
-                                >
-                                  {item.label}
-                                  {active && (
-                                    <span
-                                      aria-hidden="true"
-                                      className="h-2 w-2 shrink-0 rounded-full bg-brand sm:h-2.5 sm:w-2.5"
-                                    />
-                                  )}
+                                <span className="block overflow-hidden pb-[0.1em] -mb-[0.1em]">
+                                  <motion.span
+                                    initial={reduceMotion ? false : { y: '108%' }}
+                                    animate={{
+                                      y: '0%',
+                                      transition: {
+                                        duration: 0.52,
+                                        delay: 0.1 + idx * 0.036,
+                                        ease: CURTAIN_EASE_OPEN,
+                                      },
+                                    }}
+                                    className={`menu-primary-title font-display inline-flex items-center gap-2.5 text-[clamp(1.45rem,3.1vw,2.75rem)] font-semibold leading-[1.06] tracking-[-0.032em] transition-[color,transform] duration-200 ease-out sm:gap-3 ${
+                                      active ? 'text-brand' : 'text-ink'
+                                    }`}
+                                  >
+                                    {item.label}
+                                    {active && (
+                                      <span
+                                        aria-hidden="true"
+                                        className="h-2 w-2 shrink-0 rounded-full bg-brand sm:h-2.5 sm:w-2.5"
+                                      />
+                                    )}
+                                  </motion.span>
                                 </span>
-                                <p className="mt-0.5 text-[12px] font-medium text-ink-muted sm:mt-1 sm:text-[14px]">
+                                <motion.p
+                                  initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+                                  animate={{
+                                    opacity: 1,
+                                    y: 0,
+                                    transition: {
+                                      duration: 0.36,
+                                      delay: 0.18 + idx * 0.032,
+                                      ease: CURTAIN_EASE_OPEN,
+                                    },
+                                  }}
+                                  className="mt-0.5 text-[12px] font-medium text-ink-muted sm:mt-1 sm:text-[13.5px]"
+                                >
                                   {item.desc}
-                                </p>
+                                </motion.p>
                               </div>
 
                               <div className="flex shrink-0 items-center gap-3">
@@ -178,85 +187,40 @@ export function HeaderMenuOverlay({
                                     {cartCount}
                                   </span>
                                 )}
-                                <motion.span
-                                  initial={reduceMotion ? false : { scale: 0.72, opacity: 0 }}
-                                  animate={{ scale: 1, opacity: 1 }}
-                                  exit={
-                                    reduceMotion
-                                      ? undefined
-                                      : { scale: 0.76, opacity: 0, transition: { duration: 0.14, ease: EASE_OUT } }
-                                  }
-                                  transition={
-                                    reduceMotion
-                                      ? { duration: 0 }
-                                      : { ...SPRING_GLASS_BOUNCE, delay: 0.12 + idx * 0.045 }
-                                  }
-                                  className="menu-primary-circle flex h-11 w-11 items-center justify-center rounded-full border border-black/10 bg-surface text-ink transition-[background-color,border-color,color,transform] duration-200 ease-out"
-                                >
-                                  <ArrowUpRight className="h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
-                                </motion.span>
+                                <span className="menu-primary-circle flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-surface text-ink transition-[background-color,border-color,color,transform] duration-200 ease-out sm:h-11 sm:w-11">
+                                  <ArrowUpRight className="h-4 w-4" strokeWidth={1.85} aria-hidden="true" />
+                                </span>
                               </div>
                             </Link>
-                            <motion.span
-                              aria-hidden="true"
-                              initial={reduceMotion ? { scaleX: 1 } : { scaleX: 0 }}
-                              animate={{ scaleX: 1 }}
-                              exit={
-                                reduceMotion
-                                  ? { opacity: 0 }
-                                  : { scaleX: 0, transition: { duration: 0.18, delay: reverseDelay, ease: EASE_OUT } }
-                              }
-                              transition={{
-                                duration: reduceMotion ? 0.1 : 0.44,
-                                delay: reduceMotion ? 0 : 0.1 + idx * 0.045,
-                                ease: [0.22, 1, 0.36, 1],
-                              }}
-                              className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-black/10"
-                            />
-                          </motion.li>
+                          </li>
                         );
                       })}
                     </ul>
                   </div>
                 </div>
 
-                {/* Col 8–12: Hairline Stage + Account Pills */}
+                {/* Right: Quiet hairline stage + Tools + Account */}
                 <motion.aside
-                  initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.94 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={
-                    reduceMotion
-                      ? { opacity: 0, transition: { duration: 0.12 } }
-                      : {
-                          opacity: 0,
-                          y: -8,
-                          scale: 0.94,
-                          transition: { duration: 0.2, ease: EASE_DRAWER },
-                        }
-                  }
-                  transition={
-                    reduceMotion
-                      ? { duration: 0.14 }
-                      : {
-                          scale: { ...SPRING_GLASS_BOUNCE, delay: 0.14 },
-                          y: { ...SPRING_GLASS_CARD, delay: 0.14 },
-                          opacity: { duration: 0.28, delay: 0.14, ease: EASE_OUT },
-                        }
-                  }
+                  initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                    transition: { duration: 0.48, delay: 0.18, ease: CURTAIN_EASE_OPEN },
+                  }}
                   className="lg:col-span-5"
                 >
-                  <div className="flex min-h-30 items-center justify-center sm:min-h-52.5 lg:min-h-75 xl:min-h-87.5">
+                  <div className="hidden items-center justify-center sm:flex sm:min-h-40 lg:min-h-56 xl:min-h-64">
                     <AnimatePresence mode="wait">
                       <motion.div
                         key={hoveredNav}
-                        initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
+                        initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
-                        transition={{ duration: reduceMotion ? 0.12 : 0.22, ease: EASE_OUT }}
+                        exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.985 }}
+                        transition={{ duration: reduceMotion ? 0.12 : 0.2, ease: CURTAIN_EASE_OPEN }}
                         className="flex w-full items-center justify-center"
                       >
                         <ActiveHairline
-                          className="hairline-on-canvas w-40 max-w-full sm:w-64 lg:w-90 xl:w-110"
+                          className="hairline-on-canvas w-44 max-w-full sm:w-52 lg:w-68 xl:w-82"
                           intensity={activeFigure.intensity}
                           play={!reduceMotion}
                           label={activeFigure.label}
@@ -265,11 +229,24 @@ export function HeaderMenuOverlay({
                     </AnimatePresence>
                   </div>
 
-                  <div className="mt-3 border-t border-black/10 pt-4 sm:mt-5 sm:pt-5 lg:mt-6 lg:pt-6">
+                  <div className="space-y-4 border-t border-black/10 pt-4 sm:mt-4">
+                    <div className="flex flex-wrap items-center gap-1.5 border-b border-black/10 pb-4">
+                      {MENU_TOOLS.map((tool) => (
+                        <Link
+                          key={tool.to}
+                          to={tool.to}
+                          onClick={onClose}
+                          className="btn-press inline-flex min-h-9 items-center rounded-full bg-surface-sunk px-3.5 text-[13px] font-medium text-ink transition-colors hover:bg-ink hover:text-white"
+                        >
+                          {tool.label}
+                        </Link>
+                      ))}
+                    </div>
+
                     {isAuthenticated ? (
-                      <>
-                        <div className="mb-4">
-                          <p className="text-[16px] font-semibold text-ink">{user?.full_name}</p>
+                      <div>
+                        <div className="mb-3">
+                          <p className="text-[15.5px] font-semibold text-ink">{user?.full_name}</p>
                           <p className="truncate text-[13px] text-ink-muted">{user?.email}</p>
                         </div>
 
@@ -278,7 +255,7 @@ export function HeaderMenuOverlay({
                             <Link
                               to="/admin"
                               onClick={onClose}
-                              className="btn-press inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-4 text-[14px] font-semibold text-white hover:bg-brand-hover"
+                              className="btn-press inline-flex min-h-10 items-center gap-2 rounded-full bg-brand px-4 text-[13.5px] font-semibold text-white hover:bg-brand-hover"
                             >
                               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                               {isAdmin ? 'Admin panel' : roleName || 'Staff panel'}
@@ -295,67 +272,100 @@ export function HeaderMenuOverlay({
                               key={to}
                               to={to}
                               onClick={onClose}
-                              className="btn-press inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong bg-surface px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
+                              className="btn-press inline-flex min-h-10 items-center gap-2 rounded-full border border-line-strong bg-surface px-3.5 text-[13.5px] font-medium text-ink hover:bg-surface-sunk"
                             >
-                              <Icon className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+                              <Icon className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
                               {label}
                             </Link>
                           ))}
                           <button
                             type="button"
                             onClick={onLogout}
-                            className="btn-press inline-flex min-h-11 items-center gap-2 rounded-full bg-danger-soft px-4 text-[14px] font-medium text-danger hover:bg-danger/15"
+                            className="btn-press inline-flex min-h-10 items-center gap-2 rounded-full border border-danger/30 bg-surface px-3.5 text-[13.5px] font-medium text-danger hover:bg-danger-soft"
                           >
-                            <LogOut className="h-4 w-4" aria-hidden="true" />
+                            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                             Sign out
                           </button>
                         </div>
-                      </>
+                      </div>
                     ) : (
-                      <>
-                        <p className="mb-4 text-[14px] font-medium text-ink-muted">
+                      <div>
+                        <p className="mb-3 text-[14px] font-medium text-ink-muted">
                           Manage orders, returns, and saved devices.
                         </p>
                         <div className="flex flex-wrap gap-2">
                           <Link
                             to="/login"
                             onClick={onClose}
-                            className="btn-press inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-5 text-[14px] font-semibold text-white hover:bg-ink-hover"
+                            className="btn-press inline-flex min-h-10 items-center justify-center rounded-full bg-ink px-5 text-[14px] font-semibold text-white hover:bg-ink-hover"
                           >
                             Sign in
                           </Link>
                           <Link
                             to="/register"
                             onClick={onClose}
-                            className="btn-press inline-flex min-h-11 items-center justify-center rounded-full border border-line-strong bg-surface px-5 text-[14px] font-medium text-ink hover:bg-surface-sunk"
+                            className="btn-press inline-flex min-h-10 items-center justify-center rounded-full border border-line-strong bg-surface px-5 text-[14px] font-medium text-ink hover:bg-surface-sunk"
                           >
                             Create account
                           </Link>
                           <Link
                             to="/forgot-password"
                             onClick={onClose}
-                            className="btn-press inline-flex min-h-11 items-center justify-center rounded-full border border-line-strong bg-surface px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
+                            className="btn-press inline-flex min-h-10 items-center justify-center rounded-full border border-line-strong bg-surface px-4 text-[14px] font-medium text-ink hover:bg-surface-sunk"
                           >
                             Reset password
                           </Link>
                         </div>
-                      </>
+                      </div>
                     )}
-
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 border-t border-line pt-4 sm:mt-5 sm:pt-5">
-                      <Link
-                        to="/policies"
-                        onClick={onClose}
-                        className="btn-press inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-4 text-[13px] font-medium text-ink hover:bg-surface-sunk"
-                      >
-                        Policies &amp; returns
-                      </Link>
-                      <span className="text-[12px] font-medium text-ink-muted">
-                        Free insured delivery from ₹1,999
-                      </span>
-                    </div>
                   </div>
                 </motion.aside>
+              </div>
+            </motion.div>
+
+            {/* Always-visible bottom utility rail inside the menu (Policies & returns front and center) */}
+            <motion.div
+              initial={reduceMotion ? false : { opacity: 0 }}
+              animate={{
+                opacity: 1,
+                transition: { duration: reduceMotion ? 0.12 : 0.34, delay: reduceMotion ? 0 : 0.22, ease: 'easeOut' },
+              }}
+              exit={
+                reduceMotion
+                  ? { opacity: 0, transition: { duration: 0.1 } }
+                  : { opacity: 0, transition: { duration: 0.16, ease: CURTAIN_EASE_CLOSE } }
+              }
+              className="shrink-0 border-t border-black/10 bg-canvas pb-24 sm:pb-0"
+            >
+              <div className="wrap flex flex-wrap items-center justify-between gap-3 py-4">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <Link
+                    to="/policies"
+                    onClick={onClose}
+                    className="btn-press inline-flex min-h-10 items-center gap-2 rounded-full border border-black/16 bg-surface px-4 text-[13.5px] font-semibold text-ink transition-colors hover:bg-ink hover:text-white"
+                  >
+                    <FileText className="h-3.5 w-3.5" strokeWidth={1.9} aria-hidden="true" />
+                    <span>Policies &amp; returns</span>
+                  </Link>
+                  <Link
+                    to="/faq"
+                    onClick={onClose}
+                    className="btn-press inline-flex min-h-10 items-center rounded-full px-3.5 text-[13.5px] font-medium text-ink-muted transition-colors hover:bg-surface-sunk hover:text-ink"
+                  >
+                    FAQ
+                  </Link>
+                  <Link
+                    to="/contact"
+                    onClick={onClose}
+                    className="btn-press inline-flex min-h-10 items-center rounded-full px-3.5 text-[13.5px] font-medium text-ink-muted transition-colors hover:bg-surface-sunk hover:text-ink"
+                  >
+                    Contact
+                  </Link>
+                </div>
+
+                <span className="text-[12.5px] font-medium text-ink-muted">
+                  Free insured delivery from ₹1,999
+                </span>
               </div>
             </motion.div>
           </motion.div>

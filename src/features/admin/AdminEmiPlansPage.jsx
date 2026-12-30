@@ -242,7 +242,7 @@ export function AdminEmiPage() {
             type="button"
             onClick={openNewPlan}
             disabled={providers.length === 0}
-            whileHover={reduceMotion ? undefined : { y: -1, scale: 1.02 }}
+            
             whileTap={reduceMotion ? undefined : { scale: 0.95 }}
             transition={SPRING_GLASS_BOUNCE}
             className="inline-flex min-h-10.5 cursor-pointer items-center gap-1.5 rounded-full bg-brand px-5 text-[14px] font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-50"
@@ -259,16 +259,16 @@ export function AdminEmiPage() {
           initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={SPRING_SETTLE}
-          className="rounded-plinth bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)]"
+          className="rounded-plinth bg-obsidian p-5 text-white"
         >
-          <span className="flex items-center justify-between text-[12px] font-medium text-white/55">
+          <span className="flex items-center justify-between text-[12px] font-medium text-white/68">
             <span>Active plans</span>
-            <Percent className="h-4 w-4 text-white/40" strokeWidth={1.75} aria-hidden="true" />
+            <Percent className="h-4 w-4 text-white/60" strokeWidth={1.75} aria-hidden="true" />
           </span>
           <p className="mt-3 font-display text-[clamp(1.6rem,2.5vw,2rem)] font-semibold leading-none tracking-[-0.035em] text-white tabular-nums">
             {loading ? '—' : stats.active.toLocaleString('en-IN')}
           </p>
-          <p className="mt-2 text-[12px] text-white/42 tabular-nums">
+          <p className="mt-2 text-[12px] text-white/62 tabular-nums">
             {loading ? 'Loading...' : `${stats.all} configured plans`}
           </p>
         </motion.div>
@@ -307,7 +307,7 @@ export function AdminEmiPage() {
               onClick={() => setOfferFilter((prev) => (prev === item.filterKey ? 'all' : item.filterKey))}
               initial={reduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              whileHover={reduceMotion ? undefined : { y: -2, scale: 1.01 }}
+              
               whileTap={reduceMotion ? undefined : { scale: 0.975 }}
               transition={{
                 opacity: { ...SPRING_SETTLE, delay: 0.05 + idx * 0.045 },
@@ -416,7 +416,7 @@ export function AdminEmiPage() {
               aria-hidden="true"
             />
             <input
-              type="search"
+              id="admin-emi-search" name="admin_emi_search" type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search provider or label..."
@@ -622,12 +622,12 @@ export function AdminEmiPage() {
           {/* Live Sample Installment Preview */}
           <div className="flex items-center justify-between gap-4 rounded-plinth bg-black p-4 text-white">
             <div>
-              <p className="text-[12px] font-medium text-white/55">
+              <p className="text-[12px] font-medium text-white/68">
                 Sample on {formatINR(samplePrincipal)}
               </p>
               <p className="mt-1 font-display text-[22px] font-semibold leading-none tabular-nums">
                 {formatINR(sampleMonthly)}
-                <span className="text-[13px] font-normal text-white/55"> / mo</span>
+                <span className="text-[13px] font-normal text-white/68"> / mo</span>
               </p>
             </div>
             <span className="rounded-full bg-white px-3 py-1.5 text-[12px] font-semibold text-black">

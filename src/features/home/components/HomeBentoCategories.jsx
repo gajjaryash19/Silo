@@ -79,7 +79,7 @@ const CATEGORY_META = {
     preferredNames: ['airpods max', 'airpods pro', 'galaxy buds'],
   },
   'smart-tags-and-trackers': {
-    title: 'Trackers & Essentials',
+    title: 'Accessories',
     icon: Tag,
     terms: ['tag', 'tracker', 'accessor'],
     preferredNames: ['airtag', 'nest audio'],
@@ -146,9 +146,13 @@ function ArrowChip({ dark = false, onLightSurface = false }) {
       : 'bg-surface text-ink border border-line group-hover:bg-ink group-hover:text-white group-hover:border-ink';
   return (
     <span
-      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors duration-200 ${tone}`}
+      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-[background-color,color,border-color,transform] duration-200 ${tone}`}
     >
-      <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+      <ArrowUpRight
+        className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        strokeWidth={1.75}
+        aria-hidden="true"
+      />
     </span>
   );
 }
@@ -310,32 +314,23 @@ export function HomeBentoCategories({
       ref={setSectionRef}
       id="shop-categories"
       aria-labelledby="shop-categories-title"
-      className="relative z-10 -mt-5 scroll-mt-16 overflow-x-clip rounded-t-stage bg-surface py-16 sm:py-22 lg:py-28"
+      className="relative z-10 -mt-5 scroll-mt-16 overflow-x-clip rounded-t-stage bg-surface py-14 sm:py-18 lg:py-22"
     >
       <div className="wrap">
         <div
           data-bento-head
-          className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"
+          className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
         >
-          <div>
-            <p className="text-[13px] font-medium text-ink-subtle">
-              <span className="silo-line-mask">
-                <span data-bento-line className="inline-block">
-                  Browse by category
-                </span>
+          <h2
+            id="shop-categories-title"
+            className="max-w-[16ch] font-display text-[clamp(2rem,1.4rem+2.2vw,3.35rem)] font-semibold leading-[1.03] tracking-[-0.04em] text-ink"
+          >
+            <span className="silo-line-mask">
+              <span data-bento-line className="inline-block">
+                All six categories.
               </span>
-            </p>
-            <h2
-              id="shop-categories-title"
-              className="mt-2 max-w-[16ch] font-display text-[clamp(2rem,1.4rem+2.2vw,3.35rem)] font-semibold leading-[1.03] tracking-[-0.04em] text-ink"
-            >
-              <span className="silo-line-mask">
-                <span data-bento-line className="inline-block">
-                  All six categories.
-                </span>
-              </span>
-            </h2>
-          </div>
+            </span>
+          </h2>
 
           <Link
             to="/products"
@@ -347,42 +342,45 @@ export function HomeBentoCategories({
           </Link>
         </div>
 
-        {/* Pure Flat Minimal 12-Column Bento — zero spotlight, zero hover image zoom */}
+        {/* Pure Flat Minimal 12-Column Bento — uniform top-right arrows & optical-scaled studio hardware */}
         <div
           data-bento-grid
-          className="mt-10 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-5"
+          className="mt-8 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-4"
         >
           {/* 1. Smartphones — Quiet Obsidian Anchor (7 cols) */}
           <Link
             data-bento-card
             to={`/products?category=${encodeURIComponent(phones.query)}`}
             aria-label={`Shop ${phones.title}`}
-            className="group flex min-h-[340px] flex-col justify-between overflow-hidden rounded-stage bg-obsidian p-7 text-white transition-colors duration-200 hover:bg-ink-hover sm:col-span-2 sm:min-h-[380px] sm:flex-row sm:items-stretch sm:p-9 lg:col-span-7 lg:min-h-[400px]"
+            className="group relative flex min-h-[300px] flex-col justify-between overflow-hidden rounded-stage bg-obsidian p-6 text-white transition-colors duration-200 hover:bg-ink-hover sm:col-span-2 sm:min-h-[328px] sm:flex-row sm:items-stretch sm:p-8 lg:col-span-7 lg:min-h-[348px]"
           >
-            <div className="flex max-w-[26ch] flex-col justify-between">
+            <div className="flex max-w-[24ch] flex-col justify-between">
               <div>
                 <MetaLine count={phones.count} fromPrice={phones.fromPrice} dark />
-                <h3 className="mt-2.5 font-display text-[clamp(2rem,1.4rem+1.6vw,2.75rem)] font-semibold leading-[1.03] tracking-[-0.038em] text-white">
+                <h3 className="mt-2 font-display text-[clamp(1.9rem,1.35rem+1.5vw,2.6rem)] font-semibold leading-[1.03] tracking-[-0.038em] text-white">
                   {phones.title}
                 </h3>
-                <p className="mt-3 text-[14px] leading-relaxed text-white/68">
+                <p className="mt-2.5 text-[14px] leading-relaxed text-white/68">
                   {phones.description}
                 </p>
               </div>
 
-              <div className="mt-8 flex items-center gap-3">
-                <ArrowChip dark />
-                <span className="text-[14px] font-medium text-white">Explore phones</span>
-              </div>
+              <span className="mt-6 text-[14px] font-medium text-white/88 transition-colors group-hover:text-white">
+                Explore phones
+              </span>
+            </div>
+
+            <div className="absolute right-6 top-6 z-10 sm:right-8 sm:top-8">
+              <ArrowChip dark />
             </div>
 
             <div
               data-bento-media
-              data-parallax-dist="22"
-              className="mt-6 flex flex-1 items-center justify-center sm:mt-0 sm:pl-6"
+              data-parallax-dist="18"
+              className="mt-4 flex flex-1 items-center justify-center sm:mt-0 sm:pl-4 sm:pr-6"
             >
               {phones.primaryProduct?.image_src ? (
-                <div className="h-[240px] w-full sm:h-[300px] lg:h-[332px]">
+                <div className="h-[224px] w-full sm:h-[268px] lg:h-[300px]">
                   <img
                     src={phones.primaryProduct.image_src}
                     alt=""
@@ -390,7 +388,7 @@ export function HomeBentoCategories({
                     width={360}
                     height={360}
                     loading="lazy"
-                    className="h-full w-full object-contain"
+                    className="h-full w-full scale-[1.08] object-contain"
                   />
                 </div>
               ) : (
@@ -404,12 +402,12 @@ export function HomeBentoCategories({
             data-bento-card
             to={`/products?category=${encodeURIComponent(laptops.query)}`}
             aria-label={`Shop ${laptops.title}`}
-            className="group flex min-h-[320px] flex-col justify-between overflow-hidden rounded-stage border border-line bg-canvas p-7 transition-colors duration-200 hover:border-line-strong sm:col-span-2 sm:p-8 lg:col-span-5 lg:min-h-[400px]"
+            className="group flex min-h-[290px] flex-col justify-between overflow-hidden rounded-stage border border-line bg-[#E5E5EA] p-6 transition-colors duration-200 hover:border-line-strong sm:col-span-2 sm:p-7 lg:col-span-5 lg:min-h-[348px]"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
                 <MetaLine count={laptops.count} fromPrice={laptops.fromPrice} />
-                <h3 className="mt-2 font-display text-[28px] font-semibold leading-[1.06] tracking-[-0.035em] text-ink">
+                <h3 className="mt-1.5 font-display text-[26px] font-semibold leading-[1.06] tracking-[-0.035em] text-ink">
                   {laptops.title}
                 </h3>
               </div>
@@ -418,16 +416,16 @@ export function HomeBentoCategories({
 
             <div
               data-bento-media
-              data-parallax-dist="16"
-              className="relative mt-4 h-[216px] w-full sm:h-[240px] lg:h-[260px]"
+              data-parallax-dist="14"
+              className="relative mt-2 h-[210px] w-full sm:h-[232px] lg:h-[252px]"
             >
               {laptops.primaryProduct?.image_src ? (
                 <SmartProductImage
                   src={laptops.primaryProduct.image_src}
                   alt=""
                   paddingClass="p-0"
-                  disableZoom
-                  className="mix-blend-multiply"
+                  blendStudio
+                  className="scale-[1.12]"
                 />
               ) : (
                 <div className="flex h-full items-center justify-center">
@@ -437,17 +435,17 @@ export function HomeBentoCategories({
             </div>
           </Link>
 
-          {/* 3. Tablets — Pure White Surface (4 cols) */}
+          {/* 3. Tablets — Sculpted Neutral Pedestal (4 cols) */}
           <Link
             data-bento-card
             to={`/products?category=${encodeURIComponent(tablets.query)}`}
             aria-label={`Shop ${tablets.title}`}
-            className="group flex min-h-[300px] flex-col justify-between overflow-hidden rounded-stage border border-line bg-surface p-6 transition-colors duration-200 hover:border-line-strong sm:p-7 lg:col-span-4 lg:min-h-[324px]"
+            className="group flex min-h-[268px] flex-col justify-between overflow-hidden rounded-stage border border-line bg-[#EAEAEF] p-6 transition-colors duration-200 hover:border-line-strong lg:col-span-4 lg:min-h-[280px]"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <MetaLine count={tablets.count} fromPrice={tablets.fromPrice} />
-                <h3 className="mt-1.5 font-display text-[24px] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
+                <h3 className="mt-1.5 font-display text-[23px] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
                   {tablets.title}
                 </h3>
               </div>
@@ -456,15 +454,16 @@ export function HomeBentoCategories({
 
             <div
               data-bento-media
-              data-parallax-dist="12"
-              className="relative mt-4 h-[196px] w-full"
+              data-parallax-dist="10"
+              className="relative mt-2 h-[184px] w-full sm:h-[196px]"
             >
               {tablets.primaryProduct?.image_src ? (
                 <SmartProductImage
                   src={tablets.primaryProduct.image_src}
                   alt=""
-                  paddingClass="p-1"
-                  disableZoom
+                  paddingClass="p-0"
+                  blendStudio
+                  className="scale-[1.08]"
                 />
               ) : (
                 <div className="flex h-full items-center justify-center">
@@ -474,17 +473,17 @@ export function HomeBentoCategories({
             </div>
           </Link>
 
-          {/* 4. Smartwatches — Pure White Surface (4 cols) */}
+          {/* 4. Smartwatches — Sculpted Neutral Pedestal (4 cols) */}
           <Link
             data-bento-card
             to={`/products?category=${encodeURIComponent(watches.query)}`}
             aria-label={`Shop ${watches.title}`}
-            className="group flex min-h-[300px] flex-col justify-between overflow-hidden rounded-stage border border-line bg-surface p-6 transition-colors duration-200 hover:border-line-strong sm:p-7 lg:col-span-4 lg:min-h-[324px]"
+            className="group flex min-h-[268px] flex-col justify-between overflow-hidden rounded-stage border border-line bg-[#EAEAEF] p-6 transition-colors duration-200 hover:border-line-strong lg:col-span-4 lg:min-h-[280px]"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <MetaLine count={watches.count} fromPrice={watches.fromPrice} />
-                <h3 className="mt-1.5 font-display text-[24px] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
+                <h3 className="mt-1.5 font-display text-[23px] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
                   {watches.title}
                 </h3>
               </div>
@@ -493,15 +492,16 @@ export function HomeBentoCategories({
 
             <div
               data-bento-media
-              data-parallax-dist="12"
-              className="relative mt-4 h-[196px] w-full"
+              data-parallax-dist="10"
+              className="relative mt-2 h-[184px] w-full sm:h-[196px]"
             >
               {watches.primaryProduct?.image_src ? (
                 <SmartProductImage
                   src={watches.primaryProduct.image_src}
                   alt=""
-                  paddingClass="p-1"
-                  disableZoom
+                  paddingClass="p-0"
+                  blendStudio
+                  className="scale-[1.1]"
                 />
               ) : (
                 <div className="flex h-full items-center justify-center">
@@ -511,17 +511,17 @@ export function HomeBentoCategories({
             </div>
           </Link>
 
-          {/* 5. Audio — Pure White Surface (4 cols) */}
+          {/* 5. Audio — Sculpted Neutral Pedestal (4 cols) */}
           <Link
             data-bento-card
             to={`/products?category=${encodeURIComponent(audio.query)}`}
             aria-label={`Shop ${audio.title}`}
-            className="group flex min-h-[300px] flex-col justify-between overflow-hidden rounded-stage border border-line bg-surface p-6 transition-colors duration-200 hover:border-line-strong sm:col-span-2 sm:p-7 lg:col-span-4 lg:min-h-[324px]"
+            className="group flex min-h-[268px] flex-col justify-between overflow-hidden rounded-stage border border-line bg-[#EAEAEF] p-6 transition-colors duration-200 hover:border-line-strong sm:col-span-2 lg:col-span-4 lg:min-h-[280px]"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <MetaLine count={audio.count} fromPrice={audio.fromPrice} />
-                <h3 className="mt-1.5 font-display text-[24px] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
+                <h3 className="mt-1.5 font-display text-[23px] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
                   {audio.title}
                 </h3>
               </div>
@@ -530,15 +530,16 @@ export function HomeBentoCategories({
 
             <div
               data-bento-media
-              data-parallax-dist="12"
-              className="relative mt-4 h-[196px] w-full"
+              data-parallax-dist="10"
+              className="relative mt-2 h-[184px] w-full sm:h-[196px]"
             >
               {audio.primaryProduct?.image_src ? (
                 <SmartProductImage
                   src={audio.primaryProduct.image_src}
                   alt=""
-                  paddingClass="p-1"
-                  disableZoom
+                  paddingClass="p-0"
+                  blendStudio
+                  className="scale-[1.08]"
                 />
               ) : (
                 <div className="flex h-full items-center justify-center">
@@ -548,51 +549,53 @@ export function HomeBentoCategories({
             </div>
           </Link>
 
-          {/* 6. Trackers & Essentials — Flat Horizontal Strip (12 cols) */}
+          {/* 6. Accessories — Flat Horizontal Strip (12 cols) */}
           <Link
             data-bento-card
             to={`/products?category=${encodeURIComponent(trackers.query)}`}
             aria-label={`Shop ${trackers.title}`}
-            className="group grid min-h-[180px] grid-cols-1 items-center gap-6 overflow-hidden rounded-stage border border-line bg-canvas p-7 transition-colors duration-200 hover:border-line-strong sm:col-span-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:px-9 sm:py-7 lg:col-span-12 lg:grid-cols-[minmax(0,1.25fr)_auto_auto] lg:gap-10"
+            className="group grid min-h-[148px] grid-cols-1 items-center gap-6 overflow-hidden rounded-stage border border-line bg-[#E5E5EA] p-6 transition-colors duration-200 hover:border-line-strong sm:col-span-2 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:px-8 sm:py-5 lg:col-span-12 lg:grid-cols-[minmax(0,1.25fr)_auto_auto] lg:gap-10"
           >
             <div className="max-w-lg">
               <MetaLine count={trackers.count} fromPrice={trackers.fromPrice} />
-              <h3 className="mt-2 font-display text-[26px] font-semibold leading-[1.08] tracking-[-0.032em] text-ink">
+              <h3 className="mt-1.5 font-display text-[24px] font-semibold leading-[1.08] tracking-[-0.032em] text-ink">
                 {trackers.title}
               </h3>
-              <p className="mt-1.5 text-[14px] leading-relaxed text-ink-muted">
+              <p className="mt-1 text-[14px] leading-relaxed text-ink-muted">
                 {trackers.description}
               </p>
             </div>
 
             <div
               data-bento-media
-              data-parallax-dist="10"
+              data-parallax-dist="8"
               className="flex items-center gap-3 sm:gap-4"
             >
               {trackers.primaryProduct?.image_src && (
-                <div className="relative h-24 w-24 rounded-plinth border border-line bg-surface p-2 sm:h-28 sm:w-28">
+                <div className="relative h-24 w-24 overflow-hidden rounded-plinth border border-line bg-surface sm:h-28 sm:w-28">
                   <SmartProductImage
                     src={trackers.primaryProduct.image_src}
                     alt=""
                     paddingClass="p-1"
-                    disableZoom
+                    blendStudio
+                    className="scale-[1.14]"
                   />
                 </div>
               )}
               {trackers.secondaryProduct?.image_src && (
-                <div className="relative h-24 w-24 rounded-plinth border border-line bg-surface p-2 sm:h-28 sm:w-28">
+                <div className="relative h-24 w-24 overflow-hidden rounded-plinth border border-line bg-surface sm:h-28 sm:w-28">
                   <SmartProductImage
                     src={trackers.secondaryProduct.image_src}
                     alt=""
                     paddingClass="p-1"
-                    disableZoom
+                    blendStudio
+                    className="scale-[1.14]"
                   />
                 </div>
               )}
             </div>
 
-            <div className="hidden lg:block">
+            <div className="justify-self-end">
               <ArrowChip />
             </div>
           </Link>

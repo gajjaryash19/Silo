@@ -254,7 +254,7 @@ export function ComparePage() {
           p.review_count > 0 ? (
             <div className="flex flex-wrap items-center gap-2 tabular-nums">
               <span className="inline-flex items-center gap-1 font-semibold text-ink">
-                <Star className="h-3.5 w-3.5 fill-star text-star" aria-hidden="true" />
+                <Star className="h-3.5 w-3.5 fill-star-fill text-star-fill" aria-hidden="true" />
                 {Number(p.avg_rating).toFixed(1)}
               </span>
               <span className="text-[13px] text-ink-subtle">({p.review_count})</span>

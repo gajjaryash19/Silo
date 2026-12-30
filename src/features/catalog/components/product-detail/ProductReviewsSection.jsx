@@ -37,7 +37,7 @@ export function ProductReviewsSection({
                   {Number(avgRating).toFixed(1)}
                 </p>
                 <p className="mt-2 text-[13px] text-ink-muted tabular-nums">
-                  {totalReviews} approved review{totalReviews === 1 ? '' : 's'}
+                  {totalReviews} verified review{totalReviews === 1 ? '' : 's'}
                 </p>
               </div>
               <div className="flex-1 space-y-2">
@@ -48,7 +48,7 @@ export function ProductReviewsSection({
                       <span className="w-6 shrink-0 font-medium text-ink-muted tabular-nums">{stars}★</span>
                       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-sunk">
                         <div
-                          className="h-full w-full origin-left rounded-full bg-star transition-transform duration-500 ease-out"
+                          className="h-full w-full origin-left rounded-full bg-star-fill transition-transform duration-500 ease-out"
                           style={{ transform: `scaleX(${pct})` }}
                         />
                       </div>
@@ -61,9 +61,19 @@ export function ProductReviewsSection({
           )}
 
           {totalReviews === 0 ? (
-            <p className="mt-6 rounded-plinth bg-surface-sunk/80 p-10 text-center text-[14px] text-ink-muted">
-              No approved reviews yet. Be the first owner to share feedback.
-            </p>
+            <div className="mt-6 flex min-h-[296px] flex-col items-center justify-center rounded-plinth border border-dashed border-line-strong bg-surface/65 px-8 py-14 text-center">
+              <div className="flex items-center gap-1" aria-hidden="true">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <Star key={n} className="h-4.5 w-4.5 text-line-strong" strokeWidth={1.6} />
+                ))}
+              </div>
+              <p className="mt-4 font-display text-[17px] font-semibold tracking-[-0.02em] text-ink">
+                No reviews yet
+              </p>
+              <p className="mt-1.5 max-w-[34ch] text-[14px] leading-relaxed text-ink-muted">
+                Be the first owner to share how this device performs day to day.
+              </p>
+            </div>
           ) : (
             <div className="mt-6 divide-y divide-line rounded-plinth bg-surface px-6 ring-1 ring-black/[0.06]">
               {reviews.map((rev) => (
@@ -84,7 +94,7 @@ export function ProductReviewsSection({
                     {[1, 2, 3, 4, 5].map((n) => (
                       <Star
                         key={n}
-                        className={`h-3.5 w-3.5 ${n <= rev.rating ? 'fill-star text-star' : 'text-line-strong'}`}
+                        className={`h-3.5 w-3.5 ${n <= rev.rating ? 'fill-star-fill text-star-fill' : 'text-line-strong'}`}
                       />
                     ))}
                   </div>
@@ -134,7 +144,7 @@ export function ProductReviewsSection({
                   >
                     <Star
                       className={`h-5.5 w-5.5 transition-colors ${
-                        n <= (hoverRating || rating) ? 'fill-star text-star' : 'text-line-strong'
+                        n <= (hoverRating || rating) ? 'fill-star-fill text-star-fill' : 'text-line-strong'
                       }`}
                     />
                   </motion.button>

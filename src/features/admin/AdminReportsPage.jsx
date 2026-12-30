@@ -38,7 +38,7 @@ const EXPORTS = [
   },
   {
     key: 'customers',
-    label: 'Customers CSV',
+    label: 'Accounts CSV',
     desc: 'Roles, verification, orders & net spend',
     icon: Users,
     countKey: 'total_customers',
@@ -59,6 +59,7 @@ export function AdminReportsPage() {
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [downloadedKey, setDownloadedKey] = useState(null);
   const timerRef = useRef(null);
 
@@ -70,7 +71,10 @@ export function AdminReportsPage() {
         if (active) setData(res);
       })
       .catch((err) => {
-        if (active) showToast(err.message, 'error');
+        if (active) {
+          setError(err.message);
+          showToast(err.message, 'error');
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -87,10 +91,6 @@ export function AdminReportsPage() {
 
   const totalStatusOrders = useMemo(
     () => byStatus.reduce((sum, r) => sum + (Number(r.order_count) || 0), 0),
-    [byStatus]
-  );
-  const maxStatusCount = useMemo(
-    () => Math.max(1, ...byStatus.map((r) => Number(r.order_count) || 0)),
     [byStatus]
   );
   const maxProductRevenue = useMemo(
@@ -124,23 +124,30 @@ export function AdminReportsPage() {
         </div>
       </motion.div>
 
+      {/* Error State */}
+      {error && !loading && (
+        <div role="alert" className="rounded-plinth bg-danger-soft p-5 text-[14px] font-medium text-danger">
+          {error}
+        </div>
+      )}
+
       {/* 4-Tile Executive KPI Strip */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+          initial={reduceMotion ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={SPRING_SETTLE}
-          className="flex flex-col justify-between rounded-plinth bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)]"
+          className="flex flex-col justify-between rounded-plinth bg-obsidian p-5 text-white"
         >
-          <span className="flex items-center justify-between text-[12px] font-medium text-white/55">
+          <span className="flex items-center justify-between text-[12px] font-medium text-white/68">
             <span>Net revenue</span>
-            <IndianRupee className="h-4 w-4 text-white/40" strokeWidth={1.75} aria-hidden="true" />
+            <IndianRupee className="h-4 w-4 text-white/60" strokeWidth={1.75} aria-hidden="true" />
           </span>
           <div className="mt-3">
             <p className="font-display text-[19px] font-semibold leading-none tracking-[-0.03em] text-white tabular-nums sm:text-[23px]">
               {loading ? '—' : formatINR(s.net_revenue ?? 0)}
             </p>
-            <p className="mt-2 text-[12px] text-white/45 tabular-nums">
+            <p className="mt-2 text-[12px] text-white/62 tabular-nums">
               {loading ? 'Loading...' : `${s.total_orders ?? 0} total orders`}
             </p>
           </div>
@@ -154,7 +161,7 @@ export function AdminReportsPage() {
             icon: TrendingUp,
           },
           {
-            label: 'Customers',
+            label: 'Non-admin accounts',
             value: String(s.total_customers ?? 0),
             sub: `${s.contact_messages ?? 0} contact inquiries`,
             icon: Users,
@@ -162,7 +169,7 @@ export function AdminReportsPage() {
           {
             label: 'Verified emails',
             value: String(s.verified_emails ?? 0),
-            sub: `${s.gst_invoices ?? 0} GST invoices issued`,
+            sub: `${s.gst_invoices ?? 0} GST invoices · all accounts`,
             icon: ShieldCheck,
           },
         ].map((k, idx) => {
@@ -225,7 +232,7 @@ export function AdminReportsPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ ...SPRING_SETTLE, delay: 0.12 + idx * 0.035 }}
                 whileTap={reduceMotion ? undefined : { scale: 0.98 }}
-                className="group flex flex-col rounded-plinth border border-black/[0.06] bg-surface p-4.5 shadow-(--shadow-card) transition-[background-color,border-color,box-shadow,color,transform,opacity] hover:border-black/15 hover:shadow-[0_18px_40px_-28px_rgba(0,0,0,0.28)]"
+                className="group flex flex-col rounded-plinth border border-line bg-surface p-5 transition-colors hover:border-line-strong"
               >
                 <div className="flex items-start justify-between gap-3">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-canvas text-ink transition-colors group-hover:bg-black group-hover:text-white">
@@ -317,31 +324,31 @@ export function AdminReportsPage() {
             <div className="divide-y divide-black/[0.05]">
               {byStatus.map((r, idx) => {
                 const count = Number(r.order_count) || 0;
-                const ratio = count / maxStatusCount;
-                const share = totalStatusOrders > 0 ? Math.round((count / totalStatusOrders) * 100) : 0;
+                const share = totalStatusOrders > 0 ? count / totalStatusOrders : 0;
+                const sharePct = Math.round(share * 100);
                 return (
                   <div key={r.status} className="px-5 py-3.5 sm:px-6">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5">
                         <StatusBadge status={r.status} />
                         <span className="text-[12px] text-ink-muted tabular-nums">
-                          {count} · {share}%
+                          {count} · {sharePct}%
                         </span>
                       </div>
                       <span className="text-[14px] font-semibold text-ink tabular-nums">
                         {formatINR(r.total_amount)}
                       </span>
                     </div>
-                    <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-black/[0.06]">
+                    <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-surface-sunk">
                       <motion.div
                         initial={reduceMotion ? false : { scaleX: 0 }}
-                        animate={{ scaleX: ratio }}
+                        animate={{ scaleX: share }}
                         transition={
                           reduceMotion
                             ? { duration: 0.1 }
-                            : { ...SPRING_SETTLE, delay: 0.2 + Math.min(idx * 0.045, 0.25) }
+                            : { ...SPRING_SETTLE, delay: 0.16 + Math.min(idx * 0.04, 0.2) }
                         }
-                        className="h-full origin-left rounded-full bg-black"
+                        className="h-full origin-left rounded-full bg-obsidian"
                       />
                     </div>
                   </div>

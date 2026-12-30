@@ -1,35 +1,41 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowLeft,
   Banknote,
+  Check,
   ChevronDown,
   Clock,
   CreditCard,
-  FileText,
   Info,
   Lock,
+  ShieldCheck,
   Smartphone,
   Tag,
   X,
 } from 'lucide-react';
 import { api } from '@/services/apiClient';
-import { EASE_OUT, SPRING_TAB } from '@/utils/animations';
+import { EASE_OUT, SPRING_SETTLE, SPRING_TAB } from '@/utils/animations';
 import { formatINR, formatINRCompact, formatVariantLabel } from '@/utils/format';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMiniCart } from '@/contexts/MiniCartContext';
-import { useTransitionNavigate } from '@/contexts/RouteTransitionContext';
 import { useToast } from '@/contexts/ToastContext';
 import { LoadingState } from '@/components/ui/LoadingSpinner';
 import { BrandMark } from '@/components/ui/BrandMark';
+import { SmartProductImage } from '@/components/ui/ProductImage';
+import { PaymentPreviewCard } from '@/features/checkout/components/PaymentPreviewCard';
+import { PaymentPreviewUpi } from '@/features/checkout/components/PaymentPreviewUpi';
+import { PaymentPreviewCod } from '@/features/checkout/components/PaymentPreviewCod';
+import { OrderConfirmationStage } from '@/features/checkout/components/OrderConfirmationStage';
 
 const PAYMENT_OPTIONS = [
-  { id: 'cod', label: 'Cash on Delivery', icon: Banknote },
-  { id: 'card', label: 'Credit / Debit Card', icon: CreditCard },
-  { id: 'upi', label: 'UPI', icon: Smartphone },
+  { id: 'cod', label: 'Cash on Delivery', shortLabel: 'COD', icon: Banknote },
+  { id: 'card', label: 'Credit / Debit Card', shortLabel: 'Card', icon: CreditCard },
+  { id: 'upi', label: 'UPI', shortLabel: 'UPI', icon: Smartphone },
 ];
 
+const UPI_HANDLES = ['@okaxis', '@ybl', '@oksbi', '@okicici'];
 const GSTIN_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
 
 function formatCardDigits(raw) {
@@ -55,13 +61,28 @@ function isExpiryValid(mmYY) {
   return year > curY || (year === curY && month >= curM);
 }
 
+function StepBadge({ num, done = false }) {
+  return (
+    <span
+      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-semibold transition-colors ${
+        done
+          ? 'bg-ok-soft text-ok'
+          : 'bg-surface-sunk text-ink'
+      }`}
+    >
+      {done ? <Check className="h-3.5 w-3.5" strokeWidth={2.4} aria-hidden="true" /> : num}
+    </span>
+  );
+}
+
 export function CheckoutPage() {
+  const reduceMotion = useReducedMotion();
   const { user, setCartCount } = useAuth();
   const { notifyCartChanged } = useMiniCart();
   const { showToast } = useToast();
-  const navigate = useTransitionNavigate();
 
   const [cart, setCart] = useState(null);
+  const [placedOrder, setPlacedOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
@@ -69,10 +90,15 @@ export function CheckoutPage() {
   const [shippingAddress, setShippingAddress] = useState(user?.address || '');
   const [buyerStateCode, setBuyerStateCode] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('cod');
+  const [cardKind, setCardKind] = useState('credit');
+  const [cardHolder, setCardHolder] = useState(user?.full_name || '');
   const [cardNumber, setCardNumber] = useState('');
   const [cardExpiry, setCardExpiry] = useState('');
   const [cardCvv, setCardCvv] = useState('');
+  const [activeCardField, setActiveCardField] = useState(null);
+  const [cardFlipped, setCardFlipped] = useState(false);
   const [upiId, setUpiId] = useState('');
+  const [upiFocused, setUpiFocused] = useState(false);
   const [errors, setErrors] = useState({});
 
   // Coupons
@@ -101,6 +127,7 @@ export function CheckoutPage() {
 
   useEffect(() => {
     setShippingAddress((prev) => prev || user?.address || '');
+    setCardHolder((prev) => prev || user?.full_name || '');
   }, [user]);
 
   useEffect(() => {
@@ -158,6 +185,7 @@ export function CheckoutPage() {
   const threshold = Number(cart?.shipping_threshold ?? 1999);
   const shippingCost = netAfterDiscount === 0 || netAfterDiscount >= threshold ? 0 : 150;
   const grandTotal = Math.round((netAfterDiscount + shippingCost) * 100) / 100;
+  const itemCount = cart?.items?.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0) || 0;
 
   useEffect(() => {
     if (grandTotal <= 0) {
@@ -183,6 +211,19 @@ export function CheckoutPage() {
   }, [grandTotal]);
 
   const selectedEmiPlan = emiPlans.find((p) => p.plan_id === selectedEmiPlanId) || null;
+  const addressReady = shippingAddress.trim().length >= 10;
+  const gstReady =
+    gstRequested &&
+    GSTIN_REGEX.test(buyerGstin.trim().toUpperCase()) &&
+    buyerBusinessName.trim() !== '';
+  const paymentReady =
+    paymentMethod === 'cod'
+      ? addressReady
+      : (paymentMethod === 'card' &&
+          cardNumber.replace(/\D/g, '').length >= 13 &&
+          isExpiryValid(cardExpiry) &&
+          /^\d{3,4}$/.test(cardCvv)) ||
+        (paymentMethod === 'upi' && /^[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,}$/.test(upiId.trim()));
 
   const handleApplyCoupon = async () => {
     if (!couponInput.trim()) return;
@@ -317,8 +358,35 @@ export function CheckoutPage() {
       orderPlacedRef.current = true;
       setCartCount(0);
       notifyCartChanged();
+      let fullOrder = null;
+      try {
+        const orderRes = await api.get(`/api/orders.php?id=${encodeURIComponent(res.order_id)}`);
+        fullOrder = orderRes.order || null;
+      } catch {
+        fullOrder = {
+          order_id: res.order_id,
+          order_date: new Date().toISOString(),
+          payment_method: paymentMethod,
+          payment_status: paymentMethod === 'cod' ? 'pending' : 'paid',
+          status: 'pending',
+          total_amount: grandTotal,
+          subtotal,
+          discount_amount: discountAmount,
+          shipping_cost: shippingCost,
+          shipping_address: shippingAddress.trim(),
+          coupon_code: appliedCoupon?.code || '',
+          items: (cart?.items || []).map((it) => ({
+            ...it,
+            price_per_item: it.price,
+          })),
+        };
+      }
+      if (typeof window !== 'undefined') {
+        window.history.replaceState(null, '', `/checkout/success/${res.order_id}`);
+        window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+      }
+      setPlacedOrder(fullOrder);
       showToast('Order placed', 'success');
-      navigate(`/checkout/success/${res.order_id}`, { replace: true });
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
@@ -326,24 +394,51 @@ export function CheckoutPage() {
     }
   };
 
-  const minimalHeader = (
+  const timerText = `${String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:${String(
+    secondsLeft % 60
+  ).padStart(2, '0')}`;
+  const timerUrgent = secondsLeft > 0 && secondsLeft < 120;
+
+  const checkoutHeader = (
     <header className="glass-chrome sticky top-0 z-40 border-b border-line">
-      <div className="wrap flex h-16 items-center justify-between gap-4">
-        <Link to="/" className="brand-mark-trigger flex min-h-11 items-center gap-2.5 text-ink">
-          <BrandMark className="h-5 w-5" />
-          <span className="font-display text-[15px] font-semibold tracking-tight">Silo</span>
-        </Link>
-        <div className="flex items-center gap-4">
-          <span className="hidden items-center gap-1.5 text-[13px] font-medium text-ink-muted sm:inline-flex">
-            <Lock className="h-3.5 w-3.5" /> Secure checkout
-          </span>
+      <div className="wrap grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-3">
+        <div className="justify-self-start">
           <Link
             to="/cart"
-            className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-ink hover:text-brand"
+            className="inline-flex min-h-11 items-center gap-1.5 text-[13.5px] font-medium text-ink-muted transition-colors hover:text-ink"
           >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Back to bag</span>
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            <span className="hidden sm:inline">Back to bag</span>
+            <span className="sm:hidden">Bag</span>
           </Link>
+        </div>
+
+        <Link
+          to="/"
+          aria-label="Silo home"
+          className="brand-mark-trigger inline-flex min-h-11 items-center gap-2 justify-self-center text-ink"
+        >
+          <BrandMark className="h-5 w-5" />
+          <span className="font-display text-[16px] font-semibold tracking-[-0.03em]">Silo</span>
+        </Link>
+
+        <div className="flex items-center justify-end gap-2.5 justify-self-end">
+          {secondsLeft > 0 && (
+            <span
+              className={`hidden items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium tabular-nums sm:inline-flex ${
+                timerUrgent
+                  ? 'bg-warn-soft text-warn'
+                  : 'bg-canvas text-ink-muted ring-1 ring-black/[0.06]'
+              }`}
+            >
+              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Held {timerText}</span>
+            </span>
+          )}
+          <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-ink-muted">
+            <Lock className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
+            <span className="hidden md:inline">Encrypted</span>
+          </span>
         </div>
       </div>
     </header>
@@ -351,24 +446,36 @@ export function CheckoutPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-canvas">
-        {minimalHeader}
+      <div className="min-h-screen bg-surface">
+        {checkoutHeader}
         <LoadingState label="Preparing checkout..." />
       </div>
     );
   }
 
+  if (placedOrder) {
+    return (
+      <motion.div
+        key="placed-confirmation"
+        initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.99 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.36, ease: EASE_OUT }}
+      >
+        <OrderConfirmationStage order={placedOrder} />
+      </motion.div>
+    );
+  }
+
   if (!cart || cart.items.length === 0) {
     return (
-      <div className="min-h-screen bg-canvas">
-        {minimalHeader}
-        <div className="wrap py-20 text-center">
-          <h1 className="text-[24px] font-semibold text-ink">Your bag is empty</h1>
+      <div className="min-h-screen bg-surface">
+        {checkoutHeader}
+        <div className="wrap py-24 text-center">
+          <h1 className="font-display text-[28px] font-semibold tracking-[-0.03em] text-ink">
+            Your bag is empty
+          </h1>
           <p className="mt-2 text-[14px] text-ink-muted">Add a device before checking out.</p>
-          <Link
-            to="/products"
-            className="btn-press mt-6 inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-6 text-[14px] font-semibold text-white"
-          >
+          <Link to="/products" className="btn-primary btn-lg mt-7">
             Browse catalog
           </Link>
         </div>
@@ -377,84 +484,101 @@ export function CheckoutPage() {
   }
 
   return (
-    <div className="min-h-screen bg-canvas pb-16">
-      {minimalHeader}
+    <div className="min-h-screen bg-surface">
+      {checkoutHeader}
 
-      <main id="main-content" className="wrap py-8 lg:py-12">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1.08] tracking-tight text-ink">
-            Checkout
-          </h1>
-          {secondsLeft > 0 && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3.5 py-1.5 text-[13px] font-medium text-brand tabular-nums">
-              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-              Stock reserved for {String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:
-              {String(secondsLeft % 60).padStart(2, '0')}
-            </span>
-          )}
-        </div>
+      {/* Mobile Collapsible Order Summary Drawer Strip */}
+      <div className="border-b border-line bg-canvas lg:hidden">
+        <button
+          type="button"
+          onClick={() => setMobileSummaryOpen((o) => !o)}
+          aria-expanded={mobileSummaryOpen}
+          className="wrap flex min-h-14 w-full items-center justify-between text-[14px] font-medium text-ink"
+        >
+          <span className="flex items-center gap-2">
+            <span>{mobileSummaryOpen ? 'Hide summary' : `Order summary (${itemCount})`}</span>
+            <ChevronDown
+              className={`h-4 w-4 text-ink-muted transition-transform duration-200 ${
+                mobileSummaryOpen ? 'rotate-180' : ''
+              }`}
+              aria-hidden="true"
+            />
+          </span>
+          <span className="font-display text-[15px] font-semibold tabular-nums">
+            {formatINRCompact(grandTotal)}
+          </span>
+        </button>
 
-        {/* Mobile collapsible summary */}
-        <div className="mt-6 overflow-hidden rounded-card bg-surface lg:hidden">
-          <button
-            type="button"
-            onClick={() => setMobileSummaryOpen((o) => !o)}
-            aria-expanded={mobileSummaryOpen}
-            className="flex min-h-14 w-full items-center justify-between px-4 text-[14px] font-medium text-ink"
-          >
-            <span className="flex items-center gap-2">
-              <span>{mobileSummaryOpen ? 'Hide order summary' : 'Show order summary'}</span>
-              <ChevronDown
-                className={`h-4 w-4 text-ink-muted transition-transform duration-200 ${
-                  mobileSummaryOpen ? 'rotate-180' : ''
-                }`}
-              />
-            </span>
-            <span className="font-semibold tabular-nums">{formatINRCompact(grandTotal)}</span>
-          </button>
-          <div className="accordion-body" data-open={mobileSummaryOpen}>
-            <div className="accordion-inner">
-              <div className="space-y-3 border-t border-line px-4 py-4 text-[14px]">
+        <div className="accordion-body" data-open={mobileSummaryOpen}>
+          <div className="accordion-inner">
+            <div className="wrap space-y-4 border-t border-line py-4 text-[13.5px]">
+              <ul className="space-y-3">
                 {cart.items.map((item) => (
-                  <div key={item.cart_item_id} className="flex justify-between gap-3">
-                    <span className="min-w-0 truncate text-ink-muted">
-                      {item.product_name} × {item.quantity}
-                    </span>
-                    <span className="shrink-0 font-medium text-ink tabular-nums">
+                  <li key={item.cart_item_id} className="flex items-center gap-3">
+                    <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-control border border-line bg-surface">
+                      {item.image_src ? (
+                        <SmartProductImage src={item.image_src} alt={item.product_name} paddingClass="p-1" disableZoom />
+                      ) : (
+                        <div className="flex h-full items-center justify-center">
+                          <Smartphone className="h-4 w-4 text-ink-subtle" aria-hidden="true" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-medium text-ink">{item.product_name}</p>
+                      <p className="text-[12px] text-ink-muted tabular-nums">Qty {item.quantity}</p>
+                    </div>
+                    <span className="shrink-0 font-semibold text-ink tabular-nums">
                       {formatINR(item.price * item.quantity)}
                     </span>
-                  </div>
+                  </li>
                 ))}
+              </ul>
+
+              <div className="flex gap-2">
+                <input
+                  id="mobile-coupon-code"
+                  name="mobile_coupon_code"
+                  type="text"
+                  autoComplete="off"
+                  aria-label="Mobile coupon code"
+                  placeholder="Coupon code (e.g. SILO10)"
+                  value={couponInput}
+                  onChange={(e) => {
+                    setCouponInput(e.target.value.toUpperCase());
+                    if (couponError) setCouponError('');
+                  }}
+                  className="input-field min-h-10 flex-1 font-mono text-[13px]"
+                />
+                <button
+                  type="button"
+                  disabled={couponBusy || !couponInput.trim()}
+                  onClick={handleApplyCoupon}
+                  className="btn-secondary btn-sm min-h-10"
+                >
+                  Apply
+                </button>
+              </div>
+              {couponError && (
+                <p role="alert" className="text-[12px] text-danger">
+                  {couponError}
+                </p>
+              )}
+
+              <div className="space-y-1.5 border-t border-line pt-3 text-ink-muted">
+                <div className="flex justify-between">
+                  <span>Subtotal</span>
+                  <span className="tabular-nums text-ink">{formatINR(subtotal)}</span>
+                </div>
                 {discountAmount > 0 && (
                   <div className="flex justify-between text-ok">
                     <span>Discount ({appliedCoupon?.code})</span>
                     <span className="tabular-nums">−{formatINR(discountAmount)}</span>
                   </div>
                 )}
-                <div className="flex gap-2 pt-1">
-                  <input
-                    type="text"
-                    aria-label="Mobile coupon code"
-                    placeholder="Coupon code (e.g. SILO10)"
-                    value={couponInput}
-                    onChange={(e) => {
-                      setCouponInput(e.target.value.toUpperCase());
-                      if (couponError) setCouponError('');
-                    }}
-                    className="h-10 flex-1 rounded-[12px] border border-line-strong bg-surface px-3 font-mono text-[13px] focus:border-brand focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    disabled={couponBusy || !couponInput.trim()}
-                    onClick={handleApplyCoupon}
-                    className="h-10 rounded-[12px] border border-line-strong px-3 text-[13px] font-semibold text-ink disabled:opacity-50"
-                  >
-                    Apply
-                  </button>
-                </div>
-                <div className="flex justify-between border-t border-line pt-3 text-ink-muted">
+                <div className="flex justify-between">
                   <span>Shipping</span>
-                  <span className="tabular-nums">
+                  <span className="tabular-nums text-ink">
                     {shippingCost === 0 ? 'Free' : formatINR(shippingCost)}
                   </span>
                 </div>
@@ -462,47 +586,107 @@ export function CheckoutPage() {
             </div>
           </div>
         </div>
+      </div>
 
-        <form onSubmit={handlePlaceOrder} noValidate className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
-          <div className="space-y-6 lg:col-span-7">
-            {/* 1. Delivery address + State */}
-            <section className="rounded-plinth bg-surface p-6 sm:p-7">
-              <h2 className="text-[18px] font-semibold text-ink">1. Delivery address</h2>
-              <label htmlFor="checkout-address" className="mt-3 block text-[13px] text-ink-muted">
-                Street, flat or building, landmark, city, state, and PIN code
-              </label>
-              <textarea
-                id="checkout-address"
-                rows={3}
-                value={shippingAddress}
-                onChange={(e) => {
-                  setShippingAddress(e.target.value);
-                  if (errors.shippingAddress) setErrors((prev) => ({ ...prev, shippingAddress: '' }));
-                }}
-                onBlur={() => handleBlur('shippingAddress')}
-                placeholder="Flat 402, MG Road, Bengaluru, Karnataka 560001"
-                className={`mt-2 w-full rounded-[12px] border bg-surface p-3.5 text-[14px] text-ink placeholder:text-ink-subtle focus:outline-none ${
-                  errors.shippingAddress
-                    ? 'border-danger focus:border-danger'
-                    : 'border-line-strong focus:border-brand'
-                }`}
-              />
-              {errors.shippingAddress && (
-                <p role="alert" className="mt-1.5 text-[13px] font-medium text-danger">
-                  {errors.shippingAddress}
-                </p>
+      {/* Full-Bleed Architectural Split Checkout (Pure White Flow | Neutral Mist Ledger) */}
+      <form
+        onSubmit={handlePlaceOrder}
+        noValidate
+        className="grid min-h-[calc(100svh-4rem)] grid-cols-1 lg:grid-cols-[minmax(0,1.24fr)_minmax(380px,0.76fr)]"
+      >
+        {/* LEFT: Seamless Pure White Editorial Form Column */}
+        <main
+          id="main-content"
+          className="bg-surface px-5 pt-8 pb-16 sm:px-8 lg:ml-auto lg:w-full lg:max-w-[740px] lg:pt-12 lg:pr-12 lg:pb-24 lg:pl-12 xl:pr-16"
+        >
+          {/* Editorial Title + Live 3-Step Hairline Status */}
+          <div className="flex flex-col gap-5 pb-8">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <h1 className="font-display text-[clamp(2rem,3.4vw,2.75rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-ink">
+                Checkout
+              </h1>
+              {secondsLeft > 0 && (
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium tabular-nums sm:hidden ${
+                    timerUrgent ? 'bg-warn-soft text-warn' : 'bg-canvas text-ink-muted'
+                  }`}
+                >
+                  <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                  Stock held {timerText}
+                </span>
               )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px] font-medium text-ink-muted">
+              <span className="inline-flex items-center gap-2">
+                <StepBadge num="1" done={addressReady} />
+                <span className={addressReady ? 'text-ink' : ''}>Delivery</span>
+              </span>
+              <span aria-hidden="true" className="h-px w-5 bg-line-strong" />
+              <span className="inline-flex items-center gap-2">
+                <StepBadge num="2" done={gstReady} />
+                <span className={gstRequested ? 'text-ink' : ''}>GST Invoice</span>
+              </span>
+              <span aria-hidden="true" className="h-px w-5 bg-line-strong" />
+              <span className="inline-flex items-center gap-2">
+                <StepBadge num="3" done={paymentReady} />
+                <span className="text-ink">Payment</span>
+              </span>
+            </div>
+          </div>
+
+          {/* 01 — Delivery Address */}
+          <section aria-labelledby="step-delivery" className="border-t border-line py-8">
+            <div className="flex items-center gap-3">
+              <StepBadge num="01" done={addressReady} />
+              <h2
+                id="step-delivery"
+                className="font-display text-[20px] font-semibold tracking-[-0.025em] text-ink"
+              >
+                Delivery address
+              </h2>
+            </div>
+
+            <div className="mt-5 space-y-4">
+              <div>
+                <label htmlFor="checkout-address" className="mb-1.5 block text-[13px] font-medium text-ink-muted">
+                  Street, flat or building, landmark, city, state, and PIN code
+                </label>
+                <textarea
+                  id="checkout-address"
+                  name="shipping_address"
+                  rows={3}
+                  autoComplete="street-address"
+                  value={shippingAddress}
+                  onChange={(e) => {
+                    setShippingAddress(e.target.value);
+                    if (errors.shippingAddress) setErrors((prev) => ({ ...prev, shippingAddress: '' }));
+                  }}
+                  onBlur={() => handleBlur('shippingAddress')}
+                  placeholder="Flat 402, MG Road, Bengaluru, Karnataka 560001"
+                  className={`input-field min-h-[88px] resize-y py-3 leading-relaxed ${
+                    errors.shippingAddress ? 'border-danger focus:border-danger' : ''
+                  }`}
+                />
+                {errors.shippingAddress && (
+                  <p role="alert" className="mt-1.5 text-[12.5px] font-medium text-danger">
+                    {errors.shippingAddress}
+                  </p>
+                )}
+              </div>
 
               {gstStates.length > 0 && (
-                <div className="mt-4 max-w-xs">
+                <div className="max-w-xs">
                   <label htmlFor="delivery-state" className="mb-1.5 block text-[13px] font-medium text-ink">
-                    Delivery state <span className="font-normal text-ink-muted">(for GST split)</span>
+                    Delivery state{' '}
+                    <span className="font-normal text-ink-subtle">(for GST split)</span>
                   </label>
                   <select
                     id="delivery-state"
+                    name="delivery_state"
                     value={buyerStateCode}
                     onChange={(e) => setBuyerStateCode(e.target.value)}
-                    className="h-11 w-full rounded-[12px] border border-line-strong bg-surface px-3 text-[14px] text-ink focus:border-brand focus:outline-none"
+                    className="input-field"
                   >
                     <option value="">Select state</option>
                     {gstStates.map((st) => (
@@ -513,33 +697,53 @@ export function CheckoutPage() {
                   </select>
                 </div>
               )}
-            </section>
+            </div>
+          </section>
 
-            {/* 2. Optional GST Business Invoice */}
-            <section className="rounded-plinth bg-surface p-6 sm:p-7">
-              <div className="flex items-start justify-between gap-4">
+          {/* 02 — GST Business Invoice (Optional) */}
+          <section aria-labelledby="step-gst" className="border-t border-line py-8">
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <div className="mt-0.5">
+                  <StepBadge num="02" done={gstReady} />
+                </div>
                 <div>
-                  <h2 className="flex items-center gap-2 text-[18px] font-semibold text-ink">
-                    <FileText className="h-4.5 w-4.5 text-brand" aria-hidden="true" />
-                    2. GST business invoice
+                  <h2
+                    id="step-gst"
+                    className="font-display text-[20px] font-semibold leading-tight tracking-[-0.025em] text-ink"
+                  >
+                    GST business invoice
                   </h2>
                   <p className="mt-1 text-[13px] text-ink-muted">
-                    Optional. Add your GSTIN and registered entity details for business invoicing.
+                    Optional. Add your GSTIN for itemized tax invoicing.
                   </p>
                 </div>
-                <label className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-[14px] font-medium text-ink">
-                  <input
-                    type="checkbox"
-                    checked={gstRequested}
-                    onChange={(e) => setGstRequested(e.target.checked)}
-                    className="h-4 w-4 accent-brand"
-                  />
-                  Request
-                </label>
               </div>
 
-              {gstRequested && (
-                <div className="mt-4 space-y-4 border-t border-line pt-4">
+              {/* Clean Apple-style toggle switch */}
+              <button
+                type="button"
+                role="switch"
+                aria-checked={gstRequested}
+                aria-label="Request GST business invoice"
+                onClick={() => setGstRequested((prev) => !prev)}
+                className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
+                  gstRequested ? 'bg-brand' : 'bg-surface-sunk ring-1 ring-black/[0.08]'
+                }`}
+              >
+                <motion.span
+                  layout
+                  transition={reduceMotion ? { duration: 0.1 } : SPRING_SETTLE}
+                  className={`h-5 w-5 rounded-full bg-surface shadow-[0_1px_3px_rgba(0,0,0,0.2)] ${
+                    gstRequested ? 'ml-6' : 'ml-1'
+                  }`}
+                />
+              </button>
+            </div>
+
+            <div className="accordion-body" data-open={gstRequested}>
+              <div className="accordion-inner">
+                <div className="mt-5 space-y-4 pt-1">
                   {savedGstProfiles.length > 0 && (
                     <div className="flex flex-wrap gap-2">
                       {savedGstProfiles.map((p) => (
@@ -547,7 +751,7 @@ export function CheckoutPage() {
                           key={p.gst_detail_id}
                           type="button"
                           onClick={() => handleSelectGstProfile(p)}
-                          className="rounded-full border border-line-strong bg-canvas px-3.5 py-1.5 text-[12px] font-medium text-ink hover:border-brand hover:text-brand"
+                          className="rounded-full border border-line-strong bg-canvas px-3.5 py-1.5 text-[12px] font-medium text-ink transition-colors hover:border-brand hover:text-brand"
                         >
                           {p.business_name} · <span className="font-mono">{p.gstin}</span>
                         </button>
@@ -562,6 +766,7 @@ export function CheckoutPage() {
                       </label>
                       <input
                         id="gst-input"
+                        name="buyer_gstin"
                         maxLength={15}
                         value={buyerGstin}
                         onChange={(e) => {
@@ -574,7 +779,7 @@ export function CheckoutPage() {
                         }}
                         onBlur={() => handleBlur('buyerGstin')}
                         placeholder="24ABCDE1234F1Z5"
-                        className="h-11 w-full rounded-[12px] border border-line-strong bg-surface px-3 font-mono text-[14px] focus:border-brand focus:outline-none"
+                        className="input-field font-mono"
                       />
                       {errors.buyerGstin && (
                         <p role="alert" className="mt-1 text-[12px] font-medium text-danger">
@@ -588,14 +793,17 @@ export function CheckoutPage() {
                       </label>
                       <input
                         id="gst-biz"
+                        name="buyer_business_name"
                         value={buyerBusinessName}
                         onChange={(e) => {
                           setBuyerBusinessName(e.target.value);
-                          if (errors.buyerBusinessName) setErrors((prev) => ({ ...prev, buyerBusinessName: '' }));
+                          if (errors.buyerBusinessName) {
+                            setErrors((prev) => ({ ...prev, buyerBusinessName: '' }));
+                          }
                         }}
                         onBlur={() => handleBlur('buyerBusinessName')}
                         placeholder="Registered entity name"
-                        className="h-11 w-full rounded-[12px] border border-line-strong bg-surface px-3 text-[14px] focus:border-brand focus:outline-none"
+                        className="input-field"
                       />
                       {errors.buyerBusinessName && (
                         <p role="alert" className="mt-1 text-[12px] font-medium text-danger">
@@ -607,20 +815,24 @@ export function CheckoutPage() {
 
                   <div>
                     <label htmlFor="gst-addr" className="mb-1.5 block text-[13px] font-medium text-ink">
-                      Registered business address <span className="font-normal text-ink-muted">(optional if same as delivery)</span>
+                      Registered business address{' '}
+                      <span className="font-normal text-ink-subtle">(optional)</span>
                     </label>
                     <input
                       id="gst-addr"
+                      name="buyer_registered_address"
                       value={buyerRegAddress}
                       onChange={(e) => setBuyerRegAddress(e.target.value)}
                       placeholder="Registered office address"
-                      className="h-11 w-full rounded-[12px] border border-line-strong bg-surface px-3 text-[14px] focus:border-brand focus:outline-none"
+                      className="input-field"
                     />
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-ink-muted">
-                    <label className="inline-flex items-center gap-2 text-ink">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-ink-muted">
+                    <label className="inline-flex cursor-pointer items-center gap-2 text-ink">
                       <input
+                        id="gst-save"
+                        name="save_gst_profile"
                         type="checkbox"
                         checked={saveGstProfile}
                         onChange={(e) => setSaveGstProfile(e.target.checked)}
@@ -628,157 +840,291 @@ export function CheckoutPage() {
                       />
                       Save GST details to my account
                     </label>
-                    <span>Note: ITC eligibility depends on applicable GST rules and buyer circumstances.</span>
+                    <span>ITC depends on applicable GST rules.</span>
                   </div>
                 </div>
-              )}
-            </section>
-
-            {/* 3. Payment method + EMI selection */}
-            <section className="rounded-plinth bg-surface p-6 sm:p-7">
-              <h2 className="text-[18px] font-semibold text-ink">3. Payment method</h2>
-
-              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                {PAYMENT_OPTIONS.map(({ id, label, icon: Icon }) => {
-                  const active = paymentMethod === id;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => {
-                        setPaymentMethod(id);
-                        setErrors((prev) => ({
-                          shippingAddress: prev.shippingAddress,
-                          buyerGstin: prev.buyerGstin,
-                          buyerBusinessName: prev.buyerBusinessName,
-                        }));
-                      }}
-                      className={`btn-press relative flex min-h-19 flex-col items-center justify-center gap-2 rounded-xl border p-4 text-[14px] font-medium transition-colors ${
-                        active ? 'border-transparent text-brand' : 'border-line-strong text-ink-muted hover:text-ink'
-                      }`}
-                    >
-                      {active && (
-                        <motion.span
-                          layoutId="payment-active-ring"
-                          transition={SPRING_TAB}
-                          aria-hidden="true"
-                          className="absolute inset-0 rounded-xl border-2 border-brand bg-brand-soft"
-                        />
-                      )}
-                      <Icon className="relative z-10 h-5 w-5" />
-                      <span className="relative z-10">{label}</span>
-                    </button>
-                  );
-                })}
               </div>
+            </div>
+          </section>
 
+          {/* 03 — Payment Method + Live Hardware Preview Stage */}
+          <section aria-labelledby="step-payment" className="border-t border-line py-8">
+            <div className="flex items-center gap-3">
+              <StepBadge num="03" done={paymentReady} />
+              <h2
+                id="step-payment"
+                className="font-display text-[20px] font-semibold tracking-[-0.025em] text-ink"
+              >
+                Payment method
+              </h2>
+            </div>
+
+            {/* Clean Apple Segmented Track */}
+            <div
+              role="radiogroup"
+              aria-label="Payment method"
+              className="mt-5 grid grid-cols-3 gap-1 rounded-[16px] border border-line bg-canvas p-1.5"
+            >
+              {PAYMENT_OPTIONS.map(({ id, label, shortLabel, icon: Icon }) => {
+                const active = paymentMethod === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => {
+                      setPaymentMethod(id);
+                      setErrors((prev) => ({
+                        shippingAddress: prev.shippingAddress,
+                        buyerGstin: prev.buyerGstin,
+                        buyerBusinessName: prev.buyerBusinessName,
+                      }));
+                    }}
+                    className={`relative flex min-h-12 items-center justify-center gap-2 rounded-[12px] px-3 text-[13px] font-semibold transition-colors ${
+                      active ? 'text-ink' : 'text-ink-muted hover:text-ink'
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="checkout-payment-pill"
+                        transition={reduceMotion ? { duration: 0.1 } : SPRING_TAB}
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-[12px] bg-surface shadow-[0_1px_4px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.06]"
+                      />
+                    )}
+                    <Icon
+                      className={`relative z-10 h-4 w-4 shrink-0 ${active ? 'text-brand' : ''}`}
+                      strokeWidth={1.85}
+                      aria-hidden="true"
+                    />
+                    <span className="relative z-10 truncate sm:hidden">{shortLabel}</span>
+                    <span className="relative z-10 hidden truncate sm:inline">{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Dedicated Interactive Preview Stage */}
+            <div className="mt-5">
               <AnimatePresence mode="wait">
+                {paymentMethod === 'cod' && (
+                  <motion.div
+                    key="cod"
+                    initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2, ease: EASE_OUT }}
+                    className="grid grid-cols-1 items-center gap-6 rounded-stage border border-line bg-canvas p-6 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] sm:p-8"
+                  >
+                    <PaymentPreviewCod />
+
+                    <div className="space-y-3">
+                      <p className="text-[12px] font-medium text-ink-subtle">Cash on Delivery</p>
+                      <h3 className="font-display text-[22px] font-semibold leading-tight tracking-[-0.03em] text-ink tabular-nums">
+                        Pay {formatINRCompact(grandTotal)} at delivery
+                      </h3>
+                      <p className="text-[13.5px] leading-relaxed text-ink-muted">
+                        No online payment required now. Settle directly when your sealed Silo package arrives.
+                      </p>
+                      <ul className="space-y-2 border-t border-line pt-3.5 text-[13px] text-ink-muted">
+                        <li className="flex items-center gap-2">
+                          <Check className="h-3.5 w-3.5 shrink-0 text-ink" strokeWidth={2.2} aria-hidden="true" />
+                          <span>Original factory-sealed packaging</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <Check className="h-3.5 w-3.5 shrink-0 text-ink" strokeWidth={2.2} aria-hidden="true" />
+                          <span>Itemized GST invoice included</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <Check className="h-3.5 w-3.5 shrink-0 text-ink" strokeWidth={2.2} aria-hidden="true" />
+                          <span>7-day replacement for damage or defects</span>
+                        </li>
+                      </ul>
+                    </div>
+                  </motion.div>
+                )}
+
                 {paymentMethod === 'card' && (
                   <motion.div
                     key="card"
-                    initial={{ opacity: 0, y: 4 }}
+                    initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: 0.16, ease: EASE_OUT }}
-                    className="mt-5 space-y-4 rounded-xl bg-canvas p-5"
+                    exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2, ease: EASE_OUT }}
+                    className="space-y-6 rounded-stage border border-line bg-canvas p-5 sm:p-8"
                   >
-                    <p className="flex items-start gap-2 text-[13px] text-ink-muted">
-                      <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-                      <span>Demo checkout: no real card charge is processed. Never store raw cards in production.</span>
+                    <PaymentPreviewCard
+                      cardKind={cardKind}
+                      onCardKindChange={setCardKind}
+                      cardNumber={cardNumber}
+                      cardHolder={cardHolder}
+                      cardExpiry={cardExpiry}
+                      cardCvv={cardCvv}
+                      activeField={activeCardField}
+                      flipped={cardFlipped}
+                      onToggleFlip={() => setCardFlipped((prev) => !prev)}
+                      selectedEmiPlan={selectedEmiPlan}
+                    />
+
+                    <p className="flex items-center gap-2 text-[12.5px] text-ink-muted">
+                      <Info className="h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
+                      <span>Demo checkout: no real card charge is processed.</span>
                     </p>
-                    <div>
-                      <label htmlFor="cc-num" className="mb-1.5 block text-[13px] font-medium text-ink">
-                        Card number
-                      </label>
-                      <input
-                        id="cc-num"
-                        type="text"
-                        inputMode="numeric"
-                        autoComplete="cc-number"
-                        value={cardNumber}
-                        onChange={(e) => {
-                          setCardNumber(formatCardDigits(e.target.value));
-                          if (errors.cardNumber) setErrors((prev) => ({ ...prev, cardNumber: '' }));
-                        }}
-                        onBlur={() => handleBlur('cardNumber')}
-                        placeholder="4242 4242 4242 4242"
-                        className="tabular-nums h-11 w-full rounded-[12px] border border-line-strong bg-surface px-3.5 text-[14px] text-ink focus:border-brand focus:outline-none"
-                      />
-                      {errors.cardNumber && (
-                        <p role="alert" className="mt-1 text-[12px] font-medium text-danger">
-                          {errors.cardNumber}
-                        </p>
-                      )}
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
+
+                    <div className="space-y-4">
                       <div>
-                        <label htmlFor="cc-exp" className="mb-1.5 block text-[13px] font-medium text-ink">
-                          Expiry (MM/YY)
+                        <label htmlFor="cc-num" className="mb-1.5 block text-[13px] font-medium text-ink">
+                          Card number
                         </label>
                         <input
-                          id="cc-exp"
+                          id="cc-num"
+                          name="card_number"
                           type="text"
                           inputMode="numeric"
-                          autoComplete="cc-exp"
-                          value={cardExpiry}
-                          onChange={(e) => {
-                            setCardExpiry(formatExpiry(e.target.value));
-                            if (errors.cardExpiry) setErrors((prev) => ({ ...prev, cardExpiry: '' }));
+                          autoComplete="cc-number"
+                          value={cardNumber}
+                          onFocus={() => {
+                            setActiveCardField('number');
+                            setCardFlipped(false);
                           }}
-                          onBlur={() => handleBlur('cardExpiry')}
-                          placeholder="08/29"
-                          className="tabular-nums h-11 w-full rounded-[12px] border border-line-strong bg-surface px-3.5 text-[14px] text-ink focus:border-brand focus:outline-none"
+                          onChange={(e) => {
+                            setCardNumber(formatCardDigits(e.target.value));
+                            if (errors.cardNumber) setErrors((prev) => ({ ...prev, cardNumber: '' }));
+                          }}
+                          onBlur={() => {
+                            setActiveCardField(null);
+                            handleBlur('cardNumber');
+                          }}
+                          placeholder="4242 4242 4242 4242"
+                          className={`input-field font-mono tabular-nums ${
+                            errors.cardNumber ? 'border-danger focus:border-danger' : ''
+                          }`}
                         />
-                        {errors.cardExpiry && (
+                        {errors.cardNumber && (
                           <p role="alert" className="mt-1 text-[12px] font-medium text-danger">
-                            {errors.cardExpiry}
+                            {errors.cardNumber}
                           </p>
                         )}
                       </div>
+
                       <div>
-                        <label htmlFor="cc-cvv" className="mb-1.5 block text-[13px] font-medium text-ink">
-                          CVV
+                        <label htmlFor="cc-name" className="mb-1.5 block text-[13px] font-medium text-ink">
+                          Cardholder name
                         </label>
                         <input
-                          id="cc-cvv"
-                          type="password"
-                          inputMode="numeric"
-                          autoComplete="cc-csc"
-                          maxLength={4}
-                          value={cardCvv}
-                          onChange={(e) => {
-                            setCardCvv(e.target.value.replace(/\D/g, '').slice(0, 4));
-                            if (errors.cardCvv) setErrors((prev) => ({ ...prev, cardCvv: '' }));
+                          id="cc-name"
+                          name="card_holder"
+                          type="text"
+                          autoComplete="cc-name"
+                          maxLength={28}
+                          value={cardHolder}
+                          onFocus={() => {
+                            setActiveCardField('holder');
+                            setCardFlipped(false);
                           }}
-                          onBlur={() => handleBlur('cardCvv')}
-                          placeholder="123"
-                          className="tabular-nums h-11 w-full rounded-[12px] border border-line-strong bg-surface px-3.5 text-[14px] text-ink focus:border-brand focus:outline-none"
+                          onChange={(e) => setCardHolder(e.target.value)}
+                          onBlur={() => setActiveCardField(null)}
+                          placeholder="Name printed on card"
+                          className="input-field"
                         />
-                        {errors.cardCvv && (
-                          <p role="alert" className="mt-1 text-[12px] font-medium text-danger">
-                            {errors.cardCvv}
-                          </p>
-                        )}
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label htmlFor="cc-exp" className="mb-1.5 block text-[13px] font-medium text-ink">
+                            Expiry (MM/YY)
+                          </label>
+                          <input
+                            id="cc-exp"
+                            name="card_expiry"
+                            type="text"
+                            inputMode="numeric"
+                            autoComplete="cc-exp"
+                            value={cardExpiry}
+                            onFocus={() => {
+                              setActiveCardField('expiry');
+                              setCardFlipped(false);
+                            }}
+                            onChange={(e) => {
+                              setCardExpiry(formatExpiry(e.target.value));
+                              if (errors.cardExpiry) setErrors((prev) => ({ ...prev, cardExpiry: '' }));
+                            }}
+                            onBlur={() => {
+                              setActiveCardField(null);
+                              handleBlur('cardExpiry');
+                            }}
+                            placeholder="08/29"
+                            className={`input-field font-mono tabular-nums ${
+                              errors.cardExpiry ? 'border-danger focus:border-danger' : ''
+                            }`}
+                          />
+                          {errors.cardExpiry && (
+                            <p role="alert" className="mt-1 text-[12px] font-medium text-danger">
+                              {errors.cardExpiry}
+                            </p>
+                          )}
+                        </div>
+                        <div>
+                          <label htmlFor="cc-cvv" className="mb-1.5 block text-[13px] font-medium text-ink">
+                            CVV
+                          </label>
+                          <input
+                            id="cc-cvv"
+                            name="card_cvv"
+                            type="password"
+                            inputMode="numeric"
+                            autoComplete="cc-csc"
+                            maxLength={4}
+                            value={cardCvv}
+                            onFocus={() => {
+                              setActiveCardField('cvv');
+                              setCardFlipped(true);
+                            }}
+                            onChange={(e) => {
+                              setCardCvv(e.target.value.replace(/\D/g, '').slice(0, 4));
+                              if (errors.cardCvv) setErrors((prev) => ({ ...prev, cardCvv: '' }));
+                            }}
+                            onBlur={() => {
+                              setActiveCardField(null);
+                              setCardFlipped(false);
+                              handleBlur('cardCvv');
+                            }}
+                            placeholder="123"
+                            className={`input-field font-mono tabular-nums ${
+                              errors.cardCvv ? 'border-danger focus:border-danger' : ''
+                            }`}
+                          />
+                          {errors.cardCvv && (
+                            <p role="alert" className="mt-1 text-[12px] font-medium text-danger">
+                              {errors.cardCvv}
+                            </p>
+                          )}
+                        </div>
                       </div>
                     </div>
 
                     {emiPlans.length > 0 && (
-                      <div className="border-t border-line pt-4">
+                      <div className="border-t border-line pt-5">
                         <div className="mb-2 flex items-center justify-between gap-2">
                           <label htmlFor="emi-plan-select" className="text-[13px] font-medium text-ink">
                             Optional EMI plan
                           </label>
-                          <Link to={`/emi?amount=${Math.round(grandTotal)}`} className="text-[12px] font-medium text-brand hover:underline">
+                          <Link
+                            to={`/emi?amount=${Math.round(grandTotal)}`}
+                            className="text-[12px] font-medium text-brand hover:underline"
+                          >
                             Compare all plans
                           </Link>
                         </div>
                         <select
                           id="emi-plan-select"
+                          name="emi_plan_id"
                           value={selectedEmiPlanId ?? ''}
                           onChange={(e) =>
                             setSelectedEmiPlanId(e.target.value ? Number(e.target.value) : null)
                           }
-                          className="h-11 w-full rounded-[12px] border border-line-strong bg-surface px-3 text-[14px] text-ink focus:border-brand focus:outline-none"
+                          className="input-field"
                         >
                           <option value="">Pay full amount ({formatINRCompact(grandTotal)})</option>
                           {emiPlans.map((p) => (
@@ -789,7 +1135,7 @@ export function CheckoutPage() {
                           ))}
                         </select>
                         {selectedEmiPlan && (
-                          <div className="mt-2.5 grid grid-cols-2 gap-2 rounded-lg bg-surface p-3 text-[12px] text-ink-muted tabular-nums sm:grid-cols-4">
+                          <div className="mt-3 grid grid-cols-2 gap-3 rounded-card border border-line bg-surface p-3.5 text-[12px] text-ink-muted tabular-nums sm:grid-cols-4">
                             <div>
                               <span className="block text-ink-subtle">Monthly EMI</span>
                               <strong className="text-ink">{formatINR(selectedEmiPlan.monthly_emi)}</strong>
@@ -797,16 +1143,22 @@ export function CheckoutPage() {
                             <div>
                               <span className="block text-ink-subtle">Interest</span>
                               <strong className={selectedEmiPlan.is_no_cost ? 'text-ok' : 'text-ink'}>
-                                {selectedEmiPlan.is_no_cost ? '₹0 (No-cost)' : formatINR(selectedEmiPlan.total_interest)}
+                                {selectedEmiPlan.is_no_cost
+                                  ? '₹0 (No-cost)'
+                                  : formatINR(selectedEmiPlan.total_interest)}
                               </strong>
                             </div>
                             <div>
                               <span className="block text-ink-subtle">Processing fee</span>
-                              <strong className="text-ink">{formatINR(selectedEmiPlan.processing_fee)}</strong>
+                              <strong className="text-ink">
+                                {formatINR(selectedEmiPlan.processing_fee)}
+                              </strong>
                             </div>
                             <div>
                               <span className="block text-ink-subtle">Total payable</span>
-                              <strong className="text-ink">{formatINR(selectedEmiPlan.total_payable)}</strong>
+                              <strong className="text-ink">
+                                {formatINR(selectedEmiPlan.total_payable)}
+                              </strong>
                             </div>
                           </div>
                         )}
@@ -818,71 +1170,157 @@ export function CheckoutPage() {
                 {paymentMethod === 'upi' && (
                   <motion.div
                     key="upi"
-                    initial={{ opacity: 0, y: 4 }}
+                    initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: 0.16, ease: EASE_OUT }}
-                    className="mt-5 space-y-3 rounded-xl bg-canvas p-5"
+                    exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2, ease: EASE_OUT }}
+                    className="grid grid-cols-1 items-center gap-8 rounded-stage border border-line bg-canvas p-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:p-8"
                   >
-                    <p className="flex items-start gap-2 text-[13px] text-ink-muted">
-                      <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-                      <span>Demo checkout: no real UPI collect request is sent.</span>
-                    </p>
-                    <div>
-                      <label htmlFor="upi-id" className="mb-1.5 block text-[13px] font-medium text-ink">
-                        UPI ID
-                      </label>
-                      <input
-                        id="upi-id"
-                        type="text"
-                        value={upiId}
-                        onChange={(e) => {
-                          setUpiId(e.target.value);
-                          if (errors.upiId) setErrors((prev) => ({ ...prev, upiId: '' }));
-                        }}
-                        onBlur={() => handleBlur('upiId')}
-                        placeholder="yourname@okaxis"
-                        className="h-11 w-full rounded-[12px] border border-line-strong bg-surface px-3.5 text-[14px] text-ink focus:border-brand focus:outline-none"
-                      />
-                      <p className="mt-1 text-[12px] text-ink-subtle">
-                        Examples: @okaxis, @ybl, @oksbi
-                      </p>
-                      {errors.upiId && (
-                        <p role="alert" className="mt-1 text-[12px] font-medium text-danger">
-                          {errors.upiId}
+                    <div className="space-y-5">
+                      <div>
+                        <p className="text-[12px] font-medium text-ink-subtle">UPI Collect</p>
+                        <h3 className="mt-1 font-display text-[22px] font-semibold leading-tight tracking-[-0.03em] text-ink">
+                          Pay directly from your UPI app
+                        </h3>
+                        <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-muted">
+                          Enter your UPI ID or linked mobile handle — it writes live onto your phone screen.
                         </p>
-                      )}
+                      </div>
+
+                      <div>
+                        <label htmlFor="upi-id" className="mb-1.5 block text-[13px] font-medium text-ink">
+                          UPI ID or linked number
+                        </label>
+                        <input
+                          id="upi-id"
+                          name="upi_id"
+                          type="text"
+                          autoComplete="off"
+                          value={upiId}
+                          onFocus={() => setUpiFocused(true)}
+                          onChange={(e) => {
+                            setUpiId(e.target.value);
+                            if (errors.upiId) setErrors((prev) => ({ ...prev, upiId: '' }));
+                          }}
+                          onBlur={() => {
+                            setUpiFocused(false);
+                            handleBlur('upiId');
+                          }}
+                          placeholder="9876543210@okaxis"
+                          className={`input-field font-mono ${
+                            errors.upiId ? 'border-danger focus:border-danger' : ''
+                          }`}
+                        />
+                        {errors.upiId && (
+                          <p role="alert" className="mt-1.5 text-[12px] font-medium text-danger">
+                            {errors.upiId}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <p className="mb-2 text-[12px] font-medium text-ink-subtle">Quick handles</p>
+                        <div className="grid grid-cols-2 gap-2">
+                          {UPI_HANDLES.map((handle) => (
+                            <button
+                              key={handle}
+                              type="button"
+                              onClick={() => {
+                                const prefix =
+                                  upiId.split('@')[0].trim() ||
+                                  (user?.phone_number
+                                    ? String(user.phone_number).replace(/\D/g, '').slice(-10)
+                                    : 'yourname');
+                                setUpiId(`${prefix}${handle}`);
+                                if (errors.upiId) setErrors((prev) => ({ ...prev, upiId: '' }));
+                                document.getElementById('upi-id')?.focus();
+                              }}
+                              className="whitespace-nowrap rounded-full border border-line-strong bg-surface px-3 py-2 font-mono text-[12px] font-medium text-ink transition-colors hover:border-brand hover:text-brand"
+                            >
+                              {handle}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <p className="flex items-center gap-2 border-t border-line pt-4 text-[12.5px] text-ink-muted">
+                        <Info className="h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
+                        <span>Demo checkout: no real UPI collect request is sent.</span>
+                      </p>
                     </div>
+
+                    <PaymentPreviewUpi
+                      upiId={upiId}
+                      amount={grandTotal}
+                      itemCount={itemCount}
+                      shippingCost={shippingCost}
+                      focused={upiFocused}
+                    />
                   </motion.div>
                 )}
               </AnimatePresence>
+            </div>
 
-              <button
-                type="submit"
-                disabled={submitting}
-                className="btn-press mt-6 flex min-h-12 w-full items-center justify-center gap-1.5 rounded-full bg-brand px-6 text-[15px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60 lg:hidden"
-              >
-                <span>{submitting ? 'Placing order...' : 'Place order'}</span>
-                {!submitting && (
-                  <span className="tabular-nums opacity-90">({formatINRCompact(grandTotal)})</span>
-                )}
-              </button>
-            </section>
-          </div>
+            {/* Mobile Primary CTA */}
+            <button
+              type="submit"
+              disabled={submitting}
+              className="btn-primary btn-lg mt-8 w-full lg:hidden"
+            >
+              <span>{submitting ? 'Placing order...' : 'Place order'}</span>
+              {!submitting && (
+                <span className="tabular-nums opacity-90">({formatINRCompact(grandTotal)})</span>
+              )}
+            </button>
+          </section>
+        </main>
 
-          <aside className="hidden h-fit rounded-plinth bg-surface p-7 lg:sticky lg:top-24 lg:col-span-5 lg:block">
-            <h2 className="text-[18px] font-semibold text-ink">Order summary</h2>
-            <ul className="mt-5 max-h-64 space-y-3.5 overflow-y-auto border-b border-line pb-5">
+        {/* RIGHT: Seamless Apple Neutral Mist Sticky Order Ledger */}
+        <aside className="hidden bg-canvas lg:block lg:border-l lg:border-line">
+          <div className="lg:sticky lg:top-16 lg:flex lg:max-h-[calc(100svh-4rem)] lg:w-full lg:max-w-[460px] lg:flex-col lg:overflow-y-auto lg:py-12 lg:pr-10 lg:pl-12 xl:pr-12 xl:pl-14">
+            <div className="flex items-baseline justify-between gap-2 pb-6">
+              <h2 className="font-display text-[19px] font-semibold tracking-[-0.025em] text-ink">
+                Order summary
+              </h2>
+              <span className="text-[12.5px] font-medium text-ink-subtle tabular-nums">
+                {itemCount} item{itemCount === 1 ? '' : 's'}
+              </span>
+            </div>
+
+            {/* Studio Thumbnail Product List */}
+            <ul className="divide-y divide-line border-y border-line">
               {cart.items.map((item) => (
-                <li key={item.cart_item_id} className="flex items-start justify-between gap-4 text-[14px]">
-                  <div className="min-w-0">
-                    <p className="truncate font-medium text-ink">
-                      {item.product_name}{' '}
-                      <span className="text-ink-muted tabular-nums">× {item.quantity}</span>
-                    </p>
-                    <p className="text-[12px] text-ink-muted">{formatVariantLabel(item)}</p>
+                <li key={item.cart_item_id} className="flex items-center gap-3.5 py-4">
+                  <div className="relative h-15 w-15 shrink-0">
+                    <div className="h-full w-full overflow-hidden rounded-control border border-line bg-surface">
+                      {item.image_src ? (
+                        <SmartProductImage
+                          src={item.image_src}
+                          alt={item.product_name}
+                          paddingClass="p-1.5"
+                          disableZoom
+                        />
+                      ) : (
+                        <div className="flex h-full items-center justify-center">
+                          <Smartphone className="h-5 w-5 text-ink-subtle" aria-hidden="true" />
+                        </div>
+                      )}
+                    </div>
+                    <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1 text-[10px] font-semibold text-white tabular-nums ring-2 ring-canvas">
+                      {item.quantity}
+                    </span>
                   </div>
-                  <span className="shrink-0 font-semibold text-ink tabular-nums">
+
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[13.5px] font-medium text-ink">
+                      {item.product_name}
+                    </p>
+                    <p className="mt-0.5 truncate text-[12px] text-ink-subtle">
+                      {formatVariantLabel(item)}
+                    </p>
+                  </div>
+
+                  <span className="shrink-0 text-[13.5px] font-semibold text-ink tabular-nums">
                     {formatINR(item.price * item.quantity)}
                   </span>
                 </li>
@@ -890,9 +1328,9 @@ export function CheckoutPage() {
             </ul>
 
             {/* Coupon Box */}
-            <div className="mt-4 border-b border-line pb-4">
+            <div className="border-b border-line py-5">
               {appliedCoupon ? (
-                <div className="flex items-center justify-between rounded-lg bg-ok-soft px-3 py-2 text-[13px] text-ok">
+                <div className="flex items-center justify-between rounded-card bg-ok-soft px-3.5 py-2.5 text-[13px] text-ok">
                   <span className="flex items-center gap-1.5 font-medium">
                     <Tag className="h-3.5 w-3.5" aria-hidden="true" />
                     <span className="font-mono font-semibold">{appliedCoupon.code}</span> applied
@@ -906,14 +1344,17 @@ export function CheckoutPage() {
                     aria-label="Remove coupon"
                     className="rounded-full p-1 hover:bg-white/60"
                   >
-                    <X className="h-3.5 w-3.5" />
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
               ) : (
                 <div>
                   <div className="flex gap-2">
                     <input
+                      id="desktop-coupon-code"
+                      name="coupon_code"
                       type="text"
+                      autoComplete="off"
                       aria-label="Coupon code"
                       placeholder="Coupon code (e.g. SILO10)"
                       value={couponInput}
@@ -921,13 +1362,13 @@ export function CheckoutPage() {
                         setCouponInput(e.target.value.toUpperCase());
                         if (couponError) setCouponError('');
                       }}
-                      className="h-10 flex-1 rounded-[12px] border border-line-strong bg-surface px-3 font-mono text-[13px] focus:border-brand focus:outline-none"
+                      className="input-field min-h-10 flex-1 font-mono text-[13px]"
                     />
                     <button
                       type="button"
                       disabled={couponBusy || !couponInput.trim()}
                       onClick={handleApplyCoupon}
-                      className="btn-press h-10 rounded-[12px] border border-line-strong px-3.5 text-[13px] font-semibold text-ink hover:bg-surface-sunk disabled:opacity-50"
+                      className="btn-secondary min-h-10 px-4 text-[13px]"
                     >
                       {couponBusy ? '...' : 'Apply'}
                     </button>
@@ -941,7 +1382,8 @@ export function CheckoutPage() {
               )}
             </div>
 
-            <div className="mt-4 space-y-2.5 border-b border-line pb-4 text-[14px]">
+            {/* Totals Ledger */}
+            <div className="space-y-2.5 border-b border-line py-5 text-[13.5px]">
               <div className="flex justify-between text-ink-muted">
                 <span>Subtotal (incl. GST)</span>
                 <span className="tabular-nums text-ink">{formatINR(subtotal)}</span>
@@ -953,31 +1395,48 @@ export function CheckoutPage() {
                 </div>
               )}
               <div className="flex justify-between text-ink-muted">
-                <span>Shipping</span>
+                <span>Insured shipping</span>
                 <span className="tabular-nums text-ink">
                   {shippingCost === 0 ? 'Free' : formatINR(shippingCost)}
                 </span>
               </div>
+              {paymentMethod === 'card' && selectedEmiPlan && (
+                <div className="flex justify-between text-brand">
+                  <span>Selected EMI ({selectedEmiPlan.tenure_months}M)</span>
+                  <span className="font-medium tabular-nums">
+                    {formatINRCompact(selectedEmiPlan.monthly_emi)}/mo
+                  </span>
+                </div>
+              )}
             </div>
 
-            <div className="mt-4 flex justify-between text-[16px] font-semibold text-ink">
-              <span>Total</span>
-              <span className="tabular-nums">{formatINR(grandTotal)}</span>
+            <div className="flex items-baseline justify-between py-5">
+              <span className="font-display text-[16px] font-semibold text-ink">Total</span>
+              <span className="font-display text-[24px] font-semibold tracking-[-0.03em] text-ink tabular-nums">
+                {formatINR(grandTotal)}
+              </span>
             </div>
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="btn-press mt-6 flex min-h-12 w-full items-center justify-center gap-1.5 rounded-full bg-brand px-6 text-[15px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
-            >
+            <button type="submit" disabled={submitting} className="btn-primary btn-lg w-full">
               <span>{submitting ? 'Placing order...' : 'Place order'}</span>
               {!submitting && (
                 <span className="tabular-nums opacity-90">({formatINRCompact(grandTotal)})</span>
               )}
             </button>
-          </aside>
-        </form>
-      </main>
+
+            <div className="mt-5 space-y-2 text-[12px] text-ink-subtle">
+              <p className="flex items-center gap-2">
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-ink-muted" strokeWidth={1.8} aria-hidden="true" />
+                <span>Factory-sealed hardware with official India warranty</span>
+              </p>
+              <p className="flex items-center gap-2">
+                <Lock className="h-3.5 w-3.5 shrink-0 text-ink-muted" strokeWidth={1.8} aria-hidden="true" />
+                <span>GST invoice generated automatically after order</span>
+              </p>
+            </div>
+          </div>
+        </aside>
+      </form>
     </div>
   );
 }

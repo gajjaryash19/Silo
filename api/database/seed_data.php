@@ -184,6 +184,7 @@ return [
             ],
             'images' => [
                 ['color' => 'White', 'file' => 'Apple/AirPods5_White.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airpods-5-hero-select-202609?wid=1200&hei=1126&fmt=png-alpha', 'is_thumbnail' => true],
+                ['color' => 'White (Wireless Case)', 'file' => 'Apple/AirPods5_White.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airpods-5-hero-select-202609?wid=1200&hei=1126&fmt=png-alpha', 'is_thumbnail' => false],
             ],
         ],
         [
@@ -263,7 +264,8 @@ return [
                 ['color' => 'Silver', 'storage_gb' => 512, 'ram_gb' => 24, 'price' => 199900, 'stock_quantity' => 8],
             ],
             'images' => [
-                ['color' => 'Space Black', 'file' => 'Apple/MacBookPro14_M5Pro.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/mac-card-40-macbook-pro-202610?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => true],
+                ['color' => 'Space Black', 'file' => 'Apple/MacBookPro14_M5Pro.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/mbp14-spaceblack-select-202410?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => true],
+                ['color' => 'Silver', 'file' => 'Apple/MacBookPro14_M5Pro_Silver.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/mbp14-silver-select-202410?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
             ],
         ],
         [
@@ -286,7 +288,9 @@ return [
                 ['color' => 'Titanium (46mm Cellular)', 'storage_gb' => 64, 'ram_gb' => 0, 'price' => 99900, 'stock_quantity' => 8],
             ],
             'images' => [
-                ['color' => 'Aluminium (42mm GPS)', 'file' => 'Apple/AppleWatchSeries12.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/watch-compare-series-12-202609_GEO_IN?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => true],
+                ['color' => 'Aluminium (42mm GPS)', 'file' => 'Apple/AppleWatchSeries12.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MJV74ref_VW_34FR_NCE+watch-case-42-aluminum-black-nc-s12_VW_34FR+watch-face-42-aluminum-black-s12_VW_34FR_GEO_IN?wid=5120&hei=3280&bgc=fafafa&trim=1&fmt=p-jpg&qlt=80&.v=V3ZMNnJ6cFY4bzA3ZnNlQ2tMbUxtdTNBUDJrcVJULytKcGloTXUxMUdXQzFyWjdybzJkZUcxVnRUams3UU0ydlNXdm5KSFpzWnlKRFozS1dKMmdNM1RSdkdYNE1OTU1wUWlySmw4azV3TGNCQ2dmKzdkYnNORjNpVGtwMHBHbjVoR0lmanVJeEpXR3hsRFcxTTJYY0YzY0dmQWU1UUhxNENQZVRyQjk5ZnRCcVBpVENpMUluRnVNbld0T1NWSFh2cXlYK1hMV0U1ZW9xcCtlRHF3V3gyVitobXhHMFZLMFcwZ052RXVOWERvVmJnY1RndE5vSHNvcVhvSmpvZnpFUA', 'is_thumbnail' => true],
+                ['color' => 'Aluminium (46mm GPS)', 'file' => 'Apple/AppleWatchSeries12.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MJV74ref_VW_34FR_NCE+watch-case-42-aluminum-black-nc-s12_VW_34FR+watch-face-42-aluminum-black-s12_VW_34FR_GEO_IN?wid=5120&hei=3280&bgc=fafafa&trim=1&fmt=p-jpg&qlt=80&.v=V3ZMNnJ6cFY4bzA3ZnNlQ2tMbUxtdTNBUDJrcVJULytKcGloTXUxMUdXQzFyWjdybzJkZUcxVnRUams3UU0ydlNXdm5KSFpzWnlKRFozS1dKMmdNM1RSdkdYNE1OTU1wUWlySmw4azV3TGNCQ2dmKzdkYnNORjNpVGtwMHBHbjVoR0lmanVJeEpXR3hsRFcxTTJYY0YzY0dmQWU1UUhxNENQZVRyQjk5ZnRCcVBpVENpMUluRnVNbld0T1NWSFh2cXlYK1hMV0U1ZW9xcCtlRHF3V3gyVitobXhHMFZLMFcwZ052RXVOWERvVmJnY1RndE5vSHNvcVhvSmpvZnpFUA', 'is_thumbnail' => false],
+                ['color' => 'Titanium (46mm Cellular)', 'file' => 'Apple/AppleWatchSeries12_Titanium.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MJNR4ref_VW_34FR_NCE+watch-case-46-titanium-natural-cell-s12_VW_34FR+watch-face-46-titanium-natural-s12_VW_34FR?wid=5120&hei=3280&bgc=fafafa&trim=1&fmt=p-jpg&qlt=80&.v=VUN5RCtZMG5HdmRGM2xsRjRuaWpWKzNBUDJrcVJULytKcGloTXUxMUdXQjN2aXNvcUlLaTQwaXArWTFjL3A5c3h3V25rdUJZSC9VQlF5MW1yTk1nSzlGNnlaeXQ4NGFKQTAzc0NGeHR2aVozdmlzb3FJS2k0MGlwK1kxYy9wOXMwSFU5UEZRSUQzSVE0cHJ4czZKSWdCSHVBU21zb3FuTUxsTng3RGdWaU9OZFJCVXJ3bE5KOVh5OUdia3BCcE1ScUxiN3NiK2JGZWRDNnlMS29nRGswOG1WV21FNHNOSkhzbUMxVW41QzBpZ2hpWFhTTlBNQ0EzMHJIck56ckZHMg', 'is_thumbnail' => false],
             ],
         ],
         [
@@ -310,7 +314,9 @@ return [
                 ['color' => 'Natural Titanium (Milanese)', 'storage_gb' => 64, 'ram_gb' => 0, 'price' => 124900, 'stock_quantity' => 6],
             ],
             'images' => [
-                ['color' => 'Natural Titanium', 'file' => 'Apple/AppleWatchUltra4.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/watch-compare-ultra-4-202609_GEO_IN?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => true],
+                ['color' => 'Natural Titanium', 'file' => 'Apple/AppleWatchUltra4.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MK7K4_VW_34FR+watch-case-49-titanium-natural-ultra4_VW_34FR+watch-face-49-ultra4_VW_34FR_GEO_IN?wid=5120&hei=3280&bgc=fafafa&trim=1&fmt=p-jpg&qlt=80&.v=dDhhaVhCdytabStHaDlWdWFsell5cVZGV0ZiSDllNHd6YWJwdVV2Z2xBWm9SMGMvQkpTNDBiSVZSVExOcXdwL0dFNlAvcWROaC9jeFhSWncwT2doWnpkVlV6VGhvNy9VLzFYOUdBNm1QejRXWGJkYS9aV0RmU1VBQXUwSk81NzhFZTRCS2F5aXFjd3VVM0hzT0JXSTQxMUVGU3ZDVTBuMWZMMFp1U2tHa3hHb3R2dXh2NXNWNTBMcklzcWlBT1RUQmRRTmwyaFhkR3ozcTRuUWQxWkxoSlNYNnBldHlicU8yWFIzY3FqNy95WQ', 'is_thumbnail' => true],
+                ['color' => 'Black Titanium', 'file' => 'Apple/AppleWatchUltra4_BlackTitanium.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MKAY4_VW_34FR+watch-case-49-titanium-black-ultra4_VW_34FR+watch-face-49-ultra4_VW_34FR_GEO_IN?wid=5120&hei=3280&bgc=fafafa&trim=1&fmt=p-jpg&qlt=80&.v=U29sMmZPWmI4ZHB1TUtOWnB6V2VyNlZGV0ZiSDllNHd6YWJwdVV2Z2xBWldDOWFLUUtwRFA1Z0VNUGRlblI0R01BenBjdVpCZVM2UnQwMC91VUtxMTJIT1F4RGdkMVl2UzFVV1VPbDk2TFJJTW1SMUs1TVZ4eitkVmw1VEsyd2trVzhWQVpQR1JmdUhZbjlpSjJKLzRxc0dDUGtHRjJ4SWtBTUxrSTdwRTI3bTUyQ1MxU1UvNlByY3lHWllzVjF5d2hMRFhWRmJKWm1DOHNtU25RUENyWG8yQ1ZKdTJjTlVFSWZjMTB0eDVLYw', 'is_thumbnail' => false],
+                ['color' => 'Natural Titanium (Milanese)', 'file' => 'Apple/AppleWatchUltra4_NaturalMilanese.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MK0A4ref_VW_34FR+watch-case-49-titanium-natural-ultra4_VW_34FR+watch-face-49-ultra4_VW_34FR_GEO_IN?wid=5120&hei=3280&bgc=fafafa&trim=1&fmt=p-jpg&qlt=80&.v=b3ZqU3dLeFQ1SWM0RjRLbW9jaDJGWGpDV2hhem5qNnpDenFtKzI1OXdzYkpncG05NXptdno5VmVNOFY1RGFaTGJpT21OZXBRS3hiMkFCb2hyMGpHMDBnQnJNRWtmRWU0LzNSaEtzZTZQRkQ1TVNLL240MU9raWdnOHdBcXlRWUdtTk5pK2VWTVRqeW1FekJWR3dQUlpwUDhoaDQvQk1qdG9oYWwxVDBSWE5ueFBYN1QxYzVKQXZvbXpRaU9oa2xkbE51R3pJRHdScytPbjV6YlZ6V0xqYUVRUW5GSXlZUmR0b2x6T0NoWk82Zw', 'is_thumbnail' => false],
             ],
         ],
         [
@@ -333,7 +339,8 @@ return [
                 ['color' => 'Silver', 'storage_gb' => 256, 'ram_gb' => 0, 'price' => 129900, 'stock_quantity' => 10],
             ],
             'images' => [
-                ['color' => 'Space Black', 'file' => 'Apple/iPadPro13_M5.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/ipad-card-40-pro-202405?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => true],
+                ['color' => 'Space Black', 'file' => 'Apple/iPadPro13_M5.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/ipad-pro-finish-select-202405-13inch-spaceblack?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => true],
+                ['color' => 'Silver', 'file' => 'Apple/iPadPro13_M5_Silver.webp', 'source_url' => 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/ipad-pro-finish-select-202405-13inch-silver?wid=1200&hei=1200&fmt=png-alpha', 'is_thumbnail' => false],
             ],
         ],
         [
@@ -385,6 +392,9 @@ return [
             ],
             'images' => [
                 ['color' => 'Cobalt Violet', 'file' => 'Samsung/GalaxyS26Ultra_CobaltViolet.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/s2602/gallery/in-galaxy-s26-ultra-s948-sm-s948bzvbins-550793678?$1164_776_PNG$', 'is_thumbnail' => true],
+                ['color' => 'Black', 'file' => 'Samsung/GalaxyS26Ultra_Black.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/s2602/gallery/in-galaxy-s26-ultra-s948-sm-s948bzkbins-550793492?$1164_776_PNG$', 'is_thumbnail' => false],
+                ['color' => 'Sky Blue', 'file' => 'Samsung/GalaxyS26Ultra_SkyBlue.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/s2602/gallery/in-galaxy-s26-ultra-s948-sm-s948blbbins-550793417?$1164_776_PNG$', 'is_thumbnail' => false],
+                ['color' => 'White', 'file' => 'Samsung/GalaxyS26Ultra_White.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/s2602/gallery/in-galaxy-s26-ultra-s948-sm-s948bzwbins-550793901?$1164_776_PNG$', 'is_thumbnail' => false],
             ],
         ],
         [
@@ -410,6 +420,9 @@ return [
             ],
             'images' => [
                 ['color' => 'White', 'file' => 'Samsung/GalaxyS26_White.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/s2602/gallery/in-galaxy-s26-s942-sm-s942bzwcins-550883891?$1164_776_PNG$', 'is_thumbnail' => true],
+                ['color' => 'Cobalt Violet', 'file' => 'Samsung/GalaxyS26_CobaltViolet.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/s2602/gallery/in-galaxy-s26-s942-sm-s942bzvcins-550883853?$1164_776_PNG$', 'is_thumbnail' => false],
+                ['color' => 'Black', 'file' => 'Samsung/GalaxyS26_Black.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/s2602/gallery/in-galaxy-s26-s942-sm-s942bzkcins-550883815?$1164_776_PNG$', 'is_thumbnail' => false],
+                ['color' => 'Sky Blue', 'file' => 'Samsung/GalaxyS26_SkyBlue.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/s2602/gallery/in-galaxy-s26-s942-sm-s942blbcins-550883777?$1164_776_PNG$', 'is_thumbnail' => false],
             ],
         ],
         [
@@ -435,6 +448,8 @@ return [
             ],
             'images' => [
                 ['color' => 'Lavender', 'file' => 'Samsung/GalaxyZFold8_Lavender.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/f2607/gallery/in-galaxy-z-fold8-f971-sm-f971blvdins-553724010?$1164_776_PNG$', 'is_thumbnail' => true],
+                ['color' => 'Graphite', 'file' => 'Samsung/GalaxyZFold8_Graphite.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/f2607/gallery/in-galaxy-z-fold8-f971-sm-f971bzkdins-553724056?$1164_776_PNG$', 'is_thumbnail' => false],
+                ['color' => 'Cream', 'file' => 'Samsung/GalaxyZFold8_Cream.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/f2607/gallery/in-galaxy-z-fold8-f971-sm-f971bzwdins-553724101?$1164_776_PNG$', 'is_thumbnail' => false],
             ],
         ],
         [
@@ -483,6 +498,8 @@ return [
             ],
             'images' => [
                 ['color' => 'Black', 'file' => 'Samsung/GalaxyBuds4Pro_Black.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/s2602/gallery/in-galaxy-buds4-r640-sm-r640nzkainu-550974206?$1164_776_PNG$', 'is_thumbnail' => true],
+                ['color' => 'White', 'file' => 'Samsung/GalaxyBuds4Pro_White.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/s2602/gallery/in-galaxy-buds4-r640-sm-r640nzwainu-550974227?$1164_776_PNG$', 'is_thumbnail' => false],
+                ['color' => 'Pink Gold', 'file' => 'Samsung/GalaxyBuds4Pro_PinkGold.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/s2602/gallery/in-galaxy-buds4-r640-579471-sm-r640nzdainu-550978433?$1164_776_PNG$', 'is_thumbnail' => false],
             ],
         ],
         [
@@ -530,6 +547,9 @@ return [
             ],
             'images' => [
                 ['color' => 'Graphite (40mm BT)', 'file' => 'Samsung/GalaxyWatch9_Graphite.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/f2607/gallery/in-galaxy-watch9-l350-sm-l350nzkains-553764007?$1164_776_PNG$', 'is_thumbnail' => true],
+                ['color' => 'Graphite (44mm BT)', 'file' => 'Samsung/GalaxyWatch9_Graphite.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/f2607/gallery/in-galaxy-watch9-l350-sm-l350nzkains-553764007?$1164_776_PNG$', 'is_thumbnail' => false],
+                ['color' => 'Silver (44mm LTE)', 'file' => 'Samsung/GalaxyWatch9_Silver.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/f2607/gallery/in-galaxy-watch9-l355-sm-l355fzsains-553764155?$1164_776_PNG$', 'is_thumbnail' => false],
+                ['color' => 'Cream (40mm LTE)', 'file' => 'Samsung/GalaxyWatch9_Cream.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/f2607/gallery/in-galaxy-watch9-l345-sm-l345fzeains-553764113?$1164_776_PNG$', 'is_thumbnail' => false],
             ],
         ],
         [
@@ -553,6 +573,7 @@ return [
             ],
             'images' => [
                 ['color' => 'Titanium Silver (47mm LTE)', 'file' => 'Samsung/GalaxyWatchUltra2_Silver.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/f2607/gallery/in-galaxy-watch-ultra2-l710-sm-l715fzsains-553717152?$1164_776_PNG$', 'is_thumbnail' => true],
+                ['color' => 'Titanium Gray (47mm LTE)', 'file' => 'Samsung/GalaxyWatchUltra2_Gray.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/f2607/gallery/in-galaxy-watch-ultra2-l710-sm-l715fzkains-553717139?$1164_776_PNG$', 'is_thumbnail' => false],
             ],
         ],
         [
@@ -577,6 +598,7 @@ return [
             ],
             'images' => [
                 ['color' => 'Gray', 'file' => 'Samsung/GalaxyTabS11Ultra_Gray.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/sm-x930nzaainu/gallery/in-galaxy-tab-s11-ultra-sm-x930-sm-x930nzaainu-549643508?$1164_776_PNG$', 'is_thumbnail' => true],
+                ['color' => 'Silver', 'file' => 'Samsung/GalaxyTabS11Ultra_Silver.webp', 'source_url' => 'https://images.samsung.com/is/image/samsung/p6pim/in/sm-x930nzsainu/gallery/in-galaxy-tab-s11-ultra-sm-x930-sm-x930nzsainu-549651637?$1164_776_PNG$', 'is_thumbnail' => false],
             ],
         ],
 
@@ -604,7 +626,10 @@ return [
                 ['color' => 'Obsidian', 'storage_gb' => 512, 'ram_gb' => 12, 'price' => 104999, 'stock_quantity' => 14],
             ],
             'images' => [
-                ['color' => 'Frost', 'file' => 'Google/Pixel11_Frost.webp', 'source_url' => 'https://lh3.googleusercontent.com/TYusFWeLQ-TXCavM5MVDorMVhVt6-prfle5WdHE44DewmtbCmFbdhK7v5lUnvK3Ta7khXLAb8VmWRbez-YEj7k7BZGAHWaooaw=s0-rp', 'is_thumbnail' => true],
+                ['color' => 'Frost', 'file' => 'Google/Pixel11_Frost.webp', 'source_url' => 'https://lh3.googleusercontent.com/kyHms-QRU2yPH7fecJnDdhXdRXWYQOismjTeOPYkQAZyzuS2VM6XjcmLnK_DxKw395F45EvItfctXpBadIOZhrN6lpqhB55pCw=s1200-rp', 'is_thumbnail' => true],
+                ['color' => 'Pistachio', 'file' => 'Google/Pixel11_Pistachio.webp', 'source_url' => 'https://lh3.googleusercontent.com/LTfMTGxX6IvZ_UM1lkAEEKzPLnSyT06dxlXDaI6oO5GMYXmH5k-hQZkG-Ih7kQ-X3u1wJSjJijP5AZjVIKWsn-r5fnjmrwwypT0=s1200-rp', 'is_thumbnail' => false],
+                ['color' => 'Hibiscus', 'file' => 'Google/Pixel11_Hibiscus.webp', 'source_url' => 'https://lh3.googleusercontent.com/0VOxObyXiZffXgacyS_cNfA69J3yoRRU18Bu5kB-0TSzp3qM_AXiYT6GVozW1GKdeUWkaQ35w1p2K3mS4gfyd9rfiZA5v04mooLP=s1200-rp', 'is_thumbnail' => false],
+                ['color' => 'Obsidian', 'file' => 'Google/Pixel11_Obsidian.webp', 'source_url' => 'https://lh3.googleusercontent.com/m1Q2dS0qtngdX5gkxk02gjVTEHH43DK9d2l3RqAv0MbWwA7xKBoY30pmZH01PC9LJ88Kvhs29nSVrcF4YJcMINKSb8dwNmSaEmJW=s1200-rp', 'is_thumbnail' => false],
             ],
         ],
         [
@@ -631,7 +656,10 @@ return [
                 ['color' => 'Obsidian', 'storage_gb' => 512, 'ram_gb' => 16, 'price' => 134999, 'stock_quantity' => 15],
             ],
             'images' => [
-                ['color' => 'Canyon', 'file' => 'Google/Pixel11Pro_Canyon.webp', 'source_url' => 'https://lh3.googleusercontent.com/Mmz4unPZjO1LzNBtLRrP-hcPgBteLcQUCgd7Oriemq958XJPsQIk1BbqYp-IBURzJjxpGCD-UIlgNhYhVg41JcNwSk6LP9PfJgU=s0-rp', 'is_thumbnail' => true],
+                ['color' => 'Canyon', 'file' => 'Google/Pixel11Pro_Canyon.webp', 'source_url' => 'https://lh3.googleusercontent.com/lpfGf03oOHLWt_ZLnQxcmkGtPG8V1Oa1H-7YGp_TTkil3QWiZERY1WfhPHEhj8cDzZJ_ygYt-1MguOYSxDdVWNUfQpnx4J8C9bf8=s1200-rp', 'is_thumbnail' => true],
+                ['color' => 'Olive', 'file' => 'Google/Pixel11Pro_Olive.webp', 'source_url' => 'https://lh3.googleusercontent.com/tVFgCRdJalTzpO-snfPSnaAvnnITU9BOQKoo_-WloTUJ_qDCg-tiCuyVulUC6tuNZciZenqq1OOtksBAaPFqrKnwf_fKOVD14A=s1200-rp', 'is_thumbnail' => false],
+                ['color' => 'Fog', 'file' => 'Google/Pixel11Pro_Fog.webp', 'source_url' => 'https://lh3.googleusercontent.com/z9YDvMS3im_9IxTkZrqOpFKbnsR7NwOJ6anTSxUJmuj7MxNPD6D0lZIAXnqGk33QNnI2sEpe1w3kNosJHy8yuZgA85M1BFJXvxA=s1200-rp', 'is_thumbnail' => false],
+                ['color' => 'Obsidian', 'file' => 'Google/Pixel11Pro_Obsidian.webp', 'source_url' => 'https://lh3.googleusercontent.com/gpbBXzjLYB_aEpldnNTAhV1i5y9U59wyiopML6Wv3rQ1Mdj_J2CbHwGbscP5UbE4xsgxKoRf2dKSCvwVrScOINc60xXoxKiI055D=s1200-rp', 'is_thumbnail' => false],
             ],
         ],
         [
@@ -680,6 +708,9 @@ return [
             ],
             'images' => [
                 ['color' => 'Porcelain', 'file' => 'Google/PixelBudsPro2_Porcelain.webp', 'source_url' => 'https://lh3.googleusercontent.com/AKMF7ag_Y9z9bGNp8YYu7fLInQ5lowboqZbPrTnJoUzH2_rXLPbLcP1gypy8dTkXL8Z9S24uR2C9RozTrUazIrhwyMb4Aw7cUF4=s0-rp', 'is_thumbnail' => true],
+                ['color' => 'Hazel', 'file' => 'Google/PixelBudsPro2_Hazel.webp', 'source_url' => 'https://lh3.googleusercontent.com/Cg0mRTlLcv7MQOleMoc-I0ulHSAEhQdamrN3yZxe1ygsbWoFxMlHjj5ArXcsX_T5qHXyAXFk34j3aRGYNA=s1200-rp', 'is_thumbnail' => false],
+                ['color' => 'Wintergreen', 'file' => 'Google/PixelBudsPro2_Wintergreen.webp', 'source_url' => 'https://pisces.bbystatic.com/image2/BestBuy_US/images/products/eadf2f1f-2738-461e-aafc-90db2b0edb44.jpg', 'is_thumbnail' => false],
+                ['color' => 'Peony', 'file' => 'Google/PixelBudsPro2_Peony.webp', 'source_url' => 'https://lh3.googleusercontent.com/B_W5OW54hCfgh1yKBVqmxsct8GehYvGTLxkUGugBlcjJJ6qcPtz-Qe4vMMfs3DzI8tGNL1ruM0uWb2VZA1G-=s1200-rp', 'is_thumbnail' => false],
             ],
         ],
         [
@@ -704,7 +735,10 @@ return [
                 ['color' => 'Champagne Gold / Canyon (45mm)', 'storage_gb' => 64, 'ram_gb' => 0, 'price' => 45900, 'stock_quantity' => 10],
             ],
             'images' => [
-                ['color' => 'Polished Silver / Fog (41mm)', 'file' => 'Google/PixelWatch5_Fog.webp', 'source_url' => 'https://lh3.googleusercontent.com/LwVaS_loZegQvF_g1e0hLANzjPsbuuF9AwXw2h-YCWYYbcoNmnp5PW5Ssll1XPy7SChtywxlKVetop5rbvgHE7tDjxshwC5PWw=s0-rp', 'is_thumbnail' => true],
+                ['color' => 'Polished Silver / Fog (41mm)', 'file' => 'Google/PixelWatch5_Fog.webp', 'source_url' => 'https://lh3.googleusercontent.com/ikUa0CR6nN3B6Eu4o13MIOk3tB1EU6CkXAycTl0mDHyqHs0L7rw0wTow9wGvy9pFSYZvCHNkLokp39LyGilpauEyDMPajisLFg=s1200-rp', 'is_thumbnail' => true],
+                ['color' => 'Matte Black / Obsidian (41mm)', 'file' => 'Google/PixelWatch5_Obsidian.webp', 'source_url' => 'https://lh3.googleusercontent.com/TNDx1WWdWHsrwg25dtU54mFyoxUXoCh68jdIbhL8VNnEGxyyaviF6-nO5SAppLN72bW3z4T9y8cX0f1_ayTAjylaIATxRHvk94s=s1200-rp', 'is_thumbnail' => false],
+                ['color' => 'Matte Black / Obsidian (45mm)', 'file' => 'Google/PixelWatch5_Obsidian.webp', 'source_url' => 'https://lh3.googleusercontent.com/TNDx1WWdWHsrwg25dtU54mFyoxUXoCh68jdIbhL8VNnEGxyyaviF6-nO5SAppLN72bW3z4T9y8cX0f1_ayTAjylaIATxRHvk94s=s1200-rp', 'is_thumbnail' => false],
+                ['color' => 'Champagne Gold / Canyon (45mm)', 'file' => 'Google/PixelWatch5_Canyon.webp', 'source_url' => 'https://lh3.googleusercontent.com/MC9EarkKqNCqzaDlJVOirwylUigpLtfh8e1A5ldsJVelFWCBKeGtOrhP3HEHWaiNxxVfu664IYWfG8lkWGqSniQCAlnRd7KfsZg=s1200-rp', 'is_thumbnail' => false],
             ],
         ],
         [
@@ -728,6 +762,7 @@ return [
             ],
             'images' => [
                 ['color' => 'Porcelain', 'file' => 'Google/PixelTablet_Porcelain.webp', 'source_url' => 'https://lh3.googleusercontent.com/HbQ7Agfrd8jkguZ-ullHqVm5Ez_m-QaTDkRoKENxrWvvUhjNZkRmb4BEkmkGFZi-ngTDdAvpne3jJIl1M3OFivGoc-i3JnlCdgY=s1200-rp', 'is_thumbnail' => true],
+                ['color' => 'Hazel', 'file' => 'Google/PixelTablet_Hazel.webp', 'source_url' => 'https://m.media-amazon.com/images/I/71XySfAlGuL.jpg', 'is_thumbnail' => false],
             ],
         ],
         [
@@ -749,6 +784,7 @@ return [
             ],
             'images' => [
                 ['color' => 'Chalk', 'file' => 'Google/NestAudio_Chalk.webp', 'source_url' => 'https://lh3.googleusercontent.com/JB4AqJ7DojvThh35uAFMqmBfEW3Pl1TUHe1o9JPJ-NyyjOr2SjEFkQ5QNANV1znf6Do=s1200-rp', 'is_thumbnail' => true],
+                ['color' => 'Charcoal', 'file' => 'Google/NestAudio_Charcoal.webp', 'source_url' => 'https://ecommerce.datablitz.com.ph/cdn/shop/products/1_2_c5604d55-aa6f-4f2d-b5b1-47a3b1065326_1024x.jpg?v=1676806891', 'is_thumbnail' => false],
             ],
         ],
     ],

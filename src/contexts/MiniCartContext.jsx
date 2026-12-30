@@ -153,7 +153,7 @@ export function MiniCartProvider({ children }) {
         fontWeight: '700',
         fontVariantNumeric: 'tabular-nums',
         letterSpacing: '-0.02em',
-        color: '#FFFFFF',
+        color: '#F6F6F8',
         background: isTrail
           ? 'rgba(0, 102, 204, 0.34)'
           : 'linear-gradient(145deg, #0A7CFF 0%, #0066CC 55%, #004FA3 100%)',

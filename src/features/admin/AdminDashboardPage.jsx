@@ -1,34 +1,31 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import {
-  AlertTriangle,
-  ArrowRight,
-  ArrowUpRight,
-  MessageSquareQuote,
-  Package,
-  RotateCcw,
-  ShoppingBag,
-  Tags,
-  Users,
-  Warehouse,
-} from 'lucide-react';
+import { ArrowRight, ArrowUpRight, AlertTriangle, MessageSquareQuote, Package, RotateCcw, ShoppingBag, Tags, Users, Warehouse } from 'lucide-react';
 import { api } from '@/services/apiClient';
-import { formatDate, formatINR } from '@/utils/format';
-import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD, SPRING_SETTLE } from '@/utils/animations';
+import { formatDate, formatINR, formatINRCompact } from '@/utils/format';
+import { SPRING_SETTLE } from '@/utils/animations';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAdminWorkspace } from '@/features/admin/AdminWorkspaceContext';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { AvatarInitials } from '@/components/ui/AvatarInitials';
 
 
-function useAnimatedCount(target, active, duration = 760) {
+function formatCountValue(num, formatter) {
+  return formatter ? formatter(num) : Math.round(num).toLocaleString('en-IN');
+}
+
+function CountNumber({ value, active, formatter, duration = 760 }) {
   const reduceMotion = useReducedMotion();
-  const numericTarget = Number(target) || 0;
-  const [value, setValue] = useState(reduceMotion ? numericTarget : 0);
+  const numericTarget = Number(value) || 0;
+  const spanRef = useRef(null);
+  const formatterRef = useRef(formatter);
+  formatterRef.current = formatter;
 
   useEffect(() => {
-    if (!active) return undefined;
+    const el = spanRef.current;
+    if (!el || !active) return undefined;
     if (reduceMotion) {
-      setValue(numericTarget);
+      el.textContent = formatCountValue(numericTarget, formatterRef.current);
       return undefined;
     }
     let rafId = 0;
@@ -36,24 +33,22 @@ function useAnimatedCount(target, active, duration = 760) {
     const tick = (now) => {
       const progress = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - progress, 3);
-      setValue(numericTarget * eased);
+      el.textContent = formatCountValue(numericTarget * eased, formatterRef.current);
       if (progress < 1) {
         rafId = requestAnimationFrame(tick);
       } else {
-        setValue(numericTarget);
+        el.textContent = formatCountValue(numericTarget, formatterRef.current);
       }
     };
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
   }, [numericTarget, active, duration, reduceMotion]);
 
-  return value;
-}
-
-function CountNumber({ value, active, formatter }) {
-  const animated = useAnimatedCount(value, active);
-  const rounded = formatter ? animated : Math.round(animated);
-  return <>{formatter ? formatter(rounded) : rounded.toLocaleString('en-IN')}</>;
+  return (
+    <span ref={spanRef}>
+      {formatCountValue(reduceMotion ? numericTarget : 0, formatter)}
+    </span>
+  );
 }
 
 export function AdminDashboardPage() {
@@ -107,19 +102,22 @@ export function AdminDashboardPage() {
   );
 
   // Real chart series derived strictly from the latest orders returned by /api/admin/dashboard.php
-  const orderBars = useMemo(() => {
-    if (!recentOrders.length) return [];
+  const { orderBars, maxOrderVal } = useMemo(() => {
+    if (!recentOrders.length) return { orderBars: [], maxOrderVal: 1 };
     const chronological = [...recentOrders].reverse();
     const maxVal = Math.max(...chronological.map((o) => Number(o.total_amount) || 0), 1);
-    return chronological.map((o) => ({
-      id: o.order_id,
-      label: `#${o.order_id}`,
-      customer: o.full_name,
-      dateLabel: formatDate(o.order_date, true),
-      amount: Number(o.total_amount) || 0,
-      status: o.status,
-      heightPct: Math.max(16, Math.round(((Number(o.total_amount) || 0) / maxVal) * 100)),
-    }));
+    return {
+      maxOrderVal: maxVal,
+      orderBars: chronological.map((o) => ({
+        id: o.order_id,
+        label: `#${o.order_id}`,
+        customer: o.full_name,
+        dateLabel: formatDate(o.order_date, true),
+        amount: Number(o.total_amount) || 0,
+        status: o.status,
+        heightPct: Math.max(14, Math.round(((Number(o.total_amount) || 0) / maxVal) * 100)),
+      })),
+    };
   }, [recentOrders]);
 
   const recentTotal = useMemo(
@@ -130,15 +128,26 @@ export function AdminDashboardPage() {
   if (loading) {
     return (
       <div className="space-y-5" aria-busy="true" aria-label="Loading overview">
-        <div className="space-y-2">
-          <div className="h-8 w-44 animate-pulse rounded-xl bg-black/[0.06]" />
-          <div className="h-4 w-72 animate-pulse rounded-lg bg-black/[0.04]" />
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-2">
+            <div className="h-3.5 w-36 animate-pulse rounded-md bg-black/[0.05]" />
+            <div className="h-8 w-36 animate-pulse rounded-xl bg-black/[0.06]" />
+          </div>
+          <div className="h-10 w-36 animate-pulse rounded-full bg-black/[0.05]" />
         </div>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="h-72 animate-pulse rounded-stage bg-black/[0.12] lg:col-span-7" />
-          <div className="h-72 animate-pulse rounded-stage bg-black/[0.05] lg:col-span-5" />
+          <div className="min-h-[435px] animate-pulse rounded-stage bg-black/[0.12] lg:col-span-7" />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
+            <div className="h-[142px] animate-pulse rounded-plinth bg-black/[0.05]" />
+            <div className="h-[142px] animate-pulse rounded-plinth bg-black/[0.05]" />
+            <div className="h-[118px] animate-pulse rounded-plinth bg-black/[0.05] sm:col-span-2 lg:col-span-1" />
+          </div>
         </div>
-        <div className="h-24 animate-pulse rounded-plinth bg-black/[0.04]" />
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {[1, 2, 3, 4, 5, 6].map((n) => (
+            <div key={n} className="h-[108px] animate-pulse rounded-plinth bg-black/[0.04]" />
+          ))}
+        </div>
         <div className="h-72 animate-pulse rounded-plinth bg-black/[0.04]" />
       </div>
     );
@@ -220,17 +229,14 @@ export function AdminDashboardPage() {
         </div>
 
         {hasPermission('reports.export') && (
-          <motion.button
+          <button
             type="button"
             onClick={() => ws?.openSection('reports')}
-            whileHover={reduceMotion ? undefined : { y: -1, scale: 1.02 }}
-            whileTap={reduceMotion ? undefined : { scale: 0.96 }}
-            transition={SPRING_GLASS_BOUNCE}
-            className="liquid-pill inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full px-4 text-[13px] font-medium text-ink transition-colors hover:bg-white"
+            className="btn-secondary btn-sm min-h-10 px-4"
           >
             <span>Reports &amp; CSV</span>
             <ArrowUpRight className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-          </motion.button>
+          </button>
         )}
       </motion.div>
 
@@ -238,17 +244,17 @@ export function AdminDashboardPage() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Monolithic Pure-Black Revenue Terminal */}
         <motion.section
-          initial={reduceMotion ? false : { opacity: 0, y: 14, scale: 0.992 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
+          initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={SPRING_SETTLE}
-          className="relative flex flex-col justify-between overflow-hidden rounded-stage bg-black p-6 text-white shadow-[0_28px_68px_-34px_rgba(0,0,0,0.58)] sm:p-8 lg:col-span-7"
+          className="relative flex flex-col justify-between overflow-hidden rounded-stage bg-obsidian p-6 text-white sm:p-8 lg:col-span-7"
         >
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="flex items-center gap-2 text-[13px] font-medium text-white/55">
+              <p className="flex items-center gap-2 text-[13px] font-medium text-white/68">
                 <span>{hasRevenue ? 'Net revenue' : 'Active catalogue'}</span>
                 {hasRevenue && (
-                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-white/80" aria-hidden="true" />
                 )}
               </p>
               <p className="mt-2.5 font-display text-[clamp(2.1rem,3.8vw,3.1rem)] font-semibold leading-none tracking-[-0.04em] text-white tabular-nums">
@@ -260,7 +266,7 @@ export function AdminDashboardPage() {
                   </>
                 )}
               </p>
-              <p className="mt-2.5 max-w-md text-[13px] leading-relaxed text-white/46">
+              <p className="mt-2.5 max-w-md text-[13px] leading-relaxed text-white/62">
                 {hasRevenue
                   ? 'Active orders excluding cancelled, rejected, and returned totals.'
                   : 'Revenue and order records are scoped to Admin and Order & Support roles.'}
@@ -268,42 +274,39 @@ export function AdminDashboardPage() {
             </div>
 
             {hasPermission('orders.manage') && (
-              <motion.button
+              <button
                 type="button"
                 onClick={() => ws?.openSection('orders')}
-                whileHover={reduceMotion ? undefined : { y: -1, scale: 1.03 }}
-                whileTap={reduceMotion ? undefined : { scale: 0.95 }}
-                transition={SPRING_GLASS_BOUNCE}
-                className="group inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-white/[0.16]"
+                className="group inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/18 bg-white/[0.08] px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-white/[0.16]"
               >
                 <span>Open orders</span>
                 <ArrowRight
                   className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
                   aria-hidden="true"
                 />
-              </motion.button>
+              </button>
             )}
           </div>
 
-          {/* Animated Institutional Order-Value Bar Chart */}
+          {/* Animated Institutional Order-Value Bar Chart with Y-Axis Scale */}
           {hasRevenue && orderBars.length > 0 ? (
-            <div className="mt-7 border-t border-white/10 pt-5">
+            <div className="mt-7 border-t border-white/12 pt-5">
               <div className="mb-4 flex min-h-5 items-center justify-between gap-3 text-[12px]">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.span
                     key={activeBar ? `bar-${activeBar.id}` : 'summary'}
-                    initial={reduceMotion ? false : { opacity: 0, y: 4 }}
+                    initial={reduceMotion ? false : { opacity: 0, y: 3 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={reduceMotion ? false : { opacity: 0, y: -4, transition: { duration: 0.1 } }}
+                    exit={reduceMotion ? false : { opacity: 0, y: -3, transition: { duration: 0.1 } }}
                     transition={SPRING_SETTLE}
-                    className="truncate font-medium text-white/58"
+                    className="truncate font-medium text-white/68"
                   >
                     {activeBar
                       ? `${activeBar.label} · ${activeBar.customer} · ${activeBar.status}`
                       : `Latest ${orderBars.length} orders · Avg ${formatINR(recentTotal / orderBars.length)}`}
                   </motion.span>
                 </AnimatePresence>
-                <span className="shrink-0 font-semibold text-white tabular-nums">
+                <span className="min-w-[96px] shrink-0 text-right font-semibold text-white tabular-nums">
                   {activeBar ? (
                     formatINR(activeBar.amount)
                   ) : (
@@ -312,96 +315,107 @@ export function AdminDashboardPage() {
                 </span>
               </div>
 
-              {/* Chart Plot Area with Hairline Horizontal Guides */}
-              <div className="relative h-44 pt-8">
-                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-8 bottom-7 flex flex-col justify-between">
-                  <div className="border-t border-dashed border-white/[0.08]" />
-                  <div className="border-t border-dashed border-white/[0.08]" />
-                  <div className="border-t border-white/[0.12]" />
+              {/* Chart Plot Area with Crisp Y-Axis Ticks */}
+              <div className="grid h-44 grid-cols-[auto_1fr] gap-3 pt-8">
+                <div
+                  aria-hidden="true"
+                  className="flex flex-col justify-between pb-7 text-right font-mono text-[11px] leading-none text-white/62 tabular-nums"
+                >
+                  <span>{formatINRCompact(maxOrderVal)}</span>
+                  <span>{formatINRCompact(maxOrderVal / 2)}</span>
+                  <span>₹0</span>
                 </div>
 
-                <div
-                  className="relative flex h-full items-end gap-3"
-                  onMouseLeave={() => setHoveredBar(null)}
-                >
-                  {orderBars.map((bar, idx) => {
-                    const focused = hoveredBar === idx;
-                    return (
-                      <button
-                        key={bar.id}
-                        type="button"
-                        onMouseEnter={() => setHoveredBar(idx)}
-                        onFocus={() => setHoveredBar(idx)}
-                        onClick={() => ws?.openOrder(bar.id)}
-                        aria-label={`Open order ${bar.label} for ${formatINR(bar.amount)}`}
-                        className="group relative flex h-full flex-1 cursor-pointer flex-col items-center justify-end gap-2 focus:outline-none"
-                      >
-                        <div className="relative flex w-full flex-1 items-end justify-center">
-                          <AnimatePresence>
-                            {focused && (
-                              <motion.span
-                                initial={reduceMotion ? false : { opacity: 0, y: 6, scale: 0.9 }}
-                                animate={{ opacity: 1, y: 0, scale: 1 }}
-                                exit={reduceMotion ? false : { opacity: 0, y: 4, scale: 0.92 }}
-                                transition={SPRING_GLASS_BOUNCE}
-                                style={{ bottom: `calc(${bar.heightPct}% + 8px)` }}
-                                className="pointer-events-none absolute z-10 whitespace-nowrap rounded-full bg-white px-2.5 py-1 text-[10.5px] font-semibold text-black shadow-lg tabular-nums"
-                              >
-                                {formatINR(bar.amount)}
-                              </motion.span>
-                            )}
-                          </AnimatePresence>
+                <div className="relative h-full">
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 bottom-7 flex flex-col justify-between">
+                    <div className="border-t border-dashed border-white/[0.12]" />
+                    <div className="border-t border-dashed border-white/[0.12]" />
+                    <div className="border-t border-white/[0.18]" />
+                  </div>
 
-                          <motion.span
-                            initial={reduceMotion ? false : { scaleY: 0, opacity: 0.35 }}
-                            animate={{
-                              scaleY: 1,
-                              opacity: hoveredBar === null || focused ? 1 : 0.3,
-                            }}
-                            transition={
-                              reduceMotion
-                                ? { duration: 0.1 }
-                                : {
-                                    scaleY: { ...SPRING_SETTLE, delay: 0.12 + idx * 0.065 },
-                                    opacity: { duration: 0.18 },
-                                  }
-                            }
-                            style={{ height: `${bar.heightPct}%`, transformOrigin: 'bottom' }}
-                            className={`block w-full max-w-[44px] rounded-t-[10px] rounded-b-[3px] transition-colors duration-200 ${
-                              focused ? 'bg-brand' : 'bg-white/90 group-hover:bg-brand'
-                            }`}
-                          />
-                        </div>
-
-                        <span
-                          className={`text-[11px] font-medium tabular-nums transition-colors ${
-                            focused ? 'text-white' : 'text-white/44'
-                          }`}
+                  <div
+                    className="relative flex h-full items-end justify-around gap-3 px-2"
+                    onMouseLeave={() => setHoveredBar(null)}
+                  >
+                    {orderBars.map((bar, idx) => {
+                      const focused = hoveredBar === idx;
+                      return (
+                        <button
+                          key={bar.id}
+                          type="button"
+                          onMouseEnter={() => setHoveredBar(idx)}
+                          onFocus={() => setHoveredBar(idx)}
+                          onClick={() => ws?.openOrder(bar.id)}
+                          aria-label={`Open order ${bar.label} for ${formatINR(bar.amount)}`}
+                          className="group relative flex h-full flex-1 cursor-pointer flex-col items-center justify-end gap-2 focus:outline-none"
                         >
-                          {bar.label}
-                        </span>
-                      </button>
-                    );
-                  })}
+                          <div className="relative flex w-full flex-1 items-end justify-center">
+                            <AnimatePresence>
+                              {focused && (
+                                <motion.span
+                                  initial={reduceMotion ? false : { opacity: 0, y: 4, scale: 0.94 }}
+                                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                                  exit={reduceMotion ? false : { opacity: 0, y: 2, scale: 0.96 }}
+                                  transition={SPRING_SETTLE}
+                                  style={{ bottom: `calc(${bar.heightPct}% + 8px)` }}
+                                  className="pointer-events-none absolute z-10 whitespace-nowrap rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-ink tabular-nums"
+                                >
+                                  {formatINR(bar.amount)}
+                                </motion.span>
+                              )}
+                            </AnimatePresence>
+
+                            <motion.span
+                              initial={reduceMotion ? false : { scaleY: 0, opacity: 0.4 }}
+                              animate={{
+                                scaleY: 1,
+                                opacity: hoveredBar === null || focused ? 1 : 0.35,
+                              }}
+                              transition={
+                                reduceMotion
+                                  ? { duration: 0.1 }
+                                  : {
+                                      scaleY: { ...SPRING_SETTLE, delay: 0.1 + idx * 0.055 },
+                                      opacity: { duration: 0.16 },
+                                    }
+                              }
+                              style={{ height: `${bar.heightPct}%`, transformOrigin: 'bottom' }}
+                              className={`block w-full max-w-[52px] rounded-t-[8px] rounded-b-[2px] transition-colors duration-150 ${
+                                focused ? 'bg-brand' : 'bg-white/90 group-hover:bg-brand'
+                              }`}
+                            />
+                          </div>
+
+                          <span
+                            className={`text-[11px] font-medium tabular-nums transition-colors ${
+                              focused ? 'text-white' : 'text-white/62'
+                            }`}
+                          >
+                            {bar.label}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             </div>
           ) : (
-            <div className="mt-7 grid grid-cols-3 gap-3 border-t border-white/10 pt-5">
+            <div className="mt-7 grid grid-cols-3 gap-3 border-t border-white/12 pt-5">
               <div>
-                <p className="text-[12px] text-white/45">Low stock</p>
+                <p className="text-[12px] text-white/62">Low stock</p>
                 <p className="mt-1 text-[22px] font-semibold text-white tabular-nums">
                   <CountNumber value={lowStock} active={ready} />
                 </p>
               </div>
               <div>
-                <p className="text-[12px] text-white/45">Out of stock</p>
+                <p className="text-[12px] text-white/62">Out of stock</p>
                 <p className="mt-1 text-[22px] font-semibold text-white tabular-nums">
                   <CountNumber value={outOfStock} active={ready} />
                 </p>
               </div>
               <div>
-                <p className="text-[12px] text-white/45">Reserved</p>
+                <p className="text-[12px] text-white/62">Reserved</p>
                 <p className="mt-1 text-[22px] font-semibold text-white tabular-nums">
                   <CountNumber value={reservedUnits} active={ready} />
                 </p>
@@ -421,25 +435,19 @@ export function AdminDashboardPage() {
                 type="button"
                 disabled={!allowed}
                 onClick={() => allowed && card.action()}
-                initial={reduceMotion ? false : { opacity: 0, x: 14 }}
+                initial={reduceMotion ? false : { opacity: 0, x: 10 }}
                 animate={{ opacity: 1, x: 0 }}
-                whileHover={allowed && !reduceMotion ? { y: -2, scale: 1.006 } : undefined}
-                whileTap={allowed && !reduceMotion ? { scale: 0.98 } : undefined}
-                transition={{
-                  opacity: { ...SPRING_SETTLE, delay: 0.08 + idx * 0.06 },
-                  x: { ...SPRING_SETTLE, delay: 0.08 + idx * 0.06 },
-                  y: SPRING_GLASS_BOUNCE,
-                  scale: SPRING_GLASS_BOUNCE,
-                }}
+                whileTap={allowed && !reduceMotion ? { scale: 0.985 } : undefined}
+                transition={{ ...SPRING_SETTLE, delay: 0.06 + idx * 0.05 }}
                 className={`group flex w-full items-center justify-between gap-4 rounded-plinth border p-5 text-left transition-colors ${
                   card.value > 0
                     ? card.activeTone
-                    : 'border-black/[0.06] bg-surface hover:bg-white'
+                    : 'border-line bg-surface hover:border-line-strong'
                 } ${allowed ? 'cursor-pointer' : 'cursor-default'}`}
               >
                 <div>
                   <div className="flex items-center gap-2.5">
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-black/[0.06] text-ink">
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-card bg-canvas text-ink">
                       <Icon className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
                     </span>
                     {card.value > 0 && (
@@ -456,7 +464,7 @@ export function AdminDashboardPage() {
                 </div>
 
                 {allowed && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-surface px-3.5 py-2 text-[12px] font-semibold text-ink shadow-xs transition-[background-color,color] group-hover:bg-black group-hover:text-white">
+                  <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-surface px-3.5 py-2 text-[12px] font-semibold text-ink ring-1 ring-black/[0.06] transition-[background-color,color] group-hover:bg-obsidian group-hover:text-white">
                     {card.cta}{' '}
                     <ArrowRight
                       className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
@@ -572,20 +580,15 @@ export function AdminDashboardPage() {
               key={m.label}
               type="button"
               onClick={onClick}
-              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+              initial={reduceMotion ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              whileHover={reduceMotion ? undefined : { y: -3, scale: 1.015 }}
-              whileTap={reduceMotion ? undefined : { scale: 0.96 }}
-              transition={{
-                opacity: { ...SPRING_SETTLE, delay: 0.16 + idx * 0.038 },
-                y: { ...SPRING_SETTLE, delay: 0.16 + idx * 0.038 },
-                scale: SPRING_GLASS_BOUNCE,
-              }}
-              className="group flex cursor-pointer flex-col items-start rounded-plinth border border-black/[0.06] bg-surface p-4 text-left shadow-(--shadow-card) transition-colors hover:border-black/[0.14]"
+              whileTap={reduceMotion ? undefined : { scale: 0.985 }}
+              transition={{ ...SPRING_SETTLE, delay: 0.12 + idx * 0.03 }}
+              className="group flex cursor-pointer flex-col items-start rounded-plinth border border-line bg-surface p-4 text-left transition-colors hover:border-line-strong"
             >
               <span className="flex w-full items-center justify-between">
                 <Icon className="h-4 w-4 text-ink-subtle transition-colors group-hover:text-ink" strokeWidth={1.75} aria-hidden="true" />
-                <ArrowUpRight className="h-3.5 w-3.5 text-ink-subtle opacity-0 transition-[opacity,transform] duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" aria-hidden="true" />
+                <ArrowUpRight className="h-3.5 w-3.5 text-ink-subtle opacity-0 transition-opacity duration-150 group-hover:opacity-100" aria-hidden="true" />
               </span>
               <span className="mt-3 text-[12px] font-medium text-ink-muted">{m.label}</span>
               <span className={`mt-1 font-display text-[24px] font-semibold leading-none tracking-[-0.03em] tabular-nums ${valueClass}`}>
@@ -595,10 +598,10 @@ export function AdminDashboardPage() {
           ) : (
             <motion.div
               key={m.label}
-              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+              initial={reduceMotion ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ ...SPRING_SETTLE, delay: 0.16 + idx * 0.038 }}
-              className="flex flex-col items-start rounded-plinth border border-black/[0.05] bg-surface/80 p-4"
+              transition={{ ...SPRING_SETTLE, delay: 0.12 + idx * 0.03 }}
+              className="flex flex-col items-start rounded-plinth border border-line bg-surface p-4"
             >
               <Icon className="h-4 w-4 text-ink-subtle" strokeWidth={1.75} aria-hidden="true" />
               <span className="mt-3 text-[12px] font-medium text-ink-muted">{m.label}</span>
@@ -613,83 +616,122 @@ export function AdminDashboardPage() {
       {/* Recent Orders Ledger */}
       {hasPermission('orders.manage') && (
         <motion.section
-          initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+          initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ ...SPRING_GLASS_CARD, delay: 0.28 }}
-          className="overflow-hidden rounded-plinth border border-black/[0.06] bg-surface shadow-[0_18px_46px_-34px_rgba(0,0,0,0.18)]"
+          transition={{ ...SPRING_SETTLE, delay: 0.2 }}
+          className="overflow-hidden rounded-plinth border border-line bg-surface"
         >
-          <div className="flex items-center justify-between gap-4 border-b border-black/[0.06] px-6 py-4">
-            <div>
+          <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4 sm:px-6">
+            <div className="min-w-0">
               <h2 className="font-display text-[17px] font-semibold tracking-[-0.02em] text-ink">
                 Recent orders
               </h2>
-              <p className="text-[13px] text-ink-muted">Select any order to inspect fulfillment and shipment inline.</p>
+              <p className="truncate text-[13px] text-ink-muted">
+                Select any order to inspect fulfillment inline.
+              </p>
             </div>
-            <motion.button
+            <button
               type="button"
               onClick={() => ws?.openSection('orders')}
-              whileTap={reduceMotion ? undefined : { scale: 0.95 }}
-              className="group inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full bg-canvas px-3.5 text-[13px] font-semibold text-ink transition-colors hover:bg-black hover:text-white"
+              className="group inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full bg-canvas px-3.5 text-[13px] font-semibold text-ink transition-colors hover:bg-obsidian hover:text-white"
             >
-              View all{' '}
+              <span>View all</span>
               <ArrowRight
-                className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
                 aria-hidden="true"
               />
-            </motion.button>
+            </button>
           </div>
 
           {recentOrders.length === 0 ? (
             <p className="py-14 text-center text-[14px] text-ink-muted">No orders placed yet.</p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-[14px]">
-                <thead className="bg-canvas/70 text-[12px] font-medium text-ink-muted">
-                  <tr>
-                    <th className="px-6 py-3">Order</th>
-                    <th className="px-4 py-3">Customer</th>
-                    <th className="px-4 py-3">Date</th>
-                    <th className="px-4 py-3 text-right">Amount</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-6 py-3 text-right">Inspect</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-black/[0.05]">
-                  {recentOrders.map((ord, idx) => (
-                    <motion.tr
-                      key={ord.order_id}
-                      initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ ...SPRING_SETTLE, delay: 0.34 + idx * 0.035 }}
-                      onClick={() => ws?.openOrder(ord.order_id)}
-                      className="group cursor-pointer transition-colors hover:bg-canvas/70"
-                    >
-                      <td className="px-6 py-3.5 font-semibold text-ink tabular-nums">
-                        #{ord.order_id}
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <p className="font-medium text-ink">{ord.full_name}</p>
-                        <p className="text-[12px] text-ink-muted">{ord.email}</p>
-                      </td>
-                      <td className="px-4 py-3.5 text-ink-muted tabular-nums">
-                        {formatDate(ord.order_date, true)}
-                      </td>
-                      <td className="px-4 py-3.5 text-right font-semibold text-ink tabular-nums">
+            <>
+              {/* Desktop Table */}
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full text-left text-[14px]">
+                  <thead className="bg-canvas/75 text-[12px] font-medium text-ink-muted">
+                    <tr>
+                      <th className="px-6 py-3">Order</th>
+                      <th className="px-4 py-3">Customer</th>
+                      <th className="px-4 py-3">Date</th>
+                      <th className="px-4 py-3 text-right">Amount</th>
+                      <th className="px-4 py-3">Status</th>
+                      <th className="px-6 py-3 text-right">Inspect</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {recentOrders.map((ord) => (
+                      <tr
+                        key={ord.order_id}
+                        onClick={() => ws?.openOrder(ord.order_id)}
+                        className="group cursor-pointer transition-colors hover:bg-canvas/70"
+                      >
+                        <td className="px-6 py-3.5 font-semibold text-ink tabular-nums">
+                          #{ord.order_id}
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <div className="flex items-center gap-3">
+                            <AvatarInitials name={ord.full_name} tone="dark" />
+                            <div className="min-w-0">
+                              <p className="truncate font-medium text-ink">{ord.full_name}</p>
+                              <p className="truncate text-[12px] text-ink-muted">{ord.email}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3.5 text-ink-muted tabular-nums">
+                          {formatDate(ord.order_date, true)}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3.5 text-right font-semibold text-ink tabular-nums">
+                          {formatINR(ord.total_amount)}
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <StatusBadge status={ord.status} />
+                        </td>
+                        <td className="px-6 py-3.5 text-right">
+                          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-canvas text-ink-muted transition-colors group-hover:bg-obsidian group-hover:text-white">
+                            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Stacked Order Cards */}
+              <div className="divide-y divide-line md:hidden">
+                {recentOrders.map((ord) => (
+                  <button
+                    key={ord.order_id}
+                    type="button"
+                    onClick={() => ws?.openOrder(ord.order_id)}
+                    className="flex w-full cursor-pointer flex-col gap-2.5 p-4 text-left transition-colors active:bg-canvas"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <AvatarInitials name={ord.full_name} size="sm" tone="dark" />
+                        <div className="min-w-0">
+                          <p className="truncate text-[14px] font-semibold text-ink">
+                            #{ord.order_id} · {ord.full_name}
+                          </p>
+                          <p className="text-[12px] text-ink-muted tabular-nums">
+                            {formatDate(ord.order_date, true)}
+                          </p>
+                        </div>
+                      </div>
+                      <StatusBadge status={ord.status} />
+                    </div>
+                    <div className="flex items-center justify-between pl-10.5 text-[13px]">
+                      <span className="truncate text-ink-muted">{ord.email}</span>
+                      <span className="shrink-0 font-display text-[15px] font-semibold text-ink tabular-nums">
                         {formatINR(ord.total_amount)}
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <StatusBadge status={ord.status} />
-                      </td>
-                      <td className="px-6 py-3.5 text-right">
-                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-canvas text-ink-muted transition-[background-color,color] duration-200 group-hover:bg-black group-hover:text-white">
-                          <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-[1px] group-hover:-translate-y-[1px]" aria-hidden="true" />
-                        </span>
-                      </td>
-                    </motion.tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                      </span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </>
           )}
         </motion.section>
       )}

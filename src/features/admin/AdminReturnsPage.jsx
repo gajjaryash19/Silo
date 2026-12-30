@@ -178,16 +178,16 @@ export function AdminReturnsPage() {
           initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={SPRING_SETTLE}
-          className="rounded-plinth bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)]"
+          className="rounded-plinth bg-obsidian p-5 text-white"
         >
-          <span className="flex items-center justify-between text-[12px] font-medium text-white/55">
+          <span className="flex items-center justify-between text-[12px] font-medium text-white/68">
             <span>Active exposure</span>
-            <RotateCcw className="h-4 w-4 text-white/40" strokeWidth={1.75} aria-hidden="true" />
+            <RotateCcw className="h-4 w-4 text-white/60" strokeWidth={1.75} aria-hidden="true" />
           </span>
           <p className="mt-3 font-display text-[clamp(1.35rem,2.2vw,1.75rem)] font-semibold leading-none tracking-[-0.035em] text-white tabular-nums">
             {loading ? '—' : formatINR(metrics.exposure)}
           </p>
-          <p className="mt-2 text-[12px] text-white/42 tabular-nums">
+          <p className="mt-2 text-[12px] text-white/62 tabular-nums">
             {loading ? 'Loading...' : `${metrics.total} total claims`}
           </p>
         </motion.div>
@@ -226,7 +226,7 @@ export function AdminReturnsPage() {
               onClick={() => setFilter((prev) => (prev === item.filterKey ? 'all' : item.filterKey))}
               initial={reduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              whileHover={reduceMotion ? undefined : { y: -2, scale: 1.01 }}
+              
               whileTap={reduceMotion ? undefined : { scale: 0.975 }}
               transition={{
                 opacity: { ...SPRING_SETTLE, delay: 0.05 + idx * 0.045 },
@@ -263,7 +263,7 @@ export function AdminReturnsPage() {
                 aria-hidden="true"
               />
               <input
-                type="search"
+                id="admin-returns-search" name="admin_returns_search" type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search return #, order #, customer..."

@@ -232,11 +232,11 @@ export function AdminUserDetailPage({ userIdProp }) {
           initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={SPRING_SETTLE}
-          className="rounded-plinth bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)]"
+          className="rounded-plinth bg-obsidian p-5 text-white"
         >
-          <span className="flex items-center justify-between text-[12px] font-medium text-white/55">
+          <span className="flex items-center justify-between text-[12px] font-medium text-white/68">
             <span>Total spent</span>
-            <IndianRupee className="h-4 w-4 text-white/40" strokeWidth={1.75} aria-hidden="true" />
+            <IndianRupee className="h-4 w-4 text-white/60" strokeWidth={1.75} aria-hidden="true" />
           </span>
           <p className="mt-3 font-display text-[22px] font-semibold leading-none tracking-[-0.03em] text-white tabular-nums">
             {formatINR(stats.total_spent)}

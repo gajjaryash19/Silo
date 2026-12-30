@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { SPRING_SETTLE, gsap, useGSAP } from '@/utils/animations';
 import { formatINR, formatINRCompact } from '@/utils/format';
+import { SmartProductImage } from '@/components/ui/ProductImage';
 
 const EMI_TENURES = [3, 6, 9, 12];
 
@@ -18,6 +19,7 @@ const FEATURES = [
   {
     id: 'compare',
     label: 'Side-by-side compare',
+    hint: 'Live from catalog',
     description: 'Weigh pricing, finishes, stock, and full technical specs across up to 4 devices.',
     to: '/compare',
     cta: 'Open comparison matrix',
@@ -26,6 +28,7 @@ const FEATURES = [
   {
     id: 'emi',
     label: 'Transparent EMI planner',
+    hint: 'Illustrative estimate',
     description: 'Preview monthly instalments, annual rates, processing fees, and No-Cost options before checkout.',
     to: '/emi',
     cta: 'Open EMI planner',
@@ -34,6 +37,7 @@ const FEATURES = [
   {
     id: 'imei',
     label: 'IMEI & serial verification',
+    hint: 'Instant format check',
     description: 'Validate 15-digit IMEIs with instant Luhn format checks and direct brand warranty links.',
     to: '/imei-checker',
     cta: 'Verify a device',
@@ -42,6 +46,7 @@ const FEATURES = [
   {
     id: 'tracking',
     label: 'Live order tracking',
+    hint: 'PIN-code serviceability',
     description: 'Follow every fulfillment milestone and verify 6-digit PIN delivery ETAs across India.',
     to: '/track-order',
     cta: 'Track an order',
@@ -92,14 +97,13 @@ function ComparePreview({ products }) {
             key={p.product_id}
             className="flex flex-col items-center rounded-plinth border border-white/10 bg-white/[0.03] p-4 text-center sm:p-5"
           >
-            <div className="h-32 w-full sm:h-40">
-              <img
+            <div className="relative h-32 w-full sm:h-40">
+              <SmartProductImage
                 src={p.image_src}
                 alt={p.product_name}
                 width={200}
                 height={200}
-                loading="lazy"
-                className="h-full w-full object-contain"
+                paddingClass="p-1"
               />
             </div>
             <p className="mt-3 text-[12px] text-white/60">{p.brand_name}</p>
@@ -120,14 +124,16 @@ function ComparePreview({ products }) {
             {formatINRCompact(priceDiff)} apart
           </span>
         </div>
-        <div className="grid grid-cols-3 items-center py-3">
-          <span className="text-white/60">Availability</span>
-          <span className="text-center text-white/88 tabular-nums">
-            {Number(pair[0].total_stock) > 0 ? 'In stock' : 'Out of stock'}
-          </span>
-          <span className="text-center text-white/88 tabular-nums">
-            {Number(pair[1].total_stock) > 0 ? 'In stock' : 'Out of stock'}
-          </span>
+        <div className="py-3">
+          <p className="mb-1.5 text-[12px] text-white/55">Availability</p>
+          <div className="grid grid-cols-2 gap-3.5 text-center sm:gap-4">
+            <span className="font-medium text-white/90">
+              {Number(pair[0].total_stock) > 0 ? 'In stock' : 'Out of stock'}
+            </span>
+            <span className="font-medium text-white/90">
+              {Number(pair[1].total_stock) > 0 ? 'In stock' : 'Out of stock'}
+            </span>
+          </div>
         </div>
       </div>
     </div>
@@ -448,9 +454,9 @@ export function HomeFeaturesSection({ products = [], reduceMotion }) {
           '[data-features-inner]',
           { scale: 1, y: 0, opacity: 1 },
           {
-            scale: 0.965,
-            y: -36,
-            opacity: 0.62,
+            scale: 0.975,
+            y: -28,
+            opacity: 0.85,
             ease: 'none',
             scrollTrigger: {
               trigger: outerRef.current,
@@ -500,16 +506,9 @@ export function HomeFeaturesSection({ products = [], reduceMotion }) {
       >
         <div data-features-inner className="wrap origin-bottom">
           <div data-features-head className="max-w-2xl">
-            <p className="text-[13px] font-medium text-white/62">
-              <span className="silo-line-mask">
-                <span data-features-line className="inline-block">
-                  Built-in tools
-                </span>
-              </span>
-            </p>
             <h2
               id="features-section-title"
-              className="mt-2.5 font-display text-[clamp(2rem,1.4rem+2.2vw,3.35rem)] font-semibold leading-[1.03] tracking-[-0.04em] text-white"
+              className="font-display text-[clamp(2rem,1.4rem+2.2vw,3.35rem)] font-semibold leading-[1.03] tracking-[-0.04em] text-white"
             >
               <span className="silo-line-mask">
                 <span data-features-line className="inline-block">
@@ -655,7 +654,7 @@ export function HomeFeaturesSection({ products = [], reduceMotion }) {
                 </div>
 
                 <div className="mt-6 flex flex-col items-start gap-3 border-t border-white/12 pt-5 sm:flex-row sm:items-center sm:justify-between">
-                  <span className="text-[13px] text-white/60">{activeFeature.label}</span>
+                  <span className="text-[13px] text-white/60">{activeFeature.hint}</span>
                   <Link
                     to={activeFeature.to}
                     className="btn-press inline-flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-white px-5 text-[14px] font-semibold text-ink transition-colors hover:bg-canvas"

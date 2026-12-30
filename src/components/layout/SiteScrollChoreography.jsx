@@ -23,10 +23,19 @@ export function SiteScrollChoreography() {
     const seenParallax = new WeakSet();
     let rafId = null;
 
+    const hasChoreographyNode = (node) => {
+      if (!(node instanceof Element)) return false;
+      return (
+        node.matches('[data-scroll-reveal], [data-scroll-parallax]') ||
+        Boolean(node.querySelector('[data-scroll-reveal], [data-scroll-parallax]'))
+      );
+    };
+
     const scan = () => {
       const main = document.querySelector('main');
-      if (!main) return;
+      if (!main) return 0;
 
+      let added = 0;
       const revealEls = main.querySelectorAll(REVEAL_SELECTOR);
       const vh = window.innerHeight || 900;
 
@@ -59,6 +68,7 @@ export function SiteScrollChoreography() {
           { trigger: el, start: 'top 88%' }
         );
         cleanups.push(cleanup);
+        added += 1;
       });
 
       const parallaxEls = main.querySelectorAll(PARALLAX_SELECTOR);
@@ -82,15 +92,19 @@ export function SiteScrollChoreography() {
           }
         );
         cleanups.push(() => tween.kill());
+        added += 1;
       });
+
+      return added;
     };
 
     const scheduleScan = () => {
       if (rafId !== null) return;
       rafId = requestAnimationFrame(() => {
         rafId = null;
-        scan();
-        ScrollTrigger.refresh();
+        if (scan() > 0) {
+          ScrollTrigger.refresh();
+        }
       });
     };
 
@@ -100,7 +114,16 @@ export function SiteScrollChoreography() {
     const main = document.querySelector('main');
     const mo =
       main && typeof MutationObserver !== 'undefined'
-        ? new MutationObserver(scheduleScan)
+        ? new MutationObserver((records) => {
+            for (const record of records) {
+              for (const node of record.addedNodes) {
+                if (hasChoreographyNode(node)) {
+                  scheduleScan();
+                  return;
+                }
+              }
+            }
+          })
         : null;
     mo?.observe(main, { childList: true, subtree: true });
 

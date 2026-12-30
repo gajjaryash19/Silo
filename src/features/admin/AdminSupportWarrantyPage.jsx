@@ -212,15 +212,15 @@ export function AdminSupportPage() {
           transition={SPRING_SETTLE}
           className="flex cursor-pointer flex-col justify-between rounded-plinth bg-black p-5 text-left text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)] transition-transform hover:-translate-y-0.5"
         >
-          <span className="flex w-full items-center justify-between text-[12px] font-medium text-white/55">
+          <span className="flex w-full items-center justify-between text-[12px] font-medium text-white/68">
             <span>Open tickets</span>
-            <LifeBuoy className="h-4 w-4 text-white/40" strokeWidth={1.75} aria-hidden="true" />
+            <LifeBuoy className="h-4 w-4 text-white/60" strokeWidth={1.75} aria-hidden="true" />
           </span>
           <div className="mt-3">
             <p className="font-display text-[24px] font-semibold leading-none tracking-[-0.03em] text-white tabular-nums">
               {loading ? '—' : openTicketCount}
             </p>
-            <p className="mt-2 text-[12px] text-white/45 tabular-nums">
+            <p className="mt-2 text-[12px] text-white/62 tabular-nums">
               {loading ? 'Loading...' : `${tickets.length} total conversations`}
             </p>
           </div>

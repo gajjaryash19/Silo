@@ -5,27 +5,30 @@
   --font-display: "General Sans", "Geist", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-sans: "Geist", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
-  /* Core Base Palette — Pure Monochrome (Apple 70 / 20 / 10) */
-  /* 70% White & Neutral Light Surfaces */
-  --color-canvas: #F5F5F7;        /* Apple Neutral Mist — gentle figure-ground canvas */
-  --color-surface: #FFFFFF;       /* Pure White — primary cards, plinths, tables, modals */
-  --color-surface-sunk: #EBEBF0;  /* Neutral Tray — recessed wells & chips (zero blue cast) */
+  /* Core Base Palette — Calm Near-White & Near-Black Monochrome (zero harsh #FFF/#000 glare) */
+  --color-white: #F6F6F8;         /* Optical Off-White — remaps Tailwind white utilities globally */
+  --color-black: #141416;         /* Soft Obsidian — remaps Tailwind black utilities globally */
 
-  /* 20% True Black & Neutral Charcoal Inks/Surfaces (replaces #0D1321) */
-  --color-ink: #000000;           /* Pure Black — primary headings, prices, active labels */
-  --color-ink-hover: #1D1D1F;     /* Soft Carbon — tactile hover for pure-black buttons */
-  --color-ink-muted: #424245;     /* Charcoal — secondary copy (9.20:1 on canvas, 10.01:1 on white) */
-  --color-ink-subtle: #6E6E73;    /* Neutral Gray — metadata (5.07:1 on white, 4.66:1 on canvas; avoid on sunk) */
-  --color-obsidian: #000000;      /* Pure Black — showcase band, trade-in stage, footer, auth panel */
+  /* 70% Near-White & Neutral Light Surfaces */
+  --color-canvas: #EDEDEF;        /* Calm Neutral Mist — figure-ground page canvas */
+  --color-surface: #F6F6F8;       /* Soft Optical White — cards, plinths, tables, modals */
+  --color-surface-sunk: #E3E3E7;  /* Neutral Tray — recessed wells & chips (zero blue cast) */
 
-  /* 10% Single Accent — Signal Blue (WCAG AA on white, canvas, and sunk) */
+  /* 20% Soft Near-Black & Neutral Charcoal Inks/Surfaces */
+  --color-ink: #17171A;           /* Charcoal Black — primary headings, prices, active labels */
+  --color-ink-hover: #26262A;     /* Soft Carbon — tactile hover for dark buttons */
+  --color-ink-muted: #45454A;     /* Charcoal — secondary copy (~8.8:1 on surface, ~8.1:1 on canvas) */
+  --color-ink-subtle: #5F5F66;    /* Neutral Gray — metadata (~5.9:1 on surface, ~5.4:1 on canvas, ~4.9:1 on sunk) */
+  --color-obsidian: #141416;      /* Soft Obsidian — showcase band, footer, auth panel */
+
+  /* 10% Single Accent — Signal Blue (WCAG AA on surface, canvas, and sunk) */
   --color-brand: #0066CC;         /* Apple Signal Blue — primary CTAs, focus rings, active states */
   --color-brand-hover: #0052A3;
-  --color-brand-soft: #EDF4FC;
+  --color-brand-soft: #E9F1FA;
 
   /* Hairlines */
-  --color-line: rgba(0, 0, 0, 0.08);
-  --color-line-strong: rgba(0, 0, 0, 0.16);
+  --color-line: rgba(20, 20, 22, 0.085);
+  --color-line-strong: rgba(20, 20, 22, 0.16);
 
   /* Functional Semantic Tones (status feedback only — never decorative) */
   --color-ok: #0B6B3A;
@@ -36,7 +39,8 @@
   --color-danger-soft: #FEF3F2;
   --color-info: #0066CC;
   --color-info-soft: #EDF4FC;
-  --color-star: #B45309;          /* Amber 700 — 4.61:1 on canvas, 5.02:1 on white */
+  --color-star: #B45309;          /* Amber 700 — 4.61:1 on canvas, 5.02:1 on white (text) */
+  --color-star-fill: #E58A00;     /* Crisp optical gold for filled rating star glyphs */
 
   /* Differentiated Radii — Strict 6-level Apple scale */
   --radius-tech: 6px;             /* Compact badges, table cells, invoice frame */
@@ -171,107 +175,125 @@
   /* Zero-background floating header progressive blur veil */
   .header-blur-veil {
     background: transparent;
-    backdrop-filter: blur(12px) saturate(150%);
-    -webkit-backdrop-filter: blur(12px) saturate(150%);
-    -webkit-mask-image: linear-gradient(to bottom, #000000 0%, #000000 38%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000000 0%, #000000 38%, transparent 100%);
+    backdrop-filter: blur(10px) saturate(140%);
+    -webkit-backdrop-filter: blur(10px) saturate(140%);
+    -webkit-mask-image: linear-gradient(to bottom, #000000 0%, rgba(0, 0, 0, 0.55) 38%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000000 0%, rgba(0, 0, 0, 0.55) 38%, transparent 100%);
     transition: opacity 220ms var(--ease-out);
+  }
+
+  /* Smooth full-bleed top canvas veil behind sticky floating catalog filter dock */
+  .catalog-sticky-veil {
+    background: linear-gradient(
+      to bottom,
+      var(--color-canvas) 0%,
+      var(--color-canvas) 72%,
+      rgba(237, 237, 239, 0.86) 88%,
+      rgba(237, 237, 239, 0) 100%
+    );
   }
 
   /* Apple Liquid Glass — crisp adaptive polarity so text never bleeds unreadably through floating pills */
   .liquid-pill {
-    background-color: rgba(255, 255, 255, 0.78);
+    background-color: rgba(246, 246, 248, 0.8);
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(20, 20, 22, 0.085);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.9),
-      0 8px 24px -14px rgba(0, 0, 0, 0.16);
+      inset 0 1px 0 rgba(246, 246, 248, 0.9),
+      0 8px 24px -14px rgba(20, 20, 22, 0.16);
+  }
+
+  /* Identical pill chrome for hero constellation over calm #EDEDEF canvas (avoids redundant GPU blur passes while heroStageRef scales on scroll) */
+  .hero-constellation-pill {
+    background-color: rgba(246, 246, 248, 0.86);
+    border: 1px solid rgba(20, 20, 22, 0.085);
+    box-shadow:
+      inset 0 1px 0 rgba(246, 246, 248, 0.92),
+      0 8px 24px -14px rgba(20, 20, 22, 0.16);
   }
 
   .liquid-pill-dark {
-    background-color: rgba(18, 18, 20, 0.78);
+    background-color: rgba(24, 24, 27, 0.8);
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(246, 246, 248, 0.16);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.18),
-      0 12px 28px -12px rgba(0, 0, 0, 0.55);
+      inset 0 1px 0 rgba(246, 246, 248, 0.16),
+      0 12px 28px -12px rgba(20, 20, 22, 0.55);
   }
 
   /* Subtle dark-polarity liquid glass surface for expanded search/results over dark backgrounds */
   .liquid-glass-panel-dark {
-    background-color: rgba(20, 20, 22, 0.82);
+    background-color: rgba(24, 24, 27, 0.84);
     backdrop-filter: blur(18px) saturate(185%);
     -webkit-backdrop-filter: blur(18px) saturate(185%);
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(246, 246, 248, 0.2);
     box-shadow:
-      inset 0 1px 0.5px rgba(255, 255, 255, 0.28),
-      0 26px 60px -18px rgba(0, 0, 0, 0.65);
+      inset 0 1px 0.5px rgba(246, 246, 248, 0.24),
+      0 26px 60px -18px rgba(20, 20, 22, 0.65);
   }
 
   /* Specular liquid pulse highlight driven by GSAP on tap */
   .liquid-orb-sheen {
     background: radial-gradient(
       circle at 30% 25%,
-      rgba(255, 255, 255, 0.65) 0%,
-      rgba(255, 255, 255, 0) 65%
+      rgba(246, 246, 248, 0.6) 0%,
+      rgba(246, 246, 248, 0) 65%
     );
   }
 
   /* Liquid Glass elevated surface for expanding search & results */
   .liquid-glass-panel {
-    background-color: rgba(255, 255, 255, 0.93);
+    background-color: rgba(246, 246, 248, 0.94);
     backdrop-filter: blur(18px) saturate(185%);
     -webkit-backdrop-filter: blur(18px) saturate(185%);
-    border: 1px solid rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(246, 246, 248, 0.85);
     box-shadow:
-      inset 0 1px 0.5px rgba(255, 255, 255, 0.96),
-      0 0 0 0.5px rgba(0, 0, 0, 0.09),
-      0 26px 60px -18px rgba(0, 0, 0, 0.24);
+      inset 0 1px 0.5px rgba(246, 246, 248, 0.95),
+      0 0 0 0.5px rgba(20, 20, 22, 0.09),
+      0 26px 60px -18px rgba(20, 20, 22, 0.22);
   }
 
-  /* Full-screen menu translucent frosted mist (high opacity keeps nav typography crisp over hero headlines) */
+  /* Full-screen menu opaque near-white surface (avoids expensive full-screen backdrop-blur while clip-path animates) */
   .liquid-menu-surface {
-    background-color: rgba(245, 245, 247, 0.965);
-    backdrop-filter: blur(28px) saturate(180%);
-    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    background-color: var(--color-canvas);
   }
 
-  /* @lucasmarkes/hairline presets matched to Pure Monochrome surfaces */
+  /* @lucasmarkes/hairline presets matched to Soft Near-White / Near-Black Monochrome surfaces */
   .hairline-on-canvas {
-    --hairline-plate: #F5F5F7;
-    --hairline-hi: #000000;
-    --hairline-edge: #424245;
-    --hairline-mid: #9CA3AF;
-    --hairline-lo: #D4D4D8;
+    --hairline-plate: #EDEDEF;
+    --hairline-hi: #17171A;
+    --hairline-edge: #45454A;
+    --hairline-mid: #8F8F96;
+    --hairline-lo: #CECED4;
     --hairline-stroke: 1;
   }
 
   .hairline-on-surface {
-    --hairline-plate: #FFFFFF;
-    --hairline-hi: #000000;
-    --hairline-edge: #424245;
-    --hairline-mid: #9CA3AF;
-    --hairline-lo: #E4E4E7;
+    --hairline-plate: #F6F6F8;
+    --hairline-hi: #17171A;
+    --hairline-edge: #45454A;
+    --hairline-mid: #96969D;
+    --hairline-lo: #DCDCDE;
     --hairline-stroke: 1;
   }
 
   .hairline-on-sunk {
-    --hairline-plate: #EBEBF0;
-    --hairline-hi: #000000;
-    --hairline-edge: #424245;
-    --hairline-mid: #8E8E93;
-    --hairline-lo: #D1D1D6;
+    --hairline-plate: #E3E3E7;
+    --hairline-hi: #17171A;
+    --hairline-edge: #45454A;
+    --hairline-mid: #87878E;
+    --hairline-lo: #C9C9CF;
     --hairline-stroke: 1;
   }
 
   .hairline-on-black {
-    --hairline-plate: #000000;
-    --hairline-hi: #FFFFFF;
-    --hairline-edge: #A1A1A6;
-    --hairline-mid: #52525B;
-    --hairline-lo: #27272A;
+    --hairline-plate: #141416;
+    --hairline-hi: #F2F2F5;
+    --hairline-edge: #A1A1A8;
+    --hairline-mid: #525259;
+    --hairline-lo: #2A2A2F;
     --hairline-stroke: 1;
   }
 
@@ -540,10 +562,10 @@
 
   /* Footer side-elevation moving fulfillment cart tokens, box lifts & slipstream kinematics */
   .fc-root {
-    --fc-hi: #FFFFFF;
+    --fc-hi: #F2F2F5;
     --fc-edge: #B5B5BA;
-    --fc-mid: #636369;
-    --fc-lo: #2C2C30;
+    --fc-mid: #6A6A71;
+    --fc-lo: #2E2E33;
   }
 
   .fc-box {
@@ -564,9 +586,9 @@
   }
 
   .fc-box[data-highlighted="true"] {
-    --fc-box-stroke: #FFFFFF;
-    --fc-box-edge: #FFFFFF;
-    --fc-box-top: #FFFFFF;
+    --fc-box-stroke: #F2F2F5;
+    --fc-box-edge: #F2F2F5;
+    --fc-box-top: #F2F2F5;
     --fc-box-seam: #B5B5BA;
     transform: translateY(-7px);
   }
@@ -763,7 +785,7 @@
     .menu-primary-row:hover .menu-primary-circle {
       background-color: var(--color-brand);
       border-color: var(--color-brand);
-      color: #FFFFFF;
+      color: var(--color-surface);
       transform: scale(1.06);
     }
   }
@@ -995,10 +1017,10 @@
     }
     .liquid-pill-dark,
     .liquid-glass-panel-dark {
-      background-color: #000000 !important;
+      background-color: var(--color-obsidian) !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
-      border-color: rgba(255, 255, 255, 0.32) !important;
+      border-color: rgba(246, 246, 248, 0.3) !important;
     }
   }
 
@@ -1012,17 +1034,17 @@
     .liquid-glass-panel,
     .liquid-menu-surface,
     .plinth-surface {
-      background-color: #FFFFFF !important;
+      background-color: var(--color-surface) !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
-      border: 1.5px solid #000000 !important;
+      border: 1.5px solid var(--color-ink) !important;
     }
     .liquid-pill-dark,
     .liquid-glass-panel-dark {
-      background-color: #000000 !important;
+      background-color: var(--color-obsidian) !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
-      border: 1.5px solid #FFFFFF !important;
+      border: 1.5px solid var(--color-surface) !important;
     }
   }
 }
@@ -1151,6 +1173,24 @@
   100% {
     transform: translateX(310%) skewX(-18deg);
     opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wishlist-heart-pop {
+    animation: silo-heart-pop 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes silo-heart-pop {
+  0% {
+    transform: scale(0.72);
+  }
+  55% {
+    transform: scale(1.24);
+  }
+  100% {
+    transform: scale(1);
   }
 }
 
@@ -1369,7 +1409,7 @@
 .admin-workspace input.rounded-\[4px\]:focus,
 .admin-workspace select.rounded-\[4px\]:focus,
 .admin-workspace textarea.rounded-\[4px\]:focus {
-  background-color: #ffffff;
+  background-color: var(--color-surface);
   border-color: #0066cc;
   box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12);
 }
@@ -1399,21 +1439,16 @@
     box-shadow 180ms var(--ease-out);
 }
 
+/* Admin scroll container stays clean and scrollbar-free, matching global policy */
+.admin-workspace main {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
 .admin-workspace main::-webkit-scrollbar {
-  width: 8px;
-}
-
-.admin-workspace main::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.admin-workspace main::-webkit-scrollbar-thumb {
-  border-radius: 9999px;
-  background-color: rgba(0, 0, 0, 0.14);
-}
-
-.admin-workspace main::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(0, 0, 0, 0.24);
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 /* Unified Design-System Primitives (strict height, radius, and contrast consistency) */
@@ -1460,7 +1495,7 @@
 
   .btn-primary {
     background-color: var(--color-brand);
-    color: #FFFFFF;
+    color: var(--color-surface);
   }
 
   .btn-primary:hover:not(:disabled) {
@@ -1480,7 +1515,7 @@
 
   .btn-dark {
     background-color: var(--color-ink);
-    color: #FFFFFF;
+    color: var(--color-surface);
   }
 
   .btn-dark:hover:not(:disabled) {

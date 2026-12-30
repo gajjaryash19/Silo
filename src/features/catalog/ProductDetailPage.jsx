@@ -72,6 +72,11 @@ export function ProductDetailPage() {
   const [addedFlash, setAddedFlash] = useState(false);
   const [cartItemsMap, setCartItemsMap] = useState(() => new Map());
   const [relatedWishlistIds, setRelatedWishlistIds] = useState([]);
+  const handleRelatedWishlistChange = useCallback((pid, added) => {
+    setRelatedWishlistIds((prev) =>
+      added ? (prev.includes(pid) ? prev : [...prev, pid]) : prev.filter((x) => x !== pid)
+    );
+  }, []);
   const [showStickyBuy, setShowStickyBuy] = useState(false);
   const [copiedSku, setCopiedSku] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
@@ -856,7 +861,7 @@ export function ProductDetailPage() {
                   <a href="#reviews" className="inline-flex items-center gap-1.5 hover:text-ink">
                     {product.review_count > 0 ? (
                       <>
-                        <Star className="h-4 w-4 fill-star text-star" aria-hidden="true" />
+                        <Star className="h-4 w-4 fill-star-fill text-star-fill" aria-hidden="true" />
                         <span className="font-semibold text-ink">
                           {Number(product.avg_rating).toFixed(1)}
                         </span>
@@ -1419,11 +1424,7 @@ export function ProductDetailPage() {
                   key={rel.product_id}
                   product={rel}
                   isWishlisted={relatedWishlistIds.includes(rel.product_id)}
-                  onWishlistChange={(pid, added) =>
-                    setRelatedWishlistIds((prev) =>
-                      added ? [...new Set([...prev, pid])] : prev.filter((x) => x !== pid)
-                    )
-                  }
+                  onWishlistChange={handleRelatedWishlistChange}
                 />
               ))}
             </div>

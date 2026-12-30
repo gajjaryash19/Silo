@@ -32,8 +32,8 @@ const STANDARDS = [
 
 function brandLogoClass(name = '') {
   return String(name).toLowerCase().includes('samsung')
-    ? 'h-9 w-auto max-w-[112px] object-contain'
-    : 'h-5.5 w-auto max-w-[88px] object-contain';
+    ? 'h-11 w-auto max-w-[132px] object-contain'
+    : 'h-7 w-auto max-w-[96px] object-contain';
 }
 
 export function HomeTrustSection({
@@ -311,18 +311,11 @@ export function HomeTrustSection({
         />
 
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-          <div data-trust-left className="flex flex-col justify-between lg:col-span-5">
+          <div data-trust-left className="flex flex-col justify-start gap-10 lg:col-span-5 lg:gap-12">
             <div>
-              <p className="text-[13px] font-medium text-ink-subtle">
-                <span className="silo-line-mask">
-                  <span data-trust-line className="inline-block">
-                    Why buy from Silo
-                  </span>
-                </span>
-              </p>
               <h2
                 id="trust-section-title"
-                className="mt-2.5 max-w-[14ch] font-display text-[clamp(2rem,1.4rem+2.2vw,3.35rem)] font-semibold leading-[1.03] tracking-[-0.04em] text-ink"
+                className="max-w-[14ch] font-display text-[clamp(2rem,1.4rem+2.2vw,3.35rem)] font-semibold leading-[1.03] tracking-[-0.04em] text-ink"
               >
                 <span className="silo-line-mask">
                   <span data-trust-line className="inline-block">
@@ -352,11 +345,11 @@ export function HomeTrustSection({
               </Link>
             </div>
 
-            <div className="mt-12 border-t border-line pt-6">
+            <div className="border-t border-line pt-6">
               <p data-trust-copy className="text-[12px] font-medium text-ink-subtle">
                 Authorized partners
               </p>
-              <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-4">
+              <div className="mt-5 flex flex-wrap items-center gap-x-9 gap-y-4">
                 {displayBrands.map((brand) => {
                   const name = brand.name || brand.brand_name;
                   const src = brand.src || brand.logo_src;
@@ -369,7 +362,14 @@ export function HomeTrustSection({
                       aria-label={`Browse ${name} devices`}
                       className="inline-flex min-h-10 items-center opacity-80 transition-opacity duration-200 hover:opacity-100"
                     >
-                      <img src={src} alt={name} className={brandLogoClass(name)} loading="lazy" />
+                      <img
+                        src={src}
+                        alt={name}
+                        width={469}
+                        height={313}
+                        className={brandLogoClass(name)}
+                        loading="lazy"
+                      />
                     </Link>
                   );
                 })}

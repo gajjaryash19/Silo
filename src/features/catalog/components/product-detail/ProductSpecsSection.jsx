@@ -44,23 +44,19 @@ export function ProductSpecsSection({
               Technical specifications
             </h2>
             <dl className="mt-6 grid grid-cols-1 gap-x-10 sm:grid-cols-2">
-              {additionalSpecsEntries.map(([key, val], idx) => {
-                const isOddLast =
-                  additionalSpecsEntries.length % 2 === 1 &&
-                  idx === additionalSpecsEntries.length - 1;
+              {additionalSpecsEntries.map(([key, val]) => {
+                const formatted = String(val).replace(/(\d)(GB|TB)\b/g, '$1 $2');
                 return (
                   <div
                     key={key}
-                    className={`flex items-start justify-between gap-6 border-b border-line py-4 ${
-                      isOddLast ? 'sm:col-span-2' : ''
-                    }`}
+                    className="flex items-start justify-between gap-6 border-b border-line py-4"
                   >
                     <dt className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-[14px] text-ink-muted">
                       <SpecIcon specKey={key} className="h-4 w-4 shrink-0 text-ink-subtle" />
                       <span className="capitalize">{key.replace(/_/g, ' ')}</span>
                     </dt>
                     <dd className="max-w-[60%] text-right text-[14px] font-semibold leading-snug text-ink tabular-nums">
-                      {String(val)}
+                      {formatted}
                     </dd>
                   </div>
                 );

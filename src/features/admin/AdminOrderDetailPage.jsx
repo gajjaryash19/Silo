@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, FileText, Lock } from 'lucide-react';
+import { ArrowLeft, FileText, Lock, Smartphone } from 'lucide-react';
 import { api } from '@/services/apiClient';
 import { formatDate, formatINR, formatPaymentMethod, formatVariantLabel } from '@/utils/format';
 import { useToast } from '@/contexts/ToastContext';
@@ -8,6 +8,7 @@ import { useAdminWorkspace } from '@/features/admin/AdminWorkspaceContext';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { LoadingState } from '@/components/ui/LoadingSpinner';
 import { ConfirmModal } from '@/components/ui/ConfirmDialog';
+import { SmartProductImage } from '@/components/ui/ProductImage';
 
 const ORDER_STATUSES = [
   'Pending',
@@ -185,14 +186,14 @@ export function AdminOrderDetailPage({ orderIdProp }) {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="rounded-control border border-line bg-surface lg:col-span-2">
-          <h2 className="border-b border-line px-5 py-4 text-[16px] font-semibold text-ink">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+        <div className="overflow-hidden rounded-plinth border border-line bg-surface lg:col-span-2">
+          <h2 className="border-b border-line px-5 py-4 font-display text-[16px] font-semibold tracking-[-0.02em] text-ink">
             Line items
           </h2>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[14px]">
-              <thead className="bg-surface-sunk text-[12px] font-medium text-ink-muted">
+              <thead className="bg-canvas/75 text-[12px] font-medium text-ink-muted">
                 <tr>
                   <th className="px-5 py-3">Item</th>
                   <th className="px-4 py-3 text-center">Qty</th>
@@ -204,14 +205,32 @@ export function AdminOrderDetailPage({ orderIdProp }) {
                 {order.items.map((item) => (
                   <tr key={item.order_item_id}>
                     <td className="px-5 py-3.5">
-                      <p className="font-medium text-ink">{item.product_name}</p>
-                      <p className="text-[12px] text-ink-muted">{formatVariantLabel(item)}</p>
+                      <div className="flex items-center gap-3">
+                        <div className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-control border border-line bg-canvas">
+                          {item.image_src ? (
+                            <SmartProductImage
+                              src={item.image_src}
+                              alt=""
+                              paddingClass="p-1"
+                              disableZoom
+                            />
+                          ) : (
+                            <Smartphone className="h-4 w-4 text-ink-subtle" aria-hidden="true" />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="truncate font-medium text-ink">{item.product_name}</p>
+                          <p className="truncate text-[12px] text-ink-muted">
+                            {formatVariantLabel(item)}
+                          </p>
+                        </div>
+                      </div>
                     </td>
                     <td className="px-4 py-3.5 text-center text-ink tabular-nums">{item.quantity}</td>
-                    <td className="px-4 py-3.5 text-right text-ink-muted tabular-nums">
+                    <td className="whitespace-nowrap px-4 py-3.5 text-right text-ink-muted tabular-nums">
                       {formatINR(item.price_per_item)}
                     </td>
-                    <td className="px-5 py-3.5 text-right font-semibold text-ink tabular-nums">
+                    <td className="whitespace-nowrap px-5 py-3.5 text-right font-semibold text-ink tabular-nums">
                       {formatINR(item.price_per_item * item.quantity)}
                     </td>
                   </tr>
@@ -239,32 +258,40 @@ export function AdminOrderDetailPage({ orderIdProp }) {
           </div>
         </div>
 
-        <div className="space-y-6">
-          <div className="rounded-control border border-line bg-surface p-5">
-            <h2 className="mb-3 text-[16px] font-semibold text-ink">Update status</h2>
+        <div className="space-y-5">
+          <div className="rounded-plinth border border-line bg-surface p-5">
+            <h2 className="mb-3 font-display text-[16px] font-semibold tracking-[-0.02em] text-ink">
+              Update status
+            </h2>
             {isLocked ? (
-              <div className="flex items-start gap-2.5 rounded-lg bg-warn-soft p-3.5 text-[13px] text-warn">
+              <div className="flex items-start gap-2.5 rounded-card bg-warn-soft p-3.5 text-[13px] text-warn">
                 <Lock className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>Status changes are locked due to an active return or cancellation.</span>
               </div>
             ) : (
               <form onSubmit={handleUpdateSubmit} className="space-y-3">
-                <select
-                  value={selectedStatus}
-                  onChange={(e) => setSelectedStatus(e.target.value)}
-                  aria-label="Order status"
-                  className="h-11 w-full rounded-[12px] border border-line-strong bg-surface px-3 text-[14px] text-ink"
-                >
-                  {ORDER_STATUSES.map((st) => (
-                    <option key={st} value={st}>
-                      {st}
-                    </option>
-                  ))}
-                </select>
+                <div>
+                  <label htmlFor="ord-status-select" className="mb-1.5 block text-[12px] font-medium text-ink-muted">
+                    Fulfillment state
+                  </label>
+                  <select
+                    id="ord-status-select"
+                    name="order_status"
+                    value={selectedStatus}
+                    onChange={(e) => setSelectedStatus(e.target.value)}
+                    className="input-field"
+                  >
+                    {ORDER_STATUSES.map((st) => (
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <button
                   type="submit"
                   disabled={updating || selectedStatus === order.status}
-                  className="btn-press inline-flex min-h-11 w-full items-center justify-center rounded-full bg-brand text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
+                  className="btn-primary w-full disabled:bg-surface-sunk disabled:text-ink-subtle disabled:opacity-100"
                 >
                   {updating ? 'Saving...' : 'Save status'}
                 </button>
@@ -272,12 +299,14 @@ export function AdminOrderDetailPage({ orderIdProp }) {
             )}
           </div>
 
-          <div className="rounded-control border border-line bg-surface p-5 text-[14px]">
-            <h2 className="mb-3 text-[16px] font-semibold text-ink">Customer &amp; shipping</h2>
+          <div className="rounded-plinth border border-line bg-surface p-5 text-[14px]">
+            <h2 className="mb-3 font-display text-[16px] font-semibold tracking-[-0.02em] text-ink">
+              Customer &amp; shipping
+            </h2>
             <p className="font-semibold text-ink">{order.full_name}</p>
             <p className="text-ink-muted">{order.email}</p>
             {order.phone_number && <p className="text-ink-muted tabular-nums">{order.phone_number}</p>}
-            <p className="mt-3 whitespace-pre-line rounded-lg bg-canvas p-3 text-[13px] text-ink-muted">
+            <p className="mt-3 whitespace-pre-line rounded-card bg-canvas p-3 text-[13px] text-ink-muted">
               {order.shipping_address}
             </p>
             <div className="mt-3 space-y-1 border-t border-line pt-3 text-[13px] text-ink-muted">
@@ -290,52 +319,89 @@ export function AdminOrderDetailPage({ orderIdProp }) {
             </div>
           </div>
 
-          <div className="rounded-control border border-line bg-surface p-5">
-            <h2 className="mb-3 text-[16px] font-semibold text-ink">Shipment tracking</h2>
+          <div className="rounded-plinth border border-line bg-surface p-5">
+            <h2 className="mb-3 font-display text-[16px] font-semibold tracking-[-0.02em] text-ink">
+              Shipment tracking
+            </h2>
             <form onSubmit={handleSaveShipment} className="space-y-3">
-              <input
-                type="text"
-                placeholder="Carrier (e.g. Blue Dart Express)"
-                value={shipCarrier}
-                onChange={(e) => setShipCarrier(e.target.value)}
-                className="h-10 w-full rounded-[12px] border border-line-strong px-3 text-[14px]"
-              />
-              <input
-                type="text"
-                placeholder="Tracking / AWB number"
-                value={shipTracking}
-                onChange={(e) => setShipTracking(e.target.value)}
-                className="h-10 w-full rounded-[12px] border border-line-strong px-3 font-mono text-[13px]"
-              />
-              <input
-                type="url"
-                placeholder="Courier tracking URL (optional)"
-                value={shipUrl}
-                onChange={(e) => setShipUrl(e.target.value)}
-                className="h-10 w-full rounded-[12px] border border-line-strong px-3 text-[13px]"
-              />
-              <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label htmlFor="ship-carrier" className="mb-1 block text-[12px] font-medium text-ink-muted">
+                  Carrier
+                </label>
                 <input
-                  type="date"
-                  value={shipEta}
-                  onChange={(e) => setShipEta(e.target.value)}
-                  className="h-10 rounded-[12px] border border-line-strong px-2.5 text-[13px]"
+                  id="ship-carrier"
+                  name="carrier_name"
+                  type="text"
+                  placeholder="Blue Dart Express"
+                  value={shipCarrier}
+                  onChange={(e) => setShipCarrier(e.target.value)}
+                  className="input-field min-h-10"
                 />
-                <select
-                  value={shipStatus}
-                  onChange={(e) => setShipStatus(e.target.value)}
-                  className="h-10 rounded-[12px] border border-line-strong px-2.5 text-[13px]"
-                >
-                  <option value="Pending Dispatch">Pending Dispatch</option>
-                  <option value="In Transit">In Transit</option>
-                  <option value="Out for Delivery">Out for Delivery</option>
-                  <option value="Delivered">Delivered</option>
-                </select>
+              </div>
+              <div>
+                <label htmlFor="ship-tracking" className="mb-1 block text-[12px] font-medium text-ink-muted">
+                  Tracking / AWB number
+                </label>
+                <input
+                  id="ship-tracking"
+                  name="tracking_number"
+                  type="text"
+                  placeholder="AWB number"
+                  value={shipTracking}
+                  onChange={(e) => setShipTracking(e.target.value)}
+                  className="input-field min-h-10 font-mono text-[13px]"
+                />
+              </div>
+              <div>
+                <label htmlFor="ship-url" className="mb-1 block text-[12px] font-medium text-ink-muted">
+                  Tracking URL <span className="font-normal text-ink-subtle">(optional)</span>
+                </label>
+                <input
+                  id="ship-url"
+                  name="tracking_url"
+                  type="url"
+                  placeholder="https://..."
+                  value={shipUrl}
+                  onChange={(e) => setShipUrl(e.target.value)}
+                  className="input-field min-h-10 text-[13px]"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label htmlFor="ship-eta" className="mb-1 block text-[12px] font-medium text-ink-muted">
+                    Est. delivery
+                  </label>
+                  <input
+                    id="ship-eta"
+                    name="estimated_delivery"
+                    type="date"
+                    value={shipEta}
+                    onChange={(e) => setShipEta(e.target.value)}
+                    className="input-field min-h-10 px-2.5 text-[13px]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="ship-status" className="mb-1 block text-[12px] font-medium text-ink-muted">
+                    Status
+                  </label>
+                  <select
+                    id="ship-status"
+                    name="shipment_status"
+                    value={shipStatus}
+                    onChange={(e) => setShipStatus(e.target.value)}
+                    className="input-field min-h-10 px-2.5 text-[13px]"
+                  >
+                    <option value="Pending Dispatch">Pending Dispatch</option>
+                    <option value="In Transit">In Transit</option>
+                    <option value="Out for Delivery">Out for Delivery</option>
+                    <option value="Delivered">Delivered</option>
+                  </select>
+                </div>
               </div>
               <button
                 type="submit"
                 disabled={savingShip}
-                className="btn-press inline-flex min-h-10 w-full items-center justify-center rounded-full bg-ink text-[13px] font-semibold text-white disabled:opacity-50"
+                className="btn-primary w-full"
               >
                 {savingShip ? 'Saving...' : 'Save shipment'}
               </button>

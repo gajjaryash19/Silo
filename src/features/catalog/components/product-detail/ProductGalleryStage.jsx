@@ -44,15 +44,6 @@ export function ProductGalleryStage({
         }}
         className="group relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-stage bg-surface border border-line outline-none focus-visible:ring-2 focus-visible:ring-brand sm:aspect-[5/4.55]"
       >
-        {brandName && (
-          <span
-            aria-hidden="true"
-            className="font-display pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 select-none text-center text-[clamp(4.5rem,11vw,9.5rem)] font-semibold leading-none tracking-[-0.06em] text-black/[0.03]"
-          >
-            {brandName}
-          </span>
-        )}
-
         <div className="relative z-10 h-full w-full">
           <AnimatePresence mode="wait">
             {activeImage ? (
@@ -69,6 +60,7 @@ export function ProductGalleryStage({
                   alt={productName}
                   loading="eager"
                   disableZoom
+                  blendStudio
                   paddingClass="p-8 sm:p-11 lg:p-13"
                 />
               </motion.div>

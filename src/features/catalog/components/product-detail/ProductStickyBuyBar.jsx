@@ -49,7 +49,8 @@ export function ProductStickyBuyBar({
               type="button"
               data-bag-target="pdp-floating"
               onClick={onNavigateCart}
-              aria-label={cartCount > 0 ? `Open bag, ${cartCount} items` : 'Open bag'}
+              title={cartCount > 0 ? `View bag (${cartCount})` : 'View bag'}
+              aria-label={cartCount > 0 ? `View shopping bag, ${cartCount} items` : 'View shopping bag'}
               whileTap={reduceMotion ? undefined : { scale: 0.9 }}
               transition={SPRING_GLASS_BOUNCE}
               className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-canvas text-ink ring-1 ring-black/[0.08] transition-colors hover:bg-surface-sunk"

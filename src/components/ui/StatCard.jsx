@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'motion/react';
-import { SPRING_GLASS_BOUNCE, SPRING_SETTLE } from '@/utils/animations';
+import { SPRING_SETTLE } from '@/utils/animations';
 
 export function StatCard({
   label,
@@ -15,20 +15,20 @@ export function StatCard({
   const reduceMotion = useReducedMotion();
   const isDark = variant === 'dark';
   const baseClass = isDark
-    ? 'rounded-plinth bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)]'
-    : 'flex flex-col items-start justify-between rounded-plinth border border-black/[0.06] bg-surface p-5 text-left shadow-(--shadow-card) transition-colors hover:border-black/[0.14]';
+    ? 'rounded-plinth bg-obsidian p-5 text-white'
+    : 'flex flex-col items-start justify-between rounded-plinth border border-line bg-surface p-5 text-left transition-colors hover:border-line-strong';
 
   const content = (
     <>
       <span
         className={`flex w-full items-center justify-between text-[12px] font-medium ${
-          isDark ? 'text-white/55' : 'text-ink-muted'
+          isDark ? 'text-white/68' : 'text-ink-muted'
         }`}
       >
         <span>{label}</span>
         {Icon && (
           <Icon
-            className={`h-4 w-4 ${isDark ? 'text-white/40' : 'text-ink-subtle'}`}
+            className={`h-4 w-4 ${isDark ? 'text-white/60' : 'text-ink-subtle'}`}
             strokeWidth={1.75}
             aria-hidden="true"
           />
@@ -46,7 +46,7 @@ export function StatCard({
       {sub && (
         <p
           className={`mt-2 text-[12px] ${
-            isDark ? 'text-white/42 tabular-nums' : 'text-ink-subtle'
+            isDark ? 'text-white/62 tabular-nums' : 'text-ink-subtle'
           }`}
         >
           {loading ? 'Loading...' : sub}
@@ -60,15 +60,10 @@ export function StatCard({
       <motion.button
         type="button"
         onClick={onClick}
-        initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+        initial={reduceMotion ? false : { opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        whileHover={reduceMotion ? undefined : { y: -2, scale: 1.01 }}
-        whileTap={reduceMotion ? undefined : { scale: 0.975 }}
-        transition={{
-          opacity: { ...SPRING_SETTLE, delay },
-          y: { ...SPRING_SETTLE, delay },
-          scale: SPRING_GLASS_BOUNCE,
-        }}
+        whileTap={reduceMotion ? undefined : { scale: 0.985 }}
+        transition={{ ...SPRING_SETTLE, delay }}
         className={`${baseClass} cursor-pointer`}
       >
         {content}
@@ -78,7 +73,7 @@ export function StatCard({
 
   return (
     <motion.div
-      initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+      initial={reduceMotion ? false : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ ...SPRING_SETTLE, delay }}
       className={baseClass}

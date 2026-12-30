@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef } from 'react';
 import { AnimatePresence, animate, motion, useMotionValue } from 'motion/react';
-import { Search, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import {
   EASE_DRAWER,
   EASE_OUT,
@@ -100,43 +100,21 @@ export function FilterControls({
   onClearAll,
 }) {
   return (
-    <div className="space-y-6">
-      <form onSubmit={onSearchSubmit} role="search" className="relative">
-        <label htmlFor="catalog-search" className="mb-1.5 block text-[13px] font-medium text-ink">
-          Search
-        </label>
-        <div className="relative">
-          <input
-            id="catalog-search"
-            type="search"
-            value={searchDraft}
-            onChange={(e) => onSearchDraftChange(e.target.value)}
-            placeholder="Model or brand..."
-            className="h-11 w-full rounded-[12px] border border-line-strong bg-surface pl-3.5 pr-11 text-[14px] text-ink placeholder:text-ink-subtle focus:border-brand focus:outline-none"
-          />
-          <button
-            type="submit"
-            aria-label="Apply search"
-            className="btn-press absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-ink-muted hover:text-brand"
-          >
-            <Search className="h-4 w-4" />
-          </button>
-        </div>
-      </form>
-
-      <div className="border-t border-line pt-5">
+    <div className="space-y-5">
+      <div>
         <h3 className="mb-2.5 text-[13px] font-medium text-ink">Category</h3>
-        <div className="flex flex-col gap-0.5">
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => onCategoryChange('')}
-            className={`flex min-h-11 items-center rounded-control px-3 text-left text-[14px] transition-colors ${
+            aria-pressed={!category}
+            className={`btn-press inline-flex min-h-9.5 items-center rounded-full border px-3.5 text-[13px] font-medium transition-colors ${
               !category
-                ? 'bg-brand-soft font-semibold text-brand'
-                : 'text-ink-muted hover:bg-surface-sunk hover:text-ink'
+                ? 'border-obsidian bg-obsidian text-white'
+                : 'border-line-strong bg-surface text-ink-muted hover:text-ink'
             }`}
           >
-            All categories
+            All
           </button>
           {categories.map((cat) => {
             const key = cat.slug || cat.category_name;
@@ -145,11 +123,12 @@ export function FilterControls({
               <button
                 key={cat.category_id}
                 type="button"
-                onClick={() => onCategoryChange(key)}
-                className={`flex min-h-11 items-center rounded-control px-3 text-left text-[14px] transition-colors ${
+                aria-pressed={active}
+                onClick={() => onCategoryChange(active ? '' : key)}
+                className={`btn-press inline-flex min-h-9.5 items-center rounded-full border px-3.5 text-[13px] font-medium transition-colors ${
                   active
-                    ? 'bg-brand-soft font-semibold text-brand'
-                    : 'text-ink-muted hover:bg-surface-sunk hover:text-ink'
+                    ? 'border-obsidian bg-obsidian text-white'
+                    : 'border-line-strong bg-surface text-ink-muted hover:text-ink'
                 }`}
               >
                 {formatCategoryLabel(cat.category_name, cat.slug)}
@@ -161,14 +140,15 @@ export function FilterControls({
 
       <div className="border-t border-line pt-5">
         <h3 className="mb-2.5 text-[13px] font-medium text-ink">Brand</h3>
-        <div className="flex flex-col gap-0.5">
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => onBrandChange('')}
-            className={`flex min-h-11 items-center rounded-control px-3 text-left text-[14px] transition-colors ${
+            aria-pressed={!brand}
+            className={`btn-press inline-flex min-h-9.5 items-center rounded-full border px-3.5 text-[13px] font-medium transition-colors ${
               !brand
-                ? 'bg-brand-soft font-semibold text-brand'
-                : 'text-ink-muted hover:bg-surface-sunk hover:text-ink'
+                ? 'border-obsidian bg-obsidian text-white'
+                : 'border-line-strong bg-surface text-ink-muted hover:text-ink'
             }`}
           >
             All brands
@@ -179,11 +159,12 @@ export function FilterControls({
               <button
                 key={b.brand_id}
                 type="button"
-                onClick={() => onBrandChange(b.brand_name)}
-                className={`flex min-h-11 items-center rounded-control px-3 text-left text-[14px] transition-colors ${
+                aria-pressed={active}
+                onClick={() => onBrandChange(active ? '' : b.brand_name)}
+                className={`btn-press inline-flex min-h-9.5 items-center rounded-full border px-3.5 text-[13px] font-medium transition-colors ${
                   active
-                    ? 'bg-brand-soft font-semibold text-brand'
-                    : 'text-ink-muted hover:bg-surface-sunk hover:text-ink'
+                    ? 'border-obsidian bg-obsidian text-white'
+                    : 'border-line-strong bg-surface text-ink-muted hover:text-ink'
                 }`}
               >
                 {b.brand_name}
@@ -238,7 +219,7 @@ export function FilterControls({
           </button>
         </form>
 
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-3 grid grid-cols-2 gap-2">
           {PRICE_PRESETS.map((preset) => {
             const active = minPriceDraft === preset.min && maxPriceDraft === preset.max;
             return (
@@ -246,7 +227,7 @@ export function FilterControls({
                 key={preset.label}
                 type="button"
                 onClick={() => onSelectPreset(preset.min, preset.max)}
-                className={`btn-press inline-flex min-h-11 items-center rounded-full border px-3.5 text-[12px] font-medium tabular-nums ${
+                className={`btn-press inline-flex min-h-10.5 items-center justify-center rounded-full border px-3.5 text-[12px] font-medium tabular-nums ${
                   active
                     ? 'border-brand bg-brand-soft text-brand'
                     : 'border-line-strong bg-surface text-ink-muted hover:text-ink'

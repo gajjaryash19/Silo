@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { api } from '@/services/apiClient';
 import { EASE_OUT, SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD } from '@/utils/animations';
-import { formatINR, formatINRCompact } from '@/utils/format';
+import { formatINRCompact } from '@/utils/format';
 
 const QUICK_AMOUNTS = [15000, 35000, 69900, 99900, 149900];
 const CARD_TYPES = [
@@ -104,17 +104,14 @@ export function EmiInfoPage() {
   const sliderVal = Math.min(300000, Math.max(5000, Number(amount) || 5000));
 
   return (
-    <div className="bg-canvas py-10 sm:py-14 lg:py-16">
-      <div className="wrap space-y-8 sm:space-y-10">
+    <div className="bg-canvas py-6 sm:py-9 lg:py-11">
+      <div className="wrap space-y-7 sm:space-y-9">
         {/* Editorial Header */}
         <header className="max-w-2xl">
-          <p className="text-[13px] font-medium tracking-[0.02em] text-ink-subtle">
-            Transparent instalment planner
-          </p>
-          <h1 className="mt-2 font-display text-[clamp(2.25rem,4.6vw,3.6rem)] font-semibold leading-[1.03] tracking-[-0.04em] text-ink">
+          <h1 className="font-display text-[clamp(2.25rem,4.6vw,3.5rem)] font-semibold leading-[1.03] tracking-[-0.04em] text-ink">
             EMI &amp; No-Cost EMI
           </h1>
-          <p className="mt-3 max-w-[56ch] text-[15px] leading-relaxed text-ink-muted">
+          <p className="mt-2.5 max-w-[56ch] text-[15px] leading-relaxed text-ink-muted">
             Preview exact monthly instalments, annual interest rates, processing fees, and total payable amounts across supported banks before checkout.
           </p>
         </header>
@@ -165,7 +162,7 @@ export function EmiInfoPage() {
                 />
                 <div className="mt-2 flex justify-between text-[12px] text-white/55 tabular-nums">
                   <span>₹5,000</span>
-                  <span>₹1,50,000</span>
+                  <span>₹1,52,500</span>
                   <span>₹3,00,000</span>
                 </div>
               </div>
@@ -209,7 +206,7 @@ export function EmiInfoPage() {
                 {summary ? (
                   <>
                     <p className="mt-3 font-display text-[clamp(2rem,3.6vw,2.85rem)] font-semibold leading-none tracking-[-0.03em] text-white tabular-nums">
-                      {formatINR(summary.lowestMonthly.monthly_emi)}
+                      {formatINRCompact(summary.lowestMonthly.monthly_emi)}
                       <span className="ml-1.5 text-[14px] font-normal text-white/50">/ mo</span>
                     </p>
                     <p className="mt-2 text-[13px] text-white/65">
@@ -423,8 +420,12 @@ export function EmiInfoPage() {
                                 </span>
                               )}
                             </div>
-                            <p className="mt-0.5 text-[12px] capitalize text-ink-subtle">
-                              {p.provider_type.replace('_', ' ')}
+                            <p className="mt-0.5 text-[12px] text-ink-subtle">
+                              {p.provider_type === 'credit_card'
+                                ? 'Credit card'
+                                : p.provider_type === 'debit_card'
+                                  ? 'Debit card'
+                                  : p.provider_type.replace('_', ' ')}
                             </p>
                           </td>
                           <td className="px-4 py-4">
@@ -434,7 +435,7 @@ export function EmiInfoPage() {
                           </td>
                           <td className="px-4 py-4 text-right">
                             <span className="text-[15px] font-semibold tracking-[-0.01em] text-ink tabular-nums">
-                              {formatINR(p.monthly_emi)}
+                              {formatINRCompact(p.monthly_emi)}
                             </span>
                           </td>
                           <td className="px-4 py-4 text-right tabular-nums">
@@ -442,7 +443,7 @@ export function EmiInfoPage() {
                               <span className="font-semibold text-ok">₹0 (0%)</span>
                             ) : (
                               <div>
-                                <span className="font-medium text-ink">{formatINR(p.total_interest)}</span>
+                                <span className="font-medium text-ink">{formatINRCompact(p.total_interest)}</span>
                                 <span className="block text-[12px] text-ink-subtle">
                                   {p.annual_interest_rate}% p.a.
                                 </span>
@@ -450,10 +451,10 @@ export function EmiInfoPage() {
                             )}
                           </td>
                           <td className="px-4 py-4 text-right text-ink-muted tabular-nums">
-                            {formatINR(p.processing_fee)}
+                            {formatINRCompact(p.processing_fee)}
                           </td>
                           <td className="px-6 py-4 text-right font-semibold text-ink tabular-nums">
-                            {formatINR(p.total_payable)}
+                            {formatINRCompact(p.total_payable)}
                           </td>
                         </motion.tr>
                       );
@@ -481,7 +482,7 @@ export function EmiInfoPage() {
             {
               icon: ShieldCheck,
               title: 'Calculator estimate notice',
-              body: 'Rates come directly from Silo EMI settings managed in Admin. Final bank terms apply when completing payment.',
+              body: 'Rates reflect current Silo bank EMI plans. Final terms apply when completing payment.',
             },
           ].map(({ icon: Icon, title, body }) => (
             <article

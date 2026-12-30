@@ -25,7 +25,7 @@ const ROAD_PERIOD = 120;
 const SPOKE_ANGLES = [0, 60, 120, 180, 240, 300];
 const TREAD_ANGLES = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
 
-// Varied retail hardware boxes packed in crisp side profile (solid #000000 fill for hidden-line occlusion)
+// Varied retail hardware boxes packed in crisp side profile (solid #141416 fill for hidden-line occlusion)
 const BOXES = [
   // Rear-left tall 16-inch laptop carton (rises above basket rim for unmistakable silhouette)
   {
@@ -232,7 +232,7 @@ function SideCasterWheel({ cx, isFront = false }) {
         cy={GROUND_Y}
         rx="15"
         ry="2.2"
-        fill="#FFFFFF"
+        fill="#F2F2F5"
         fillOpacity="0.16"
         aria-hidden="true"
       />
@@ -245,7 +245,7 @@ function SideCasterWheel({ cx, isFront = false }) {
           cy="0"
           r="16.1"
           fill="none"
-          stroke="#FFFFFF"
+          stroke="#F2F2F5"
           strokeOpacity="0.22"
           strokeWidth="0.9"
           strokeDasharray="16 14 7 18"
@@ -284,7 +284,7 @@ function SideCasterWheel({ cx, isFront = false }) {
             cx="0"
             cy="0"
             r="12.5"
-            fill="#000000"
+            fill="#141416"
             stroke="var(--fc-edge)"
             strokeWidth="1.15"
           />
@@ -312,7 +312,7 @@ function SideCasterWheel({ cx, isFront = false }) {
             cx="0"
             cy="0"
             r="4.3"
-            fill="#000000"
+            fill="#141416"
             stroke="var(--fc-hi)"
             strokeWidth="1.3"
           />
@@ -323,14 +323,14 @@ function SideCasterWheel({ cx, isFront = false }) {
         <path
           d="M 7.5 -16.8 A 18.4 18.4 0 0 1 17.4 -5.8"
           fill="none"
-          stroke="#FFFFFF"
+          stroke="#F2F2F5"
           strokeOpacity="0.65"
           strokeWidth="1.2"
           strokeLinecap="round"
         />
 
         {/* Stationary axle bolt cap layered cleanly above spinning hub */}
-        <circle cx="0" cy="0" r="0.95" fill="#000000" />
+        <circle cx="0" cy="0" r="0.95" fill="#141416" />
       </g>
     </g>
   );
@@ -546,36 +546,36 @@ export function FooterCart({ activeGroup: controlledGroup, onActiveGroupChange }
 
             {/* Tapered horizontal wind streak gradient (bright leading right tip -> invisible tail) */}
             <linearGradient id="fc-air-grad" x1="1" y1="0" x2="0" y2="0">
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
-              <stop offset="14%" stopColor="#FFFFFF" stopOpacity="0.95" />
-              <stop offset="52%" stopColor="#FFFFFF" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+              <stop offset="0%" stopColor="#F2F2F5" stopOpacity="0" />
+              <stop offset="14%" stopColor="#F2F2F5" stopOpacity="0.95" />
+              <stop offset="52%" stopColor="#F2F2F5" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#F2F2F5" stopOpacity="0" />
             </linearGradient>
 
             {/* Directional studio carton fill (faint matte-obsidian sheen toward leading right edge) */}
             <linearGradient id="fc-box-fill" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#040406" />
-              <stop offset="58%" stopColor="#09090D" />
-              <stop offset="100%" stopColor="#141419" />
+              <stop offset="0%" stopColor="#141416" />
+              <stop offset="58%" stopColor="#1A1A1E" />
+              <stop offset="100%" stopColor="#232328" />
             </linearGradient>
 
             <linearGradient id="fc-box-fill-hi" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#0D0D12" />
-              <stop offset="55%" stopColor="#1A1A22" />
-              <stop offset="100%" stopColor="#262630" />
+              <stop offset="0%" stopColor="#18181C" />
+              <stop offset="55%" stopColor="#222228" />
+              <stop offset="100%" stopColor="#2D2D34" />
             </linearGradient>
 
-            {/* Top tubular rim directional light gradient (rear silver -> forward crisp white) */}
+            {/* Top tubular rim directional light gradient (rear silver -> forward crisp off-white) */}
             <linearGradient id="fc-rim-grad" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%" stopColor="#B5B5BA" />
-              <stop offset="68%" stopColor="#F5F5F7" />
-              <stop offset="100%" stopColor="#FFFFFF" />
+              <stop offset="68%" stopColor="#EAEAEF" />
+              <stop offset="100%" stopColor="#F2F2F5" />
             </linearGradient>
 
             {/* Wheel spin trail gradient */}
             <linearGradient id="fc-trail-grad" x1="1" y1="0" x2="0" y2="0">
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.65" />
-              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+              <stop offset="0%" stopColor="#F2F2F5" stopOpacity="0.65" />
+              <stop offset="100%" stopColor="#F2F2F5" stopOpacity="0" />
             </linearGradient>
 
             {/* Road edge fade mask so ground line vanishes smoothly at left/right sides */}
@@ -626,7 +626,7 @@ export function FooterCart({ activeGroup: controlledGroup, onActiveGroupChange }
               <path
                 d="M 498 116 C 464 90 434 64 384 50 C 330 35 274 26 218 29 C 170 32 132 42 96 60"
                 fill="none"
-                stroke="#FFFFFF"
+                stroke="#F2F2F5"
                 strokeOpacity="0.34"
                 strokeWidth="1.15"
                 strokeLinecap="round"
@@ -635,7 +635,7 @@ export function FooterCart({ activeGroup: controlledGroup, onActiveGroupChange }
               <path
                 d="M 476 118 C 454 96 426 78 386 68 C 344 58 294 50 238 50"
                 fill="none"
-                stroke="#FFFFFF"
+                stroke="#F2F2F5"
                 strokeOpacity="0.22"
                 strokeWidth="0.95"
                 strokeLinecap="round"
@@ -644,7 +644,7 @@ export function FooterCart({ activeGroup: controlledGroup, onActiveGroupChange }
               <path
                 d="M 518 76 C 482 54 446 38 394 26 C 342 15 288 12 238 14"
                 fill="none"
-                stroke="#FFFFFF"
+                stroke="#F2F2F5"
                 strokeOpacity="0.16"
                 strokeWidth="0.85"
                 strokeLinecap="round"
@@ -738,7 +738,7 @@ export function FooterCart({ activeGroup: controlledGroup, onActiveGroupChange }
               cy={GROUND_Y}
               rx="124"
               ry="4"
-              fill="#FFFFFF"
+              fill="#F2F2F5"
               fillOpacity="0.065"
               className="fc-ground-shadow"
             />
@@ -752,7 +752,7 @@ export function FooterCart({ activeGroup: controlledGroup, onActiveGroupChange }
                   <path
                     d="M 150 56 C 122 50 98 58 82 73 C 72 82 76 92 88 90"
                     fill="none"
-                    stroke="#FFFFFF"
+                    stroke="#F2F2F5"
                     strokeOpacity="0.46"
                     strokeWidth="1.15"
                     strokeLinecap="round"
@@ -761,7 +761,7 @@ export function FooterCart({ activeGroup: controlledGroup, onActiveGroupChange }
                   <path
                     d="M 192 94 C 156 92 128 100 98 103"
                     fill="none"
-                    stroke="#FFFFFF"
+                    stroke="#F2F2F5"
                     strokeOpacity="0.4"
                     strokeWidth="1.05"
                     strokeLinecap="round"
@@ -770,7 +770,7 @@ export function FooterCart({ activeGroup: controlledGroup, onActiveGroupChange }
                   <path
                     d="M 212 228 C 194 228 180 221 170 212"
                     fill="none"
-                    stroke="#FFFFFF"
+                    stroke="#F2F2F5"
                     strokeOpacity="0.42"
                     strokeWidth="1.1"
                     strokeLinecap="round"
@@ -782,7 +782,7 @@ export function FooterCart({ activeGroup: controlledGroup, onActiveGroupChange }
                 <path
                   d="M 454 80 C 464 102 460 132 448 164"
                   fill="none"
-                  stroke="#FFFFFF"
+                  stroke="#F2F2F5"
                   strokeWidth="1.05"
                   strokeLinecap="round"
                   className="fc-bow-wave"
@@ -810,7 +810,7 @@ export function FooterCart({ activeGroup: controlledGroup, onActiveGroupChange }
                 <g stroke="var(--fc-edge)" strokeLinecap="round" strokeLinejoin="round">
                   {/* Main horizontal chassis rail */}
                   <line x1="208" y1="194" x2="424" y2="194" strokeWidth="2.5" />
-                  <line x1="208" y1="194" x2="424" y2="194" stroke="#000000" strokeWidth="0.7" strokeOpacity="0.55" />
+                  <line x1="208" y1="194" x2="424" y2="194" stroke="#141416" strokeWidth="0.7" strokeOpacity="0.55" />
                   {/* Diagonal rear & front basket-to-deck struts */}
                   <path d="M 218 172 L 222 194 M 260 172 L 250 194 M 404 172 L 412 194" strokeWidth="1.5" stroke="var(--fc-mid)" />
                   {/* Slight lower cargo rack bar */}
@@ -843,7 +843,7 @@ export function FooterCart({ activeGroup: controlledGroup, onActiveGroupChange }
                   />
                   <path
                     d="M 196 76 L 180 54 C 175 47 168 46 158 47"
-                    stroke="#000000"
+                    stroke="#141416"
                     strokeWidth="0.9"
                     strokeOpacity="0.4"
                     fill="none"
@@ -922,7 +922,7 @@ export function FooterCart({ activeGroup: controlledGroup, onActiveGroupChange }
                         <path
                           d={`M ${box.x + box.w - 5} ${box.y} L ${box.x + box.w - 1.5} ${box.y} Q ${box.x + box.w} ${box.y} ${box.x + box.w} ${box.y + 1.5} L ${box.x + box.w} ${box.y + 5}`}
                           fill="none"
-                          stroke="#FFFFFF"
+                          stroke="#F2F2F5"
                           strokeOpacity={isHighlighted ? '0.95' : '0.45'}
                           strokeWidth="1.1"
                           strokeLinecap="round"
@@ -975,15 +975,15 @@ export function FooterCart({ activeGroup: controlledGroup, onActiveGroupChange }
                     strokeWidth="2.2"
                   />
                   {/* Corner weld rivets */}
-                  <circle cx="196" cy="76" r="1.4" fill="#FFFFFF" opacity="0.8" />
-                  <circle cx="442" cy="86" r="1.4" fill="#FFFFFF" opacity="0.95" />
+                  <circle cx="196" cy="76" r="1.4" fill="#F2F2F5" opacity="0.8" />
+                  <circle cx="442" cy="86" r="1.4" fill="#F2F2F5" opacity="0.95" />
                   {/* Subtle angled forward speed ticks on front sloped wall */}
                   <line
                     x1="436"
                     y1="100"
                     x2="429"
                     y2="132"
-                    stroke="#FFFFFF"
+                    stroke="#F2F2F5"
                     strokeOpacity="0.34"
                     strokeWidth="0.95"
                   />

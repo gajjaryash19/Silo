@@ -185,22 +185,15 @@ export function HomeFaqSection({ productCount = 0, categoryCount = 6 }) {
     <section
       ref={sectionRef}
       aria-labelledby="home-faq-title"
-      className="relative z-10 -mt-6 scroll-mt-16 overflow-x-clip rounded-t-stage bg-surface py-16 sm:py-22 lg:py-28"
+      className="relative z-10 -mt-6 scroll-mt-16 overflow-x-clip rounded-t-stage bg-surface py-14 sm:py-18 lg:py-22"
     >
       <div className="wrap">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Left Calm Anchor */}
           <div data-faq-left className="lg:col-span-4">
-            <p className="text-[13px] font-medium text-ink-subtle">
-              <span className="silo-line-mask">
-                <span data-faq-line className="inline-block">
-                  Questions
-                </span>
-              </span>
-            </p>
             <h2
               id="home-faq-title"
-              className="mt-2.5 max-w-[12ch] font-display text-[clamp(2rem,1.4rem+2.2vw,3.35rem)] font-semibold leading-[1.03] tracking-[-0.04em] text-ink"
+              className="max-w-[12ch] font-display text-[clamp(2rem,1.4rem+2.2vw,3.35rem)] font-semibold leading-[1.03] tracking-[-0.04em] text-ink"
             >
               <span className="silo-line-mask">
                 <span data-faq-line className="inline-block">
@@ -220,7 +213,7 @@ export function HomeFaqSection({ productCount = 0, categoryCount = 6 }) {
               Straight answers on warranty, GST invoices, EMI billing, and replacement protection.
             </p>
 
-            <div data-faq-copy className="mt-7 flex flex-wrap items-center gap-4 text-[14px] font-medium">
+            <div data-faq-copy className="mt-6 flex flex-wrap items-center gap-5 text-[14px] font-medium">
               <Link
                 to="/faq"
                 className="link-underline inline-flex min-h-10 items-center gap-1.5 text-ink hover:text-brand"
@@ -233,6 +226,7 @@ export function HomeFaqSection({ productCount = 0, categoryCount = 6 }) {
                 className="link-underline inline-flex min-h-10 items-center gap-1.5 text-ink-muted hover:text-ink"
               >
                 <span>Contact support</span>
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -293,7 +287,7 @@ export function HomeFaqSection({ productCount = 0, categoryCount = 6 }) {
         </div>
 
         {/* Quiet Closing Strip */}
-        <div data-faq-close className="mt-16 sm:mt-20">
+        <div data-faq-close className="mt-12 sm:mt-16">
           <div
             data-faq-close-rule
             aria-hidden="true"

@@ -1,20 +1,17 @@
-import { useRef, useState } from 'react';
+import { memo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion } from 'motion/react';
 import { Heart, Smartphone, Star } from 'lucide-react';
 import { api } from '@/services/apiClient';
-import { SPRING_GLASS_BOUNCE } from '@/utils/animations';
 import { formatINRCompact } from '@/utils/format';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTransitionNavigate } from '@/contexts/RouteTransitionContext';
 import { useToast } from '@/contexts/ToastContext';
 import { SmartProductImage } from '@/components/ui/ProductImage';
 
-export function ProductCard({ product, isWishlisted = false, onWishlistChange, preview = false }) {
+export const ProductCard = memo(function ProductCard({ product, isWishlisted = false, onWishlistChange, preview = false }) {
   const { isAuthenticated } = useAuth();
   const { showToast } = useToast();
   const navigate = useTransitionNavigate();
-  const reduceMotion = useReducedMotion();
   const [busy, setBusy] = useState(false);
   const [optimistic, setOptimistic] = useState(null);
   const [heartPulse, setHeartPulse] = useState(0);
@@ -94,13 +91,13 @@ export function ProductCard({ product, isWishlisted = false, onWishlistChange, p
 
   const content = (
     <>
-      <div className="relative aspect-4/5 w-full overflow-hidden rounded-plinth bg-surface-sunk/40 ring-1 ring-black/[0.06] transition-shadow duration-300 group-hover:shadow-(--shadow-card-hover)">
+      <div className="relative aspect-4/5 w-full overflow-hidden rounded-plinth bg-[#E5E5EA] ring-1 ring-black/[0.06] transition-[box-shadow,background-color] duration-300 group-hover:bg-[#DFDFE5] group-hover:shadow-(--shadow-card-hover)">
         {product.image_src ? (
           <SmartProductImage
             src={product.image_src}
             alt={product.product_name || 'Device'}
-            paddingClass="p-5 sm:p-6"
-            disableZoom
+            paddingClass="p-4 sm:p-5"
+            blendStudio
             className="plinth-media relative z-10"
           />
         ) : (
@@ -116,25 +113,23 @@ export function ProductCard({ product, isWishlisted = false, onWishlistChange, p
         )}
       </div>
 
-      <div className="mt-3.5 flex flex-1 flex-col gap-1">
+      <div className="mt-3 flex flex-1 flex-col gap-0.5">
         {product.brand_name && (
           <span className="text-[12px] font-medium text-ink-subtle">{product.brand_name}</span>
         )}
-        <h3 className="plinth-title min-h-[2.6em] line-clamp-2 text-[15px] font-semibold leading-[1.3] tracking-[-0.015em] text-ink transition-colors duration-150 sm:text-[16px]">
+        <h3 className="plinth-title line-clamp-2 text-[15px] font-semibold leading-[1.3] tracking-[-0.015em] text-ink transition-colors duration-150 sm:text-[16px]">
           {product.product_name || 'Untitled device'}
         </h3>
 
-        {reviewCount > 0 ? (
+        {reviewCount > 0 && (
           <div className="mt-0.5 flex min-h-4.5 items-center gap-1.5 text-[12px] text-ink-muted tabular-nums">
-            <Star className="h-3.5 w-3.5 fill-star text-star" aria-hidden="true" />
+            <Star className="h-3.5 w-3.5 fill-star-fill text-star-fill" aria-hidden="true" />
             <span className="font-medium text-ink">{avgRating.toFixed(1)}</span>
             <span>({reviewCount})</span>
           </div>
-        ) : (
-          <div className="mt-0.5 min-h-4.5" aria-hidden="true" />
         )}
 
-        <div className="mt-auto flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pt-1.5 tabular-nums">
+        <div className="mt-auto flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pt-2 tabular-nums">
           <p className="text-[15px] font-semibold text-ink">
             {hasRange ? `From ${formatINRCompact(starting)}` : formatINRCompact(starting)}
           </p>
@@ -156,38 +151,29 @@ export function ProductCard({ product, isWishlisted = false, onWishlistChange, p
   return (
     <article className="plinth-card group relative flex h-full flex-col">
       {!preview && (
-        <motion.button
+        <button
           type="button"
           disabled={busy}
           onClick={handleToggleWishlist}
           aria-pressed={displayedWishlisted}
           aria-label={displayedWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-          whileTap={reduceMotion ? undefined : { scale: 0.88 }}
-          transition={SPRING_GLASS_BOUNCE}
-          className={`btn-press absolute right-2.5 top-2.5 z-20 flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md transition-colors disabled:opacity-60 ${
+          className={`btn-press absolute right-2.5 top-2.5 z-20 flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md transition-[color,background-color,transform] duration-150 active:scale-[0.88] disabled:opacity-60 ${
             displayedWishlisted
               ? 'bg-danger-soft text-danger shadow-(--shadow-card) ring-1 ring-danger/25'
               : 'bg-surface/85 text-ink-muted shadow-(--shadow-card) ring-1 ring-black/[0.08] hover:bg-surface hover:text-danger'
           }`}
         >
-          <motion.span
+          <span
             key={`${heartPulse}-${displayedWishlisted}`}
-            initial={heartPulse > 0 && !reduceMotion ? { scale: 0.72 } : false}
-            animate={
-              heartPulse > 0 && !reduceMotion
-                ? { scale: [0.72, 1.24, 1] }
-                : { scale: 1 }
-            }
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="inline-flex"
+            className={`inline-flex ${heartPulse > 0 ? 'wishlist-heart-pop' : ''}`}
           >
             <Heart
               fill={displayedWishlisted ? 'currentColor' : 'none'}
               className="h-4.5 w-4.5 transition-colors"
               strokeWidth={1.85}
             />
-          </motion.span>
-        </motion.button>
+          </span>
+        </button>
       )}
 
       {preview ? (
@@ -199,4 +185,4 @@ export function ProductCard({ product, isWishlisted = false, onWishlistChange, p
       )}
     </article>
   );
-}
+});

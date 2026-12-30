@@ -174,16 +174,16 @@ export function AdminGstInvoicesPage() {
           initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={SPRING_SETTLE}
-          className="col-span-2 rounded-plinth bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)] sm:col-span-3 lg:col-span-1"
+          className="col-span-2 rounded-plinth bg-obsidian p-5 text-white sm:col-span-3 lg:col-span-1"
         >
-          <span className="flex items-center justify-between text-[12px] font-medium text-white/55">
+          <span className="flex items-center justify-between text-[12px] font-medium text-white/68">
             <span>Total billed</span>
-            <ReceiptIndianRupee className="h-4 w-4 text-white/40" strokeWidth={1.75} aria-hidden="true" />
+            <ReceiptIndianRupee className="h-4 w-4 text-white/60" strokeWidth={1.75} aria-hidden="true" />
           </span>
           <p className="mt-3 font-display text-[22px] font-semibold leading-none tracking-[-0.03em] text-white tabular-nums">
             {loading ? '—' : formatINR(totalBilled)}
           </p>
-          <p className="mt-2 text-[12px] text-white/42 tabular-nums">
+          <p className="mt-2 text-[12px] text-white/62 tabular-nums">
             {loading ? 'Loading...' : `${summary.invoice_count ?? 0} tax invoices`}
           </p>
         </motion.div>
@@ -265,7 +265,7 @@ export function AdminGstInvoicesPage() {
               aria-hidden="true"
             />
             <input
-              type="search"
+              id="admin-gst-search" name="admin_gst_search" type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Invoice, order, GSTIN..."

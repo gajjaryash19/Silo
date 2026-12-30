@@ -70,17 +70,10 @@ export function HeaderSearchResults({
         <button
           type="button"
           onClick={onSubmit}
-          className="btn-press inline-flex min-h-11 items-center gap-1.5 text-[13px] font-semibold text-brand hover:underline"
+          className="btn-press inline-flex min-h-10 w-full items-center justify-between rounded-xl px-2 text-[13px] font-semibold text-brand transition-colors hover:bg-brand-soft"
         >
-          View all results for &ldquo;{query.trim()}&rdquo;
-          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          onClick={onClose}
-          className="btn-press inline-flex min-h-11 items-center rounded-full px-3 text-[13px] font-medium text-ink-muted hover:bg-black/[0.05] hover:text-ink"
-        >
-          Close
+          <span>View all results for &ldquo;{query.trim()}&rdquo;</span>
+          <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         </button>
       </div>
     </>

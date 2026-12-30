@@ -129,7 +129,7 @@ const NAV_GROUPS = [
     items: [
       { id: 'users', label: 'Users & Staff', icon: Users, permission: 'users.view' },
       { id: 'reviews', label: 'Reviews', icon: MessageSquareQuote, badgeKey: 'pending_reviews', permission: 'reviews.moderate' },
-      { id: 'support', label: 'Support', icon: LifeBuoy, permission: 'support.manage' },
+      { id: 'support', label: 'Support & Warranty', icon: LifeBuoy, permission: 'support.manage' },
     ],
   },
   {
@@ -340,7 +340,7 @@ export function AdminConsolePage() {
     setSidebarOpen(false);
     const nextUrl = buildAdminUrl(section, params);
     if (window.location.pathname + window.location.search !== nextUrl) {
-      window.history.replaceState(window.history.state, '', nextUrl);
+      window.history.pushState(window.history.state, '', nextUrl);
     }
     if (mainScrollRef.current) {
       mainScrollRef.current.scrollTo({ top: 0, behavior: 'auto' });
@@ -488,10 +488,10 @@ export function AdminConsolePage() {
               <span>Silo</span>
               <span
                 aria-label="Console live"
-                className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400"
+                className="inline-block h-1.5 w-1.5 rounded-full bg-white/80"
               />
             </span>
-            <span className="block text-[10.5px] font-medium text-white/42">
+            <span className="block text-[11px] font-medium text-white/62">
               Operations Console
             </span>
           </span>
@@ -509,83 +509,87 @@ export function AdminConsolePage() {
         )}
       </div>
 
-      {/* Grouped nav links with staggered arrival and gliding white capsule */}
-      <nav
-        data-lenis-prevent
-        aria-label="Admin sections"
-        className="no-scrollbar flex-1 space-y-3.5 overflow-y-auto px-3 pt-2 pb-3"
-      >
-        {visibleGroups.map((group) => (
-          <div key={group.label}>
-            <p className="mb-1.5 px-3 text-[10.5px] font-medium tracking-[0.04em] text-white/36">
-              {group.label}
-            </p>
-            <div className="space-y-0.5">
-              {group.items.map(({ id, label, icon: Icon, badgeKey }) => {
-                const active = activeNavId === id;
-                const count = badgeKey ? badges[badgeKey] : 0;
-                const itemDelay = Math.min(navItemCursor++ * 0.022, 0.28);
-                return (
-                  <motion.button
-                    key={id}
-                    type="button"
-                    onClick={() => openSection(id)}
-                    aria-current={active ? 'page' : undefined}
-                    initial={reduceMotion || isMobile ? false : { opacity: 0, x: -8 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    whileTap={reduceMotion ? undefined : { scale: 0.97 }}
-                    transition={
-                      reduceMotion
-                        ? { duration: 0.12 }
-                        : { ...SPRING_SETTLE, delay: itemDelay }
-                    }
-                    className={`group relative flex min-h-8.5 w-full cursor-pointer items-center justify-between gap-2 rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors duration-200 ${
-                      active ? 'text-black' : 'text-white/68 hover:bg-white/[0.07] hover:text-white'
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId={isMobile ? 'admin-nav-pill-mob' : 'admin-nav-pill'}
-                        transition={reduceMotion ? { duration: 0.14 } : SPRING_GLASS_BOUNCE}
-                        aria-hidden="true"
-                        className="absolute inset-0 rounded-full bg-white shadow-[0_6px_18px_-8px_rgba(255,255,255,0.45)]"
-                      />
-                    )}
-                    <span className="relative z-10 flex min-w-0 items-center gap-2.5">
-                      <Icon
-                        className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
-                          active ? 'scale-105' : 'group-hover:translate-x-[1px]'
-                        }`}
-                        strokeWidth={1.85}
-                        aria-hidden="true"
-                      />
-                      <span className="truncate">{label}</span>
-                    </span>
-                    <AnimatePresence mode="wait">
-                      {count > 0 && (
+      {/* Grouped nav links with subtle bottom scroll fade cue */}
+      <div className="relative min-h-0 flex-1">
+        <nav
+          data-lenis-prevent
+          aria-label="Admin sections"
+          className="no-scrollbar h-full space-y-4 overflow-y-auto px-3 pt-2 pb-6"
+        >
+          {visibleGroups.map((group) => (
+            <div key={group.label}>
+              <p className="mb-1.5 px-3 text-[11px] font-medium tracking-[0.02em] text-white/62">
+                {group.label}
+              </p>
+              <div className="space-y-0.5">
+                {group.items.map(({ id, label, icon: Icon, badgeKey }) => {
+                  const active = activeNavId === id;
+                  const count = badgeKey ? badges[badgeKey] : 0;
+                  const itemDelay = Math.min(navItemCursor++ * 0.018, 0.22);
+                  return (
+                    <motion.button
+                      key={id}
+                      type="button"
+                      onClick={() => openSection(id)}
+                      aria-current={active ? 'page' : undefined}
+                      initial={reduceMotion || isMobile ? false : { opacity: 0, x: -6 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+                      transition={
+                        reduceMotion
+                          ? { duration: 0.1 }
+                          : { ...SPRING_SETTLE, delay: itemDelay }
+                      }
+                      className={`group relative flex min-h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors duration-150 ${
+                        active ? 'text-ink' : 'text-white/75 hover:bg-white/[0.08] hover:text-white'
+                      }`}
+                    >
+                      {active && (
                         <motion.span
-                          key={`${id}-${count}`}
-                          initial={reduceMotion ? false : { scale: 0.72, opacity: 0 }}
-                          animate={{ scale: 1, opacity: 1 }}
-                          exit={{ scale: 0.75, opacity: 0 }}
-                          transition={SPRING_GLASS_BOUNCE}
-                          className={`relative z-10 tabular-nums rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none ${
-                            active
-                              ? 'bg-black text-white'
-                              : 'bg-amber-400/20 text-amber-300'
-                          }`}
-                        >
-                          {count}
-                        </motion.span>
+                          layoutId={isMobile ? 'admin-nav-pill-mob' : 'admin-nav-pill'}
+                          transition={reduceMotion ? { duration: 0.12 } : SPRING_SETTLE}
+                          aria-hidden="true"
+                          className="absolute inset-0 rounded-full bg-white"
+                        />
                       )}
-                    </AnimatePresence>
-                  </motion.button>
-                );
-              })}
+                      <span className="relative z-10 flex min-w-0 items-center gap-2.5">
+                        <Icon
+                          className="h-3.5 w-3.5 shrink-0"
+                          strokeWidth={1.85}
+                          aria-hidden="true"
+                        />
+                        <span className="truncate">{label}</span>
+                      </span>
+                      <AnimatePresence mode="wait">
+                        {count > 0 && (
+                          <motion.span
+                            key={`${id}-${count}`}
+                            initial={reduceMotion ? false : { scale: 0.78, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.8, opacity: 0 }}
+                            transition={SPRING_SETTLE}
+                            className={`relative z-10 rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-none tabular-nums ${
+                              active
+                                ? 'bg-obsidian text-white'
+                                : 'bg-white/15 text-white'
+                            }`}
+                          >
+                            {count}
+                          </motion.span>
+                        )}
+                      </AnimatePresence>
+                    </motion.button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        ))}
-      </nav>
+          ))}
+        </nav>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-obsidian to-transparent"
+        />
+      </div>
 
       {/* Bottom identity + actions */}
       <div className="shrink-0 border-t border-white/[0.08] p-3">
@@ -597,14 +601,14 @@ export function AdminConsolePage() {
             <p className="truncate text-[13px] font-medium leading-tight text-white">
               {user?.full_name || 'Admin'}
             </p>
-            <p className="truncate text-[10.5px] leading-tight text-white/46">{roleName}</p>
+            <p className="truncate text-[11px] leading-tight text-white/62">{roleName}</p>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-1.5">
           <Link
             to="/"
             onClick={() => setSidebarOpen(false)}
-            className="flex min-h-8.5 items-center justify-center gap-1 rounded-full border border-white/12 bg-white/[0.04] px-2.5 text-[12px] font-medium text-white/82 transition-colors hover:bg-white/[0.11] hover:text-white"
+            className="flex min-h-9 items-center justify-center gap-1 rounded-full border border-white/14 bg-white/[0.06] px-2.5 text-[12px] font-medium text-white/88 transition-colors hover:bg-white/[0.14] hover:text-white"
           >
             <span>Store</span>
             <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -612,7 +616,7 @@ export function AdminConsolePage() {
           <button
             type="button"
             onClick={handleLogout}
-            className="flex min-h-8.5 cursor-pointer items-center justify-center gap-1 rounded-full border border-white/12 bg-white/[0.04] px-2.5 text-[12px] font-medium text-rose-300 transition-colors hover:bg-rose-500/20 hover:text-rose-200"
+            className="flex min-h-9 cursor-pointer items-center justify-center gap-1 rounded-full border border-white/14 bg-white/[0.06] px-2.5 text-[12px] font-medium text-white/80 transition-colors hover:bg-danger/30 hover:text-white"
           >
             <LogOut className="h-3 w-3" aria-hidden="true" />
             <span>Sign out</span>
@@ -734,32 +738,29 @@ export function AdminConsolePage() {
 
             <div className="flex shrink-0 items-center gap-2">
               <AnimatePresence initial={false}>
-                {hasPermission('products.manage') &&
-                  !['products', 'product-new', 'product-edit'].includes(view.section) && (
-                    <motion.button
-                      key="admin-hdr-add"
-                      type="button"
-                      onClick={() => openProductEditor(null)}
-                      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.9, x: 8 }}
-                      animate={{ opacity: 1, scale: 1, x: 0 }}
-                      exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.9, x: 6, transition: { duration: 0.12 } }}
-                      whileHover={reduceMotion ? undefined : { y: -1, scale: 1.02 }}
-                      whileTap={reduceMotion ? undefined : { scale: 0.94 }}
-                      transition={SPRING_GLASS_BOUNCE}
-                      className="hidden min-h-10 cursor-pointer items-center gap-1.5 rounded-full bg-brand px-4 text-[13px] font-semibold text-white transition-colors hover:bg-brand-hover md:inline-flex"
-                    >
-                      <Plus className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
-                      <span>Add product</span>
-                    </motion.button>
-                  )}
+                {hasPermission('products.manage') && view.section === 'overview' && (
+                  <motion.button
+                    key="admin-hdr-add"
+                    type="button"
+                    onClick={() => openProductEditor(null)}
+                    initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, transition: { duration: 0.1 } }}
+                    whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+                    transition={SPRING_SETTLE}
+                    className="btn-primary btn-sm hidden min-h-10 px-4 md:inline-flex"
+                  >
+                    <Plus className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
+                    <span>Add product</span>
+                  </motion.button>
+                )}
               </AnimatePresence>
 
               <motion.button
                 type="button"
                 onClick={handleRefresh}
-                whileHover={reduceMotion ? undefined : { scale: 1.05 }}
-                whileTap={reduceMotion ? undefined : { scale: 0.9 }}
-                transition={SPRING_GLASS_BOUNCE}
+                whileTap={reduceMotion ? undefined : { scale: 0.94 }}
+                transition={SPRING_SETTLE}
                 aria-label="Refresh current module"
                 title="Refresh data"
                 className="liquid-pill flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-ink-muted transition-colors hover:text-ink"

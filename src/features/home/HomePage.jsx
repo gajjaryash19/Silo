@@ -59,7 +59,6 @@ export function HomePage() {
       .finally(() => {
         if (active) {
           setLoading(false);
-          requestAnimationFrame(() => ScrollTrigger.refresh());
         }
       });
     return () => {

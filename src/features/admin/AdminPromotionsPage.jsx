@@ -200,7 +200,7 @@ export function AdminPromotionsPage() {
             setForm(EMPTY_FORM);
             setModalOpen(true);
           }}
-          whileHover={reduceMotion ? undefined : { y: -1, scale: 1.02 }}
+          
           whileTap={reduceMotion ? undefined : { scale: 0.95 }}
           transition={SPRING_GLASS_BOUNCE}
           className="inline-flex min-h-10.5 cursor-pointer items-center gap-1.5 rounded-full bg-brand px-5 text-[14px] font-semibold text-white transition-colors hover:bg-brand-hover"
@@ -216,16 +216,16 @@ export function AdminPromotionsPage() {
           initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={SPRING_SETTLE}
-          className="rounded-plinth bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)]"
+          className="rounded-plinth bg-obsidian p-5 text-white"
         >
-          <span className="flex items-center justify-between text-[12px] font-medium text-white/55">
+          <span className="flex items-center justify-between text-[12px] font-medium text-white/68">
             <span>Active coupons</span>
-            <Tag className="h-4 w-4 text-white/40" strokeWidth={1.75} aria-hidden="true" />
+            <Tag className="h-4 w-4 text-white/60" strokeWidth={1.75} aria-hidden="true" />
           </span>
           <p className="mt-3 font-display text-[clamp(1.6rem,2.5vw,2rem)] font-semibold leading-none tracking-[-0.035em] text-white tabular-nums">
             {loading ? '—' : stats.active.toLocaleString('en-IN')}
           </p>
-          <p className="mt-2 text-[12px] text-white/42 tabular-nums">
+          <p className="mt-2 text-[12px] text-white/62 tabular-nums">
             {loading ? 'Loading...' : `${stats.all} total codes`}
           </p>
         </motion.div>
@@ -264,7 +264,7 @@ export function AdminPromotionsPage() {
               onClick={() => setFilter((prev) => (prev === item.filterKey ? 'all' : item.filterKey))}
               initial={reduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              whileHover={reduceMotion ? undefined : { y: -2, scale: 1.01 }}
+              
               whileTap={reduceMotion ? undefined : { scale: 0.975 }}
               transition={{
                 opacity: { ...SPRING_SETTLE, delay: 0.05 + idx * 0.045 },
@@ -336,7 +336,7 @@ export function AdminPromotionsPage() {
               aria-hidden="true"
             />
             <input
-              type="search"
+              id="admin-promotions-search" name="admin_promotions_search" type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search code or title..."
@@ -613,7 +613,7 @@ export function AdminPromotionsPage() {
               <p className="font-mono text-[16px] font-semibold tracking-[0.06em]">
                 {form.code.trim() || 'SILO10'}
               </p>
-              <p className="mt-0.5 truncate text-[12px] text-white/55">
+              <p className="mt-0.5 truncate text-[12px] text-white/68">
                 {form.title.trim() || 'Campaign title'}
                 {Number(form.min_order_amount) > 0
                   ? ` · Min ${formatINR(Number(form.min_order_amount))}`

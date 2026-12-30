@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
+import { ArrowLeft, ShoppingBag } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { SPRING_GLASS_BOUNCE, SPRING_GLASS_CARD } from '@/utils/animations';
+import { useAuth } from '@/contexts/AuthContext';
 import { useTransitionNavigate } from '@/contexts/RouteTransitionContext';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { Header } from '@/components/layout/SiteHeader';
@@ -15,6 +16,9 @@ const FULL_BLEED_PATHS = new Set(['/', '/login', '/register', '/forgot-password'
 function BackBar({ fallback = '/' }) {
   const navigate = useTransitionNavigate();
   const reduceMotion = useReducedMotion();
+  const { pathname } = useLocation();
+  const { cartCount } = useAuth();
+  const showBag = pathname !== '/cart';
 
   const handleBack = () => {
     const idx = typeof window !== 'undefined' ? window.history.state?.idx : 0;
@@ -50,7 +54,36 @@ function BackBar({ fallback = '/' }) {
         <span className="font-display text-[17px] font-semibold tracking-[-0.03em]">Silo</span>
       </Link>
 
-      <span aria-hidden="true" />
+      {showBag ? (
+        <motion.button
+          type="button"
+          onClick={() => navigate('/cart')}
+          aria-label={cartCount > 0 ? `Open shopping bag, ${cartCount} items` : 'Open shopping bag'}
+          whileHover={reduceMotion ? undefined : { y: -1 }}
+          whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+          transition={SPRING_GLASS_BOUNCE}
+          className="liquid-pill relative inline-flex min-h-11 items-center gap-2 justify-self-end rounded-full px-3.5 text-[14px] font-medium text-ink transition-colors hover:bg-white/95"
+        >
+          <ShoppingBag className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+          <span className="hidden sm:inline">Bag</span>
+          <AnimatePresence>
+            {cartCount > 0 && (
+              <motion.span
+                key={cartCount}
+                initial={reduceMotion ? { opacity: 0 } : { scale: 0.5, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.6, opacity: 0 }}
+                transition={SPRING_GLASS_BOUNCE}
+                className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1.5 text-[11px] font-semibold text-white tabular-nums"
+              >
+                {cartCount}
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </motion.button>
+      ) : (
+        <span aria-hidden="true" />
+      )}
     </div>
   );
 }

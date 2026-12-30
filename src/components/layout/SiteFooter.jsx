@@ -61,9 +61,9 @@ export function Footer() {
   return (
     <footer
       data-header-dark
-      className="no-print relative flex flex-col justify-between overflow-x-clip border-t border-white/10 bg-obsidian text-white lg:min-h-svh"
+      className="no-print relative flex flex-col justify-between overflow-x-clip border-t border-white/10 bg-obsidian text-white"
     >
-      <div className="wrap flex flex-1 flex-col justify-between pt-14 pb-28 sm:pt-20 sm:pb-10 lg:pt-24 lg:pb-10">
+      <div className="wrap flex flex-1 flex-col justify-between pt-12 pb-24 sm:pt-14 sm:pb-10 lg:pt-16 lg:pb-10">
         {/* Top rail — mobile shows Silo mark; desktop avoids duplicating the floating header pill */}
         <div className="flex flex-col gap-3 border-b border-white/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
           <Link

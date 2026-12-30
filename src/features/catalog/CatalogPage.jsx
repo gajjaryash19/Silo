@@ -28,6 +28,7 @@ import { SkeletonCard } from '@/components/ui/SkeletonCard';
 import {
   FilterControls,
   MobileFilterSheet,
+  PRICE_PRESETS,
   formatCategoryLabel,
   isCategoryMatch,
   sortCategories,
@@ -104,10 +105,11 @@ export function ProductsPage() {
   const sentinelRef = useRef(null);
   const [isStuck, setIsStuck] = useState(false);
 
-  // Active desktop/mobile Liquid Glass popover ('brand' | 'sort' | 'sort-mobile' | null)
+  // Active desktop/mobile Liquid Glass popover ('brand' | 'price' | 'sort' | 'sort-mobile' | null)
   const [openMenu, setOpenMenu] = useState(null);
   const menuContainerRef = useRef(null);
   const brandTriggerRef = useRef(null);
+  const priceTriggerRef = useRef(null);
   const sortTriggerRef = useRef(null);
   const searchInputRef = useRef(null);
   const categoryNavRef = useRef(null);
@@ -171,6 +173,7 @@ export function ProductsPage() {
         setOpenMenu(null);
         requestAnimationFrame(() => {
           if (prev === 'brand') brandTriggerRef.current?.focus();
+          else if (prev === 'price') priceTriggerRef.current?.focus();
           else if (prev === 'sort') sortTriggerRef.current?.focus();
         });
       }
@@ -279,6 +282,12 @@ export function ProductsPage() {
   }, [allProducts, search, category, brand, minPrice, maxPrice, sort]);
 
   const wishlistSet = useMemo(() => new Set(wishlistIds), [wishlistIds]);
+
+  const handleWishlistChange = useCallback((id, added) => {
+    setWishlistIds((prev) =>
+      added ? (prev.includes(id) ? prev : [...prev, id]) : prev.filter((item) => item !== id)
+    );
+  }, []);
 
   const updateParam = (key, value) => {
     const next = new URLSearchParams(searchParams);
@@ -501,14 +510,14 @@ export function ProductsPage() {
         <div ref={sentinelRef} aria-hidden="true" className="h-px w-full" />
 
         {/* STICKY LIQUID GLASS FILTER & SEARCH DOCK */}
-        <div ref={menuContainerRef} className="sticky top-3 z-40">
+        <div ref={menuContainerRef} className="catalog-sticky-veil sticky top-0 z-40 -mx-5 px-5 pb-3 pt-3 sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12">
           <motion.div
             animate={
               reduceMotion
                 ? undefined
                 : {
                     scale: isStuck ? 0.994 : 1,
-                    y: isStuck ? 2 : 0,
+                    y: isStuck ? 1 : 0,
                   }
             }
             transition={SPRING_GLASS_BOUNCE}
@@ -539,7 +548,10 @@ export function ProductsPage() {
                 id="catalog-search-bar"
                 type="search"
                 value={searchDraft}
-                onFocus={() => setSearchFocused(true)}
+                onFocus={() => {
+                  setSearchFocused(true);
+                  setOpenMenu(null);
+                }}
                 onBlur={() => setSearchFocused(false)}
                 onKeyDown={(e) => {
                   if (e.key === 'Escape') {
@@ -547,7 +559,10 @@ export function ProductsPage() {
                     else searchInputRef.current?.blur();
                   }
                 }}
-                onChange={(e) => setSearchDraft(e.target.value)}
+                onChange={(e) => {
+                  setSearchDraft(e.target.value);
+                  if (openMenu) setOpenMenu(null);
+                }}
                 placeholder="Search devices..."
                 className="h-10 w-full rounded-full bg-black/[0.045] pl-10 pr-9 text-[13px] font-medium text-ink placeholder:text-ink-subtle transition-[background-color,box-shadow] duration-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/35 [&::-webkit-search-cancel-button]:hidden"
               />
@@ -583,7 +598,10 @@ export function ProductsPage() {
                 <motion.button
                   type="button"
                   aria-pressed={!category}
-                  onClick={() => updateParam('category', '')}
+                  onClick={() => {
+                    setOpenMenu(null);
+                    updateParam('category', '');
+                  }}
                   whileTap={reduceMotion ? undefined : { scale: 0.94 }}
                   transition={SPRING_GLASS_BOUNCE}
                   className={`relative inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition-colors xl:px-4 ${
@@ -610,7 +628,10 @@ export function ProductsPage() {
                       key={cat.category_id}
                       type="button"
                       aria-pressed={active}
-                      onClick={() => updateParam('category', active ? '' : key)}
+                      onClick={() => {
+                        setOpenMenu(null);
+                        updateParam('category', active ? '' : key);
+                      }}
                       whileTap={reduceMotion ? undefined : { scale: 0.94 }}
                       transition={SPRING_GLASS_BOUNCE}
                       className={`relative inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition-colors xl:px-4 ${
@@ -711,6 +732,113 @@ export function ProductsPage() {
                           );
                         })}
                       </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              {/* Price Popover (desktop) */}
+              <div className="relative">
+                <motion.button
+                  ref={priceTriggerRef}
+                  type="button"
+                  aria-expanded={openMenu === 'price'}
+                  aria-haspopup="dialog"
+                  onClick={() => setOpenMenu((m) => (m === 'price' ? null : 'price'))}
+                  whileTap={reduceMotion ? undefined : { scale: 0.94 }}
+                  transition={SPRING_GLASS_BOUNCE}
+                  className={`inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium tabular-nums transition-colors ${
+                    minPrice || maxPrice || openMenu === 'price'
+                      ? 'bg-obsidian text-white'
+                      : 'bg-black/[0.045] text-ink hover:bg-black/[0.08]'
+                  }`}
+                >
+                  <span>{priceLabel}</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                      openMenu === 'price' ? 'rotate-180' : ''
+                    }`}
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
+                </motion.button>
+
+                <AnimatePresence>
+                  {openMenu === 'price' && (
+                    <motion.div
+                      role="dialog"
+                      aria-label="Filter by price range"
+                      style={{ transformOrigin: 'top right' }}
+                      {...popoverMotion}
+                      className="liquid-glass-panel absolute right-0 top-[calc(100%+12px)] z-50 w-72 overflow-hidden rounded-plinth bg-white/96 p-4"
+                    >
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {PRICE_PRESETS.map((preset) => {
+                          const active = minPriceDraft === preset.min && maxPriceDraft === preset.max;
+                          return (
+                            <button
+                              key={preset.label}
+                              type="button"
+                              onClick={() => handleSelectPreset(preset.min, preset.max)}
+                              className={`btn-press inline-flex min-h-8.5 items-center justify-center rounded-full border px-3 text-[12px] font-medium tabular-nums transition-colors ${
+                                active
+                                  ? 'border-obsidian bg-obsidian text-white'
+                                  : 'border-line-strong bg-surface text-ink-muted hover:text-ink'
+                              }`}
+                            >
+                              {preset.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <form onSubmit={handleApplyPriceForm} className="mt-3 space-y-2.5 border-t border-line pt-3">
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            min="0"
+                            step="500"
+                            aria-label="Minimum price"
+                            value={minPriceDraft}
+                            onChange={(e) => setMinPriceDraft(e.target.value)}
+                            placeholder="Min ₹"
+                            className="h-9.5 w-full rounded-[10px] border border-line-strong bg-canvas px-2.5 text-[13px] text-ink tabular-nums placeholder:text-ink-subtle focus:border-brand focus:bg-surface focus:outline-none"
+                          />
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            min="0"
+                            step="500"
+                            aria-label="Maximum price"
+                            value={maxPriceDraft}
+                            onChange={(e) => setMaxPriceDraft(e.target.value)}
+                            placeholder="Max ₹"
+                            className="h-9.5 w-full rounded-[10px] border border-line-strong bg-canvas px-2.5 text-[13px] text-ink tabular-nums placeholder:text-ink-subtle focus:border-brand focus:bg-surface focus:outline-none"
+                          />
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {(minPrice || maxPrice) && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setMinPriceDraft('');
+                                setMaxPriceDraft('');
+                                applyPriceRange('', '');
+                                setOpenMenu(null);
+                              }}
+                              className="btn-press inline-flex min-h-9 items-center justify-center rounded-full px-3 text-[12px] font-medium text-ink-muted hover:bg-surface-sunk hover:text-ink"
+                            >
+                              Reset
+                            </button>
+                          )}
+                          <button
+                            type="submit"
+                            className="btn-press inline-flex min-h-9 flex-1 items-center justify-center rounded-full bg-obsidian text-[12px] font-semibold text-white hover:bg-ink-hover"
+                          >
+                            Apply range
+                          </button>
+                        </div>
+                      </form>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -946,39 +1074,57 @@ export function ProductsPage() {
               )}
             </motion.div>
           ) : (
-            <motion.div
-              layout={false}
-              className="grid grid-cols-2 gap-x-3.5 gap-y-7 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-3 xl:grid-cols-4 lg:gap-x-6 lg:gap-y-12"
-            >
-              <AnimatePresence mode="popLayout" initial={false}>
+            <div className="grid grid-cols-2 gap-x-3.5 gap-y-7 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-3 xl:grid-cols-4 lg:gap-x-6 lg:gap-y-12">
+              <AnimatePresence initial={false}>
                 {products.map((prod) => (
                   <motion.div
                     key={prod.product_id}
-                    layout={reduceMotion ? false : 'position'}
-                    initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 8 }}
+                    initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 6 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={
                       reduceMotion
                         ? { opacity: 0, transition: { duration: 0.1 } }
-                        : { opacity: 0, scale: 0.92, transition: { duration: 0.16 } }
+                        : { opacity: 0, scale: 0.95, transition: { duration: 0.12 } }
                     }
                     transition={reduceMotion ? { duration: 0.12 } : SPRING_GLASS_CARD}
                   >
                     <ProductCard
                       product={prod}
                       isWishlisted={wishlistSet.has(prod.product_id)}
-                      onWishlistChange={(id, added) =>
-                        setWishlistIds((prev) =>
-                          added ? [...new Set([...prev, id])] : prev.filter((item) => item !== id)
-                        )
-                      }
+                      onWishlistChange={handleWishlistChange}
                     />
                   </motion.div>
                 ))}
               </AnimatePresence>
-            </motion.div>
+            </div>
           )}
         </section>
+
+        {/* Quiet End-of-Catalog Utility Strip */}
+        <footer className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6 text-[13px] text-ink-muted">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link to="/compare" className="hover:text-ink">
+              Compare
+            </Link>
+            <Link to="/emi" className="hover:text-ink">
+              EMI plans
+            </Link>
+            <Link to="/imei-checker" className="hover:text-ink">
+              IMEI checker
+            </Link>
+            <Link to="/track-order" className="hover:text-ink">
+              Track order
+            </Link>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link to="/policies#returns" className="hover:text-ink">
+              Returns &amp; policies
+            </Link>
+            <Link to="/contact" className="hover:text-ink">
+              Contact support
+            </Link>
+          </div>
+        </footer>
       </div>
 
       <MobileFilterSheet

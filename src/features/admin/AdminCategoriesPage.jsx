@@ -176,35 +176,32 @@ export function AdminCategoriesPage() {
           </p>
         </div>
 
-        <motion.button
+        <button
           type="button"
           onClick={startCreate}
-          whileHover={reduceMotion ? undefined : { y: -1, scale: 1.02 }}
-          whileTap={reduceMotion ? undefined : { scale: 0.95 }}
-          transition={SPRING_GLASS_BOUNCE}
-          className="inline-flex min-h-10.5 cursor-pointer items-center gap-1.5 rounded-full bg-black px-5 text-[14px] font-semibold text-white transition-colors hover:bg-ink-hover"
+          className="btn-dark lg:hidden"
         >
           <Plus className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
           New category
-        </motion.button>
+        </button>
       </motion.div>
 
       {/* Summary Bento Strip */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+          initial={reduceMotion ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={SPRING_SETTLE}
-          className="rounded-plinth bg-black p-5 text-white shadow-[0_22px_52px_-30px_rgba(0,0,0,0.55)]"
+          className="rounded-plinth bg-obsidian p-5 text-white"
         >
-          <span className="flex items-center justify-between text-[12px] font-medium text-white/55">
+          <span className="flex items-center justify-between text-[12px] font-medium text-white/68">
             <span>Total categories</span>
-            <LayoutGrid className="h-4 w-4 text-white/40" strokeWidth={1.75} aria-hidden="true" />
+            <LayoutGrid className="h-4 w-4 text-white/60" strokeWidth={1.75} aria-hidden="true" />
           </span>
           <p className="mt-3 font-display text-[clamp(1.6rem,2.5vw,2rem)] font-semibold leading-none tracking-[-0.035em] text-white tabular-nums">
             {loading ? '—' : stats.total.toLocaleString('en-IN')}
           </p>
-          <p className="mt-2 text-[12px] text-white/42 tabular-nums">
+          <p className="mt-2 text-[12px] text-white/62 tabular-nums">
             {loading ? 'Loading...' : `${stats.totalProducts} devices categorized`}
           </p>
         </motion.div>
@@ -316,7 +313,7 @@ export function AdminCategoriesPage() {
                 aria-hidden="true"
               />
               <input
-                type="search"
+                id="admin-categories-search" name="admin_categories_search" type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search categories..."
