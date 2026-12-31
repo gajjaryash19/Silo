@@ -115,7 +115,7 @@ export function StoreLayout({
       <main
         id="main-content"
         data-route-scene
-        className={`flex-1 ${fullBleed ? '' : 'pt-4 sm:pt-20'} ${showFooter || FULL_BLEED_PATHS.has(pathname) ? '' : 'pb-12 sm:pb-14'}`}
+        className={`relative z-10 flex-1 bg-canvas ${fullBleed ? '' : 'pt-4 sm:pt-20'} ${showFooter || FULL_BLEED_PATHS.has(pathname) ? '' : 'pb-12 sm:pb-14'}`}
       >
         <motion.div
           key={pathname === '/login' || pathname === '/register' ? '/auth' : pathname}
@@ -132,7 +132,7 @@ export function StoreLayout({
         </motion.div>
       </main>
       {showFooter && (
-        <div data-route-scene>
+        <div data-route-scene className="relative z-0 lg:sticky lg:bottom-0">
           <Footer />
         </div>
       )}

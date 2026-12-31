@@ -5,21 +5,21 @@
   --font-display: "General Sans", "Geist", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-sans: "Geist", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
-  /* Core Base Palette — Calm Near-White & Near-Black Monochrome (zero harsh #FFF/#000 glare) */
+  /* Core Base Palette — Calm Near-White & Crisp Near-True-Black Monochrome */
   --color-white: #F6F6F8;         /* Optical Off-White — remaps Tailwind white utilities globally */
-  --color-black: #141416;         /* Soft Obsidian — remaps Tailwind black utilities globally */
+  --color-black: #08080A;         /* Near-True-Black Obsidian — remaps Tailwind black utilities globally */
 
   /* 70% Near-White & Neutral Light Surfaces */
   --color-canvas: #EDEDEF;        /* Calm Neutral Mist — figure-ground page canvas */
   --color-surface: #F6F6F8;       /* Soft Optical White — cards, plinths, tables, modals */
   --color-surface-sunk: #E3E3E7;  /* Neutral Tray — recessed wells & chips (zero blue cast) */
 
-  /* 20% Soft Near-Black & Neutral Charcoal Inks/Surfaces */
-  --color-ink: #17171A;           /* Charcoal Black — primary headings, prices, active labels */
-  --color-ink-hover: #26262A;     /* Soft Carbon — tactile hover for dark buttons */
+  /* 20% Near-True-Black & Neutral Charcoal Inks/Surfaces */
+  --color-ink: #0C0C0E;           /* Deep Ink — crisp primary headings, prices, active labels */
+  --color-ink-hover: #1D1D21;     /* Deep Carbon — tactile hover for dark buttons */
   --color-ink-muted: #45454A;     /* Charcoal — secondary copy (~8.8:1 on surface, ~8.1:1 on canvas) */
   --color-ink-subtle: #5F5F66;    /* Neutral Gray — metadata (~5.9:1 on surface, ~5.4:1 on canvas, ~4.9:1 on sunk) */
-  --color-obsidian: #141416;      /* Soft Obsidian — showcase band, footer, auth panel */
+  --color-obsidian: #08080A;      /* Near-True-Black Obsidian — showcase band, footer, auth panel */
 
   /* 10% Single Accent — Signal Blue (WCAG AA on surface, canvas, and sunk) */
   --color-brand: #0066CC;         /* Apple Signal Blue — primary CTAs, focus rings, active states */
@@ -27,8 +27,8 @@
   --color-brand-soft: #E9F1FA;
 
   /* Hairlines */
-  --color-line: rgba(20, 20, 22, 0.085);
-  --color-line-strong: rgba(20, 20, 22, 0.16);
+  --color-line: rgba(8, 8, 10, 0.09);
+  --color-line-strong: rgba(8, 8, 10, 0.17);
 
   /* Functional Semantic Tones (status feedback only — never decorative) */
   --color-ok: #0B6B3A;
@@ -75,20 +75,32 @@
     color: var(--color-ink);
     background-color: var(--color-canvas);
     overflow-x: clip;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+    --scrollbar-thumb: #72727a;
+    --scrollbar-track: #ededef;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   }
 
-  /* Hide native side scrollbar while preserving smooth wheel/touch/keyboard scrolling */
-  ::-webkit-scrollbar {
-    display: none;
-    width: 0;
-    height: 0;
-  }
+  /* Accessible scrollbar fallback for browsers without scrollbar-color */
+  @supports not (scrollbar-color: auto) {
+    html {
+      scrollbar-width: auto;
+    }
 
-  body {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 9999px;
+      border: 2px solid var(--scrollbar-track);
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+    }
   }
 
   html.lenis,
@@ -141,6 +153,11 @@
   :focus-visible {
     outline: 2px solid var(--color-brand);
     outline-offset: 2px;
+  }
+
+  .bg-obsidian :focus-visible,
+  [data-header-dark] :focus-visible {
+    outline-color: #7cb8ff;
   }
 
   .tabular-nums {
@@ -198,40 +215,40 @@
     background-color: rgba(246, 246, 248, 0.8);
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid rgba(20, 20, 22, 0.085);
+    border: 1px solid rgba(8, 8, 10, 0.09);
     box-shadow:
       inset 0 1px 0 rgba(246, 246, 248, 0.9),
-      0 8px 24px -14px rgba(20, 20, 22, 0.16);
+      0 8px 24px -14px rgba(8, 8, 10, 0.18);
   }
 
   /* Identical pill chrome for hero constellation over calm #EDEDEF canvas (avoids redundant GPU blur passes while heroStageRef scales on scroll) */
   .hero-constellation-pill {
     background-color: rgba(246, 246, 248, 0.86);
-    border: 1px solid rgba(20, 20, 22, 0.085);
+    border: 1px solid rgba(8, 8, 10, 0.09);
     box-shadow:
       inset 0 1px 0 rgba(246, 246, 248, 0.92),
-      0 8px 24px -14px rgba(20, 20, 22, 0.16);
+      0 8px 24px -14px rgba(8, 8, 10, 0.18);
   }
 
   .liquid-pill-dark {
-    background-color: rgba(24, 24, 27, 0.8);
+    background-color: rgba(10, 10, 13, 0.82);
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
     border: 1px solid rgba(246, 246, 248, 0.16);
     box-shadow:
       inset 0 1px 0 rgba(246, 246, 248, 0.16),
-      0 12px 28px -12px rgba(20, 20, 22, 0.55);
+      0 12px 28px -12px rgba(8, 8, 10, 0.68);
   }
 
   /* Subtle dark-polarity liquid glass surface for expanded search/results over dark backgrounds */
   .liquid-glass-panel-dark {
-    background-color: rgba(24, 24, 27, 0.84);
+    background-color: rgba(10, 10, 13, 0.88);
     backdrop-filter: blur(18px) saturate(185%);
     -webkit-backdrop-filter: blur(18px) saturate(185%);
     border: 1px solid rgba(246, 246, 248, 0.2);
     box-shadow:
       inset 0 1px 0.5px rgba(246, 246, 248, 0.24),
-      0 26px 60px -18px rgba(20, 20, 22, 0.65);
+      0 26px 60px -18px rgba(8, 8, 10, 0.78);
   }
 
   /* Specular liquid pulse highlight driven by GSAP on tap */
@@ -251,8 +268,8 @@
     border: 1px solid rgba(246, 246, 248, 0.85);
     box-shadow:
       inset 0 1px 0.5px rgba(246, 246, 248, 0.95),
-      0 0 0 0.5px rgba(20, 20, 22, 0.09),
-      0 26px 60px -18px rgba(20, 20, 22, 0.22);
+      0 0 0 0.5px rgba(8, 8, 10, 0.1),
+      0 26px 60px -18px rgba(8, 8, 10, 0.26);
   }
 
   /* Full-screen menu opaque near-white surface (avoids expensive full-screen backdrop-blur while clip-path animates) */
@@ -260,10 +277,10 @@
     background-color: var(--color-canvas);
   }
 
-  /* @lucasmarkes/hairline presets matched to Soft Near-White / Near-Black Monochrome surfaces */
+  /* @lucasmarkes/hairline presets matched to Soft Near-White / Near-True-Black Monochrome surfaces */
   .hairline-on-canvas {
     --hairline-plate: #EDEDEF;
-    --hairline-hi: #17171A;
+    --hairline-hi: #0C0C0E;
     --hairline-edge: #45454A;
     --hairline-mid: #8F8F96;
     --hairline-lo: #CECED4;
@@ -272,7 +289,7 @@
 
   .hairline-on-surface {
     --hairline-plate: #F6F6F8;
-    --hairline-hi: #17171A;
+    --hairline-hi: #0C0C0E;
     --hairline-edge: #45454A;
     --hairline-mid: #96969D;
     --hairline-lo: #DCDCDE;
@@ -281,7 +298,7 @@
 
   .hairline-on-sunk {
     --hairline-plate: #E3E3E7;
-    --hairline-hi: #17171A;
+    --hairline-hi: #0C0C0E;
     --hairline-edge: #45454A;
     --hairline-mid: #87878E;
     --hairline-lo: #C9C9CF;
@@ -289,27 +306,27 @@
   }
 
   .hairline-on-black {
-    --hairline-plate: #141416;
-    --hairline-hi: #F2F2F5;
-    --hairline-edge: #A1A1A8;
-    --hairline-mid: #525259;
-    --hairline-lo: #2A2A2F;
+    --hairline-plate: #08080A;
+    --hairline-hi: #F4F4F6;
+    --hairline-edge: #A1A1AA;
+    --hairline-mid: #52525B;
+    --hairline-lo: #202025;
     --hairline-stroke: 1;
   }
 
-  /* Live geometric Silo capsule hairline BrandMark */
+  /* Live geometric Silo Hardware Prism hairline BrandMark */
   .brand-mark-base {
-    stroke-opacity: 0.32;
+    stroke-opacity: 0.36;
     transition: stroke-opacity 260ms var(--ease-out);
   }
 
   .brand-mark[data-animate="false"] .brand-mark-base {
-    stroke-opacity: 0.92;
+    stroke-opacity: 0.88;
   }
 
   .silo-trace {
     @media (prefers-reduced-motion: no-preference) {
-      animation: silo-trace 6.2s linear infinite;
+      animation: silo-trace 6.6s linear infinite;
     }
     @media (prefers-reduced-motion: reduce) {
       opacity: 0;
@@ -318,51 +335,69 @@
 
   .silo-trace-tail {
     stroke-dasharray: 34 66;
-    stroke-opacity: 0.28;
+    stroke-opacity: 0.26;
     animation-delay: 0s;
   }
 
   .silo-trace-mid {
     stroke-dasharray: 20 80;
     stroke-opacity: 0.56;
-    animation-delay: -0.868s;
+    animation-delay: -0.92s;
   }
 
   .silo-trace-head {
     stroke-dasharray: 8 92;
     stroke-opacity: 1;
-    animation-delay: -1.612s;
+    animation-delay: -1.72s;
   }
 
-  .silo-chamber {
-    stroke-opacity: 0.92;
-    transform-origin: 12px 10.25px;
-    transition:
-      transform 320ms var(--ease-out),
-      stroke-opacity 220ms var(--ease-out);
+  .silo-arcs {
+    stroke-opacity: 0.48;
+    transition: stroke-opacity 260ms var(--ease-out);
   }
 
-  .silo-datum {
-    stroke-opacity: 0.86;
-    transform-origin: 12px 17.5px;
+  .silo-lugs {
+    stroke-opacity: 0.9;
+    transition: stroke-opacity 260ms var(--ease-out);
+  }
+
+  .silo-ribs {
+    stroke-opacity: 0.94;
+    transform-origin: 24px 24px;
     transition:
-      transform 300ms var(--ease-out),
-      stroke-opacity 220ms var(--ease-out);
+      transform 380ms var(--ease-out),
+      stroke-opacity 260ms var(--ease-out);
+  }
+
+  .silo-core {
+    stroke-opacity: 0.94;
+    transform-origin: 24px 24px;
+    transition:
+      transform 340ms var(--ease-out),
+      stroke-opacity 240ms var(--ease-out);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .brand-mark-trigger:hover .brand-mark-base,
     .brand-mark:hover .brand-mark-base {
-      stroke-opacity: 0.56;
+      stroke-opacity: 0.62;
     }
-    .brand-mark-trigger:hover .silo-chamber,
-    .brand-mark:hover .silo-chamber {
-      transform: translateY(1.35px);
+    .brand-mark-trigger:hover .silo-arcs,
+    .brand-mark:hover .silo-arcs {
+      stroke-opacity: 0.92;
+    }
+    .brand-mark-trigger:hover .silo-lugs,
+    .brand-mark:hover .silo-lugs {
       stroke-opacity: 1;
     }
-    .brand-mark-trigger:hover .silo-datum,
-    .brand-mark:hover .silo-datum {
-      transform: scaleX(1.16);
+    .brand-mark-trigger:hover .silo-ribs,
+    .brand-mark:hover .silo-ribs {
+      transform: rotate(60deg);
+      stroke-opacity: 1;
+    }
+    .brand-mark-trigger:hover .silo-core,
+    .brand-mark:hover .silo-core {
+      transform: scale(1.07);
       stroke-opacity: 1;
     }
   }
@@ -560,50 +595,58 @@
   .hero-hairline-custom:hover .hl-stroke-mid,
   .hero-hairline-custom[data-active="true"] .hl-stroke-mid { stroke: var(--hairline-edge); }
 
-  /* Footer side-elevation moving fulfillment cart tokens, box lifts & slipstream kinematics */
+  /* Footer side-elevation CAD fulfillment rig tokens, box lifts & calibrated rolling kinematics */
   .fc-root {
-    --fc-hi: #F2F2F5;
-    --fc-edge: #B5B5BA;
-    --fc-mid: #6A6A71;
-    --fc-lo: #2E2E33;
+    --fc-plate: #08080A;
+    --fc-hi: #F4F4F6;
+    --fc-edge: #B4B4BC;
+    --fc-mid: #63636C;
+    --fc-lo: #222228;
+    --fc-accent: #7CB8FF;
   }
 
   .fc-box {
-    --fc-box-stroke: #8E8E93;
-    --fc-box-edge: #B5B5BA;
-    --fc-box-top: #E5E5EA;
-    --fc-box-seam: #52525B;
+    --fc-box-stroke: #8A8A94;
+    --fc-box-edge: #C2C2CA;
+    --fc-box-top: #E8E8ED;
+    --fc-box-seam: #5B5B64;
+    --fc-box-glyph: #8E8E98;
     transition:
-      transform 280ms var(--ease-out) var(--fc-lift-delay, 0ms),
+      transform 320ms var(--ease-out) var(--fc-lift-delay, 0ms),
       opacity 220ms var(--ease-out);
   }
 
   .fc-box rect,
   .fc-box path,
   .fc-box line,
-  .fc-box circle {
-    transition: stroke 220ms var(--ease-out);
+  .fc-box circle,
+  .fc-box ellipse {
+    transition: stroke 220ms var(--ease-out), fill 220ms var(--ease-out), opacity 220ms var(--ease-out);
   }
 
   .fc-box[data-highlighted="true"] {
-    --fc-box-stroke: #F2F2F5;
-    --fc-box-edge: #F2F2F5;
-    --fc-box-top: #F2F2F5;
-    --fc-box-seam: #B5B5BA;
-    transform: translateY(-7px);
+    --fc-box-stroke: #F4F4F6;
+    --fc-box-edge: #7CB8FF;
+    --fc-box-top: #F4F4F6;
+    --fc-box-seam: #B4B4BC;
+    --fc-box-glyph: #F4F4F6;
+    transform: translateY(-9px);
   }
 
   .fc-box[data-dimmed="true"] {
-    opacity: 0.34;
+    opacity: 0.28;
   }
 
-  .fc-box:focus-visible rect {
-    stroke: var(--color-brand);
+  .fc-box:focus-visible rect.fc-box-shell {
+    stroke: #7CB8FF;
     stroke-width: 1.8;
   }
 
-  .fc-wheel-spin,
-  .fc-wheel-blur-ring {
+  .fc-callout {
+    transition: opacity 220ms var(--ease-out), transform 260ms var(--ease-out);
+  }
+
+  .fc-wheel-spin {
     transform-box: fill-box;
     transform-origin: 50% 50%;
   }
@@ -628,24 +671,10 @@
     transform-origin: center;
   }
 
-  .fc-wake-curl {
-    transform-box: fill-box;
-    transform-origin: right center;
-  }
-
-  .fc-bow-wave {
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-
   @media (prefers-reduced-motion: no-preference) {
-    /* Exact rolling match: 120px road period / 0.9s == 2*pi*19 wheel circumference / 0.9s */
+    /* Exact rolling match: 120px ruler period / 0.9s == 2*pi*19 wheel circumference / 0.9s */
     .fc-wheel-spin {
       animation: fc-wheel-cw 0.9s linear infinite;
-    }
-
-    .fc-wheel-blur-ring {
-      animation: fc-wheel-cw 0.45s linear infinite;
     }
 
     .fc-road-scroll {
@@ -653,96 +682,56 @@
     }
 
     .fc-road-scroll-fast {
-      animation: fc-road-move 0.74s linear infinite;
+      animation: fc-road-move 0.72s linear infinite;
     }
 
-    /* Ground-locked horizontal cruise surge (wheels stay strictly tangent to y = 236!) */
+    /* Ground-locked horizontal cruise drift (wheels stay strictly tangent to y = 236!) */
     .fc-cart-ride {
-      animation: fc-cart-cruise 2.4s ease-in-out infinite;
+      animation: fc-cart-cruise 3.2s ease-in-out infinite;
     }
 
-    /* Independent sprung upper chassis heave & subtle forward pitch (real suspension weight) */
+    /* Subtle damped upper chassis heave & pitch for believable suspension mass */
     .fc-chassis-spring {
-      animation: fc-chassis-bounce 1.2s ease-in-out infinite;
+      animation: fc-chassis-bounce 1.6s ease-in-out infinite;
     }
 
-    /* Subtle inertial lag on stacked cargo boxes inside the basket */
+    /* Whisper-subtle inertial lag on stacked CAD cartons */
     .fc-cargo-sway {
-      animation: fc-cargo-lag 1.2s ease-in-out -0.14s infinite;
+      animation: fc-cargo-lag 1.6s ease-in-out -0.14s infinite;
     }
 
     .fc-ground-shadow {
-      animation: fc-shadow-pulse 2.4s ease-in-out infinite;
+      animation: fc-shadow-pulse 3.2s ease-in-out infinite;
     }
 
-    .fc-wheel-trail {
-      animation: fc-trail-pulse 0.45s ease-in-out infinite alternate;
-    }
-
-    .fc-wheel-trail-front {
-      animation-delay: -0.22s;
-    }
-
-    .fc-bow-wave {
-      animation: fc-bow-pulse 0.95s ease-in-out infinite;
-    }
-
-    /* Layered aerodynamic airflow streaming right -> left past the cart */
+    /* Restrained laminar airflow streamlines sweeping right -> left */
     .fc-air-fast {
-      animation: fc-air-sweep var(--fc-air-dur, 0.85s) linear var(--fc-air-delay, 0s) infinite;
+      animation: fc-air-sweep var(--fc-air-dur, 1.05s) linear var(--fc-air-delay, 0s) infinite;
     }
 
     .fc-air-mid {
-      animation: fc-air-sweep-mid var(--fc-air-dur, 1s) linear var(--fc-air-delay, 0s) infinite;
-    }
-
-    .fc-air-wake {
-      animation: fc-air-wake var(--fc-air-dur, 0.82s) ease-out var(--fc-air-delay, 0s) infinite;
-    }
-
-    .fc-air-dust {
-      animation: fc-air-dust var(--fc-air-dur, 0.68s) ease-out var(--fc-air-delay, 0s) infinite;
+      animation: fc-air-sweep-mid var(--fc-air-dur, 1.3s) linear var(--fc-air-delay, 0s) infinite;
     }
 
     .fc-slip-contour-a {
-      animation: fc-contour-flow 1.8s ease-in-out infinite;
+      animation: fc-contour-flow 2.4s ease-in-out infinite;
     }
 
     .fc-slip-contour-b {
-      animation: fc-contour-flow 1.5s ease-in-out -0.55s infinite;
-    }
-
-    .fc-slip-contour-c {
-      animation: fc-contour-flow 2.1s ease-in-out -1.0s infinite;
-    }
-
-    .fc-wake-curl-a {
-      animation: fc-wake-curl 1.3s ease-out infinite;
-    }
-
-    .fc-wake-curl-b {
-      animation: fc-wake-curl 1.1s ease-out -0.45s infinite;
-    }
-
-    .fc-wake-curl-c {
-      animation: fc-wake-curl-low 0.88s ease-out -0.25s infinite;
+      animation: fc-contour-flow 2.0s ease-in-out -0.7s infinite;
     }
   }
 
   /* Freeze footer cart GPU loops while scrolled away from the footer */
   .fc-root[data-in-view="false"] .fc-wheel-spin,
-  .fc-root[data-in-view="false"] .fc-wheel-blur-ring,
   .fc-root[data-in-view="false"] .fc-road-scroll,
   .fc-root[data-in-view="false"] .fc-road-scroll-fast,
   .fc-root[data-in-view="false"] .fc-cart-ride,
   .fc-root[data-in-view="false"] .fc-chassis-spring,
   .fc-root[data-in-view="false"] .fc-cargo-sway,
   .fc-root[data-in-view="false"] .fc-ground-shadow,
-  .fc-root[data-in-view="false"] .fc-wheel-trail,
-  .fc-root[data-in-view="false"] .fc-bow-wave,
   .fc-root[data-in-view="false"] .fc-air,
-  .fc-root[data-in-view="false"] .fc-slip-contour,
-  .fc-root[data-in-view="false"] .fc-wake-curl {
+  .fc-root[data-in-view="false"] .fc-slip-contour {
     animation-play-state: paused;
   }
 
@@ -956,8 +945,8 @@
     .menu-primary-row,
     .menu-primary-title,
     .menu-primary-circle,
-    .silo-chamber,
-    .silo-datum {
+    .silo-ribs,
+    .silo-core {
       transition-property: opacity, color, background-color, border-color !important;
       transform: none !important;
       filter: none !important;
@@ -1090,8 +1079,8 @@
   .brand-mark-base {
     stroke-opacity: 0.92 !important;
   }
-  .silo-chamber,
-  .silo-datum {
+  .silo-ribs,
+  .silo-core {
     transform: none !important;
   }
 }
@@ -1214,25 +1203,22 @@
 
 @keyframes fc-cart-cruise {
   0%, 100% {
-    transform: translate3d(-4px, 0px, 0px);
+    transform: translate3d(-3px, 0px, 0px);
   }
   50% {
-    transform: translate3d(5px, 0px, 0px);
+    transform: translate3d(4px, 0px, 0px);
   }
 }
 
 @keyframes fc-chassis-bounce {
   0%, 100% {
-    transform: translate3d(0px, 0px, 0px) rotate(0.14deg);
+    transform: translate3d(0px, 0px, 0px) rotate(0.08deg);
   }
   30% {
-    transform: translate3d(0.4px, -1.25px, 0px) rotate(0.38deg);
+    transform: translate3d(0.25px, -1.0px, 0px) rotate(0.24deg);
   }
-  58% {
-    transform: translate3d(-0.2px, 0.25px, 0px) rotate(-0.08deg);
-  }
-  82% {
-    transform: translate3d(0.3px, -0.95px, 0px) rotate(0.28deg);
+  62% {
+    transform: translate3d(-0.15px, 0.2px, 0px) rotate(-0.06deg);
   }
 }
 
@@ -1240,42 +1226,22 @@
   0%, 100% {
     transform: translate3d(0px, 0px, 0px) rotate(0deg);
   }
-  38% {
-    transform: translate3d(-0.45px, -0.55px, 0px) rotate(-0.18deg);
+  42% {
+    transform: translate3d(-0.35px, -0.45px, 0px) rotate(-0.14deg);
   }
-  72% {
-    transform: translate3d(0.25px, 0.15px, 0px) rotate(0.12deg);
-  }
-}
-
-@keyframes fc-bow-pulse {
-  0%, 100% {
-    transform: translate3d(0px, 0px, 0px);
-    opacity: 0.16;
-  }
-  50% {
-    transform: translate3d(-2.5px, 0px, 0px);
-    opacity: 0.56;
+  75% {
+    transform: translate3d(0.2px, 0.1px, 0px) rotate(0.08deg);
   }
 }
 
 @keyframes fc-shadow-pulse {
   0%, 100% {
-    transform: translateX(-4px) scaleX(0.98);
-    opacity: 0.85;
+    transform: translateX(-3px) scaleX(0.985);
+    opacity: 0.78;
   }
   50% {
-    transform: translateX(5px) scaleX(1.03);
-    opacity: 0.98;
-  }
-}
-
-@keyframes fc-trail-pulse {
-  from {
-    opacity: 0.45;
-  }
-  to {
-    opacity: 0.95;
+    transform: translateX(4px) scaleX(1.02);
+    opacity: 0.96;
   }
 }
 
@@ -1313,34 +1279,6 @@
   }
 }
 
-@keyframes fc-air-wake {
-  0% {
-    transform: translate3d(18px, 0px, 0px) scaleX(0.8);
-    opacity: 0;
-  }
-  22% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate3d(-210px, 2px, 0px) scaleX(1.12);
-    opacity: 0;
-  }
-}
-
-@keyframes fc-air-dust {
-  0% {
-    transform: translate3d(12px, 0px, 0px);
-    opacity: 0;
-  }
-  20% {
-    opacity: 0.9;
-  }
-  100% {
-    transform: translate3d(-165px, -5px, 0px);
-    opacity: 0;
-  }
-}
-
 @keyframes fc-contour-flow {
   0%, 100% {
     transform: translate3d(0px, 0px, 0px);
@@ -1349,34 +1287,6 @@
   50% {
     transform: translate3d(-14px, -1px, 0px);
     opacity: 1;
-  }
-}
-
-@keyframes fc-wake-curl {
-  0% {
-    transform: translate3d(6px, 0px, 0px) scale(0.92);
-    opacity: 0;
-  }
-  26% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate3d(-54px, -3px, 0px) scale(1.12);
-    opacity: 0;
-  }
-}
-
-@keyframes fc-wake-curl-low {
-  0% {
-    transform: translate3d(4px, 0px, 0px) scale(0.9);
-    opacity: 0;
-  }
-  25% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate3d(-44px, -6px, 0px) scale(1.15);
-    opacity: 0;
   }
 }
 
@@ -1575,5 +1485,83 @@
     outline: none;
     box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.14);
   }
+}
+
+/* Native shared-element hardware flight (View Transitions API) */
+::view-transition-old(silo-product-hero),
+::view-transition-new(silo-product-hero) {
+  height: 100%;
+  object-fit: contain;
+}
+
+::view-transition-group(silo-product-hero) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Reviewer live reduced-motion toggle (Craft Spec drawer) */
+html[data-reduce-motion="on"] *,
+html[data-reduce-motion="on"] *::before,
+html[data-reduce-motion="on"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Respect reduced transparency & increased contrast for frosted pills */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .liquid-pill,
+  .liquid-glass-panel {
+    background: var(--color-surface) !important;
+    color: var(--color-ink) !important;
+    backdrop-filter: none !important;
+    border: 1px solid var(--color-line-strong) !important;
+  }
+
+  .liquid-pill-dark {
+    background: var(--color-obsidian) !important;
+    color: var(--color-surface) !important;
+    backdrop-filter: none !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  }
+}
+
+/* Quiet scrollability affordance for horizontal tab strips */
+.scroll-fade-x {
+  mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 28px), transparent 100%);
+}
+
+/* Pause orbiting observatory float on hover/focus so category pills stay easy to click */
+.hero-float-a:hover,
+.hero-float-b:hover,
+.hero-float-c:hover,
+.hero-float-d:hover,
+.hero-float-a:focus-within,
+.hero-float-b:focus-within,
+.hero-float-c:focus-within,
+.hero-float-d:focus-within {
+  animation-play-state: paused;
+}
+
+/* Crisp blueprint stroke hierarchy on hero schematic nodes */
+.hero-node {
+  opacity: 0.78;
+  transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.hero-node:hover,
+.hero-node[data-active="true"],
+.hero-node:focus-within {
+  opacity: 1;
 }
 

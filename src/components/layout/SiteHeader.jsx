@@ -13,6 +13,7 @@ import {
   SPRING_LIQUID_POP,
 } from '@/utils/animations';
 import { useAuth } from '@/contexts/AuthContext';
+import { useCraftSpec } from '@/contexts/CraftSpecContext';
 import { useLenisContext } from '@/contexts/SmoothScrollContext';
 import { useTransitionNavigate } from '@/contexts/RouteTransitionContext';
 import { useToast } from '@/contexts/ToastContext';
@@ -24,13 +25,14 @@ import {
   samplePointIsDark,
 } from '@/components/layout/header/headerHelpers';
 import { MorphingMenuBars, MorphingSearchIcon } from '@/components/layout/header/HeaderIcons';
-import { HeaderSearchResults } from '@/components/layout/header/HeaderSearchResults';
+import { HeaderSearchResults, QUICK_COMMANDS } from '@/components/layout/header/HeaderSearchResults';
 import { HeaderMenuOverlay } from '@/components/layout/header/HeaderMenuOverlay';
 
 let hasPlayedHeaderIntro = false;
 
 export function Header() {
   const { user, isAuthenticated, isAdmin, isStaff, roleName, cartCount, logout } = useAuth();
+  const { openDrawer } = useCraftSpec();
   const { lockScroll } = useLenisContext();
   const { showToast } = useToast();
   const navigate = useTransitionNavigate();
@@ -64,6 +66,7 @@ export function Header() {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const [searching, setSearching] = useState(false);
+  const [cmdActiveIndex, setCmdActiveIndex] = useState(0);
 
   const navRef = useRef(null);
   const leftPillRef = useRef(null);
@@ -381,6 +384,7 @@ export function Header() {
   useEffect(() => {
     if (!searchOpen) return undefined;
     const trimmed = query.trim();
+    setCmdActiveIndex(0);
     if (!trimmed) {
       setResults([]);
       setSearching(false);
@@ -438,14 +442,53 @@ export function Header() {
   const bagIconDark = desktopTone.bag && !menuOpen;
   const menuCircleDark = desktopTone.menu && !menuOpen;
 
+  const handleCommand = useCallback(
+    (cmd) => {
+      setSearchOpen(false);
+      if (cmd.action === 'craft-spec') {
+        openDrawer();
+      } else if (cmd.to) {
+        navigate(cmd.to);
+      }
+    },
+    [openDrawer, navigate]
+  );
+
+  const handlePaletteKeyDown = useCallback(
+    (e) => {
+      const items = query.trim() ? results : QUICK_COMMANDS;
+      if (items.length === 0) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setCmdActiveIndex((prev) => (prev + 1) % items.length);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setCmdActiveIndex((prev) => (prev - 1 + items.length) % items.length);
+      } else if (e.key === 'Enter' && cmdActiveIndex >= 0 && items[cmdActiveIndex]) {
+        const picked = items[cmdActiveIndex];
+        if (!query.trim()) {
+          e.preventDefault();
+          handleCommand(picked);
+        } else if (picked?.product_id) {
+          e.preventDefault();
+          setSearchOpen(false);
+          navigate(`/products/${picked.product_id}`);
+        }
+      }
+    },
+    [query, results, cmdActiveIndex, handleCommand, navigate]
+  );
+
   const renderSearchResults = () => (
     <HeaderSearchResults
       searching={searching}
       results={results}
       query={query}
       reduceMotion={reduceMotion}
+      activeIndex={cmdActiveIndex}
       onSelectResult={() => setSearchOpen(false)}
       onSubmit={handleSearchSubmit}
+      onCommand={handleCommand}
       onClose={() => closeSearch(true)}
     />
   );
@@ -587,8 +630,9 @@ export function Header() {
                             type="search"
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
-                            placeholder="Search devices..."
-                            aria-label="Search catalog"
+                            onKeyDown={handlePaletteKeyDown}
+                            placeholder="Search devices or jump to tools..."
+                            aria-label="Search catalog or run command"
                             className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-ink placeholder:text-ink-subtle focus:outline-none [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
                           />
                           <AnimatePresence>
@@ -617,7 +661,7 @@ export function Header() {
                 </AnimatePresence>
 
                 <AnimatePresence>
-                  {searchOpen && query.trim().length > 0 && (
+                  {searchOpen && (
                     <motion.div
                       key="desktop-search-results"
                       initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -14, scale: 0.93 }}

@@ -17,14 +17,17 @@ import {
   Watch,
   Zap,
 } from 'lucide-react';
-import { Laptop, Phone, Plug } from '@lucasmarkes/hairline/react';
 import { gsap, useGSAP } from '@/utils/animations';
 import { useAuth } from '@/contexts/AuthContext';
+import { useCraftSpec } from '@/contexts/CraftSpecContext';
 import { BrandMark } from '@/components/ui/BrandMark';
 import {
   CaseHairline,
+  ChargerHairline,
   EarbudsHairline,
   HeadphonesHairline,
+  LaptopHairline,
+  SmartphoneHairline,
   SmartTagHairline,
   TabletHairline,
   WatchHairline,
@@ -43,10 +46,8 @@ const HERO_ITEMS = [
     label: 'Smartphones',
     to: '/products?category=smartphones',
     icon: Smartphone,
-    kind: 'hairline',
-    Component: Phone,
-    intensity: 0.78,
-    ariaLabel: 'Exploded smartphone layers',
+    kind: 'custom',
+    Component: SmartphoneHairline,
     floatClass: 'hero-float-a',
     baseScale: 1.06,
   },
@@ -65,12 +66,10 @@ const HERO_ITEMS = [
     label: 'Laptops',
     to: '/products?category=laptops',
     icon: LaptopIcon,
-    kind: 'hairline',
-    Component: Laptop,
-    intensity: 0.78,
-    ariaLabel: 'Thin laptop hinge',
+    kind: 'custom',
+    Component: LaptopHairline,
     floatClass: 'hero-float-d',
-    baseScale: 1.12,
+    baseScale: 1.08,
   },
   {
     id: 'cases',
@@ -97,10 +96,8 @@ const HERO_ITEMS = [
     label: 'Chargers',
     to: '/products?category=smart-tags-and-trackers',
     icon: Zap,
-    kind: 'hairline',
-    Component: Plug,
-    intensity: 0.72,
-    ariaLabel: 'Mobile charger plug and socket',
+    kind: 'custom',
+    Component: ChargerHairline,
     floatClass: 'hero-float-b',
     baseScale: 1.0,
   },
@@ -136,16 +133,10 @@ const HERO_ITEMS = [
   },
 ];
 
-// Curated trust pills (zero duplication of header Search/Bag/Shop or center hero CTAs)
+// Clean Observatory: zero tiny cluttered trust pills floating over the drafting space.
 const UTILITY_PILLS = [];
 
-const EXTRA_PILLS = [
-  { id: 'pill-warranty', label: 'Official warranty', icon: ShieldCheck, to: '/policies#returns', quiet: true, estW: 142 },
-  { id: 'pill-gst', label: 'GST invoice', icon: FileText, to: '/policies#terms', quiet: true, estW: 116 },
-  { id: 'pill-replace', label: '7-day replacement', icon: RefreshCw, to: '/policies#returns', quiet: true, estW: 150 },
-  { id: 'pill-shipping', label: 'Free shipping', icon: Truck, to: '/policies#returns', quiet: true, estW: 124 },
-  { id: 'pill-emi', label: 'No-cost EMI', icon: Percent, to: '/emi', quiet: true, estW: 118 },
-];
+const EXTRA_PILLS = [];
 
 const ICON_ORBS = [];
 
@@ -449,7 +440,12 @@ const HeroNode = memo(function HeroNode({
   const handleLeave = useCallback(() => onLeave(item.id), [onLeave, item.id]);
 
   const figureEl = (
-    <div className="hero-node-figure flex aspect-[5/4] w-full cursor-pointer items-center justify-center">
+    <Link
+      to={item.to}
+      tabIndex={-1}
+      aria-hidden="true"
+      className="hero-node-figure flex aspect-[5/4] w-full cursor-pointer items-center justify-center"
+    >
       {item.kind === 'hairline' ? (
         <Figure
           className="hairline-on-canvas w-full"
@@ -460,7 +456,7 @@ const HeroNode = memo(function HeroNode({
       ) : (
         <Figure className="hairline-on-canvas w-full" isActive={active} />
       )}
-    </div>
+    </Link>
   );
 
   const pillEl = (
@@ -470,8 +466,8 @@ const HeroNode = memo(function HeroNode({
       onBlur={handleLeave}
       className={`hero-node-pill hero-constellation-pill btn-press inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-full font-medium text-ink transition-[background-color,border-color,color,transform] duration-200 ease-out ${pillAlignClass} ${
         compact
-          ? 'min-h-7 px-2 text-[10px] sm:min-h-8 sm:gap-1.5 sm:px-2.5 sm:text-[11px]'
-          : 'min-h-8.5 gap-1.5 px-3 text-[12px]'
+          ? 'min-h-11 px-3 text-[11px] sm:min-h-9 sm:gap-1.5 sm:px-3 sm:text-[11px]'
+          : 'min-h-9 gap-1.5 px-3.5 text-[12px]'
       } ${active ? 'hero-node-pill-active' : ''}`}
     >
       <Icon
@@ -538,7 +534,7 @@ const StandalonePill = memo(function StandalonePill({ pill, cartCount, onSearch,
       <Link
         to={`/products?brand=${encodeURIComponent(pill.name)}`}
         aria-label={`Browse ${pill.name} devices`}
-        className={`${baseClass} h-8.5 overflow-hidden ${isSamsung ? 'min-w-[81px]' : 'min-w-[52px]'}`}
+        className={`${baseClass} min-h-11 overflow-hidden ${isSamsung ? 'min-w-[88px]' : 'min-w-[56px]'}`}
       >
         <img
           src={pill.src}
@@ -581,17 +577,187 @@ const StandalonePill = memo(function StandalonePill({ pill, cartCount, onSearch,
 
 export function ConstellationHero({
   logos = [],
+  products = [],
   reveal = true,
   onScrollNext,
 }) {
   const heroRef = useRef(null);
   const centerStageRef = useRef(null);
+  const ringOuterRef = useRef(null);
+  const dialScrollRef = useRef(null);
+  const ringInnerRef = useRef(null);
+  const innerScrollRef = useRef(null);
+  const needleRef = useRef(null);
+  const azimuthRef = useRef(null);
   const { cartCount } = useAuth();
+  const { forceReducedMotion } = useCraftSpec();
   const [hoveredId, setHoveredId] = useState(null);
+  const [leaderLine, setLeaderLine] = useState(null);
   const [desktopLayout, setDesktopLayout] = useState(null);
   const [layoutReady, setLayoutReady] = useState(false);
   const [heroInView, setHeroInView] = useState(true);
   const [breakpoint, setBreakpoint] = useState(getHeroBreakpoint);
+
+  // Live cursor-azimuth needle, degree readout & subtle magnetic pull on nearby figures.
+  // Outer and inner dial rings stay strictly locked at exact center (zero shift/drift on hover).
+  useEffect(() => {
+    if (breakpoint !== 'desktop' || forceReducedMotion) return undefined;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const hero = heroRef.current;
+    if (!hero) return undefined;
+
+    let raf = 0;
+    let pointerClientX = -9999;
+    let pointerClientY = -9999;
+    let lastDeg = null;
+
+    const update = () => {
+      raf = 0;
+      if (lastDeg !== null) {
+        if (azimuthRef.current) {
+          azimuthRef.current.textContent = `AZ ${String(lastDeg).padStart(3, '0')}°`;
+        }
+        if (needleRef.current) {
+          needleRef.current.style.transform = `rotate(${lastDeg}deg)`;
+        }
+      }
+
+      // Gentle magnetic micro-pull (±5px) on nearby schematic figures
+      const figures = hero.querySelectorAll('[data-hero-float][data-hero-kind="figure"]');
+      figures.forEach((el) => {
+        const inner = el.querySelector('.hero-node');
+        if (!inner) return;
+        const r = el.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        const dx = pointerClientX - cx;
+        const dy = pointerClientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 170 && dist > 1) {
+          const strength = (1 - dist / 170) * 5;
+          inner.style.transform = `translate3d(${((dx / dist) * strength).toFixed(2)}px, ${((dy / dist) * strength).toFixed(2)}px, 0)`;
+        } else if (inner.style.transform) {
+          inner.style.transform = '';
+        }
+      });
+    };
+
+    const onMove = (e) => {
+      const r = hero.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+      pointerClientX = e.clientX;
+      pointerClientY = e.clientY;
+      const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+      const ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+      lastDeg = Math.round(((Math.atan2(ny, nx) * 180) / Math.PI + 450) % 360);
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+
+    const onLeave = () => {
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      pointerClientX = -9999;
+      pointerClientY = -9999;
+      lastDeg = null;
+      hero.querySelectorAll('.hero-node').forEach((node) => {
+        node.style.transform = '';
+      });
+    };
+
+    hero.addEventListener('pointermove', onMove, { passive: true });
+    hero.addEventListener('pointerleave', onLeave);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      hero.removeEventListener('pointermove', onMove);
+      hero.removeEventListener('pointerleave', onLeave);
+    };
+  }, [breakpoint, forceReducedMotion]);
+
+  // Compute dashed CAD leader line from outer bezel perimeter straight to hovered/focused node
+  useEffect(() => {
+    if (breakpoint !== 'desktop' || !hoveredId) {
+      setLeaderLine(null);
+      return;
+    }
+    const hero = heroRef.current;
+    const node = hero?.querySelector(`[data-hero-node="${hoveredId}"] .hero-node-figure`);
+    const ring = ringOuterRef.current;
+    if (!hero || !node || !ring) {
+      setLeaderLine(null);
+      return;
+    }
+    const hr = hero.getBoundingClientRect();
+    const nr = node.getBoundingClientRect();
+    const rr = ring.getBoundingClientRect();
+    const cx = hr.width / 2;
+    const cy = hr.height / 2;
+    const nx = nr.left - hr.left + nr.width / 2;
+    const ny = nr.top - hr.top + nr.height / 2;
+    const dx = nx - cx;
+    const dy = ny - cy;
+    const dist = Math.hypot(dx, dy);
+    const radius = rr.width / 2;
+    if (dist < 40) {
+      setLeaderLine(null);
+      return;
+    }
+    const ux = dx / dist;
+    const uy = dy / dist;
+    const startR = Math.min(radius, dist - 28);
+    setLeaderLine({
+      w: hr.width,
+      h: hr.height,
+      x1: cx + ux * startR,
+      y1: cy + uy * startR,
+      x2: nx,
+      y2: ny,
+      deg: Math.round(((Math.atan2(dy, dx) * 180) / Math.PI + 450) % 360),
+    });
+  }, [hoveredId, breakpoint, desktopLayout]);
+
+  // Scroll-scrubbed counter-rotating bezel rings (+18° outer, -28° inner)
+  useGSAP(
+    () => {
+      if (forceReducedMotion) return undefined;
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+        const cleanups = [];
+        if (dialScrollRef.current) {
+          const outer = gsap.to(dialScrollRef.current, {
+            rotate: 18,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: heroRef.current,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: true,
+              refreshPriority: 0,
+            },
+          });
+          cleanups.push(() => outer.kill());
+        }
+        if (innerScrollRef.current) {
+          const inner = gsap.to(innerScrollRef.current, {
+            rotate: -28,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: heroRef.current,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: true,
+              refreshPriority: 0,
+            },
+          });
+          cleanups.push(() => inner.kill());
+        }
+        return () => cleanups.forEach((fn) => fn());
+      });
+      return () => mm.revert();
+    },
+    { scope: heroRef, dependencies: [forceReducedMotion] }
+  );
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return undefined;
@@ -768,42 +934,37 @@ export function ConstellationHero({
           },
         });
 
-        // 1. Optical drafting compass aperture
+        // 1. Optical drafting compass aperture (keep outer positioning wrappers strictly centered)
         tl.fromTo(
           '[data-hero-ring-outer]',
-          { scale: 0.86, autoAlpha: 0 },
+          { autoAlpha: 0 },
           {
-            scale: 1,
             autoAlpha: 1,
             duration: 0.94,
             ease: 'silo-reveal',
-            clearProps: 'transform,opacity,visibility',
+            clearProps: 'opacity,visibility',
           },
           0
         )
           .fromTo(
-            '[data-hero-tick]',
-            { scale: 0, autoAlpha: 0 },
+            '[data-hero-dial-art]',
+            { scale: 0.92 },
             {
               scale: 1,
-              autoAlpha: 1,
-              duration: 0.46,
-              stagger: 0.04,
-              ease: 'silo-snap',
-              clearProps: 'transform,opacity,visibility',
+              duration: 0.94,
+              ease: 'silo-reveal',
+              clearProps: 'transform',
             },
-            0.16
+            0
           )
           .fromTo(
             '[data-hero-ring-inner]',
-            { scale: 0.8, rotate: -28, autoAlpha: 0 },
+            { autoAlpha: 0 },
             {
-              scale: 1,
-              rotate: 0,
               autoAlpha: 1,
               duration: 0.98,
               ease: 'silo-reveal',
-              clearProps: 'transform,opacity,visibility',
+              clearProps: 'opacity,visibility',
             },
             0.02
           )
@@ -1050,27 +1211,99 @@ export function ConstellationHero({
       aria-label="Silo showroom introduction"
       className="relative flex min-h-svh flex-col justify-between overflow-x-clip bg-canvas"
     >
-      {/* Architectural drafting compass rings */}
+      {/* Architectural watchmaker degree dial & CAD leader line */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
+        {/* Outer degree bezel with 5° minor / 15° major ticks + cursor needle */}
         <div
+          ref={ringOuterRef}
           data-hero-ring-outer
-          className="absolute left-1/2 top-1/2 h-[min(78vw,720px)] w-[min(78vw,720px)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-black/[0.05]"
+          className="absolute left-1/2 top-1/2 h-[min(78vw,740px)] w-[min(78vw,740px)] -translate-x-1/2 -translate-y-1/2"
         >
-          <span data-hero-tick className="absolute left-1/2 -top-1.5 h-3 w-px -translate-x-1/2 bg-black/15" />
-          <span data-hero-tick className="absolute -bottom-1.5 left-1/2 h-3 w-px -translate-x-1/2 bg-black/15" />
-          <span data-hero-tick className="absolute -left-1.5 top-1/2 h-px w-3 -translate-y-1/2 bg-black/15" />
-          <span data-hero-tick className="absolute -right-1.5 top-1/2 h-px w-3 -translate-y-1/2 bg-black/15" />
+          <div ref={dialScrollRef} className="h-full w-full will-change-transform">
+            <svg data-hero-dial-art viewBox="0 0 740 740" className="h-full w-full overflow-visible" fill="none">
+              <circle cx="370" cy="370" r="356" stroke="rgba(23,23,26,0.08)" strokeWidth="1" />
+              {Array.from({ length: 72 }).map((_, i) => {
+                const deg = i * 5;
+                const isMajor = deg % 15 === 0;
+                const isCardinal = deg % 90 === 0;
+                const y2 = isCardinal ? 28 : isMajor ? 24 : 19;
+                return (
+                  <line
+                    key={deg}
+                    x1="370"
+                    y1="14"
+                    x2="370"
+                    y2={y2}
+                    transform={`rotate(${deg} 370 370)`}
+                    stroke={
+                      isCardinal
+                        ? 'rgba(23,23,26,0.34)'
+                        : isMajor
+                          ? 'rgba(23,23,26,0.18)'
+                          : 'rgba(23,23,26,0.09)'
+                    }
+                    strokeWidth={isCardinal ? '1.25' : '1'}
+                  />
+                );
+              })}
+              {/* Whisper-quiet watchmaker cardinal bearings */}
+              <text x="370" y="6" textAnchor="middle" fill="rgba(23,23,26,0.36)" fontSize="9.5" fontFamily="ui-monospace,monospace" letterSpacing="0.08em">000°</text>
+              <text x="734" y="373" textAnchor="start" fill="rgba(23,23,26,0.36)" fontSize="9.5" fontFamily="ui-monospace,monospace" letterSpacing="0.08em">090°</text>
+              <text x="370" y="741" textAnchor="middle" fill="rgba(23,23,26,0.36)" fontSize="9.5" fontFamily="ui-monospace,monospace" letterSpacing="0.08em">180°</text>
+              <text x="6" y="373" textAnchor="end" fill="rgba(23,23,26,0.36)" fontSize="9.5" fontFamily="ui-monospace,monospace" letterSpacing="0.08em">270°</text>
+            </svg>
+          </div>
+
+          {/* Live cursor-azimuth hairline needle riding outer perimeter */}
+          <div
+            ref={needleRef}
+            className="absolute inset-0 will-change-transform"
+            style={{ transform: 'rotate(0deg)' }}
+          >
+            <span className="absolute left-1/2 top-[2px] h-3.5 w-[1.5px] -translate-x-1/2 rounded-full bg-brand" />
+          </div>
         </div>
 
         <div
+          ref={ringInnerRef}
           data-hero-ring-inner
-          className="absolute left-1/2 top-1/2 h-[min(52vw,460px)] w-[min(52vw,460px)] -translate-x-1/2 -translate-y-1/2"
+          className="absolute left-1/2 top-1/2 h-[min(52vw,470px)] w-[min(52vw,470px)] -translate-x-1/2 -translate-y-1/2"
         >
-          <div className="hero-compass-spin h-full w-full rounded-full border border-dashed border-black/[0.065]" />
+          <div ref={innerScrollRef} className="h-full w-full will-change-transform">
+            <div className="hero-compass-spin h-full w-full rounded-full border border-dashed border-black/[0.09]" />
+          </div>
         </div>
+
+        {/* Active CAD leader line connecting compass bezel to hovered/focused schematic */}
+        {leaderLine && (
+          <svg
+            viewBox={`0 0 ${leaderLine.w} ${leaderLine.h}`}
+            className="absolute inset-0 h-full w-full"
+            fill="none"
+            data-hero-leader-line
+          >
+            <line
+              x1={leaderLine.x1}
+              y1={leaderLine.y1}
+              x2={leaderLine.x2}
+              y2={leaderLine.y2}
+              stroke="rgba(0, 102, 204, 0.5)"
+              strokeWidth="1"
+              strokeDasharray="4 3"
+            />
+            <circle cx={leaderLine.x1} cy={leaderLine.y1} r="2.5" fill="var(--color-brand)" />
+            <circle
+              cx={leaderLine.x2}
+              cy={leaderLine.y2}
+              r="5"
+              stroke="rgba(0, 102, 204, 0.65)"
+              strokeWidth="1"
+            />
+          </svg>
+        )}
 
         <div
           data-hero-ring-bead
@@ -1209,48 +1442,51 @@ export function ConstellationHero({
           </div>
         )}
 
-        {/* Pure Middle Safe Zone — ONLY Headline, Subcopy, and 2 Main CTAs */}
+        {/* Pure Middle Safe Zone — Monumental headline, concise demo copy, 1 primary CTA */}
         <div
           ref={centerStageRef}
-          className="hero-center-copy pointer-events-auto mx-auto my-auto max-w-[38rem] py-2 sm:py-4 lg:py-0 xl:max-w-[42rem]"
+          className="hero-center-copy pointer-events-auto relative mx-auto my-auto flex w-full max-w-[44rem] flex-col items-center justify-center py-2 sm:py-4 lg:py-0 xl:max-w-[50rem]"
         >
-          <h1 className="font-display text-[clamp(1.85rem,1.25rem+3.2vw,4.6rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-ink [text-wrap:balance]">
-            <span className="silo-line-mask block">
+          <h1 className="font-display text-[2.2rem] font-semibold leading-[0.98] tracking-[-0.045em] text-ink pb-[0.12em] [text-wrap:balance] sm:text-[3.4rem] lg:text-[4.35rem] xl:text-[5rem]">
+            <span className="silo-line-mask block pb-[0.1em] -mb-[0.1em]">
               <span data-hero-line className="block">
                 Precision hardware,
               </span>
             </span>
-            <span className="silo-line-mask block">
+            <span className="silo-line-mask block pb-[0.1em] -mb-[0.1em]">
               <span data-hero-line className="block">
-                delivered sealed
+                drafted in the open.
               </span>
             </span>
           </h1>
 
           <p
             data-hero-copy
-            className="mx-auto mt-2.5 max-w-[40ch] text-[13.5px] leading-[1.45] tracking-[-0.005em] text-ink-muted sm:mt-5 sm:max-w-[42ch] sm:text-[16.5px] sm:leading-[1.55] xl:mt-5.5 xl:text-[17px]"
+            className="mx-auto mt-3 max-w-[44ch] text-[14px] leading-[1.5] tracking-[-0.005em] text-ink-muted sm:mt-5 sm:text-[16.5px] sm:leading-[1.55]"
           >
-            Authorized smartphones, watches, audio, laptops, tablets, and essentials from Silo with
-            itemized GST invoices and insured delivery across India.
+            Apple, Google, and Samsung hardware — portfolio demo featuring interactive scale
+            comparison, GST invoice <span className="whitespace-nowrap">X-ray</span>, EMI split
+            math, and IMEI verification.
           </p>
 
-          <div className="mt-3.5 flex flex-row flex-wrap items-center justify-center gap-2 sm:mt-6 sm:gap-3">
+          <div className="mt-4 flex flex-row flex-wrap items-center justify-center gap-4 sm:mt-7">
             <Link
               to="/products"
               data-hero-btn
               data-sheen="true"
-              className="hero-cta-sheen btn-press inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-5 text-[13.5px] font-semibold text-white hover:bg-brand-hover sm:min-h-12 sm:px-8 sm:text-[15px]"
+              className="hero-cta-sheen btn-press inline-flex min-h-12 items-center justify-center rounded-full bg-brand px-7 text-[14.5px] font-semibold text-white hover:bg-brand-hover sm:px-8 sm:text-[15px]"
             >
               Shop catalog
             </Link>
-            <Link
-              to="/products?category=smartphones"
+            <button
+              type="button"
               data-hero-btn
-              className="btn-press inline-flex min-h-11 items-center justify-center rounded-full border border-line-strong bg-surface/90 px-5 text-[13.5px] font-medium text-ink hover:bg-surface sm:min-h-12 sm:px-8 sm:text-[15px]"
+              onClick={onScrollNext}
+              className="link-underline inline-flex min-h-11 items-center gap-1.5 text-[14px] font-medium text-ink-muted transition-colors hover:text-ink"
             >
-              Browse phones
-            </Link>
+              <span>Explore showroom</span>
+              <ArrowDown className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            </button>
           </div>
 
           {breakpoint === 'mobile' && (
@@ -1321,17 +1557,32 @@ export function ConstellationHero({
         )}
       </div>
 
-      {/* Minimal centered scroll cue on desktop */}
+      {/* Corner-pinned observatory drafting telemetry + scroll cue on desktop */}
       {breakpoint === 'desktop' && (
-        <button
-          type="button"
-          data-hero-cue
-          onClick={onScrollNext}
-          aria-label="Scroll to device categories"
-          className="btn-press absolute bottom-8 left-1/2 z-20 inline-flex h-9 w-9 -translate-x-1/2 items-center justify-center rounded-full border border-line-strong bg-surface/90 text-ink hover:bg-surface"
-        >
-          <ArrowDown className="scroll-cue-bob h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-        </button>
+        <>
+          <p
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-7 left-12 z-20 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-subtle tabular-nums"
+          >
+            [ {products.length || 29} Models &middot; INR ]
+          </p>
+          <p
+            ref={azimuthRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-7 right-12 z-20 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-subtle tabular-nums"
+          >
+            AZ 000&deg;
+          </p>
+          <button
+            type="button"
+            data-hero-cue
+            onClick={onScrollNext}
+            aria-label="Scroll to hardware showroom"
+            className="btn-press absolute bottom-6 left-1/2 z-20 inline-flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-full border border-line-strong bg-surface/90 text-ink hover:bg-surface"
+          >
+            <ArrowDown className="scroll-cue-bob h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        </>
       )}
     </section>
   );

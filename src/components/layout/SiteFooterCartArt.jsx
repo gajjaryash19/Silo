@@ -2,497 +2,435 @@ import { useEffect, useRef, useState } from 'react';
 import { useTransitionNavigate } from '@/contexts/RouteTransitionContext';
 
 /**
- * Side-elevation Silo fulfillment cart rolling continuously toward the right.
+ * Side-elevation Silo CAD fulfillment rig rolling continuously right.
+ * Matches HeroVectorArt.jsx's precision Apple/Braun CAD drafting style on #08080A obsidian.
  *
  * Physics match:
  *   - Wheel outer radius R = 19 -> circumference = 2 * pi * 19 = 119.38 px
- *   - Road dash repeat period = 120 px, translating -120 px in 0.9s linear
- *   - Wheel spins +360 deg (clockwise = rolling right) in the exact same 0.9s linear
+ *   - Calibrated ruler ground track repeats every 120 px, translating -120 px in 0.9s linear
+ *   - Wheel spins +360 deg clockwise in the exact same 0.9s linear
  *   => zero tire slip at every viewport width inside the shared SVG viewBox.
  *
- * Performance:
- *   - Only compositor properties animate (transform & opacity) — zero layout/filter/dashoffset churn.
- *   - IntersectionObserver pauses all ambient CSS animations whenever the footer is off-screen.
- *   - Respects prefers-reduced-motion cleanly (static grounded cart, interactive box lift kept minimal).
+ * Performance & Accessibility:
+ *   - Compositor-only ambient transforms & opacity (zero layout/filter/dashoffset churn).
+ *   - IntersectionObserver pauses animations whenever the footer is scrolled off-screen.
+ *   - Interactive CAD leader-line callout links hover/focus between cart stacks and footer links.
  */
 
 const WHEEL_R = 19;
-const WHEEL_CY = 217; // bottom edge sits squarely on ground line y = 236
+const WHEEL_CY = 217; // tire bottom edge tangent to ground datum y = 236
 const WHEEL_BACK_X = 232;
 const WHEEL_FRONT_X = 408;
 const GROUND_Y = 236;
-const ROAD_PERIOD = 120;
 const SPOKE_ANGLES = [0, 60, 120, 180, 240, 300];
 const TREAD_ANGLES = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
 
-// Varied retail hardware boxes packed in crisp side profile (solid #141416 fill for hidden-line occlusion)
+// Precision CAD retail cartons descending smoothly from rear tall laptop stack to sloped front nose
 const BOXES = [
-  // Rear-left tall 16-inch laptop carton (rises above basket rim for unmistakable silhouette)
   {
     id: 'laptop-16',
     group: 'laptops',
-    x: 206,
+    x: 208,
     y: 48,
     w: 38,
     h: 124,
     lidH: 18,
     label: '16-inch laptop box',
     to: '/products?category=laptops',
-    detail: 'tall-seal',
+    glyph: 'laptop-open',
   },
-  // 13-inch laptop carton stepped slightly lower
   {
     id: 'laptop-13',
     group: 'laptops',
-    x: 249,
-    y: 66,
-    w: 30,
-    h: 106,
-    lidH: 15,
+    x: 250,
+    y: 68,
+    w: 24,
+    h: 104,
+    lidH: 14,
     label: '13-inch laptop box',
     to: '/products?category=laptops',
-    detail: 'band',
+    glyph: 'laptop-edge',
   },
-  // Upright smartphone carton (left)
   {
     id: 'phone-a',
     group: 'phones',
-    x: 285,
+    x: 280,
     y: 94,
-    w: 32,
+    w: 31,
     h: 78,
     lidH: 14,
-    label: 'Smartphone box',
+    label: 'Pro smartphone box',
     to: '/products?category=smartphones',
-    detail: 'phone',
+    glyph: 'phone-rear',
   },
-  // Upright smartphone carton (right)
   {
     id: 'phone-b',
     group: 'phones',
-    x: 321,
+    x: 315,
     y: 94,
     w: 31,
     h: 78,
     lidH: 14,
     label: 'Smartphone box',
     to: '/products?category=smartphones',
-    detail: 'phone',
+    glyph: 'phone-front',
   },
-  // Flat-laid flagship phone box stacked neatly across phone-a & phone-b
   {
     id: 'phone-c',
     group: 'phones',
-    x: 287,
+    x: 280,
     y: 72,
-    w: 63,
-    h: 21,
-    lidH: 7,
-    label: 'Smartphone box',
+    w: 66,
+    h: 20,
+    lidH: 6,
+    label: 'Flat flagship phone box',
     to: '/products?category=smartphones',
-    detail: 'flat',
+    glyph: 'phone-flat',
   },
-  // Front lower charger / adapter cube cartons
   {
-    id: 'charger-1',
-    group: 'chargers',
-    x: 358,
-    y: 132,
+    id: 'audio-hp',
+    group: 'audio',
+    x: 352,
+    y: 114,
     w: 34,
+    h: 58,
+    lidH: 11,
+    label: 'Headphones box',
+    to: '/products?category=earbuds-and-headphones',
+    glyph: 'headphones',
+  },
+  {
+    id: 'audio-buds',
+    group: 'audio',
+    x: 352,
+    y: 81,
+    w: 34,
+    h: 31,
+    lidH: 7,
+    label: 'Earbuds case box',
+    to: '/products?category=earbuds-and-headphones',
+    glyph: 'earbuds',
+  },
+  {
+    id: 'charger-brick',
+    group: 'chargers',
+    x: 391,
+    y: 132,
+    w: 30,
     h: 40,
     lidH: 9,
-    label: 'Fast charger box',
-    to: '/products?category=smart-tags-and-trackers',
-    detail: 'barcode',
-  },
-  {
-    id: 'charger-2',
-    group: 'chargers',
-    x: 396,
-    y: 138,
-    w: 28,
-    h: 34,
-    lidH: 8,
-    label: 'Power adapter box',
-    to: '/products?category=smart-tags-and-trackers',
-    detail: 'band',
-  },
-  // Stacked compact charger / cable / earbuds cartons near the front nose
-  {
-    id: 'charger-3',
-    group: 'chargers',
-    x: 361,
-    y: 102,
-    w: 29,
-    h: 29,
-    lidH: 7,
     label: 'GaN charger box',
     to: '/products?category=smart-tags-and-trackers',
-    detail: 'outline',
+    glyph: 'charger',
   },
   {
-    id: 'charger-4',
+    id: 'charger-cable',
     group: 'chargers',
-    x: 397,
-    y: 114,
-    w: 25,
-    h: 23,
+    x: 391,
+    y: 103,
+    w: 30,
+    h: 27,
     lidH: 6,
-    label: 'Cable and adapter box',
+    label: 'USB-C cable and tag box',
     to: '/products?category=smart-tags-and-trackers',
-    detail: 'barcode',
+    glyph: 'tag',
   },
 ];
 
-// Repeating 120px ground segments spanning x = 0..840 so translating -120px loops seamlessly
+// CAD callout pin anchors matching the hero watchmaker leader-line visual grammar
+const GROUP_CALLOUTS = {
+  laptops: { x: 238, topY: 33, label: 'LAPTOPS', labelX: 238 },
+  phones: { x: 313, topY: 57, label: 'SMARTPHONES', labelX: 313 },
+  audio: { x: 369, topY: 66, label: 'AUDIO', labelX: 369 },
+  chargers: { x: 406, topY: 88, label: 'ACCESSORIES', labelX: 406 },
+};
+
+// Repeating 120px ground ruler tiles spanning x = 0..840 for seamless -120px loop
 const ROAD_TILE_OFFSETS = [0, 120, 240, 360, 480, 600, 720];
 
-// Multi-depth aerodynamic air streaks flowing right -> left with the moving cart
+// Restrained laminar wind-tunnel streamlines (low visual noise, pure drafting calm)
 const AIR_STREAKS = [
-  // Far upper slipstream (above tall laptop box)
-  { id: 'a1', x: 540, y: 20, len: 104, h: 1.0, op: 0.48, dur: '1.12s', delay: '-0.12s', lane: 'fast' },
-  { id: 'a2', x: 610, y: 38, len: 138, h: 1.25, op: 0.68, dur: '0.92s', delay: '-0.48s', lane: 'mid' },
-  // Over-crest wake lines peeling past laptop-16 & handle
-  { id: 'a3', x: 500, y: 58, len: 96, h: 1.2, op: 0.62, dur: '0.84s', delay: '-0.24s', lane: 'fast' },
-  // High-speed front intake / nose shear streaks compressing past sloped wall
-  { id: 'a4', x: 605, y: 88, len: 122, h: 1.4, op: 0.78, dur: '0.72s', delay: '-0.6s', lane: 'fast' },
-  { id: 'a5', x: 565, y: 118, len: 88, h: 1.1, op: 0.54, dur: '0.96s', delay: '-0.32s', lane: 'mid' },
-  { id: 'a6', x: 620, y: 150, len: 132, h: 1.3, op: 0.7, dur: '0.76s', delay: '-0.16s', lane: 'fast' },
-  { id: 'a7', x: 590, y: 178, len: 92, h: 1.05, op: 0.52, dur: '0.82s', delay: '-0.52s', lane: 'mid' },
-  // Rear trailing wake ribbons streaming off the left back wall & handle
-  { id: 'a8', x: 196, y: 66, len: 98, h: 1.35, op: 0.72, dur: '0.74s', delay: '-0.34s', lane: 'wake' },
-  { id: 'a9', x: 190, y: 100, len: 134, h: 1.25, op: 0.68, dur: '0.88s', delay: '-0.66s', lane: 'wake' },
-  { id: 'a10', x: 200, y: 136, len: 108, h: 1.15, op: 0.58, dur: '0.78s', delay: '-0.14s', lane: 'wake' },
-  { id: 'a11', x: 204, y: 168, len: 82, h: 1.0, op: 0.46, dur: '0.82s', delay: '-0.48s', lane: 'wake' },
-  // Lower chassis under-draft wind streaks + front & rear tire kick-up wisps
-  { id: 'a12', x: 575, y: 202, len: 98, h: 1.1, op: 0.54, dur: '0.68s', delay: '-0.42s', lane: 'fast' },
-  { id: 'a13', x: 392, y: 229, len: 54, h: 1.1, op: 0.54, dur: '0.58s', delay: '-0.18s', lane: 'dust' },
-  { id: 'a14', x: 214, y: 224, len: 78, h: 1.2, op: 0.64, dur: '0.64s', delay: '-0.22s', lane: 'dust' },
-  { id: 'a15', x: 188, y: 232, len: 64, h: 1.0, op: 0.52, dur: '0.56s', delay: '-0.46s', lane: 'dust' },
+  { id: 's1', x: 560, y: 34, len: 118, h: 0.9, op: 0.28, dur: '1.35s', delay: '-0.25s', lane: 'mid' },
+  { id: 's2', x: 600, y: 74, len: 144, h: 1.0, op: 0.34, dur: '1.05s', delay: '-0.62s', lane: 'fast' },
+  { id: 's3', x: 580, y: 124, len: 96, h: 0.85, op: 0.22, dur: '1.42s', delay: '-0.18s', lane: 'mid' },
+  { id: 's4', x: 615, y: 168, len: 132, h: 0.95, op: 0.3, dur: '0.96s', delay: '-0.48s', lane: 'fast' },
+  { id: 's5', x: 590, y: 204, len: 90, h: 0.85, op: 0.22, dur: '0.88s', delay: '-0.12s', lane: 'fast' },
 ];
 
-// Side-wall mesh line positions (orthographic side face)
-const BASKET_X_POSTS = [238, 276, 314, 352, 390];
-const BASKET_Y_RAILS = [110, 141];
+// Side-wall basket vertical posts & horizontal tie rails
+const BASKET_X_POSTS = [242, 277, 313, 349, 388];
+const BASKET_Y_RAILS = [112, 143];
 
-function SideCasterWheel({ cx, isFront = false }) {
-  // Fork connects chassis deck (y = 194) down-left to axle center (rolling right -> trailing caster geometry)
+function SideCasterWheel({ cx }) {
   const forkTopX = cx + 6;
   const forkTopY = 194;
 
   return (
     <g>
-      {/* Rearward motion blur arcs trailing left side of tire */}
-      <g
-        className={`fc-wheel-trail ${isFront ? 'fc-wheel-trail-front' : ''}`}
-        transform={`translate(${cx}, ${WHEEL_CY})`}
-      >
-        <path
-          d="M -22.5 -11.5 A 25 25 0 0 0 -22.5 11.5"
-          fill="none"
-          stroke="url(#fc-trail-grad)"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeOpacity="0.92"
-        />
-        <path
-          d="M -28 -6.5 A 29 29 0 0 0 -28 6.5"
-          fill="none"
-          stroke="url(#fc-trail-grad)"
-          strokeWidth="1.0"
-          strokeLinecap="round"
-          strokeOpacity="0.58"
-        />
-      </g>
-
-      {/* Static caster fork plate & swivel collar anchored cleanly above tire */}
+      {/* Precision twin-plate swivel caster fork & ball-race collar */}
       <rect
-        x={forkTopX - 6.5}
+        x={forkTopX - 7.5}
         y={forkTopY - 2.2}
-        width="13"
-        height="4.6"
+        width="15"
+        height="4.4"
         rx="1.2"
-        fill="#070709"
+        fill="var(--fc-plate)"
         stroke="var(--fc-edge)"
         strokeWidth="1.15"
       />
+      <rect
+        x={forkTopX - 5.5}
+        y={forkTopY + 2.2}
+        width="11"
+        height="2.4"
+        rx="0.8"
+        fill="var(--fc-plate)"
+        stroke="var(--fc-mid)"
+        strokeWidth="0.9"
+      />
       <path
-        d={`M ${forkTopX - 4.2} ${forkTopY + 2.4} L ${cx - 3.8} ${WHEEL_CY} L ${cx + 3.8} ${WHEEL_CY} L ${forkTopX + 4.8} ${forkTopY + 2.4} Z`}
-        fill="#050507"
+        d={`M ${forkTopX - 4.4} ${forkTopY + 4.6} L ${cx - 4.2} ${WHEEL_CY} L ${cx + 4.2} ${WHEEL_CY} L ${forkTopX + 5.2} ${forkTopY + 4.6} Z`}
+        fill="var(--fc-plate)"
         stroke="var(--fc-edge)"
-        strokeWidth="1.25"
+        strokeWidth="1.2"
         strokeLinejoin="round"
       />
-      {/* tiny swivel rivet */}
-      <circle cx={forkTopX} cy={forkTopY + 0.1} r="0.85" fill="var(--fc-hi)" opacity="0.6" />
+      <line
+        x1={forkTopX}
+        y1={forkTopY + 5.2}
+        x2={cx}
+        y2={WHEEL_CY - 4}
+        stroke="var(--fc-lo)"
+        strokeWidth="0.9"
+      />
+      <circle cx={forkTopX - 4.2} cy={forkTopY} r="0.8" fill="var(--fc-hi)" opacity="0.65" />
+      <circle cx={forkTopX + 4.2} cy={forkTopY} r="0.8" fill="var(--fc-hi)" opacity="0.65" />
 
-      {/* Ground contact shadow directly underneath this individual tire */}
+      {/* Ground contact reflection line directly underneath tire tangent */}
       <ellipse
-        cx={cx - 1}
+        cx={cx}
         cy={GROUND_Y}
-        rx="15"
-        ry="2.2"
-        fill="#F2F2F5"
-        fillOpacity="0.16"
+        rx="13.5"
+        ry="1.7"
+        fill="#F4F4F6"
+        fillOpacity="0.2"
         aria-hidden="true"
       />
 
-      {/* Wheel positioned cleanly at local origin (0, 0) so rotation is strictly exact */}
+      {/* Spinning machined wheel strictly centered at local (0, 0) */}
       <g transform={`translate(${cx}, ${WHEEL_CY})`}>
-        {/* Subtle fast harmonic rim blur ring (reads as effortless rolling speed) */}
-        <circle
-          cx="0"
-          cy="0"
-          r="16.1"
-          fill="none"
-          stroke="#F2F2F5"
-          strokeOpacity="0.22"
-          strokeWidth="0.9"
-          strokeDasharray="16 14 7 18"
-          strokeLinecap="round"
-          className="fc-wheel-blur-ring"
-        />
-
         <g className="fc-wheel-spin">
-          {/* Outer rubber tire */}
+          {/* Outer vulcanized rubber tire */}
           <circle
             cx="0"
             cy="0"
             r={WHEEL_R}
-            fill="#020203"
+            fill="#040406"
             stroke="var(--fc-hi)"
-            strokeWidth="1.85"
+            strokeWidth="1.65"
           />
-
-          {/* Subtle tire tread ticks so speed reads immediately */}
+          {/* Subtle inner sidewall rib */}
+          <circle
+            cx="0"
+            cy="0"
+            r="15.3"
+            fill="none"
+            stroke="var(--fc-lo)"
+            strokeWidth="0.9"
+          />
+          {/* Balanced radial tread ticks */}
           {TREAD_ANGLES.map((deg) => (
             <line
               key={deg}
               x1="0"
-              y1={-(WHEEL_R - 1.2)}
+              y1={-(WHEEL_R - 1.0)}
               x2="0"
-              y2={-(WHEEL_R - 3.7)}
+              y2={-(WHEEL_R - 3.0)}
               transform={`rotate(${deg})`}
               stroke="var(--fc-mid)"
-              strokeWidth="1"
+              strokeWidth="0.95"
               strokeLinecap="round"
             />
           ))}
-
-          {/* Inner alloy rim */}
+          {/* Machined alloy rim barrel */}
           <circle
             cx="0"
             cy="0"
-            r="12.5"
-            fill="#141416"
+            r="12.6"
+            fill="var(--fc-plate)"
             stroke="var(--fc-edge)"
             strokeWidth="1.15"
           />
-
-          {/* 6 crisp radial spokes (index 0 bright white + valve notch for unmistakable clockwise rotation) */}
+          {/* 6 precision split-spoke ribs (index 0 bright key spoke for crisp clockwise read) */}
           {SPOKE_ANGLES.map((deg, idx) => (
-            <line
-              key={deg}
-              x1="0"
-              y1="-4.2"
-              x2="0"
-              y2="-12.2"
-              transform={`rotate(${deg})`}
-              stroke={idx === 0 ? 'var(--fc-hi)' : idx === 3 ? 'var(--fc-box-top)' : 'var(--fc-edge)'}
-              strokeWidth={idx === 0 ? '1.65' : '1.05'}
-              strokeLinecap="round"
-            />
+            <g key={deg} transform={`rotate(${deg})`}>
+              <line
+                x1="0"
+                y1="-4.5"
+                x2="0"
+                y2="-12.1"
+                stroke={idx === 0 ? 'var(--fc-hi)' : idx === 3 ? 'var(--fc-box-top)' : 'var(--fc-edge)'}
+                strokeWidth={idx === 0 ? '1.5' : '0.95'}
+                strokeLinecap="round"
+              />
+              {idx % 2 === 0 && (
+                <circle cx="0" cy="-10.2" r="0.65" fill="var(--fc-mid)" />
+              )}
+            </g>
           ))}
-
-          {/* Valve indicator tick */}
-          <circle cx="0" cy="-14.6" r="1.3" fill="var(--fc-hi)" />
-
-          {/* Central hub ring */}
+          {/* Valve stem indicator */}
+          <rect x="-0.85" y="-14.9" width="1.7" height="2.4" rx="0.6" fill="var(--fc-hi)" />
+          {/* Machined bearing hub */}
           <circle
             cx="0"
             cy="0"
-            r="4.3"
-            fill="#141416"
+            r="4.5"
+            fill="var(--fc-plate)"
             stroke="var(--fc-hi)"
-            strokeWidth="1.3"
+            strokeWidth="1.2"
           />
-          <circle cx="0" cy="0" r="1.45" fill="var(--fc-hi)" />
         </g>
 
-        {/* Stationary specular glint hugging upper-right leading rim of spinning tire */}
+        {/* Stationary leading-edge specular rim glint */}
         <path
-          d="M 7.5 -16.8 A 18.4 18.4 0 0 1 17.4 -5.8"
+          d="M 8.2 -16.4 A 18.3 18.3 0 0 1 17.2 -6.2"
           fill="none"
-          stroke="#F2F2F5"
-          strokeOpacity="0.65"
-          strokeWidth="1.2"
+          stroke="#F4F4F6"
+          strokeOpacity="0.62"
+          strokeWidth="1.1"
           strokeLinecap="round"
         />
 
-        {/* Stationary axle bolt cap layered cleanly above spinning hub */}
-        <circle cx="0" cy="0" r="0.95" fill="#141416" />
+        {/* Stationary hex axle bolt cap layered over spinning hub */}
+        <circle cx="0" cy="0" r="1.7" fill="var(--fc-hi)" />
+        <circle cx="0" cy="0" r="0.7" fill="var(--fc-plate)" />
       </g>
     </g>
   );
 }
 
-function BoxDetails({ box }) {
-  const { x, y, w, h, lidH, detail } = box;
+/**
+ * Engraved hardware CAD silhouettes printed cleanly on each retail carton,
+ * sharing the exact front-elevation drafting grammar of HeroVectorArt.jsx.
+ */
+function BoxCadArtwork({ box }) {
+  const { x, y, w, h, lidH, glyph } = box;
+  const cx = x + w / 2;
+  const bodyTop = y + lidH;
+  const bodyMidY = bodyTop + (h - lidH) / 2;
+
   return (
     <>
-      {/* Lid overlap seam */}
+      {/* Precision lid overlap seam */}
       <line
         x1={x}
-        y1={y + lidH}
+        y1={bodyTop}
         x2={x + w}
-        y2={y + lidH}
+        y2={bodyTop}
         stroke="var(--fc-box-seam)"
-        strokeWidth="0.95"
+        strokeWidth="0.9"
       />
-      {/* Top specular inner hairline */}
+      {/* Top inner hairline bevel */}
       <line
         x1={x + 4}
-        y1={y + 3.2}
+        y1={y + 3}
         x2={x + w - 4}
-        y2={y + 3.2}
+        y2={y + 3}
         stroke="var(--fc-box-top)"
         strokeWidth="0.65"
-        strokeOpacity="0.45"
+        strokeOpacity="0.4"
         strokeLinecap="round"
       />
 
-      {detail === 'tall-seal' && (
-        <>
-          <rect
-            x={x + 8}
-            y={y + lidH + 14}
-            width={w - 16}
-            height="14"
-            rx="1.5"
-            fill="none"
-            stroke="var(--fc-box-seam)"
-            strokeWidth="0.75"
-          />
-          <line
-            x1={x + 12}
-            y1={y + h - 22}
-            x2={x + 12}
-            y2={y + h - 12}
-            stroke="var(--fc-box-seam)"
-            strokeWidth="1"
-          />
-          <line
-            x1={x + 15.5}
-            y1={y + h - 22}
-            x2={x + 15.5}
-            y2={y + h - 12}
-            stroke="var(--fc-box-seam)"
-            strokeWidth="0.6"
-          />
-          <line
-            x1={x + 18.5}
-            y1={y + h - 22}
-            x2={x + 18.5}
-            y2={y + h - 12}
-            stroke="var(--fc-box-seam)"
-            strokeWidth="1.1"
-          />
-          <line
-            x1={x + 22.5}
-            y1={y + h - 22}
-            x2={x + 22.5}
-            y2={y + h - 12}
-            stroke="var(--fc-box-seam)"
-            strokeWidth="0.7"
-          />
-        </>
+      {glyph === 'laptop-open' && (
+        <g stroke="var(--fc-box-glyph)" fill="none" strokeLinecap="round" strokeLinejoin="round">
+          {/* Miniature open MacBook front-elevation CAD mark */}
+          <rect x={cx - 10} y={bodyTop + 26} width="20" height="13" rx="1.4" strokeWidth="1" />
+          <line x1={cx - 2} y1={bodyTop + 27.2} x2={cx + 2} y2={bodyTop + 27.2} strokeWidth="0.9" />
+          <path d={`M ${cx - 10} ${bodyTop + 39.5} L ${cx + 10} ${bodyTop + 39.5} L ${cx + 13} ${bodyTop + 44} L ${cx - 13} ${bodyTop + 44} Z`} strokeWidth="0.95" />
+          {/* Tear-strip spec rule & clean barcode block */}
+          <line x1={x + 8} y1={y + h - 34} x2={x + w - 8} y2={y + h - 34} strokeWidth="0.7" stroke="var(--fc-box-seam)" strokeDasharray="2.5 2.5" />
+          <line x1={x + 11} y1={y + h - 19} x2={x + 11} y2={y + h - 11} strokeWidth="0.95" stroke="var(--fc-box-seam)" />
+          <line x1={x + 14.5} y1={y + h - 19} x2={x + 14.5} y2={y + h - 11} strokeWidth="0.6" stroke="var(--fc-box-seam)" />
+          <line x1={x + 17.5} y1={y + h - 19} x2={x + 17.5} y2={y + h - 11} strokeWidth="1.05" stroke="var(--fc-box-seam)" />
+          <line x1={x + 21.5} y1={y + h - 19} x2={x + 21.5} y2={y + h - 11} strokeWidth="0.7" stroke="var(--fc-box-seam)" />
+          <line x1={x + 25} y1={y + h - 19} x2={x + 25} y2={y + h - 11} strokeWidth="0.9" stroke="var(--fc-box-seam)" />
+        </g>
       )}
 
-      {detail === 'band' && (
-        <>
-          <line
-            x1={x + 5}
-            y1={y + lidH + 12}
-            x2={x + w - 5}
-            y2={y + lidH + 12}
-            stroke="var(--fc-box-seam)"
-            strokeWidth="0.75"
-            strokeDasharray="3 2.5"
-          />
-          <line
-            x1={x + w * 0.5}
-            y1={y}
-            x2={x + w * 0.5}
-            y2={y + lidH}
-            stroke="var(--fc-box-seam)"
-            strokeWidth="0.85"
-          />
-        </>
+      {glyph === 'laptop-edge' && (
+        <g stroke="var(--fc-box-glyph)" fill="none" strokeLinecap="round">
+          {/* Sleek closed clamshell side-edge profile */}
+          <line x1={cx - 1.4} y1={bodyTop + 18} x2={cx - 1.4} y2={bodyTop + 56} strokeWidth="0.9" />
+          <line x1={cx + 1.4} y1={bodyTop + 18} x2={cx + 1.4} y2={bodyTop + 56} strokeWidth="0.9" />
+          <line x1={cx - 1.4} y1={bodyTop + 18} x2={cx + 1.4} y2={bodyTop + 18} strokeWidth="0.9" />
+          <line x1={cx - 1.4} y1={bodyTop + 56} x2={cx + 1.4} y2={bodyTop + 56} strokeWidth="0.9" />
+          <line x1={cx} y1={y + 4} x2={cx} y2={bodyTop - 2} stroke="var(--fc-box-seam)" strokeWidth="0.8" />
+          <line x1={x + 6} y1={y + h - 12} x2={x + w - 6} y2={y + h - 12} stroke="var(--fc-box-seam)" strokeWidth="0.75" />
+        </g>
       )}
 
-      {detail === 'phone' && (
-        <>
-          <rect
-            x={x + 7}
-            y={y + lidH + 10}
-            width={w - 14}
-            height={h - lidH - 22}
-            rx="2.5"
-            fill="none"
-            stroke="var(--fc-box-seam)"
-            strokeWidth="0.75"
-          />
-          <circle
-            cx={x + w * 0.5}
-            cy={y + lidH + 14.5}
-            r="1.1"
-            fill="var(--fc-box-seam)"
-          />
-        </>
+      {glyph === 'phone-rear' && (
+        <g stroke="var(--fc-box-glyph)" fill="none" strokeLinecap="round" strokeLinejoin="round">
+          {/* Flagship rear titanium silhouette w/ triple sapphire camera island */}
+          <rect x={cx - 8.5} y={bodyTop + 10} width="17" height="36" rx="4" strokeWidth="1" />
+          <rect x={cx - 6.3} y={bodyTop + 12.2} width="7.8" height="8.4" rx="2.2" strokeWidth="0.85" />
+          <circle cx={cx - 4.1} cy={bodyTop + 14.5} r="1.2" strokeWidth="0.75" />
+          <circle cx={cx - 4.1} cy={bodyTop + 18.2} r="1.2" strokeWidth="0.75" />
+          <circle cx={cx - 0.6} cy={bodyTop + 16.3} r="1.2" strokeWidth="0.75" />
+        </g>
       )}
 
-      {detail === 'flat' && (
-        <>
-          <line
-            x1={x + 10}
-            y1={y + lidH + 6.5}
-            x2={x + 34}
-            y2={y + lidH + 6.5}
-            stroke="var(--fc-box-seam)"
-            strokeWidth="0.85"
-            strokeLinecap="round"
-          />
-          <circle
-            cx={x + w - 10}
-            cy={y + lidH + 6.5}
-            r="1.6"
-            fill="none"
-            stroke="var(--fc-box-seam)"
-            strokeWidth="0.75"
-          />
-        </>
+      {glyph === 'phone-front' && (
+        <g stroke="var(--fc-box-glyph)" fill="none" strokeLinecap="round" strokeLinejoin="round">
+          {/* Flagship front display silhouette w/ Dynamic Island & home bar */}
+          <rect x={cx - 8.5} y={bodyTop + 10} width="17" height="36" rx="4" strokeWidth="1" />
+          <line x1={cx - 2.6} y1={bodyTop + 13.5} x2={cx + 2.6} y2={bodyTop + 13.5} strokeWidth="1.15" />
+          <line x1={cx - 3.6} y1={bodyTop + 42.5} x2={cx + 3.6} y2={bodyTop + 42.5} strokeWidth="0.85" stroke="var(--fc-box-seam)" />
+        </g>
       )}
 
-      {detail === 'outline' && (
-        <rect
-          x={x + 6}
-          y={y + lidH + 5}
-          width={w - 12}
-          height={h - lidH - 10}
-          rx="1.5"
-          fill="none"
-          stroke="var(--fc-box-seam)"
-          strokeWidth="0.75"
-        />
+      {glyph === 'phone-flat' && (
+        <g stroke="var(--fc-box-glyph)" fill="none" strokeLinecap="round">
+          <line x1={x + 10} y1={bodyMidY} x2={x + 36} y2={bodyMidY} strokeWidth="0.9" />
+          <rect x={x + w - 18} y={bodyMidY - 2.2} width="9" height="4.4" rx="2" strokeWidth="0.85" />
+        </g>
       )}
 
-      {detail === 'barcode' && (
-        <g stroke="var(--fc-box-seam)" strokeLinecap="square">
-          <line x1={x + 6} y1={y + h - 12} x2={x + 6} y2={y + h - 5} strokeWidth="0.9" />
-          <line x1={x + 9} y1={y + h - 12} x2={x + 9} y2={y + h - 5} strokeWidth="0.55" />
-          <line x1={x + 12} y1={y + h - 12} x2={x + 12} y2={y + h - 5} strokeWidth="1.05" />
-          <line x1={x + 15.5} y1={y + h - 12} x2={x + 15.5} y2={y + h - 5} strokeWidth="0.6" />
-          <line x1={x + 18.5} y1={y + h - 12} x2={x + 18.5} y2={y + h - 5} strokeWidth="0.9" />
+      {glyph === 'headphones' && (
+        <g stroke="var(--fc-box-glyph)" fill="none" strokeLinecap="round" strokeLinejoin="round">
+          {/* AirPods Max front-elevation silhouette */}
+          <path d={`M ${cx - 8} ${bodyMidY + 2} C ${cx - 8} ${bodyMidY - 12} ${cx + 8} ${bodyMidY - 12} ${cx + 8} ${bodyMidY + 2}`} strokeWidth="1.05" />
+          <rect x={cx - 10.5} y={bodyMidY + 0.5} width="5" height="10" rx="2.5" strokeWidth="0.95" />
+          <rect x={cx + 5.5} y={bodyMidY + 0.5} width="5" height="10" rx="2.5" strokeWidth="0.95" />
+        </g>
+      )}
+
+      {glyph === 'earbuds' && (
+        <g stroke="var(--fc-box-glyph)" fill="none" strokeLinecap="round">
+          {/* Pebble charging case contour */}
+          <rect x={cx - 9} y={bodyMidY - 5.2} width="18" height="10.4" rx="4.8" strokeWidth="0.95" />
+          <line x1={cx - 8.5} y1={bodyMidY - 1.2} x2={cx + 8.5} y2={bodyMidY - 1.2} strokeWidth="0.7" stroke="var(--fc-box-seam)" />
+          <circle cx={cx} cy={bodyMidY + 1.8} r="0.8" fill="var(--fc-box-glyph)" stroke="none" />
+        </g>
+      )}
+
+      {glyph === 'charger' && (
+        <g stroke="var(--fc-box-glyph)" fill="none" strokeLinecap="round" strokeLinejoin="round">
+          {/* GaN power adapter brick w/ twin prongs */}
+          <rect x={cx - 4.5} y={bodyMidY - 6} width="11" height="12" rx="2.5" strokeWidth="0.95" />
+          <line x1={cx - 8.5} y1={bodyMidY - 2.6} x2={cx - 4.5} y2={bodyMidY - 2.6} strokeWidth="1" />
+          <line x1={cx - 8.5} y1={bodyMidY + 2.6} x2={cx - 4.5} y2={bodyMidY + 2.6} strokeWidth="1" />
+          <line x1={cx + 6.5} y1={bodyMidY} x2={cx + 9.5} y2={bodyMidY} strokeWidth="0.9" stroke="var(--fc-box-seam)" />
+        </g>
+      )}
+
+      {glyph === 'tag' && (
+        <g stroke="var(--fc-box-glyph)" fill="none">
+          {/* Circular AirTag locator disc mark */}
+          <circle cx={cx} cy={bodyMidY} r="5.5" strokeWidth="0.95" />
+          <circle cx={cx} cy={bodyMidY} r="2.2" strokeWidth="0.75" stroke="var(--fc-box-seam)" />
+          <circle cx={cx} cy={bodyMidY} r="0.75" fill="var(--fc-box-glyph)" stroke="none" />
         </g>
       )}
     </>
@@ -511,7 +449,7 @@ export function FooterCart({ activeGroup: controlledGroup, onActiveGroupChange }
     else setInternalGroup(next);
   };
 
-  // Pause CSS animations automatically when the footer is outside the viewport (0% idle GPU cost)
+  // Pause CSS animations automatically when the footer is off-screen (0% idle GPU cost)
   useEffect(() => {
     const el = rootRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return undefined;
@@ -523,6 +461,8 @@ export function FooterCart({ activeGroup: controlledGroup, onActiveGroupChange }
     return () => io.disconnect();
   }, []);
 
+  const activeCallout = activeGroup ? GROUP_CALLOUTS[activeGroup] : null;
+
   return (
     <div
       ref={rootRef}
@@ -533,54 +473,48 @@ export function FooterCart({ activeGroup: controlledGroup, onActiveGroupChange }
     >
       <div className="relative w-full max-w-[700px]">
         <svg
-          viewBox="0 0 640 270"
+          viewBox="0 0 640 272"
           fill="none"
           role="img"
-          aria-label="Side view of a Silo fulfillment cart rolling right with laptop, phone, and charger boxes inside"
+          aria-label="Side elevation CAD illustration of a Silo fulfillment cart rolling right carrying laptop, smartphone, audio, and accessory boxes"
           className="h-auto w-full overflow-hidden"
         >
           <defs>
             <clipPath id="fc-stage-clip">
-              <rect x="0" y="0" width="640" height="270" />
+              <rect x="0" y="0" width="640" height="272" />
             </clipPath>
 
-            {/* Tapered horizontal wind streak gradient (bright leading right tip -> invisible tail) */}
+            {/* Tapered horizontal wind streamline gradient */}
             <linearGradient id="fc-air-grad" x1="1" y1="0" x2="0" y2="0">
-              <stop offset="0%" stopColor="#F2F2F5" stopOpacity="0" />
-              <stop offset="14%" stopColor="#F2F2F5" stopOpacity="0.95" />
-              <stop offset="52%" stopColor="#F2F2F5" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#F2F2F5" stopOpacity="0" />
+              <stop offset="0%" stopColor="#F4F4F6" stopOpacity="0" />
+              <stop offset="16%" stopColor="#F4F4F6" stopOpacity="0.9" />
+              <stop offset="56%" stopColor="#F4F4F6" stopOpacity="0.35" />
+              <stop offset="100%" stopColor="#F4F4F6" stopOpacity="0" />
             </linearGradient>
 
-            {/* Directional studio carton fill (faint matte-obsidian sheen toward leading right edge) */}
+            {/* Matte near-true-black studio carton fill with whisper-subtle right directional light */}
             <linearGradient id="fc-box-fill" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#141416" />
-              <stop offset="58%" stopColor="#1A1A1E" />
-              <stop offset="100%" stopColor="#232328" />
+              <stop offset="0%" stopColor="#08080A" />
+              <stop offset="60%" stopColor="#0E0E12" />
+              <stop offset="100%" stopColor="#16161B" />
             </linearGradient>
 
             <linearGradient id="fc-box-fill-hi" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#18181C" />
-              <stop offset="55%" stopColor="#222228" />
-              <stop offset="100%" stopColor="#2D2D34" />
+              <stop offset="0%" stopColor="#0D0D12" />
+              <stop offset="55%" stopColor="#15151C" />
+              <stop offset="100%" stopColor="#1E1E28" />
             </linearGradient>
 
-            {/* Top tubular rim directional light gradient (rear silver -> forward crisp off-white) */}
+            {/* Top tubular steel rim directional gradient */}
             <linearGradient id="fc-rim-grad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#B5B5BA" />
-              <stop offset="68%" stopColor="#EAEAEF" />
-              <stop offset="100%" stopColor="#F2F2F5" />
+              <stop offset="0%" stopColor="#9A9AA3" />
+              <stop offset="66%" stopColor="#E4E4EA" />
+              <stop offset="100%" stopColor="#F4F4F6" />
             </linearGradient>
 
-            {/* Wheel spin trail gradient */}
-            <linearGradient id="fc-trail-grad" x1="1" y1="0" x2="0" y2="0">
-              <stop offset="0%" stopColor="#F2F2F5" stopOpacity="0.65" />
-              <stop offset="100%" stopColor="#F2F2F5" stopOpacity="0" />
-            </linearGradient>
-
-            {/* Road edge fade mask so ground line vanishes smoothly at left/right sides */}
+            {/* Horizontal edge fade masks */}
             <mask id="fc-road-mask">
-              <rect x="0" y="220" width="640" height="48" fill="url(#fc-road-mask-grad)" />
+              <rect x="0" y="220" width="640" height="50" fill="url(#fc-road-mask-grad)" />
             </mask>
             <linearGradient id="fc-road-mask-grad" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
@@ -589,22 +523,27 @@ export function FooterCart({ activeGroup: controlledGroup, onActiveGroupChange }
               <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
             </linearGradient>
 
-            {/* Ambient lane airflow edge fade mask */}
             <mask id="fc-air-mask">
-              <rect x="0" y="0" width="640" height="270" fill="url(#fc-air-mask-grad)" />
+              <rect x="0" y="0" width="640" height="272" fill="url(#fc-air-mask-grad)" />
             </mask>
             <linearGradient id="fc-air-mask-grad" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
-              <stop offset="6%" stopColor="#FFFFFF" stopOpacity="1" />
-              <stop offset="94%" stopColor="#FFFFFF" stopOpacity="1" />
+              <stop offset="8%" stopColor="#FFFFFF" stopOpacity="1" />
+              <stop offset="92%" stopColor="#FFFFFF" stopOpacity="1" />
               <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
             </linearGradient>
           </defs>
 
           <g clipPath="url(#fc-stage-clip)">
-            {/* Back airflow slipstream layer (streaming right -> left past the cart) */}
+            {/* Subtle Swiss drafting registration ticks in upper corners (links to hero observatory) */}
+            <g aria-hidden="true" stroke="rgba(244,244,246,0.16)" strokeWidth="0.9">
+              <path d="M 36 22 L 36 14 L 44 14" fill="none" />
+              <path d="M 604 22 L 604 14 L 596 14" fill="none" />
+            </g>
+
+            {/* Restrained laminar airflow streamlines (background layer) */}
             <g mask="url(#fc-air-mask)" aria-hidden="true">
-              {AIR_STREAKS.slice(0, 7).map((s) => (
+              {AIR_STREAKS.slice(0, 3).map((s) => (
                 <g
                   key={s.id}
                   className={`fc-air fc-air-${s.lane}`}
@@ -622,176 +561,167 @@ export function FooterCart({ activeGroup: controlledGroup, onActiveGroupChange }
                 </g>
               ))}
 
-              {/* Curved boundary-layer airflow contours arching smoothly over front nose & boxes */}
+              {/* Dual architectural wind-tunnel contour curves */}
               <path
-                d="M 498 116 C 464 90 434 64 384 50 C 330 35 274 26 218 29 C 170 32 132 42 96 60"
+                d="M 498 112 C 462 84 426 56 376 44 C 322 30 264 24 210 27 C 166 30 132 40 100 54"
                 fill="none"
-                stroke="#F2F2F5"
-                strokeOpacity="0.34"
-                strokeWidth="1.15"
+                stroke="#F4F4F6"
+                strokeOpacity="0.22"
+                strokeWidth="0.95"
                 strokeLinecap="round"
                 className="fc-slip-contour fc-slip-contour-a"
               />
               <path
-                d="M 476 118 C 454 96 426 78 386 68 C 344 58 294 50 238 50"
+                d="M 476 116 C 452 94 420 74 378 64 C 336 54 288 46 238 46"
                 fill="none"
-                stroke="#F2F2F5"
-                strokeOpacity="0.22"
-                strokeWidth="0.95"
+                stroke="#F4F4F6"
+                strokeOpacity="0.14"
+                strokeWidth="0.85"
                 strokeLinecap="round"
                 className="fc-slip-contour fc-slip-contour-b"
               />
-              <path
-                d="M 518 76 C 482 54 446 38 394 26 C 342 15 288 12 238 14"
-                fill="none"
-                stroke="#F2F2F5"
-                strokeOpacity="0.16"
-                strokeWidth="0.85"
-                strokeLinecap="round"
-                className="fc-slip-contour fc-slip-contour-c"
-              />
             </g>
 
-            {/* Continuous ground track synced 1:1 with wheel rolling speed + subtle faster foreground parallax lane */}
+            {/* Calibrated 120px precision ground ruler datum (1:1 synced with R=19 wheel circumference) */}
             <g mask="url(#fc-road-mask)" aria-hidden="true">
-              {/* Crisp static datum ground plane */}
               <line
                 x1="0"
                 y1={GROUND_Y}
                 x2="640"
                 y2={GROUND_Y}
-                stroke="var(--fc-lo)"
+                stroke="rgba(244,244,246,0.22)"
                 strokeWidth="1"
               />
-              {/* Scrolling primary road dashes (120px period matches 2*pi*19 = 119.4px circumference) */}
+
               <g className="fc-road-scroll">
                 {ROAD_TILE_OFFSETS.map((ox) => (
                   <g key={ox} transform={`translate(${ox}, 0)`}>
+                    {/* Major 120px calibration notch */}
                     <line
                       x1="0"
                       y1={GROUND_Y}
-                      x2="20"
+                      x2="0"
+                      y2={GROUND_Y + 7}
+                      stroke="var(--fc-edge)"
+                      strokeWidth="1.05"
+                      strokeOpacity="0.65"
+                    />
+                    <line
+                      x1="0"
+                      y1={GROUND_Y}
+                      x2="18"
                       y2={GROUND_Y}
                       stroke="var(--fc-edge)"
                       strokeWidth="1.35"
                       strokeLinecap="round"
-                      strokeOpacity="0.72"
+                      strokeOpacity="0.58"
                     />
+                    {/* Minor ruler ticks (20px increments) */}
+                    <line x1="20" y1={GROUND_Y} x2="20" y2={GROUND_Y + 3.2} stroke="var(--fc-mid)" strokeWidth="0.8" />
+                    <line x1="40" y1={GROUND_Y} x2="40" y2={GROUND_Y + 3.2} stroke="var(--fc-mid)" strokeWidth="0.8" />
+                    {/* Half-period 60px tick */}
                     <line
-                      x1="44"
+                      x1="60"
                       y1={GROUND_Y}
-                      x2="62"
-                      y2={GROUND_Y}
+                      x2="60"
+                      y2={GROUND_Y + 5.5}
                       stroke="var(--fc-mid)"
-                      strokeWidth="1.15"
-                      strokeLinecap="round"
-                      strokeOpacity="0.75"
+                      strokeWidth="0.95"
+                      strokeOpacity="0.85"
                     />
-                    <line
-                      x1="88"
-                      y1={GROUND_Y}
-                      x2="98"
-                      y2={GROUND_Y}
-                      stroke="var(--fc-mid)"
-                      strokeWidth="1.1"
-                      strokeLinecap="round"
-                      strokeOpacity="0.6"
-                    />
-                    <circle cx="110" cy={GROUND_Y + 5} r="0.95" fill="var(--fc-mid)" opacity="0.6" />
-                    <circle cx="34" cy={GROUND_Y + 4.5} r="0.75" fill="var(--fc-lo)" opacity="0.9" />
+                    <line x1="80" y1={GROUND_Y} x2="80" y2={GROUND_Y + 3.2} stroke="var(--fc-mid)" strokeWidth="0.8" />
+                    <line x1="100" y1={GROUND_Y} x2="100" y2={GROUND_Y + 3.2} stroke="var(--fc-mid)" strokeWidth="0.8" />
                   </g>
                 ))}
               </g>
 
-              {/* Closer subtle foreground parallax track moving slightly faster (0.74s) for depth */}
+              {/* Sparse foreground parallax hairline dashes */}
               <g className="fc-road-scroll-fast">
                 {ROAD_TILE_OFFSETS.map((ox) => (
                   <g key={`fg-${ox}`} transform={`translate(${ox}, 0)`}>
                     <line
-                      x1="14"
-                      y1={GROUND_Y + 11}
-                      x2="40"
-                      y2={GROUND_Y + 11}
-                      stroke="var(--fc-lo)"
-                      strokeWidth="1"
-                      strokeLinecap="round"
-                      strokeOpacity="0.85"
-                    />
-                    <line
-                      x1="76"
-                      y1={GROUND_Y + 11}
-                      x2="88"
-                      y2={GROUND_Y + 11}
-                      stroke="var(--fc-lo)"
+                      x1="12"
+                      y1={GROUND_Y + 12}
+                      x2="34"
+                      y2={GROUND_Y + 12}
+                      stroke="rgba(244,244,246,0.12)"
                       strokeWidth="0.9"
                       strokeLinecap="round"
-                      strokeOpacity="0.65"
+                    />
+                    <line
+                      x1="78"
+                      y1={GROUND_Y + 12}
+                      x2="88"
+                      y2={GROUND_Y + 12}
+                      stroke="rgba(244,244,246,0.09)"
+                      strokeWidth="0.85"
+                      strokeLinecap="round"
                     />
                   </g>
                 ))}
               </g>
             </g>
 
-            {/* Broad under-deck contact sheen staying grounded underneath the cart */}
+            {/* Grounded under-chassis contact reflection */}
             <ellipse
               cx="320"
               cy={GROUND_Y}
-              rx="124"
-              ry="4"
-              fill="#F2F2F5"
-              fillOpacity="0.065"
+              rx="118"
+              ry="3.2"
+              fill="#F4F4F6"
+              fillOpacity="0.06"
               className="fc-ground-shadow"
             />
 
-            {/* Main horizontal moving cart rig — wheels stay strictly tangent to ground y = 236! */}
+            {/* Main horizontal rolling cart rig — wheel bottoms stay tangent to y = 236 */}
             <g className="fc-cart-ride">
-              {/* Sprung upper body: gentle suspension heave & micro-pitch over rolling deck */}
-              <g className="fc-chassis-spring">
-                {/* Trailing vortex curl wisps peeling off the handle & tall rear box */}
-                <g aria-hidden="true" className="fc-wake-group">
-                  <path
-                    d="M 150 56 C 122 50 98 58 82 73 C 72 82 76 92 88 90"
-                    fill="none"
-                    stroke="#F2F2F5"
-                    strokeOpacity="0.46"
-                    strokeWidth="1.15"
-                    strokeLinecap="round"
-                    className="fc-wake-curl fc-wake-curl-a"
-                  />
-                  <path
-                    d="M 192 94 C 156 92 128 100 98 103"
-                    fill="none"
-                    stroke="#F2F2F5"
-                    strokeOpacity="0.4"
-                    strokeWidth="1.05"
-                    strokeLinecap="round"
-                    className="fc-wake-curl fc-wake-curl-b"
-                  />
-                  <path
-                    d="M 212 228 C 194 228 180 221 170 212"
-                    fill="none"
-                    stroke="#F2F2F5"
-                    strokeOpacity="0.42"
-                    strokeWidth="1.1"
-                    strokeLinecap="round"
-                    className="fc-wake-curl fc-wake-curl-c"
-                  />
-                </g>
-
-                {/* Subtle leading-edge air compression arc hugging the sloped front nose */}
-                <path
-                  d="M 454 80 C 464 102 460 132 448 164"
-                  fill="none"
-                  stroke="#F2F2F5"
-                  strokeWidth="1.05"
-                  strokeLinecap="round"
-                  className="fc-bow-wave"
+              {/* Interactive CAD leader-line callout riding above active cargo group */}
+              {activeCallout && (
+                <g
                   aria-hidden="true"
-                />
+                  className="fc-callout pointer-events-none"
+                >
+                  <line
+                    x1={activeCallout.x}
+                    y1={activeCallout.topY}
+                    x2={activeCallout.x}
+                    y2="18"
+                    stroke="rgba(124,184,255,0.65)"
+                    strokeWidth="0.95"
+                    strokeDasharray="3 2.5"
+                  />
+                  <circle
+                    cx={activeCallout.x}
+                    cy={activeCallout.topY}
+                    r="2.4"
+                    fill="#7CB8FF"
+                  />
+                  <circle
+                    cx={activeCallout.x}
+                    cy={activeCallout.topY}
+                    r="4.8"
+                    stroke="rgba(124,184,255,0.45)"
+                    strokeWidth="0.9"
+                  />
+                  <text
+                    x={activeCallout.labelX}
+                    y="12"
+                    textAnchor="middle"
+                    fill="#7CB8FF"
+                    fontSize="8.5"
+                    fontFamily="ui-monospace, monospace"
+                    letterSpacing="0.14em"
+                  >
+                    {activeCallout.label}
+                  </text>
+                </g>
+              )}
 
-                {/* Far-side subtle frame depth rim (pure side elevation with 3px steel thickness cue) */}
+              {/* Sprung upper body: calm damped suspension heave & micro-pitch */}
+              <g className="fc-chassis-spring">
+                {/* Subtle far-side steel frame depth */}
                 <g stroke="var(--fc-lo)" strokeWidth="0.95" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M 194 74 L 444 84 L 424 169 L 204 169 Z" fill="#020203" fillOpacity="0.7" />
+                  <path d="M 194 74 L 444 84 L 424 169 L 204 169 Z" fill="#040406" fillOpacity="0.82" />
                   {BASKET_X_POSTS.map((bx) => (
                     <line
                       key={`back-x-${bx}`}
@@ -806,63 +736,82 @@ export function FooterCart({ activeGroup: controlledGroup, onActiveGroupChange }
                   ))}
                 </g>
 
-                {/* Lower steel chassis deck & axle support frame */}
+                {/* Double-rail industrial chassis deck & front nose fairing */}
                 <g stroke="var(--fc-edge)" strokeLinecap="round" strokeLinejoin="round">
-                  {/* Main horizontal chassis rail */}
-                  <line x1="208" y1="194" x2="424" y2="194" strokeWidth="2.5" />
-                  <line x1="208" y1="194" x2="424" y2="194" stroke="#141416" strokeWidth="0.7" strokeOpacity="0.55" />
-                  {/* Diagonal rear & front basket-to-deck struts */}
-                  <path d="M 218 172 L 222 194 M 260 172 L 250 194 M 404 172 L 412 194" strokeWidth="1.5" stroke="var(--fc-mid)" />
-                  {/* Slight lower cargo rack bar */}
-                  <line x1="230" y1="184" x2="404" y2="184" stroke="var(--fc-lo)" strokeWidth="1.15" />
-                  {/* Frame junction rivets */}
-                  <circle cx="222" cy="194" r="1.2" fill="var(--fc-hi)" stroke="none" opacity="0.65" />
-                  <circle cx="412" cy="194" r="1.2" fill="var(--fc-hi)" stroke="none" opacity="0.65" />
-                  {/* Right-side front rubber nose bumper (unmistakably facing right!) */}
+                  {/* Primary structural bed tube */}
+                  <line x1="208" y1="194" x2="425" y2="194" strokeWidth="3.2" stroke="var(--fc-edge)" />
+                  <line x1="208" y1="194" x2="425" y2="194" stroke="var(--fc-plate)" strokeWidth="1.2" />
+                  {/* Lower stiffener rail */}
+                  <line x1="226" y1="184" x2="404" y2="184" stroke="var(--fc-mid)" strokeWidth="1.15" />
+                  {/* Truss struts connecting basket floor to main bed */}
                   <path
-                    d="M 442 86 L 448.5 87 C 451.5 88 452.5 91 451.5 94.5"
+                    d="M 218 172 L 222 194 M 262 172 L 250 194 M 332 172 L 332 184 M 404 172 L 412 194"
+                    strokeWidth="1.35"
+                    stroke="var(--fc-mid)"
+                  />
+                  {/* Rivet pins */}
+                  <circle cx="222" cy="194" r="1.1" fill="var(--fc-hi)" stroke="none" opacity="0.7" />
+                  <circle cx="250" cy="194" r="1.0" fill="var(--fc-edge)" stroke="none" opacity="0.6" />
+                  <circle cx="412" cy="194" r="1.1" fill="var(--fc-hi)" stroke="none" opacity="0.7" />
+                  {/* Front elastomer corner bumper & swept nose skid */}
+                  <rect
+                    x="443"
+                    y="83"
+                    width="8"
+                    height="12"
+                    rx="3.2"
+                    fill="var(--fc-plate)"
                     stroke="var(--fc-hi)"
-                    strokeWidth="2.2"
-                    fill="none"
+                    strokeWidth="1.35"
                   />
+                  <line x1="447" y1="86" x2="447" y2="92" stroke="var(--fc-mid)" strokeWidth="0.9" />
                   <path
-                    d="M 422 172 L 434 172 C 438.5 172 440.5 176 437.5 179 L 424 194"
+                    d="M 422 172 L 435 172 C 440 172 442 176.5 438.5 180 L 424 194"
                     stroke="var(--fc-edge)"
-                    strokeWidth="1.65"
+                    strokeWidth="1.55"
                     fill="none"
                   />
+                  {/* Subtle Silo capsule mark plate on the side deck */}
+                  <g transform="translate(306, 177)" opacity="0.72">
+                    <rect x="0" y="0" width="28" height="11" rx="3" fill="var(--fc-plate)" stroke="var(--fc-mid)" strokeWidth="0.85" />
+                    <line x1="6" y1="5.5" x2="22" y2="5.5" stroke="var(--fc-hi)" strokeWidth="0.9" strokeDasharray="3 2.5" />
+                  </g>
                 </g>
 
-                {/* Push handle sweeping UP & LEFT behind the cart (cart moves rightward!) */}
+                {/* Tubular steel push handle w/ structural gusset & knurled cylindrical grip */}
                 <g className="fc-handle" strokeLinecap="round" strokeLinejoin="round">
+                  {/* Rear support tube from chassis to handle bend */}
+                  <line x1="210" y1="194" x2="188" y2="66" stroke="var(--fc-edge)" strokeWidth="2.1" />
+                  <line x1="210" y1="194" x2="188" y2="66" stroke="var(--fc-plate)" strokeWidth="0.75" />
+                  {/* Small gusset brace */}
+                  <path d="M 190 79 L 201 89" stroke="var(--fc-mid)" strokeWidth="1" />
+                  {/* Dual-stroke upper push arc */}
                   <path
                     d="M 196 76 L 180 54 C 175 47 168 46 158 47"
                     stroke="var(--fc-hi)"
-                    strokeWidth="3.3"
+                    strokeWidth="3.5"
                     fill="none"
                   />
                   <path
                     d="M 196 76 L 180 54 C 175 47 168 46 158 47"
-                    stroke="#141416"
-                    strokeWidth="0.9"
-                    strokeOpacity="0.4"
+                    stroke="var(--fc-plate)"
+                    strokeWidth="1.2"
                     fill="none"
                   />
-                  {/* Rear angled support strut connecting lower frame to handle */}
-                  <line x1="210" y1="194" x2="188" y2="66" stroke="var(--fc-edge)" strokeWidth="1.85" />
-                  {/* End-on cylindrical rubber push grip bar */}
+                  {/* End-on anodized grip bar */}
                   <circle
                     cx="154"
                     cy="47.5"
-                    r="5.3"
-                    fill="#040406"
+                    r="5.6"
+                    fill="var(--fc-plate)"
                     stroke="var(--fc-hi)"
-                    strokeWidth="1.8"
+                    strokeWidth="1.65"
                   />
-                  <circle cx="154" cy="47.5" r="1.85" fill="var(--fc-hi)" />
+                  <circle cx="154" cy="47.5" r="2.8" fill="none" stroke="var(--fc-mid)" strokeWidth="0.85" />
+                  <circle cx="154" cy="47.5" r="1.2" fill="var(--fc-hi)" />
                 </g>
 
-                {/* Packed retail hardware boxes inside the side-profile basket (with micro inertial sway wrapper) */}
+                {/* Interactive hardware CAD retail cartons with inertial micro-sway */}
                 <g className="fc-cargo-sway">
                   {BOXES.map((box, idx) => {
                     const isHighlighted = activeGroup === box.group;
@@ -895,45 +844,46 @@ export function FooterCart({ activeGroup: controlledGroup, onActiveGroupChange }
                           y={box.y}
                           width={box.w}
                           height={box.h}
-                          rx="2"
+                          rx="2.4"
                           fill={isHighlighted ? 'url(#fc-box-fill-hi)' : 'url(#fc-box-fill)'}
                           stroke="var(--fc-box-stroke)"
-                          strokeWidth="1.25"
+                          strokeWidth="1.2"
+                          className="fc-box-shell"
                         />
-                        {/* Right leading edge slightly brighter (catching air / forward light) */}
+                        {/* Leading right edge catches forward drafting light */}
                         <line
                           x1={box.x + box.w}
-                          y1={box.y + 2}
+                          y1={box.y + 2.5}
                           x2={box.x + box.w}
-                          y2={box.y + box.h - 2}
+                          y2={box.y + box.h - 2.5}
                           stroke="var(--fc-box-edge)"
-                          strokeWidth="1.4"
+                          strokeWidth="1.3"
                         />
-                        {/* Top face edge */}
+                        {/* Top rim line */}
                         <line
-                          x1={box.x + 2}
+                          x1={box.x + 2.5}
                           y1={box.y}
-                          x2={box.x + box.w - 2}
+                          x2={box.x + box.w - 2.5}
                           y2={box.y}
                           stroke="var(--fc-box-top)"
-                          strokeWidth="1.4"
+                          strokeWidth="1.35"
                         />
-                        {/* Micro top-right specular corner tick catching studio motion light */}
+                        {/* Micro top-right specular corner tick */}
                         <path
-                          d={`M ${box.x + box.w - 5} ${box.y} L ${box.x + box.w - 1.5} ${box.y} Q ${box.x + box.w} ${box.y} ${box.x + box.w} ${box.y + 1.5} L ${box.x + box.w} ${box.y + 5}`}
+                          d={`M ${box.x + box.w - 5.5} ${box.y} L ${box.x + box.w - 2} ${box.y} Q ${box.x + box.w} ${box.y} ${box.x + box.w} ${box.y + 2} L ${box.x + box.w} ${box.y + 5.5}`}
                           fill="none"
-                          stroke="#F2F2F5"
-                          strokeOpacity={isHighlighted ? '0.95' : '0.45'}
+                          stroke={isHighlighted ? '#7CB8FF' : '#F4F4F6'}
+                          strokeOpacity={isHighlighted ? '1' : '0.42'}
                           strokeWidth="1.1"
                           strokeLinecap="round"
                         />
-                        <BoxDetails box={box} />
+                        <BoxCadArtwork box={box} />
                       </g>
                     );
                   })}
                 </g>
 
-                {/* Near-side wireframe basket ribs (layered IN FRONT of boxes for true inside-cart depth) */}
+                {/* Near-side lightweight wireframe basket cage (translucent so CAD box artwork shines through) */}
                 <g className="pointer-events-none" strokeLinecap="round" strokeLinejoin="round">
                   {BASKET_Y_RAILS.map((by) => (
                     <line
@@ -942,8 +892,8 @@ export function FooterCart({ activeGroup: controlledGroup, onActiveGroupChange }
                       y1={by}
                       x2={442 - ((by - 86) / 86) * 18}
                       y2={by}
-                      stroke="rgba(255,255,255,0.3)"
-                      strokeWidth="0.95"
+                      stroke="rgba(244,244,246,0.22)"
+                      strokeWidth="0.85"
                     />
                   ))}
                   {BASKET_X_POSTS.map((bx) => (
@@ -953,51 +903,40 @@ export function FooterCart({ activeGroup: controlledGroup, onActiveGroupChange }
                       y1={76 + ((bx - 196) / 246) * 10}
                       x2={bx}
                       y2="172"
-                      stroke="rgba(255,255,255,0.22)"
-                      strokeWidth="0.85"
+                      stroke="rgba(244,244,246,0.16)"
+                      strokeWidth="0.8"
                     />
                   ))}
 
-                  {/* Crisp outer basket tubular frame */}
+                  {/* Outer tubular basket contour */}
                   <path
                     d="M 196 76 L 204 172 L 424 172 L 442 86"
                     fill="none"
-                    stroke="rgba(255,255,255,0.84)"
-                    strokeWidth="1.7"
+                    stroke="rgba(244,244,246,0.86)"
+                    strokeWidth="1.65"
                   />
-                  {/* Sloped top tubular rim lit brighter toward the leading right edge */}
+                  {/* Sloped top tubular rim */}
                   <line
                     x1="196"
                     y1="76"
                     x2="442"
                     y2="86"
                     stroke="url(#fc-rim-grad)"
-                    strokeWidth="2.2"
+                    strokeWidth="2.1"
                   />
-                  {/* Corner weld rivets */}
-                  <circle cx="196" cy="76" r="1.4" fill="#F2F2F5" opacity="0.8" />
-                  <circle cx="442" cy="86" r="1.4" fill="#F2F2F5" opacity="0.95" />
-                  {/* Subtle angled forward speed ticks on front sloped wall */}
-                  <line
-                    x1="436"
-                    y1="100"
-                    x2="429"
-                    y2="132"
-                    stroke="#F2F2F5"
-                    strokeOpacity="0.34"
-                    strokeWidth="0.95"
-                  />
+                  <circle cx="196" cy="76" r="1.4" fill="#F4F4F6" opacity="0.85" />
+                  <circle cx="442" cy="86" r="1.4" fill="#F4F4F6" opacity="0.95" />
                 </g>
               </g>
 
-              {/* Ground-planted spinning side-view caster wheels (clockwise rotation = rolling right!) */}
+              {/* Ground-planted spinning machined caster wheels (clockwise = rolling right) */}
               <SideCasterWheel cx={WHEEL_BACK_X} />
-              <SideCasterWheel cx={WHEEL_FRONT_X} isFront />
+              <SideCasterWheel cx={WHEEL_FRONT_X} />
             </g>
 
-            {/* Foreground wake & fast parallax wind streaks (skimming past the cart side) */}
+            {/* Quiet foreground laminar speed streaks */}
             <g mask="url(#fc-air-mask)" className="pointer-events-none" aria-hidden="true">
-              {AIR_STREAKS.slice(7).map((s) => (
+              {AIR_STREAKS.slice(3).map((s) => (
                 <g
                   key={s.id}
                   className={`fc-air fc-air-${s.lane}`}
@@ -1015,6 +954,31 @@ export function FooterCart({ activeGroup: controlledGroup, onActiveGroupChange }
                 </g>
               ))}
             </g>
+
+            {/* Whisper-quiet drafting datum readout matching hero observatory telemetry */}
+            <text
+              x="36"
+              y="262"
+              fill="rgba(244,244,246,0.28)"
+              fontSize="8.5"
+              fontFamily="ui-monospace, monospace"
+              letterSpacing="0.14em"
+              aria-hidden="true"
+            >
+              REV 1:1 &middot; 120 PX/TURN
+            </text>
+            <text
+              x="604"
+              y="262"
+              textAnchor="end"
+              fill="rgba(244,244,246,0.28)"
+              fontSize="8.5"
+              fontFamily="ui-monospace, monospace"
+              letterSpacing="0.14em"
+              aria-hidden="true"
+            >
+              SILO FULFILLMENT RIG
+            </text>
           </g>
         </svg>
       </div>

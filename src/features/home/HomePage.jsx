@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '@/services/apiClient';
 import { gsap, ScrollTrigger, useGSAP } from '@/utils/animations';
 import { useLenisContext } from '@/contexts/SmoothScrollContext';
+import { useCraftSpec } from '@/contexts/CraftSpecContext';
 import { ConstellationHero } from '@/features/home/components/HeroConstellation';
 import { HomeShoppingSections } from '@/features/home/components/HomeShowcaseSections';
 
@@ -14,8 +15,9 @@ const STATIC_BRAND_LOGOS = [
 export function HomePage() {
   const pageRef = useRef(null);
   const heroStageRef = useRef(null);
-  const categoriesRef = useRef(null);
+  const showroomRef = useRef(null);
   const { scrollTo } = useLenisContext();
+  const { forceReducedMotion } = useCraftSpec();
 
   const [brands, setBrands] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -23,7 +25,6 @@ export function HomePage() {
   const [catalog, setCatalog] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Trigger the existing header and hero opening choreography without a preloader.
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
       window.dispatchEvent(new Event('silo:hero-reveal'));
@@ -32,7 +33,9 @@ export function HomePage() {
   }, []);
 
   const handleScrollNext = useCallback(() => {
-    if (categoriesRef.current) scrollTo(categoriesRef.current, { offset: 0 });
+    if (showroomRef.current) {
+      scrollTo(showroomRef.current, { offset: 0 });
+    }
   }, [scrollTo]);
 
   useEffect(() => {
@@ -57,9 +60,7 @@ export function HomePage() {
         setCatalog([]);
       })
       .finally(() => {
-        if (active) {
-          setLoading(false);
-        }
+        if (active) setLoading(false);
       });
     return () => {
       active = false;
@@ -74,39 +75,35 @@ export function HomePage() {
     return undefined;
   }, [loading, catalog.length]);
 
-  // Receding hero depth transition on all viewports
+  // Receding Observatory depth exit into the pinned Obsidian Horizontal Showroom
   useGSAP(
     () => {
+      if (forceReducedMotion) return undefined;
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        const cleanups = [];
-
-        if (heroStageRef.current) {
-          const heroTween = gsap.fromTo(
-            heroStageRef.current,
-            { scale: 1, y: 0, opacity: 1 },
-            {
-              scale: 0.94,
-              y: 80,
-              opacity: 0.52,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: heroStageRef.current,
-                start: 'top top',
-                end: 'bottom top',
-                scrub: true,
-                refreshPriority: 0,
-              },
-            }
-          );
-          cleanups.push(() => heroTween.kill());
-        }
-
-        return () => cleanups.forEach((fn) => fn());
+        if (!heroStageRef.current) return undefined;
+        const tween = gsap.fromTo(
+          heroStageRef.current,
+          { scale: 1, y: 0, opacity: 1 },
+          {
+            scale: 0.94,
+            y: 72,
+            opacity: 0.45,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: heroStageRef.current,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: true,
+              refreshPriority: 0,
+            },
+          }
+        );
+        return () => tween.kill();
       });
       return () => mm.revert();
     },
-    { scope: pageRef }
+    { scope: pageRef, dependencies: [forceReducedMotion] }
   );
 
   const fullCatalog = useMemo(() => {
@@ -128,14 +125,17 @@ export function HomePage() {
 
   return (
     <div ref={pageRef} className="relative bg-canvas">
-      <div aria-hidden="true" data-surface-sample-ignore className="silo-grain" />
-
       <div ref={heroStageRef} className="relative z-0 origin-top will-change-transform">
-        <ConstellationHero logos={heroLogos} reveal onScrollNext={handleScrollNext} />
+        <ConstellationHero
+          logos={heroLogos}
+          products={fullCatalog}
+          reveal
+          onScrollNext={handleScrollNext}
+        />
       </div>
 
       <HomeShoppingSections
-        categoriesRef={categoriesRef}
+        showroomRef={showroomRef}
         categories={categories}
         brands={heroLogos}
         products={fullCatalog}

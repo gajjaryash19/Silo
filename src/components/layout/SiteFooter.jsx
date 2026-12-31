@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { useCraftSpec } from '@/contexts/CraftSpecContext';
 import { useTransitionNavigate } from '@/contexts/RouteTransitionContext';
 import { useToast } from '@/contexts/ToastContext';
 import { BrandMark } from '@/components/ui/BrandMark';
@@ -12,7 +13,7 @@ const SHOP_LINKS = [
   { label: 'Laptops', to: '/products?category=laptops', cartGroup: 'laptops' },
   { label: 'Tablets', to: '/products?category=tablets', cartGroup: null },
   { label: 'Smartwatches', to: '/products?category=smartwatches', cartGroup: null },
-  { label: 'Audio', to: '/products?category=earbuds-and-headphones', cartGroup: null },
+  { label: 'Audio', to: '/products?category=earbuds-and-headphones', cartGroup: 'audio' },
   { label: 'Accessories', to: '/products?category=smart-tags-and-trackers', cartGroup: 'chargers' },
 ];
 
@@ -36,7 +37,7 @@ const LEGAL_LINKS = [
 ];
 
 const LINK_CLASS =
-  'inline-flex items-center py-1.5 leading-[1.3] text-white/75 transition-[color,transform] duration-200 ease-out hover:text-white lg:whitespace-nowrap';
+  'inline-flex min-h-11 min-w-11 items-center py-2 leading-[1.3] text-white/75 transition-[color,transform] duration-200 ease-out hover:text-white lg:min-h-9 lg:min-w-0 lg:py-1.5 lg:whitespace-nowrap';
 
 function FooterHeading({ children }) {
   return (
@@ -48,6 +49,7 @@ function FooterHeading({ children }) {
 
 export function Footer() {
   const { isAuthenticated, logout } = useAuth();
+  const { openDrawer } = useCraftSpec();
   const { showToast } = useToast();
   const navigate = useTransitionNavigate();
   const [cartGroup, setCartGroup] = useState(null);
@@ -63,12 +65,12 @@ export function Footer() {
       data-header-dark
       className="no-print relative flex flex-col justify-between overflow-x-clip border-t border-white/10 bg-obsidian text-white"
     >
-      <div className="wrap flex flex-1 flex-col justify-between pt-12 pb-24 sm:pt-14 sm:pb-10 lg:pt-16 lg:pb-10">
+      <div className="wrap flex flex-1 flex-col justify-between pt-12 pb-24 sm:pt-14 sm:pb-10 lg:min-h-[100dvh] lg:pt-24 lg:pb-10">
         {/* Top rail — mobile shows Silo mark; desktop avoids duplicating the floating header pill */}
         <div className="flex flex-col gap-3 border-b border-white/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
           <Link
             to="/"
-            className="brand-mark-trigger inline-flex w-fit items-center gap-2.5 text-white sm:hidden"
+            className="brand-mark-trigger inline-flex min-h-11 w-fit items-center gap-2.5 text-white sm:hidden"
           >
             <BrandMark className="h-6 w-6" />
             <span className="font-display text-[20px] font-semibold tracking-[-0.03em]">
@@ -76,23 +78,23 @@ export function Footer() {
             </span>
           </Link>
           <p className="hidden max-w-[46ch] text-[14px] leading-relaxed text-white/70 sm:block">
-            Authorized smartphones, laptops, tablets, watches, audio, and accessories shipped
-            insured across India with official warranty.
+            Portfolio demo storefront featuring smartphones, laptops, tablets, watches, audio, and
+            accessories. Checkout and GST invoices are simulated.
           </p>
-          <p className="max-w-[44ch] text-[14px] leading-relaxed text-white/55 sm:text-right sm:text-[13px]">
-            Factory-sealed hardware with itemized GST invoices
+          <p className="max-w-[44ch] text-[14px] leading-relaxed text-white/60 sm:text-right sm:text-[13px]">
+            React 19 · Core PHP 8.5 · PostgreSQL (42 tables)
           </p>
         </div>
 
         {/* Centerpiece stage: 2 balanced link columns on left + centered moving cart + 2 balanced columns on right */}
         <div className="my-auto grid grid-cols-1 gap-y-9 py-9 md:gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(320px,400px)_minmax(0,1fr)] lg:items-start lg:gap-x-6 lg:py-10 xl:grid-cols-[minmax(0,1fr)_minmax(440px,560px)_minmax(0,1fr)] xl:gap-x-10">
-          {/* Center moving fulfillment cart (unchanged physics & motion, gently framed on an obsidian stage) */}
+          {/* Center moving fulfillment cart on deep near-true-black obsidian stage */}
           <div className="relative isolate flex flex-col items-center lg:order-2 lg:self-center">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-[-6%] top-1/2 -z-10 h-[86%] -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.065)_0%,rgba(255,255,255,0.02)_42%,transparent_72%)]"
+              className="pointer-events-none absolute inset-x-[-8%] top-1/2 -z-10 h-[84%] -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.055)_0%,rgba(255,255,255,0.015)_44%,transparent_72%)]"
             />
-            <div className="w-full max-w-[400px] lg:max-w-full">
+            <div className="w-full max-w-[420px] lg:max-w-full">
               <FooterCart activeGroup={cartGroup} onActiveGroupChange={setCartGroup} />
             </div>
           </div>
@@ -218,6 +220,14 @@ export function Footer() {
           </div>
         </div>
 
+        {/* Monumental architectural wordmark framing the curtain footer */}
+        <p
+          aria-hidden="true"
+          className="pointer-events-none select-none overflow-hidden pb-3 text-center font-display text-[clamp(4rem,18vw,14rem)] font-semibold leading-[0.82] tracking-[-0.06em] text-white/[0.06]"
+        >
+          SILO
+        </p>
+
         {/* Bottom legal rail — quiet legal links separated from shopping/support columns, clear of BackToTop */}
         <div className="flex flex-col gap-3 border-t border-white/10 pt-6 pr-16 text-[12px] leading-5 text-white/60 sm:pr-20 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-nowrap sm:items-center sm:gap-5">
@@ -225,16 +235,23 @@ export function Footer() {
               &copy; {new Date().getFullYear()} Silo. All rights reserved.
             </p>
             <span aria-hidden="true" className="hidden h-3 w-px shrink-0 bg-white/20 sm:block" />
-            <nav aria-label="Legal" className="flex flex-nowrap items-center gap-x-5">
+            <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-5 gap-y-2">
               {LEGAL_LINKS.map((link) => (
                 <Link
                   key={link.label}
                   to={link.to}
-                  className="whitespace-nowrap text-white/60 transition-colors duration-200 hover:text-white"
+                  className="inline-flex min-h-11 items-center whitespace-nowrap text-white/65 transition-colors duration-200 hover:text-white lg:min-h-8"
                 >
                   {link.label}
                 </Link>
               ))}
+              <button
+                type="button"
+                onClick={openDrawer}
+                className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-white/18 px-3.5 text-[12px] font-medium text-white/85 transition-colors hover:border-white/40 hover:text-white lg:min-h-8"
+              >
+                Craft spec
+              </button>
             </nav>
           </div>
           <p className="text-white/60 lg:text-right">

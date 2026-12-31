@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -9,45 +9,48 @@ import {
   ShieldCheck,
   Truck,
 } from 'lucide-react';
-import { SPRING_SETTLE, gsap, useGSAP } from '@/utils/animations';
-import { formatINR, formatINRCompact } from '@/utils/format';
-import { SmartProductImage } from '@/components/ui/ProductImage';
-
-const EMI_TENURES = [3, 6, 9, 12];
+import { SPRING_SETTLE } from '@/utils/animations';
+import { validateLuhnImei } from '@/utils/deviceFinishes';
+import { ScaleComparator } from '@/features/home/components/ScaleComparator';
+import { EmiSplitPanel } from '@/features/home/components/EmiSplitPanel';
 
 const FEATURES = [
   {
     id: 'compare',
-    label: 'Side-by-side compare',
-    hint: 'Live from catalog',
-    description: 'Weigh pricing, finishes, stock, and full technical specs across up to 4 devices.',
+    label: 'Relative-scale compare',
+    shortLabel: 'Compare',
+    hint: 'Live from catalog · drag divider or use Arrow keys',
+    description: 'Drag to compare two real devices side by side with price and display diagonal deltas.',
     to: '/compare',
     cta: 'Open comparison matrix',
     icon: ArrowLeftRight,
   },
   {
     id: 'emi',
-    label: 'Transparent EMI planner',
-    hint: 'Illustrative estimate',
-    description: 'Preview monthly instalments, annual rates, processing fees, and No-Cost options before checkout.',
+    label: 'EMI cost-of-ownership',
+    shortLabel: 'EMI',
+    hint: 'Illustrative reducing-balance estimate',
+    description: 'See exact principal, interest, processing fee, and GST shares across tenures before checkout.',
     to: '/emi',
     cta: 'Open EMI planner',
     icon: Percent,
   },
   {
     id: 'imei',
-    label: 'IMEI & serial verification',
-    hint: 'Instant format check',
-    description: 'Validate 15-digit IMEIs with instant Luhn format checks and direct brand warranty links.',
+    label: 'IMEI & serial check',
+    shortLabel: 'IMEI',
+    hint: 'Offline Luhn format validation',
+    description: 'Test any 15-digit IMEI right here and jump directly to official brand warranty portals.',
     to: '/imei-checker',
-    cta: 'Verify a device',
+    cta: 'Open warranty checker',
     icon: ShieldCheck,
   },
   {
     id: 'tracking',
-    label: 'Live order tracking',
-    hint: 'PIN-code serviceability',
-    description: 'Follow every fulfillment milestone and verify 6-digit PIN delivery ETAs across India.',
+    label: 'Order tracking',
+    shortLabel: 'Tracking',
+    hint: '6-digit PIN serviceability preview',
+    description: 'Follow four clear fulfillment milestones and check estimated delivery windows.',
     to: '/track-order',
     cta: 'Track an order',
     icon: Truck,
@@ -55,190 +58,65 @@ const FEATURES = [
 ];
 
 const TRACK_STEPS = ['Placed', 'Confirmed', 'Shipped', 'Delivered'];
+const SAMPLE_VALID_IMEI = '353915108421035';
 
-function displayModelName(product) {
-  if (!product?.brand_name) return product?.product_name || '';
-  return String(product.product_name || '').replace(
-    new RegExp(`^${product.brand_name}\\s+`, 'i'),
-    ''
-  );
-}
+function LiveImeiPreview() {
+  const [value, setValue] = useState(SAMPLE_VALID_IMEI);
+  const verdict = useMemo(() => validateLuhnImei(value), [value]);
 
-function ComparePreview({ products }) {
-  const pair = useMemo(() => {
-    const phones = products.filter(
-      (p) =>
-        p.image_src &&
-        String(p.category_slug || '').toLowerCase() === 'smartphones'
-    );
-    const apple = phones.find((p) => String(p.brand_name).toLowerCase() === 'apple');
-    const samsung = phones.find((p) => String(p.brand_name).toLowerCase() === 'samsung');
-    const picked = [apple, samsung].filter(Boolean);
-    return picked.length === 2 ? picked : phones.slice(0, 2);
-  }, [products]);
-
-  if (pair.length < 2) {
-    return (
-      <div className="flex h-full items-center justify-center text-[14px] text-white/60">
-        Side-by-side device specs update live from the catalog.
-      </div>
-    );
-  }
-
-  const priceDiff = Math.abs(
-    (Number(pair[0].starting_price) || 0) - (Number(pair[1].starting_price) || 0)
-  );
-
-  return (
-    <div className="flex h-full flex-col justify-between gap-5">
-      <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
-        {pair.map((p) => (
-          <div
-            key={p.product_id}
-            className="flex flex-col items-center rounded-plinth border border-white/10 bg-white/[0.03] p-4 text-center sm:p-5"
-          >
-            <div className="relative h-32 w-full sm:h-40">
-              <SmartProductImage
-                src={p.image_src}
-                alt={p.product_name}
-                width={200}
-                height={200}
-                paddingClass="p-1"
-              />
-            </div>
-            <p className="mt-3 text-[12px] text-white/60">{p.brand_name}</p>
-            <p className="mt-0.5 line-clamp-2 min-h-[2.4em] font-display text-[14px] font-semibold leading-[1.2] text-white sm:text-[15px]">
-              {displayModelName(p)}
-            </p>
-            <p className="mt-1 text-[14px] font-semibold text-white tabular-nums">
-              {formatINRCompact(p.starting_price)}
-            </p>
-          </div>
-        ))}
-      </div>
-
-      <div className="divide-y divide-white/10 rounded-card border border-white/10 bg-white/[0.02] px-4 text-[13px]">
-        <div className="flex items-center justify-between py-3">
-          <span className="text-white/60">Price difference</span>
-          <span className="font-medium text-white tabular-nums">
-            {formatINRCompact(priceDiff)} apart
-          </span>
-        </div>
-        <div className="py-3">
-          <p className="mb-1.5 text-[12px] text-white/55">Availability</p>
-          <div className="grid grid-cols-2 gap-3.5 text-center sm:gap-4">
-            <span className="font-medium text-white/90">
-              {Number(pair[0].total_stock) > 0 ? 'In stock' : 'Out of stock'}
-            </span>
-            <span className="font-medium text-white/90">
-              {Number(pair[1].total_stock) > 0 ? 'In stock' : 'Out of stock'}
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function EmiPreview({ flagshipPrice, tenure, setTenure, reduceMotion }) {
-  const monthly = Math.round(flagshipPrice / tenure);
-  const progress = tenure / 12;
-
-  return (
-    <div className="flex h-full flex-col justify-center gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="text-[12px] text-white/60">Example principal</p>
-          <p className="mt-1 font-display text-[22px] font-semibold tracking-[-0.025em] text-white tabular-nums">
-            {formatINRCompact(flagshipPrice)}
-          </p>
-        </div>
-
-        <div
-          role="group"
-          aria-label="Preview EMI tenure"
-          className="inline-flex rounded-full border border-white/14 bg-white/[0.04] p-1"
-        >
-          {EMI_TENURES.map((m) => {
-            const active = tenure === m;
-            return (
-              <button
-                key={m}
-                type="button"
-                onClick={() => setTenure(m)}
-                aria-pressed={active}
-                className={`relative min-h-9 rounded-full px-3.5 text-[13px] font-semibold tabular-nums transition-colors ${
-                  active ? 'text-ink' : 'text-white/70 hover:text-white'
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="home-emi-tenure"
-                    transition={reduceMotion ? { duration: 0.1 } : SPRING_SETTLE}
-                    className="absolute inset-0 rounded-full bg-white"
-                  />
-                )}
-                <span className="relative z-10">{m} mo</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="rounded-plinth border border-white/12 bg-white/[0.03] p-6">
-        <p className="text-[13px] text-white/62">Estimated No-Cost instalment</p>
-        <p className="mt-2 font-display text-[clamp(2.25rem,1.6rem+2vw,3.25rem)] font-semibold leading-none tracking-[-0.04em] text-white tabular-nums">
-          {formatINR(monthly, { decimals: 0 })}
-          <span className="ml-2 text-[15px] font-normal text-white/55">/ month</span>
-        </p>
-
-        <div className="mt-6 h-1.5 w-full overflow-hidden rounded-full bg-white/12">
-          <motion.div
-            initial={false}
-            animate={{ scaleX: progress }}
-            transition={reduceMotion ? { duration: 0.1 } : SPRING_SETTLE}
-            style={{ transformOrigin: 'left center' }}
-            className="h-full w-full rounded-full bg-white"
-          />
-        </div>
-
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-white/60 tabular-nums">
-          <span>{tenure} monthly payments</span>
-          <span>Exact bank fees shown in planner</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function ImeiPreview() {
   return (
     <div className="flex h-full flex-col justify-center gap-4">
-      <div className="rounded-plinth border border-white/12 bg-white/[0.03] p-6">
+      <div className="rounded-plinth border border-white/12 bg-white/[0.03] p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[12px] text-white/60">15-digit IMEI check (format example)</span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/16 px-2.5 py-1 text-[12px] font-medium text-white">
-            <Check className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
-            Luhn valid
+          <label htmlFor="bench-imei-input" className="text-[12px] font-medium text-white/70">
+            15-digit IMEI format check
+          </label>
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] font-medium ${
+              verdict.ok
+                ? 'border-white/25 bg-white/10 text-white'
+                : verdict.digits.length === 0
+                  ? 'border-white/15 text-white/65'
+                  : 'border-[#f5b971]/50 bg-[#f5b971]/15 text-[#fbd3a2]'
+            }`}
+          >
+            {verdict.ok && <Check className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />}
+            {verdict.ok ? 'Luhn valid' : verdict.digits.length === 0 ? 'Waiting' : 'Check failed'}
           </span>
         </div>
-        <p className="mt-4 font-mono text-[clamp(1.25rem,2.4vw,1.8rem)] font-medium tracking-[0.08em] text-white tabular-nums">
-          353915 10 842103 4
-        </p>
-        <p className="mt-3 text-[13px] text-white/62">
-          Supports cellular IMEIs as well as serial numbers for Wi-Fi tablets, laptops, audio, and trackers.
-        </p>
+
+        <div className="mt-3 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          <input
+            id="bench-imei-input"
+            type="text"
+            inputMode="numeric"
+            value={value}
+            onChange={(e) => setValue(e.target.value.replace(/[^\d\s-]/g, '').slice(0, 19))}
+            placeholder="Enter 15-digit IMEI"
+            className="min-h-12 flex-1 rounded-input border border-white/18 bg-obsidian px-4 font-mono text-[16px] tracking-[0.06em] text-white placeholder:text-white/40 tabular-nums focus:border-[#7cb8ff] focus:outline-none"
+          />
+          <button
+            type="button"
+            onClick={() => setValue(SAMPLE_VALID_IMEI)}
+            className="min-h-12 shrink-0 rounded-full border border-white/18 px-4 text-[13px] font-medium text-white/85 transition-colors hover:border-white/40 hover:text-white"
+          >
+            Try valid sample
+          </button>
+        </div>
+
+        <p className="mt-3 text-[13px] leading-relaxed text-white/68">{verdict.reason}</p>
       </div>
 
       <div className="grid grid-cols-3 gap-3 text-[13px]">
         {['Apple', 'Samsung', 'Google'].map((brand) => (
-          <div
+          <Link
             key={brand}
-            className="flex flex-col gap-1 rounded-card border border-white/10 bg-white/[0.02] px-4 py-3.5"
+            to={`/imei-checker?brand=${encodeURIComponent(brand)}`}
+            className="flex min-h-14 flex-col justify-center gap-0.5 rounded-card border border-white/10 bg-white/[0.02] px-4 py-3 transition-colors hover:border-white/25 hover:bg-white/[0.05]"
           >
             <span className="font-semibold text-white">{brand}</span>
-            <span className="text-[12px] text-white/58">Warranty link</span>
-          </div>
+            <span className="text-[12px] text-white/60">Warranty portal</span>
+          </Link>
         ))}
       </div>
     </div>
@@ -248,15 +126,15 @@ function ImeiPreview() {
 function TrackingPreview({ reduceMotion }) {
   return (
     <div className="flex h-full flex-col justify-center gap-5">
-      <div className="rounded-plinth border border-white/12 bg-white/[0.03] p-6">
+      <div className="rounded-plinth border border-white/12 bg-white/[0.03] p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-[12px] text-white/60">Live shipment status</p>
+            <p className="text-[12px] text-white/60">Example shipment progress</p>
             <p className="mt-1 font-display text-[22px] font-semibold text-white tabular-nums">
               4 tracked milestones
             </p>
           </div>
-          <span className="rounded-full border border-white/16 px-3 py-1 text-[12px] font-medium text-white/85">
+          <span className="rounded-full border border-white/18 px-3 py-1 text-[12px] font-medium text-white/85">
             PIN ETA ready
           </span>
         </div>
@@ -266,9 +144,9 @@ function TrackingPreview({ reduceMotion }) {
             <motion.div
               initial={reduceMotion ? { scaleX: 2 / 3 } : { scaleX: 0 }}
               animate={{ scaleX: 2 / 3 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: reduceMotion ? 0 : 0.4, ease: [0.22, 1, 0.36, 1] }}
               style={{ transformOrigin: 'left center' }}
-              className="h-full w-full rounded-full bg-brand"
+              className="h-full w-full rounded-full bg-[#7cb8ff]"
             />
           </div>
 
@@ -295,11 +173,11 @@ function TrackingPreview({ reduceMotion }) {
 
       <div className="grid grid-cols-1 gap-3 text-[13px] sm:grid-cols-2">
         <div className="rounded-card border border-white/10 bg-white/[0.02] px-4 py-3.5">
-          <p className="text-white/58">Courier tracking</p>
+          <p className="text-white/60">Courier tracking</p>
           <p className="mt-1 font-semibold text-white">One-click copy &amp; carrier link</p>
         </div>
         <div className="rounded-card border border-white/10 bg-white/[0.02] px-4 py-3.5">
-          <p className="text-white/58">Serviceability</p>
+          <p className="text-white/60">Serviceability</p>
           <p className="mt-1 font-semibold text-white">6-digit PIN &amp; COD availability</p>
         </div>
       </div>
@@ -307,11 +185,8 @@ function TrackingPreview({ reduceMotion }) {
   );
 }
 
-export function HomeFeaturesSection({ products = [], reduceMotion }) {
-  const outerRef = useRef(null);
-  const stageRef = useRef(null);
+export function HomeFeaturesSection({ sectionRef, products = [], reduceMotion }) {
   const [activeId, setActiveId] = useState('compare');
-  const [emiTenure, setEmiTenure] = useState(12);
 
   const activeFeature = FEATURES.find((f) => f.id === activeId) || FEATURES[0];
   const flagshipPrice = useMemo(() => {
@@ -319,355 +194,160 @@ export function HomeFeaturesSection({ products = [], reduceMotion }) {
     return Number(p?.starting_price) || 164900;
   }, [products]);
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-
-      // Expanding obsidian curtain reveal (desktop)
-      mm.add('(min-width: 640px) and (prefers-reduced-motion: no-preference)', () => {
-        const curtain = gsap.fromTo(
-          stageRef.current,
-          { clipPath: 'inset(0% 4.5% 0% 4.5% round 28px)' },
-          {
-            clipPath: 'inset(0% 0% 0% 0% round 0px)',
-            ease: 'none',
-            scrollTrigger: {
-              trigger: outerRef.current,
-              start: 'top 96%',
-              end: 'top 30%',
-              scrub: 0.45,
-              refreshPriority: 3,
-            },
-          }
-        );
-        return () => curtain.kill();
-      });
-
-      // Expanding obsidian curtain reveal (mobile)
-      mm.add('(max-width: 639px) and (prefers-reduced-motion: no-preference)', () => {
-        const curtain = gsap.fromTo(
-          stageRef.current,
-          { clipPath: 'inset(0% 3% 0% 3% round 22px)' },
-          {
-            clipPath: 'inset(0% 0% 0% 0% round 0px)',
-            ease: 'none',
-            scrollTrigger: {
-              trigger: outerRef.current,
-              start: 'top 96%',
-              end: 'top 36%',
-              scrub: 0.4,
-              refreshPriority: 3,
-            },
-          }
-        );
-        return () => curtain.kill();
-      });
-
-      // Inner text, rail, stage reveals & exit recede transition
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        const cleanups = [];
-
-        const headTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: '[data-features-head]',
-            start: 'top 86%',
-            toggleActions: 'play none none none',
-            refreshPriority: 3,
-          },
-        });
-        headTl.fromTo(
-          '[data-features-line]',
-          { yPercent: 112 },
-          {
-            yPercent: 0,
-            duration: 0.84,
-            stagger: 0.08,
-            ease: 'silo-reveal',
-            clearProps: 'transform',
-          }
-        );
-        cleanups.push(() => headTl.kill());
-
-        const contentTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: '[data-features-grid]',
-            start: 'top 92%',
-            toggleActions: 'play none none none',
-            refreshPriority: 3,
-          },
-        });
-        contentTl
-          .fromTo(
-            '[data-features-rail-top]',
-            { scaleX: 0 },
-            {
-              scaleX: 1,
-              duration: 0.72,
-              ease: 'silo-curtain',
-              clearProps: 'transform',
-            },
-            0
-          )
-          .fromTo(
-            '[data-features-pill-item]',
-            { opacity: 0, y: 16 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.56,
-              stagger: 0.055,
-              ease: 'silo-reveal',
-              clearProps: 'transform,opacity',
-            },
-            0.04
-          )
-          .fromTo(
-            '[data-features-rail-item]',
-            { opacity: 0, y: 22 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.68,
-              stagger: 0.075,
-              ease: 'silo-reveal',
-              clearProps: 'transform,opacity',
-            },
-            0.06
-          )
-          .fromTo(
-            '[data-features-stage]',
-            { opacity: 0, y: 36, scale: 0.98 },
-            {
-              opacity: 1,
-              y: 0,
-              scale: 1,
-              duration: 0.82,
-              ease: 'silo-reveal',
-              clearProps: 'transform,opacity',
-            },
-            0.12
-          );
-        cleanups.push(() => contentTl.kill());
-
-        // Subtle recede as the white FAQ sheet glides up over this dark stage
-        const exitTween = gsap.fromTo(
-          '[data-features-inner]',
-          { scale: 1, y: 0, opacity: 1 },
-          {
-            scale: 0.975,
-            y: -28,
-            opacity: 0.85,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: outerRef.current,
-              start: 'bottom 95%',
-              end: 'bottom 15%',
-              scrub: 0.5,
-              refreshPriority: 3,
-            },
-          }
-        );
-        cleanups.push(() => exitTween.kill());
-
-        return () => cleanups.forEach((fn) => fn());
-      });
-
-      // Desktop scrubbed vertical drift between left tool rail and right preview stage
-      mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-        const drift = gsap.fromTo(
-          '[data-features-stage-wrap]',
-          { y: 24 },
-          {
-            y: -20,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: '[data-features-grid]',
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 0.65,
-              refreshPriority: 3,
-            },
-          }
-        );
-        return () => drift.kill();
-      });
-
-      return () => mm.revert();
-    },
-    { scope: outerRef }
-  );
+  const handleTabKeyDown = (e, idx) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      setActiveId(FEATURES[(idx + 1) % FEATURES.length].id);
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      setActiveId(FEATURES[(idx - 1 + FEATURES.length) % FEATURES.length].id);
+    }
+  };
 
   return (
-    <div ref={outerRef} className="relative z-0 bg-canvas">
-      <section
-        ref={stageRef}
-        aria-labelledby="features-section-title"
-        className="relative scroll-mt-16 overflow-x-clip bg-obsidian pb-24 pt-16 text-white sm:pb-28 sm:pt-22 lg:pb-34 lg:pt-28"
-      >
-        <div data-features-inner className="wrap origin-bottom">
-          <div data-features-head className="max-w-2xl">
-            <h2
-              id="features-section-title"
-              className="font-display text-[clamp(2rem,1.4rem+2.2vw,3.35rem)] font-semibold leading-[1.03] tracking-[-0.04em] text-white"
-            >
-              <span className="silo-line-mask">
-                <span data-features-line className="inline-block">
-                  Every tool you need
-                </span>
-              </span>{' '}
-              <span className="silo-line-mask">
-                <span data-features-line className="inline-block">
-                  before you buy.
-                </span>
-              </span>
-            </h2>
+    <section
+      ref={sectionRef}
+      id="inspection-bench"
+      aria-labelledby="features-section-title"
+      data-header-dark
+      className="scroll-mt-20 bg-obsidian py-16 text-white sm:py-22 lg:py-26"
+    >
+      <div className="wrap">
+        <div className="max-w-2xl">
+          <h2
+            id="features-section-title"
+            className="font-display text-[clamp(1.95rem,1.35rem+2vw,3.15rem)] font-semibold leading-[1.05] tracking-[-0.038em] text-white pb-[0.05em]"
+          >
+            Inspect before you add to bag.
+          </h2>
+          <p className="mt-3 max-w-[52ch] text-[15px] leading-relaxed text-white/70">
+            Four working buyer tools running right inside the bench — compare relative device scale,
+            split EMI interest, validate a 15-digit IMEI, or preview delivery milestones.
+          </p>
+        </div>
+
+        <div className="mt-10 grid grid-cols-1 gap-6 lg:mt-12 lg:grid-cols-12 lg:items-stretch lg:gap-10">
+          {/* Mobile Compact Pill Switcher (>=44px height + right fade affordance) */}
+          <div
+            role="tablist"
+            aria-label="Storefront inspection tools"
+            className="scroll-fade-x flex gap-2 overflow-x-auto pb-1 pr-6 lg:hidden"
+          >
+            {FEATURES.map((feat, idx) => {
+              const active = feat.id === activeId;
+              return (
+                <button
+                  key={feat.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveId(feat.id)}
+                  onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                  className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border px-4 text-[13px] font-semibold transition-colors ${
+                    active
+                      ? 'border-white bg-white text-ink'
+                      : 'border-white/18 bg-transparent text-white/75 hover:text-white'
+                  }`}
+                >
+                  {feat.shortLabel}
+                </button>
+              );
+            })}
           </div>
 
+          {/* Desktop Left Rail */}
           <div
-            data-features-grid
-            className="mt-10 grid grid-cols-1 gap-6 lg:mt-14 lg:grid-cols-12 lg:items-stretch lg:gap-10"
+            role="tablist"
+            aria-label="Storefront inspection tools"
+            aria-orientation="vertical"
+            className="hidden flex-col border-t border-white/14 lg:col-span-5 lg:flex"
           >
-            {/* Mobile Compact Pill Switcher */}
-            <div
-              role="tablist"
-              aria-label="Storefront tools"
-              className="no-scrollbar flex gap-2 overflow-x-auto pb-1 lg:hidden"
-            >
-              {FEATURES.map((feat) => {
-                const active = feat.id === activeId;
-                const shortLabel =
-                  feat.id === 'compare'
-                    ? 'Compare'
-                    : feat.id === 'emi'
-                      ? 'EMI'
-                      : feat.id === 'imei'
-                        ? 'IMEI'
-                        : 'Tracking';
-                return (
+            {FEATURES.map((feat, idx) => {
+              const Icon = feat.icon;
+              const active = feat.id === activeId;
+              return (
+                <div key={feat.id} className="border-b border-white/12">
                   <button
-                    key={feat.id}
                     type="button"
                     role="tab"
-                    data-features-pill-item
                     aria-selected={active}
                     onClick={() => setActiveId(feat.id)}
-                    className={`min-h-10 shrink-0 whitespace-nowrap rounded-full border px-4 text-[13px] font-medium transition-colors ${
-                      active
-                        ? 'border-white bg-white text-ink'
-                        : 'border-white/18 bg-transparent text-white/75'
-                    }`}
+                    onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                    className="group relative flex min-h-14 w-full items-start gap-4 py-5.5 pl-5 pr-2 text-left transition-colors"
                   >
-                    {shortLabel}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Desktop Left Rail */}
-            <div
-              role="tablist"
-              aria-label="Storefront tools"
-              aria-orientation="vertical"
-              className="hidden flex-col lg:col-span-5 lg:flex"
-            >
-              <div
-                data-features-rail-top
-                aria-hidden="true"
-                className="silo-rule h-px w-full bg-white/14"
-              />
-              {FEATURES.map((feat) => {
-                const Icon = feat.icon;
-                const active = feat.id === activeId;
-                return (
-                  <div key={feat.id} className="border-b border-white/12">
-                    <button
-                      type="button"
-                      role="tab"
-                      data-features-rail-item
-                      aria-selected={active}
-                      onClick={() => setActiveId(feat.id)}
-                      className="group relative flex w-full items-start gap-4 py-6 pl-5 pr-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    {active && (
+                      <motion.span
+                        layoutId="home-feature-rail"
+                        transition={reduceMotion ? { duration: 0.08 } : SPRING_SETTLE}
+                        aria-hidden="true"
+                        className="absolute inset-y-4 left-0 w-[2px] rounded-full bg-white"
+                      />
+                    )}
+                    <span
+                      className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                        active
+                          ? 'border-white bg-white text-ink'
+                          : 'border-white/18 text-white/70 group-hover:border-white/40 group-hover:text-white'
+                      }`}
                     >
-                      {active && (
-                        <motion.span
-                          layoutId="home-feature-rail"
-                          transition={reduceMotion ? { duration: 0.1 } : SPRING_SETTLE}
-                          aria-hidden="true"
-                          className="absolute inset-y-4 left-0 w-[2px] rounded-full bg-white"
-                        />
-                      )}
+                      <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
                       <span
-                        className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors ${
-                          active
-                            ? 'border-white bg-white text-ink'
-                            : 'border-white/18 text-white/70 group-hover:border-white/40 group-hover:text-white'
+                        className={`block font-display text-[17px] font-semibold tracking-[-0.02em] transition-colors ${
+                          active ? 'text-white' : 'text-white/72 group-hover:text-white'
                         }`}
                       >
-                        <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                        {feat.label}
                       </span>
-                      <div className="min-w-0">
-                        <span
-                          className={`block font-display text-[17px] font-semibold tracking-[-0.02em] transition-colors ${
-                            active ? 'text-white' : 'text-white/70 group-hover:text-white'
-                          }`}
-                        >
-                          {feat.label}
-                        </span>
-                        <span className="mt-1 block text-[14px] leading-relaxed text-white/60">
-                          {feat.description}
-                        </span>
-                      </div>
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Right Preview Stage */}
-            <div data-features-stage-wrap className="flex flex-col lg:col-span-7">
-              <div
-                data-features-stage
-                className="flex flex-1 flex-col justify-between rounded-stage border border-white/12 bg-white/[0.025] p-6 sm:p-8"
-              >
-                <div className="min-h-[260px] flex-1">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={activeId}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1, transition: { duration: 0.18 } }}
-                      exit={{ opacity: 0, transition: { duration: 0.1 } }}
-                      className="h-full"
-                    >
-                      {activeId === 'compare' && <ComparePreview products={products} />}
-                      {activeId === 'emi' && (
-                        <EmiPreview
-                          flagshipPrice={flagshipPrice}
-                          tenure={emiTenure}
-                          setTenure={setEmiTenure}
-                          reduceMotion={reduceMotion}
-                        />
-                      )}
-                      {activeId === 'imei' && <ImeiPreview />}
-                      {activeId === 'tracking' && <TrackingPreview reduceMotion={reduceMotion} />}
-                    </motion.div>
-                  </AnimatePresence>
+                      <span className="mt-1 block text-[14px] leading-relaxed text-white/62">
+                        {feat.description}
+                      </span>
+                    </div>
+                  </button>
                 </div>
+              );
+            })}
+          </div>
 
-                <div className="mt-6 flex flex-col items-start gap-3 border-t border-white/12 pt-5 sm:flex-row sm:items-center sm:justify-between">
-                  <span className="text-[13px] text-white/60">{activeFeature.hint}</span>
-                  <Link
-                    to={activeFeature.to}
-                    className="btn-press inline-flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-white px-5 text-[14px] font-semibold text-ink transition-colors hover:bg-canvas"
+          {/* Right Live Tool Stage */}
+          <div className="flex flex-col lg:col-span-7">
+            <div className="flex flex-1 flex-col justify-between rounded-stage border border-white/12 bg-white/[0.025] p-5 sm:p-7">
+              <div className="min-h-[320px] flex-1">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeId}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1, transition: { duration: reduceMotion ? 0.05 : 0.16 } }}
+                    exit={{ opacity: 0, transition: { duration: reduceMotion ? 0.04 : 0.09 } }}
+                    className="h-full"
                   >
-                    <span>{activeFeature.cta}</span>
-                    <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                  </Link>
-                </div>
+                    {activeId === 'compare' && (
+                      <ScaleComparator products={products} reduceMotion={reduceMotion} />
+                    )}
+                    {activeId === 'emi' && (
+                      <EmiSplitPanel flagshipPrice={flagshipPrice} reduceMotion={reduceMotion} />
+                    )}
+                    {activeId === 'imei' && <LiveImeiPreview />}
+                    {activeId === 'tracking' && <TrackingPreview reduceMotion={reduceMotion} />}
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+
+              <div className="mt-5 flex flex-col items-start gap-3 border-t border-white/12 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                <span className="text-[12px] text-white/60">{activeFeature.hint}</span>
+                <Link
+                  to={activeFeature.to}
+                  className="btn-press inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-white px-5 text-[14px] font-semibold text-ink transition-colors hover:bg-canvas"
+                >
+                  <span>{activeFeature.cta}</span>
+                  <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                </Link>
               </div>
             </div>
           </div>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }

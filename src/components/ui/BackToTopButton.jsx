@@ -20,7 +20,7 @@ export function BackToTop() {
       aria-label="Back to top"
       aria-hidden={!visible}
       tabIndex={visible ? 0 : -1}
-      className={`back-to-top no-print btn-press fixed bottom-6 right-5 z-40 hidden h-11 w-11 items-center justify-center rounded-full bg-ink text-white ring-1 ring-white/20 shadow-(--shadow-float) transition-[opacity,transform] duration-200 ease-out sm:right-6 sm:flex ${
+      className={`back-to-top no-print btn-press fixed bottom-6 right-5 z-40 hidden h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-ink-hover text-white shadow-(--shadow-float) transition-[opacity,transform] duration-200 ease-out sm:right-6 sm:flex ${
         visible ? 'pointer-events-auto translate-y-0 scale-100 opacity-100' : 'pointer-events-none translate-y-2 scale-90 opacity-0'
       }`}
     >

@@ -1,4 +1,9 @@
-import { Basket, Hub, Laptop, Phone, Riffle, Terrain } from '@lucasmarkes/hairline/react';
+import { Basket, Riffle, Terrain } from '@lucasmarkes/hairline/react';
+import {
+  LaptopHairline,
+  SmartphoneHairline,
+  WatchHairline,
+} from '@/features/home/components/HeroVectorArt';
 
 const colorLumCache = new Map();
 
@@ -85,12 +90,12 @@ export const MENU_TOOLS = [
 ];
 
 export const MENU_FIGURES = {
-  home: { Component: Terrain, intensity: 0.65, label: 'Interactive architectural pillar field' },
-  phones: { Component: Phone, intensity: 0.85, label: 'Smartphone internal architecture' },
-  laptops: { Component: Laptop, intensity: 0.78, label: 'Thin laptop hinge architecture' },
-  watches: { Component: Hub, intensity: 0.65, label: 'Connected wearables hub' },
-  all: { Component: Riffle, intensity: 0.6, label: 'Interactive device catalog cards' },
-  cart: { Component: Basket, intensity: 0.65, label: 'Interactive shopping basket' },
+  home: { Component: Terrain, kind: 'hairline', intensity: 0.65, label: 'Interactive architectural pillar field' },
+  phones: { Component: SmartphoneHairline, kind: 'custom', label: 'Flagship smartphone CAD elevation' },
+  laptops: { Component: LaptopHairline, kind: 'custom', label: 'Pro laptop CAD elevation' },
+  watches: { Component: WatchHairline, kind: 'custom', label: 'Smartwatch CAD elevation' },
+  all: { Component: Riffle, kind: 'hairline', intensity: 0.6, label: 'Interactive device catalog cards' },
+  cart: { Component: Basket, kind: 'hairline', intensity: 0.65, label: 'Interactive shopping basket' },
 };
 
 export const FOCUSABLE_SELECTOR = [

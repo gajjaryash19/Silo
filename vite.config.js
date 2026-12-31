@@ -17,9 +17,11 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost',
+        target: process.env.VITE_API_TARGET || 'http://localhost',
         changeOrigin: true,
-        rewrite: (reqPath) => `/mobile-store${reqPath}`,
+        rewrite: process.env.VITE_API_TARGET
+          ? (reqPath) => reqPath
+          : (reqPath) => `/Silo${reqPath}`,
       },
     },
   },
@@ -35,6 +37,9 @@ export default defineConfig({
             }
             if (id.includes('gsap') || id.includes('lenis')) {
               return 'vendor-gsap';
+            }
+            if (id.includes('node_modules/three') || id.includes('node_modules\\three')) {
+              return 'vendor-three';
             }
             if (id.includes('framer-motion') || id.includes('node_modules/motion') || id.includes('node_modules\\motion')) {
               return 'vendor-motion';

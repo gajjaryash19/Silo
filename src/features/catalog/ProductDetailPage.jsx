@@ -825,8 +825,10 @@ export function ProductDetailPage() {
         {/* ABOVE-THE-FOLD HARDWARE STAGE + CONFIGURATOR */}
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12 xl:gap-14">
           <ProductGalleryStage
+            productId={product.product_id}
             productName={product.product_name}
             brandName={product.brand_name}
+            activeColor={selectedColor}
             galleryImages={galleryImages}
             activeImage={activeImage}
             activeImgIndex={activeImgIndex}

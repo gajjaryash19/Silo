@@ -98,7 +98,7 @@ export function HeaderMenuOverlay({
                     transition: { duration: 0.42, delay: 0.05, ease: CURTAIN_EASE_CLOSE },
                   }
             }
-            className="liquid-menu-surface no-print no-scrollbar fixed inset-0 z-130 flex flex-col overflow-y-auto text-ink shadow-[0_24px_60px_-20px_rgba(20,20,22,0.18)] outline-none sm:justify-between sm:pt-19"
+            className="liquid-menu-surface no-print no-scrollbar fixed inset-0 z-130 flex flex-col overflow-y-auto text-ink shadow-[0_24px_60px_-20px_rgba(8,8,10,0.22)] outline-none sm:justify-between sm:pt-19"
           >
             {/* Inner editorial canvas — fades/lifts softly as one calm unit on close */}
             <motion.div
@@ -219,12 +219,19 @@ export function HeaderMenuOverlay({
                         transition={{ duration: reduceMotion ? 0.12 : 0.2, ease: CURTAIN_EASE_OPEN }}
                         className="flex w-full items-center justify-center"
                       >
-                        <ActiveHairline
-                          className="hairline-on-canvas w-44 max-w-full sm:w-52 lg:w-68 xl:w-82"
-                          intensity={activeFigure.intensity}
-                          play={!reduceMotion}
-                          label={activeFigure.label}
-                        />
+                        {activeFigure.kind === 'custom' ? (
+                          <ActiveHairline
+                            className="hairline-on-canvas w-44 max-w-full sm:w-52 lg:w-68 xl:w-82"
+                            isActive={!reduceMotion}
+                          />
+                        ) : (
+                          <ActiveHairline
+                            className="hairline-on-canvas w-44 max-w-full sm:w-52 lg:w-68 xl:w-82"
+                            intensity={activeFigure.intensity}
+                            play={!reduceMotion}
+                            label={activeFigure.label}
+                          />
+                        )}
                       </motion.div>
                     </AnimatePresence>
                   </div>

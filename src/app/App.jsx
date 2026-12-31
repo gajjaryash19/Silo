@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { LenisProvider } from '@/contexts/SmoothScrollContext';
 import { MiniCartProvider } from '@/contexts/MiniCartContext';
+import { CraftSpecProvider } from '@/contexts/CraftSpecContext';
 import { AnimatedRedirect, RouteTransitionProvider } from '@/contexts/RouteTransitionContext';
 import { SPRING_SETTLE } from '@/utils/animations';
 import { StoreLayout } from '@/components/layout/StoreLayout';
@@ -71,9 +72,10 @@ const ProfilePage = lazy(() =>
 export default function App() {
   return (
     <MotionConfig reducedMotion="user" transition={SPRING_SETTLE}>
-      <LenisProvider>
-        <MiniCartProvider>
-          <RouteTransitionProvider>
+      <CraftSpecProvider>
+        <LenisProvider>
+          <MiniCartProvider>
+            <RouteTransitionProvider>
             <Suspense fallback={<LoadingState label="Loading..." />}>
               <Routes>
                 {/* Print-ready standalone invoice */}
@@ -168,9 +170,10 @@ export default function App() {
                 <Route path="*" element={<AnimatedRedirect to="/" replace />} />
               </Routes>
             </Suspense>
-          </RouteTransitionProvider>
-        </MiniCartProvider>
-      </LenisProvider>
+            </RouteTransitionProvider>
+          </MiniCartProvider>
+        </LenisProvider>
+      </CraftSpecProvider>
     </MotionConfig>
   );
 }

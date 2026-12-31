@@ -10,11 +10,15 @@ import {
   ZoomIn,
 } from 'lucide-react';
 import { EASE_OUT, SPRING_GLASS_BOUNCE } from '@/utils/animations';
+import { getFinishGlow, getPlinthTint } from '@/utils/deviceFinishes';
+import { PRODUCT_VT_NAME, getPendingProductFlightId } from '@/utils/viewTransition';
 import { SmartProductImage } from '@/components/ui/ProductImage';
 
 export function ProductGalleryStage({
+  productId,
   productName,
   brandName,
+  activeColor = '',
   galleryImages,
   activeImage,
   activeImgIndex,
@@ -24,6 +28,12 @@ export function ProductGalleryStage({
   reduceMotion,
 }) {
   const touchStartXRef = useRef(null);
+  const plinthTint = getPlinthTint(activeColor);
+  const finishGlow = getFinishGlow(activeColor);
+  const isFlightTarget =
+    productId !== undefined &&
+    productId !== null &&
+    String(getPendingProductFlightId()) === String(productId);
 
   return (
     <div className="space-y-4 lg:col-span-7">
@@ -42,8 +52,17 @@ export function ProductGalleryStage({
           touchStartXRef.current = null;
           if (Math.abs(dx) > 40) stepGallery(dx < 0 ? 1 : -1);
         }}
-        className="group relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-stage bg-surface border border-line outline-none focus-visible:ring-2 focus-visible:ring-brand sm:aspect-[5/4.55]"
+        style={{
+          backgroundColor: plinthTint,
+          viewTransitionName: isFlightTarget ? PRODUCT_VT_NAME : undefined,
+        }}
+        className="group relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-stage border border-line outline-none transition-[background-color] duration-300 focus-visible:ring-2 focus-visible:ring-brand sm:aspect-[5/4.55]"
       >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+          style={{ background: finishGlow }}
+        />
         <div className="relative z-10 h-full w-full">
           <AnimatePresence mode="wait">
             {activeImage ? (

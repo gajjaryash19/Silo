@@ -1,39 +1,38 @@
-import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BadgeCheck, FileText, RefreshCw, Truck } from 'lucide-react';
-import { gsap, useGSAP } from '@/utils/animations';
 import { FLAT_SHIPPING_FEE, FREE_SHIPPING_THRESHOLD, formatINRCompact } from '@/utils/format';
+import { GstInvoiceXRay } from '@/features/home/components/GstInvoiceXRay';
 
 const STANDARDS = [
   {
     icon: BadgeCheck,
-    title: 'Factory-sealed hardware',
+    title: 'Condition clearly stated',
     description:
-      'Every unit ships in original sealed retail packaging with an official manufacturer warranty card valid across India.',
+      'Every demo SKU labels sealed-box, open-box, or refurbished status and links to brand warranty lookup.',
   },
   {
     icon: FileText,
     title: 'Itemized GST invoicing',
     description:
-      'Automatic CGST/SGST or IGST tax invoices with HSN codes per line item and optional buyer GSTIN capture at checkout.',
+      'Automatic CGST/SGST or IGST tax breakdown with HSN codes per line item and optional buyer GSTIN capture.',
   },
   {
     icon: Truck,
-    title: 'Insured express delivery',
-    description: `Free insured shipping on orders of ${formatINRCompact(FREE_SHIPPING_THRESHOLD)} or more, and a flat ${formatINRCompact(FLAT_SHIPPING_FEE)} fee below that.`,
+    title: 'Insured shipping rules',
+    description: `Free shipping on orders of ${formatINRCompact(FREE_SHIPPING_THRESHOLD)} or more, and a flat ${formatINRCompact(FLAT_SHIPPING_FEE)} fee below that.`,
   },
   {
     icon: RefreshCw,
-    title: '7-day replacement',
+    title: '7-day replacement flow',
     description:
-      'Request a straightforward replacement within 7 days for transit damage or verified manufacturing defects.',
+      'Submit doorstep replacement requests within 7 days for transit damage or manufacturing defects in your account.',
   },
 ];
 
 function brandLogoClass(name = '') {
   return String(name).toLowerCase().includes('samsung')
-    ? 'h-11 w-auto max-w-[132px] object-contain'
-    : 'h-7 w-auto max-w-[96px] object-contain';
+    ? 'h-10 w-auto max-w-[120px] object-contain'
+    : 'h-6 w-auto max-w-[84px] object-contain';
 }
 
 export function HomeTrustSection({
@@ -41,11 +40,6 @@ export function HomeTrustSection({
   productCount = 0,
   categoryCount = 0,
 }) {
-  const sectionRef = useRef(null);
-  const countedRef = useRef(false);
-  const countDoneRef = useRef(false);
-  const statValuesRef = useRef([]);
-
   const displayBrands = brands.length
     ? brands
     : [
@@ -54,302 +48,68 @@ export function HomeTrustSection({
         { name: 'Samsung', src: '/media/logo/Samsung.webp' },
       ];
 
-  const liveProductCount = productCount || 29;
-  const liveBrandCount = displayBrands.length;
-  const liveCategoryCount = categoryCount || 6;
-
   const stats = [
-    { value: liveProductCount, label: 'Live catalog devices' },
-    { value: liveBrandCount, label: 'Authorized brand partners' },
-    { value: liveCategoryCount, label: 'Hardware categories' },
+    { value: productCount || 29, label: 'Catalog models' },
+    { value: displayBrands.length, label: 'Hardware brands' },
+    { value: categoryCount || 6, label: 'Device categories' },
   ];
-
-  // Keep live counts synced if API resolves after the count-up tween completes
-  useEffect(() => {
-    if (!countDoneRef.current) return;
-    const values = [liveProductCount, liveBrandCount, liveCategoryCount];
-    values.forEach((value, idx) => {
-      const el = statValuesRef.current[idx];
-      if (el) el.textContent = String(value);
-    });
-  }, [liveProductCount, liveBrandCount, liveCategoryCount]);
-
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        const cleanups = [];
-
-        const topRuleTween = gsap.fromTo(
-          '[data-trust-top-rule]',
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            duration: 0.9,
-            ease: 'silo-curtain',
-            clearProps: 'transform',
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: 'top 90%',
-              toggleActions: 'play none none none',
-              refreshPriority: 2,
-            },
-          }
-        );
-        cleanups.push(() => topRuleTween.kill());
-
-        const headTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: '[data-trust-left]',
-            start: 'top 86%',
-            toggleActions: 'play none none none',
-            refreshPriority: 2,
-          },
-        });
-        headTl
-          .fromTo(
-            '[data-trust-line]',
-            { yPercent: 112 },
-            {
-              yPercent: 0,
-              duration: 0.82,
-              stagger: 0.08,
-              ease: 'silo-reveal',
-              clearProps: 'transform',
-            },
-            0
-          )
-          .fromTo(
-            '[data-trust-copy]',
-            { opacity: 0, y: 20 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.68,
-              stagger: 0.08,
-              ease: 'silo-reveal',
-              clearProps: 'transform,opacity',
-            },
-            0.16
-          )
-          .fromTo(
-            '[data-trust-logo]',
-            { opacity: 0, y: 14 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.56,
-              stagger: 0.07,
-              ease: 'silo-reveal',
-              clearProps: 'transform,opacity',
-            },
-            0.28
-          );
-        cleanups.push(() => headTl.kill());
-
-        const rowsTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: '[data-trust-ledger]',
-            start: 'top 86%',
-            toggleActions: 'play none none none',
-            refreshPriority: 2,
-          },
-        });
-        rowsTl
-          .fromTo(
-            '[data-trust-ledger-top]',
-            { scaleX: 0 },
-            {
-              scaleX: 1,
-              duration: 0.72,
-              ease: 'silo-curtain',
-              clearProps: 'transform',
-            },
-            0
-          )
-          .fromTo(
-            '[data-trust-row-rule]',
-            { scaleX: 0 },
-            {
-              scaleX: 1,
-              duration: 0.72,
-              stagger: 0.08,
-              ease: 'silo-curtain',
-              clearProps: 'transform',
-            },
-            0.08
-          )
-          .fromTo(
-            '[data-trust-icon]',
-            { opacity: 0, scale: 0.8 },
-            {
-              opacity: 1,
-              scale: 1,
-              duration: 0.54,
-              stagger: 0.08,
-              ease: 'silo-reveal',
-              clearProps: 'transform,opacity',
-            },
-            0.08
-          )
-          .fromTo(
-            '[data-trust-row-text]',
-            { opacity: 0, y: 20 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.68,
-              stagger: 0.08,
-              ease: 'silo-reveal',
-              clearProps: 'transform,opacity',
-            },
-            0.12
-          );
-        cleanups.push(() => rowsTl.kill());
-
-        const statsTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: '[data-trust-stats]',
-            start: 'top 90%',
-            toggleActions: 'play none none none',
-            refreshPriority: 2,
-            onEnter: () => {
-              if (countedRef.current) return;
-              countedRef.current = true;
-              statValuesRef.current.forEach((el) => {
-                if (!el) return;
-                const target = Number(el.getAttribute('data-count-target')) || 0;
-                const counter = { val: 0 };
-                el.textContent = '0';
-                gsap.to(counter, {
-                  val: target,
-                  duration: 0.95,
-                  ease: 'silo-reveal',
-                  onUpdate: () => {
-                    el.textContent = String(Math.round(counter.val));
-                  },
-                  onComplete: () => {
-                    const latest = Number(el.getAttribute('data-count-target')) || target;
-                    el.textContent = String(latest);
-                    countDoneRef.current = true;
-                  },
-                });
-              });
-            },
-          },
-        });
-        statsTl.fromTo(
-          '[data-trust-stat]',
-          { opacity: 0, y: 22 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.68,
-            stagger: 0.09,
-            ease: 'silo-reveal',
-            clearProps: 'transform,opacity',
-          }
-        );
-        cleanups.push(() => statsTl.kill());
-
-        return () => cleanups.forEach((fn) => fn());
-      });
-
-      mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-        const leftShift = gsap.fromTo(
-          '[data-trust-left]',
-          { y: 26 },
-          {
-            y: -22,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 0.7,
-              refreshPriority: 2,
-            },
-          }
-        );
-        const rightShift = gsap.fromTo(
-          '[data-trust-right]',
-          { y: -10 },
-          {
-            y: 14,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 0.7,
-              refreshPriority: 2,
-            },
-          }
-        );
-        return () => {
-          leftShift.kill();
-          rightShift.kill();
-        };
-      });
-
-      return () => mm.revert();
-    },
-    { scope: sectionRef }
-  );
 
   return (
     <section
-      ref={sectionRef}
       aria-labelledby="trust-section-title"
-      className="scroll-mt-16 overflow-x-clip bg-canvas py-16 sm:py-22 lg:py-28"
+      className="scroll-mt-20 border-t border-line bg-surface py-14 sm:py-18 lg:py-22"
     >
       <div className="wrap">
-        <div
-          data-trust-top-rule
-          aria-hidden="true"
-          className="silo-rule mb-12 h-px w-full bg-line sm:mb-16"
-        />
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-14">
+          {/* Left — Doubt-resolving statement, brand marks, live tallies & printed-slip rules */}
+          <div className="lg:col-span-7">
+            <h2
+              id="trust-section-title"
+              className="max-w-[16ch] font-display text-[clamp(1.95rem,1.35rem+2vw,3.1rem)] font-semibold leading-[1.05] tracking-[-0.038em] text-ink pb-[0.05em]"
+            >
+              Clear rules before you pay.
+            </h2>
+            <p className="mt-3 max-w-[52ch] text-[15px] leading-relaxed text-ink-muted">
+              Every invoice split, shipping fee, and stock-hold limit is shown upfront before
+              checkout. Portfolio demo storefront — no live payments are collected.
+            </p>
 
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-          <div data-trust-left className="flex flex-col justify-start gap-10 lg:col-span-5 lg:gap-12">
-            <div>
-              <h2
-                id="trust-section-title"
-                className="max-w-[14ch] font-display text-[clamp(2rem,1.4rem+2.2vw,3.35rem)] font-semibold leading-[1.03] tracking-[-0.04em] text-ink"
-              >
-                <span className="silo-line-mask">
-                  <span data-trust-line className="inline-block">
-                    Verified from
-                  </span>
-                </span>{' '}
-                <span className="silo-line-mask">
-                  <span data-trust-line className="inline-block">
-                    seal to doorstep.
-                  </span>
-                </span>
-              </h2>
-              <p
-                data-trust-copy
-                className="mt-4 max-w-[42ch] text-[15px] leading-relaxed text-ink-muted"
-              >
-                Every policy, invoice rule, and shipping cost is stated plainly before you pay and stays accessible in your account after delivery.
-              </p>
+            {/* Instant live tallies — zero count-up delay */}
+            <dl className="mt-8 grid grid-cols-3 gap-4 border-y border-line py-6 sm:gap-8">
+              {stats.map((stat) => (
+                <div key={stat.label}>
+                  <dd className="font-display text-[clamp(1.85rem,1.3rem+1.6vw,2.65rem)] font-semibold leading-none tracking-[-0.04em] text-ink tabular-nums">
+                    {stat.value}
+                  </dd>
+                  <dt className="mt-1.5 text-[12px] leading-snug text-ink-muted sm:text-[13px]">
+                    {stat.label}
+                  </dt>
+                </div>
+              ))}
+            </dl>
 
-              <Link
-                to="/policies#returns"
-                data-trust-copy
-                className="btn-secondary btn-lg mt-7 w-fit"
-              >
-                <span>Read store policies</span>
-                <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-              </Link>
+            {/* Hairline standards ledger */}
+            <div className="divide-y divide-line">
+              {STANDARDS.map(({ icon: Icon, title, description }) => (
+                <div
+                  key={title}
+                  className="grid grid-cols-[2.5rem_1fr] items-start gap-x-4 gap-y-1.5 py-5 sm:grid-cols-[2.75rem_12.5rem_1fr] sm:py-5.5"
+                >
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-canvas text-ink">
+                    <Icon className="h-4.5 w-4.5" strokeWidth={1.65} aria-hidden="true" />
+                  </span>
+                  <h3 className="pt-2 font-display text-[16px] font-semibold leading-snug tracking-[-0.018em] text-ink">
+                    {title}
+                  </h3>
+                  <p className="col-start-2 text-[14px] leading-relaxed text-ink-muted sm:col-start-3 sm:pt-1.5">
+                    {description}
+                  </p>
+                </div>
+              ))}
             </div>
 
-            <div className="border-t border-line pt-6">
-              <p data-trust-copy className="text-[12px] font-medium text-ink-subtle">
-                Authorized partners
-              </p>
-              <div className="mt-5 flex flex-wrap items-center gap-x-9 gap-y-4">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-6 border-t border-line pt-6">
+              <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
                 {displayBrands.map((brand) => {
                   const name = brand.name || brand.brand_name;
                   const src = brand.src || brand.logo_src;
@@ -357,10 +117,9 @@ export function HomeTrustSection({
                   return (
                     <Link
                       key={name}
-                      data-trust-logo
                       to={`/products?brand=${encodeURIComponent(name)}`}
                       aria-label={`Browse ${name} devices`}
-                      className="inline-flex min-h-10 items-center opacity-80 transition-opacity duration-200 hover:opacity-100"
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center opacity-80 transition-opacity hover:opacity-100"
                     >
                       <img
                         src={src}
@@ -374,64 +133,17 @@ export function HomeTrustSection({
                   );
                 })}
               </div>
+
+              <Link to="/policies#returns" className="btn-secondary min-h-11 px-5 text-[14px]">
+                <span>Read store policies</span>
+                <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              </Link>
             </div>
           </div>
 
-          <div data-trust-right className="lg:col-span-7">
-            <div data-trust-ledger>
-              <div
-                data-trust-ledger-top
-                aria-hidden="true"
-                className="silo-rule h-px w-full bg-line-strong"
-              />
-              {STANDARDS.map(({ icon: Icon, title, description }) => (
-                <div key={title}>
-                  <div className="grid grid-cols-[2.75rem_1fr] items-start gap-x-5 gap-y-2 py-6 sm:grid-cols-[3rem_13rem_1fr] sm:py-7">
-                    <span
-                      data-trust-icon
-                      className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-ink"
-                    >
-                      <Icon className="h-4.5 w-4.5" strokeWidth={1.65} aria-hidden="true" />
-                    </span>
-                    <h3
-                      data-trust-row-text
-                      className="pt-2 font-display text-[17px] font-semibold leading-snug tracking-[-0.02em] text-ink"
-                    >
-                      {title}
-                    </h3>
-                    <p
-                      data-trust-row-text
-                      className="col-start-2 text-[14px] leading-relaxed text-ink-muted sm:col-start-3 sm:pt-1.5"
-                    >
-                      {description}
-                    </p>
-                  </div>
-                  <div
-                    data-trust-row-rule
-                    aria-hidden="true"
-                    className="silo-rule h-px w-full bg-line-strong"
-                  />
-                </div>
-              ))}
-            </div>
-
-            <div data-trust-stats className="mt-10 grid grid-cols-3 gap-4 sm:gap-8">
-              {stats.map((stat, idx) => (
-                <div key={stat.label} data-trust-stat>
-                  <p className="font-display text-[clamp(2rem,1.4rem+1.8vw,3rem)] font-semibold leading-none tracking-[-0.04em] text-ink tabular-nums">
-                    <span
-                      ref={(node) => {
-                        statValuesRef.current[idx] = node;
-                      }}
-                      data-count-target={stat.value}
-                    >
-                      {stat.value}
-                    </span>
-                  </p>
-                  <p className="mt-2 text-[13px] leading-snug text-ink-muted">{stat.label}</p>
-                </div>
-              ))}
-            </div>
+          {/* Right — F3 Interactive GST Tax Invoice X-Ray Specimen */}
+          <div className="lg:col-span-5 lg:pt-2">
+            <GstInvoiceXRay />
           </div>
         </div>
       </div>

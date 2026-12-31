@@ -1,5 +1,5 @@
 import { memo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Heart, Smartphone, Star } from 'lucide-react';
 import { api } from '@/services/apiClient';
 import { formatINRCompact } from '@/utils/format';
@@ -7,14 +7,17 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useTransitionNavigate } from '@/contexts/RouteTransitionContext';
 import { useToast } from '@/contexts/ToastContext';
 import { SmartProductImage } from '@/components/ui/ProductImage';
+import { prepareProductFlight, runProductViewTransition } from '@/utils/viewTransition';
 
 export const ProductCard = memo(function ProductCard({ product, isWishlisted = false, onWishlistChange, preview = false }) {
   const { isAuthenticated } = useAuth();
   const { showToast } = useToast();
   const navigate = useTransitionNavigate();
+  const rawNavigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [optimistic, setOptimistic] = useState(null);
   const [heartPulse, setHeartPulse] = useState(0);
+  const mediaWrapRef = useRef(null);
   const wishlistedRef = useRef(isWishlisted);
   wishlistedRef.current = optimistic !== null ? optimistic : isWishlisted;
 
@@ -91,7 +94,10 @@ export const ProductCard = memo(function ProductCard({ product, isWishlisted = f
 
   const content = (
     <>
-      <div className="relative aspect-4/5 w-full overflow-hidden rounded-plinth bg-[#E5E5EA] ring-1 ring-black/[0.06] transition-[box-shadow,background-color] duration-300 group-hover:bg-[#DFDFE5] group-hover:shadow-(--shadow-card-hover)">
+      <div
+        ref={mediaWrapRef}
+        className="relative aspect-4/5 w-full overflow-hidden rounded-plinth bg-surface-sunk ring-1 ring-black/[0.06] transition-[box-shadow,background-color] duration-300 group-hover:shadow-(--shadow-card-hover)"
+      >
         {product.image_src ? (
           <SmartProductImage
             src={product.image_src}
@@ -179,7 +185,18 @@ export const ProductCard = memo(function ProductCard({ product, isWishlisted = f
       {preview ? (
         <div className="flex flex-1 flex-col">{content}</div>
       ) : (
-        <Link to={`/products/${product.product_id}`} className="flex flex-1 flex-col">
+        <Link
+          to={`/products/${product.product_id}`}
+          data-no-transition
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            const prepared = prepareProductFlight(product.product_id, mediaWrapRef.current);
+            if (!prepared) return;
+            e.preventDefault();
+            runProductViewTransition(() => rawNavigate(`/products/${product.product_id}`));
+          }}
+          className="flex flex-1 flex-col"
+        >
           {content}
         </Link>
       )}
